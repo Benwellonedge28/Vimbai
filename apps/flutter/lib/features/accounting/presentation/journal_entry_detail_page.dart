@@ -3,6 +3,7 @@ import 'package:intl/intl.dart';
 import 'package:vimbai_mobile_client/core/api/amount.dart';
 import 'package:vimbai_mobile_client/features/accounting/data/accounting_api_service.dart';
 import 'package:vimbai_mobile_client/features/accounting/models/accounting_models.dart';
+import 'package:vimbai_mobile_client/core/widgets/whole_amount.dart';
 
 class JournalEntryDetailPage extends StatefulWidget {
   final JournalEntry entry;
@@ -117,8 +118,10 @@ class _JournalEntryDetailPageState extends State<JournalEntryDetailPage> {
                       children: [
                         const Icon(Icons.calendar_today, size: 16),
                         const SizedBox(width: 8),
-                        Text(
-                          'Date: ${DateFormat.yMMMd().format(entry.entryDate)}',
+                        Expanded(
+                          child: Text(
+                            'Date: ${DateFormat.yMMMd().format(entry.entryDate)}',
+                          ),
                         ),
                       ],
                     ),
@@ -127,7 +130,11 @@ class _JournalEntryDetailPageState extends State<JournalEntryDetailPage> {
                       children: [
                         const Icon(Icons.tag, size: 16),
                         const SizedBox(width: 8),
-                        Text('Reference: ${entry.referenceNumber ?? "N/A"}'),
+                        Expanded(
+                          child: Text(
+                            'Reference: ${entry.referenceNumber ?? "N/A"}',
+                          ),
+                        ),
                       ],
                     ),
                     const SizedBox(height: 4),
@@ -135,7 +142,7 @@ class _JournalEntryDetailPageState extends State<JournalEntryDetailPage> {
                       children: [
                         const Icon(Icons.source, size: 16),
                         const SizedBox(width: 8),
-                        Text('Source: ${entry.sourceModule}'),
+                        Expanded(child: Text('Source: ${entry.sourceModule}')),
                       ],
                     ),
                   ],
@@ -199,45 +206,51 @@ class _JournalEntryDetailPageState extends State<JournalEntryDetailPage> {
                         Row(
                           mainAxisAlignment: MainAxisAlignment.spaceBetween,
                           children: [
-                            Column(
-                              crossAxisAlignment: CrossAxisAlignment.start,
-                              children: [
-                                const Text(
-                                  'Debit',
-                                  style: TextStyle(
-                                    fontSize: 12,
-                                    color: Colors.grey,
+                            WholeAmount(
+                              share: 0.38,
+                              child: Column(
+                                crossAxisAlignment: CrossAxisAlignment.start,
+                                children: [
+                                  const Text(
+                                    'Debit',
+                                    style: TextStyle(
+                                      fontSize: 12,
+                                      color: Colors.grey,
+                                    ),
                                   ),
-                                ),
-                                Text(
-                                  '\$${line.debit.toDecimalString()}',
-                                  style: const TextStyle(
-                                    fontSize: 16,
-                                    fontWeight: FontWeight.bold,
-                                    color: Colors.red,
+                                  Text(
+                                    '\$${line.debit.toDecimalString()}',
+                                    style: const TextStyle(
+                                      fontSize: 16,
+                                      fontWeight: FontWeight.bold,
+                                      color: Colors.red,
+                                    ),
                                   ),
-                                ),
-                              ],
+                                ],
+                              ),
                             ),
-                            Column(
-                              crossAxisAlignment: CrossAxisAlignment.end,
-                              children: [
-                                const Text(
-                                  'Credit',
-                                  style: TextStyle(
-                                    fontSize: 12,
-                                    color: Colors.grey,
+                            WholeAmount(
+                              share: 0.38,
+                              child: Column(
+                                crossAxisAlignment: CrossAxisAlignment.end,
+                                children: [
+                                  const Text(
+                                    'Credit',
+                                    style: TextStyle(
+                                      fontSize: 12,
+                                      color: Colors.grey,
+                                    ),
                                   ),
-                                ),
-                                Text(
-                                  '\$${line.credit.toDecimalString()}',
-                                  style: const TextStyle(
-                                    fontSize: 16,
-                                    fontWeight: FontWeight.bold,
-                                    color: Colors.green,
+                                  Text(
+                                    '\$${line.credit.toDecimalString()}',
+                                    style: const TextStyle(
+                                      fontSize: 16,
+                                      fontWeight: FontWeight.bold,
+                                      color: Colors.green,
+                                    ),
                                   ),
-                                ),
-                              ],
+                                ],
+                              ),
                             ),
                           ],
                         ),
@@ -256,37 +269,43 @@ class _JournalEntryDetailPageState extends State<JournalEntryDetailPage> {
                 child: Row(
                   mainAxisAlignment: MainAxisAlignment.spaceBetween,
                   children: [
-                    Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        const Text(
-                          'Total Debits',
-                          style: TextStyle(fontSize: 12),
-                        ),
-                        Text(
-                          '\$${totalDebit.toDecimalString()}',
-                          style: const TextStyle(
-                            fontSize: 18,
-                            fontWeight: FontWeight.bold,
+                    WholeAmount(
+                      share: 0.38,
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          const Text(
+                            'Total Debits',
+                            style: TextStyle(fontSize: 12),
                           ),
-                        ),
-                      ],
+                          Text(
+                            '\$${totalDebit.toDecimalString()}',
+                            style: const TextStyle(
+                              fontSize: 18,
+                              fontWeight: FontWeight.bold,
+                            ),
+                          ),
+                        ],
+                      ),
                     ),
-                    Column(
-                      crossAxisAlignment: CrossAxisAlignment.end,
-                      children: [
-                        const Text(
-                          'Total Credits',
-                          style: TextStyle(fontSize: 12),
-                        ),
-                        Text(
-                          '\$${totalCredit.toDecimalString()}',
-                          style: const TextStyle(
-                            fontSize: 18,
-                            fontWeight: FontWeight.bold,
+                    WholeAmount(
+                      share: 0.38,
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.end,
+                        children: [
+                          const Text(
+                            'Total Credits',
+                            style: TextStyle(fontSize: 12),
                           ),
-                        ),
-                      ],
+                          Text(
+                            '\$${totalCredit.toDecimalString()}',
+                            style: const TextStyle(
+                              fontSize: 18,
+                              fontWeight: FontWeight.bold,
+                            ),
+                          ),
+                        ],
+                      ),
                     ),
                   ],
                 ),

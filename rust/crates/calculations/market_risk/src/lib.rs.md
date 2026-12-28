@@ -1,5 +1,15 @@
 # Market risk facade
 
+## As built, 2026-12-26
+
+This section describes the current code. Everything below it is the earlier design; where it says no Rust file exists, it is out of date.
+
+Everything in this crate is an exact decimal. Amounts are answered as text with two places, and ratios with four. A figure that cannot be read is refused.
+
+| Rule | Where it is tested |
+| --- | --- |
+| An unreadable figure is refused | `a_figure_that_cannot_be_read_is_refused` |
+
 Pinned source: [rust/crates/calculations/market_risk/src/lib.rs](https://github.com/Benwellonedge28/Vimbai/blob/ddae2b599eecf9032955ce2d6fa2698e358ccd1d/rust/crates/calculations/market_risk/src/lib.rs). Git blob `e851005b5db0751cb4d79b7a766bcc95b845489f`.
 
 **Observed at the pin.** Exports options, VaR, credit, fraud, distress, regulatory and operational logic including operational JSON adapter.

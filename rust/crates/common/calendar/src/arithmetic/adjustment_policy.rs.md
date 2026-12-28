@@ -1,3 +1,11 @@
+# arithmetic/adjustment_policy.rs
+
+## As built, 2026-12-27
+
+This section describes the current code. Everything below it is the earlier design; where it says no Rust file exists, it is out of date.
+
+There is no Rust file for this page: it would hold nothing of its own. The choice is `MonthEnd` in `arithmetic/month_end.rs`.
+
 <!-- Calendar adjustment policy contract; planned design only, no implementation claimed. -->
 
 # Ownership

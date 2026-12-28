@@ -1,3 +1,15 @@
+# conventions/business_day/convention.rs
+
+## As built, 2026-12-27
+
+This section describes the current code. Everything below it is the earlier design; where it says no Rust file exists, it is out of date.
+
+The six conventions of section 21 of the design. The contract's own date is not changed: the answer is a second date.
+
+| Rule | Where it is tested |
+| --- | --- |
+| A date goes where its convention says, also over the end of a month | `a_date_goes_where_its_convention_says` |
+
 <!-- Calendar convention contract; planned design only, no implementation claimed. -->
 
 # Ownership

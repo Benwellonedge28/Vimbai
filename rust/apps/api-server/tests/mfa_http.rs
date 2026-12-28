@@ -80,11 +80,13 @@ async fn a_second_factor_is_enrolled_checked_and_challenged() {
         .await;
     assert_eq!(status, StatusCode::FORBIDDEN, "{refused}");
 
+    let now = common::clock::unix_seconds().unwrap();
+    let code = mfa::totp::code_at(&secret, now).unwrap();
     let (status, passed) = book
         .call(
             Method::POST,
             "/mfa/verify",
-            json!({"user_id": "user-1", "code": "123456", "now": "2026-01-01T00:01:00Z"}),
+            json!({"user_id": "user-1", "code": code}),
         )
         .await;
     assert_eq!(status, StatusCode::OK, "{passed}");
@@ -100,47 +102,41 @@ async fn a_second_factor_is_enrolled_checked_and_challenged() {
     assert_eq!(status, StatusCode::OK, "{counted}");
     assert_eq!(counted["enrolled_users"], json!(1));
 
-    // a challenge is raised for the caller and spent once, and a wrong code does not spend it
-    let (status, raised) = book
+    // nothing in Vimbai can send a texted code, so a challenge for one is refused rather than raised and never answered
+    let (status, texted) = book
         .call(
             Method::POST,
             "/mfa/challenge?user_id=user-1&method=sms",
-            json!({"now": "2026-01-01T00:00:00Z", "now_plus_five": "2026-01-01T00:05:00Z"}),
+            json!({}),
+        )
+        .await;
+    assert_eq!(status, StatusCode::UNPROCESSABLE_ENTITY, "{texted}");
+
+    // a challenge is raised for the caller, and neither a wrong code nor one already used spends it. Expiry needs a clock
+    // that can be moved, so it is pinned beside the rule in the identity crate
+    let (status, raised) = book
+        .call(
+            Method::POST,
+            "/mfa/challenge?user_id=user-1&method=totp",
+            json!({}),
         )
         .await;
     assert_eq!(status, StatusCode::OK, "{raised}");
-    assert_eq!(raised["method"], json!("sms"));
+    assert_eq!(raised["method"], json!("totp"));
     assert_eq!(raised["expires_in_minutes"], json!(5));
     let challenge_id = raised["challenge_id"].as_str().expect("an id").to_string();
 
-    let (status, wrong) = book
-        .call(
-            Method::POST,
-            &format!("/mfa/challenge/{challenge_id}/verify"),
-            json!({"code": "000000", "now": "2026-01-01T00:01:00Z"}),
-        )
-        .await;
-    assert_eq!(status, StatusCode::OK, "{wrong}");
-    assert_eq!(wrong["verified"], json!(false));
-
-    // an expired challenge is dropped rather than answered
-    let (status, expired) = book
-        .call(
-            Method::POST,
-            &format!("/mfa/challenge/{challenge_id}/verify"),
-            json!({"code": "000000", "now": "2026-01-01T00:06:00Z"}),
-        )
-        .await;
-    assert_eq!(status, StatusCode::UNPROCESSABLE_ENTITY, "{expired}");
-
-    let (status, spent) = book
-        .call(
-            Method::POST,
-            &format!("/mfa/challenge/{challenge_id}/verify"),
-            json!({"code": "000000", "now": "2026-01-01T00:07:00Z"}),
-        )
-        .await;
-    assert_eq!(status, StatusCode::NOT_FOUND, "{spent}");
+    for not_good in ["12345", code.as_str()] {
+        let (status, wrong) = book
+            .call(
+                Method::POST,
+                &format!("/mfa/challenge/{challenge_id}/verify"),
+                json!({"code": not_good}),
+            )
+            .await;
+        assert_eq!(status, StatusCode::OK, "{wrong}");
+        assert_eq!(wrong["verified"], json!(false));
+    }
 
     let (status, backup) = book.get("/mfa/backup-codes").await;
     assert_eq!(status, StatusCode::OK, "{backup}");

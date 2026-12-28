@@ -1,6 +1,6 @@
 # Ownership
 
-This file owns the lee carter contract in Actuarial `mortality/models`. Planned Rust target: `src/mortality/models/lee_carter.rs`. See pinned [Actuarial design](../../../ACTUARIAL-DESIGN.md) at source line 490. This is not an implemented target at the pin.
+This file owns the lee carter contract in Actuarial `mortality/models`. Planned Rust target: `src/mortality/models/lee_carter.rs`. See pinned [Actuarial design](../../../ACTUARIAL-DESIGN.md) at source line 502. This is not an implemented target at the pin.
 
 Exact planned placement: [pinned master](../../../ACTUARIAL-DESIGN.md) at source line 502; design contract only, not source implementation or execution assertion.
 

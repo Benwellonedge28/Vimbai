@@ -1,5 +1,6 @@
 //! accounting-service on HTTP: the chart of accounts, the journal, and the reports over it.
 
+use ::payroll::payroll_runs::{registry as pay_runs, revision as pay_run_moves};
 use accounting::accruals;
 use accounting::aged_payables;
 use accounting::aged_receivables;
@@ -10,6 +11,7 @@ use accounting::depreciation;
 use accounting::doubtful_debts;
 use accounting::expenses;
 use accounting::find;
+use accounting::foreign_currency::functional_currency;
 use accounting::fx_revaluation;
 use accounting::fx_settlement;
 use accounting::ledger_book as book;
@@ -17,7 +19,9 @@ use accounting::measures;
 use accounting::opening_balances;
 use accounting::payroll;
 use accounting::periods;
+use accounting::periods::{fiscal_year, other_calendars, working_days};
 use accounting::progress as progress_service;
+use accounting::repeating_entries;
 use accounting::stock_adjustments;
 use accounting::subsidiary_journals as journals;
 use accounting::tax;
@@ -31,8 +35,11 @@ use axum::{
     routing::{delete, get, post},
     Json, Router,
 };
+use common::clock::moment;
 use serde_json::{json, Value};
 use store::protected_ledger_read::LedgerResource;
+use store::read::text;
+use vimbai_books::configuration::time_zone;
 
 use crate::records::{answer, query_object, scope_of, GraphHandle};
 
@@ -749,6 +756,377 @@ async fn list_vendor_bills(
     ))
 }
 
+/// `GET /accounting/book-currency`: the money the Book keeps, and every change of it.
+async fn book_money(State(graph): GraphState, headers: HeaderMap) -> Response {
+    let scope = match scope_of(&headers) {
+        Ok(scope) => scope,
+        Err(response) => return *response,
+    };
+    answer(functional_currency::book_money(graph.as_ref(), &scope))
+}
+
+/// `GET /accounting/financial-year`: the financial year a day is in, with the years beside it.
+async fn financial_year(
+    State(graph): GraphState,
+    headers: HeaderMap,
+    RawQuery(query): RawQuery,
+) -> Response {
+    let scope = match scope_of(&headers) {
+        Ok(scope) => scope,
+        Err(response) => return *response,
+    };
+    let today = match crate::book_day(graph.as_ref(), &scope) {
+        Ok(today) => today,
+        Err(error) => return answer(Err(error)),
+    };
+    answer(fiscal_year::financial_year(
+        graph.as_ref(),
+        &scope,
+        &query_object(query.as_deref()),
+        &today,
+    ))
+}
+
+/// `POST /accounting/financial-year`: start the financial years in another month.
+async fn change_financial_year(
+    State(graph): GraphState,
+    headers: HeaderMap,
+    payload: Option<Json<Value>>,
+) -> Response {
+    let scope = match scope_of(&headers) {
+        Ok(scope) => scope,
+        Err(response) => return *response,
+    };
+    let today = match crate::book_day(graph.as_ref(), &scope) {
+        Ok(today) => today,
+        Err(error) => return answer(Err(error)),
+    };
+    answer(fiscal_year::change_financial_year(
+        graph.as_ref(),
+        &scope,
+        &body_of(payload),
+        &today,
+    ))
+}
+
+/// `GET /accounting/working-days`: the week a business works and its holidays of a year.
+async fn read_working_days(
+    State(graph): GraphState,
+    RawQuery(query): RawQuery,
+    headers: HeaderMap,
+) -> Response {
+    let scope = match scope_of(&headers) {
+        Ok(scope) => scope,
+        Err(response) => return *response,
+    };
+    let today = match crate::book_day(graph.as_ref(), &scope) {
+        Ok(today) => today,
+        Err(error) => return answer(Err(error)),
+    };
+    answer(working_days::calendar(
+        graph.as_ref(),
+        &scope,
+        &query_object(query.as_deref()),
+        &today,
+    ))
+}
+
+/// `GET /accounting/working-days/day`: whether a day is a working day, and the working days beside it.
+async fn read_working_day(
+    State(graph): GraphState,
+    RawQuery(query): RawQuery,
+    headers: HeaderMap,
+) -> Response {
+    let scope = match scope_of(&headers) {
+        Ok(scope) => scope,
+        Err(response) => return *response,
+    };
+    let today = match crate::book_day(graph.as_ref(), &scope) {
+        Ok(today) => today,
+        Err(error) => return answer(Err(error)),
+    };
+    answer(working_days::day(
+        graph.as_ref(),
+        &scope,
+        &query_object(query.as_deref()),
+        &today,
+    ))
+}
+
+/// `POST /accounting/working-days`: the days of the week the business works.
+async fn change_working_week(
+    State(graph): GraphState,
+    headers: HeaderMap,
+    payload: Option<Json<Value>>,
+) -> Response {
+    let scope = match scope_of(&headers) {
+        Ok(scope) => scope,
+        Err(response) => return *response,
+    };
+    let today = match crate::book_day(graph.as_ref(), &scope) {
+        Ok(today) => today,
+        Err(error) => return answer(Err(error)),
+    };
+    answer(working_days::change_week(
+        graph.as_ref(),
+        &scope,
+        &body_of(payload),
+        &today,
+    ))
+}
+
+/// `POST /accounting/working-days/holidays`: one more holiday.
+async fn add_holiday(
+    State(graph): GraphState,
+    headers: HeaderMap,
+    payload: Option<Json<Value>>,
+) -> Response {
+    let scope = match scope_of(&headers) {
+        Ok(scope) => scope,
+        Err(response) => return *response,
+    };
+    let today = match crate::book_day(graph.as_ref(), &scope) {
+        Ok(today) => today,
+        Err(error) => return answer(Err(error)),
+    };
+    answer(working_days::add_holiday(
+        graph.as_ref(),
+        &scope,
+        &body_of(payload),
+        &today,
+    ))
+}
+
+/// `POST /accounting/working-days/open-days`: a day the business opens although it would be closed.
+async fn add_open_day(
+    State(graph): GraphState,
+    headers: HeaderMap,
+    payload: Option<Json<Value>>,
+) -> Response {
+    let scope = match scope_of(&headers) {
+        Ok(scope) => scope,
+        Err(response) => return *response,
+    };
+    let today = match crate::book_day(graph.as_ref(), &scope) {
+        Ok(today) => today,
+        Err(error) => return answer(Err(error)),
+    };
+    answer(working_days::add_open_day(
+        graph.as_ref(),
+        &scope,
+        &body_of(payload),
+        &today,
+    ))
+}
+
+/// `DELETE /accounting/working-days/{id}`: what was written down by mistake.
+async fn remove_from_working_days(
+    State(graph): GraphState,
+    Path(id): Path<String>,
+    headers: HeaderMap,
+) -> Response {
+    let scope = match scope_of(&headers) {
+        Ok(scope) => scope,
+        Err(response) => return *response,
+    };
+    let today = match crate::book_day(graph.as_ref(), &scope) {
+        Ok(today) => today,
+        Err(error) => return answer(Err(error)),
+    };
+    answer(working_days::remove(graph.as_ref(), &scope, &id, &today))
+}
+
+/// `GET /accounting/time-zone`: the clock of the Book, with the date and time on it.
+async fn read_time_zone(State(graph): GraphState, headers: HeaderMap) -> Response {
+    let scope = match scope_of(&headers) {
+        Ok(scope) => scope,
+        Err(response) => return *response,
+    };
+    answer(crate::moment_now().and_then(|now| time_zone::read(graph.as_ref(), &scope, now)))
+}
+
+/// `POST /accounting/time-zone`: the Book keeps another clock from now on.
+async fn change_time_zone(
+    State(graph): GraphState,
+    headers: HeaderMap,
+    payload: Option<Json<Value>>,
+) -> Response {
+    let scope = match scope_of(&headers) {
+        Ok(scope) => scope,
+        Err(response) => return *response,
+    };
+    let body = body_of(payload);
+    answer(
+        crate::moment_now().and_then(|now| time_zone::change(graph.as_ref(), &scope, &body, now)),
+    )
+}
+
+/// `GET /accounting/time-zones`: every time zone, with its date and time now.
+async fn list_time_zones(headers: HeaderMap) -> Response {
+    if let Err(response) = scope_of(&headers) {
+        return *response;
+    }
+    answer(crate::moment_now().and_then(time_zone::all))
+}
+
+/// `GET /accounting/calendars`: the other calendars, with their months.
+async fn list_calendars(headers: HeaderMap) -> Response {
+    if let Err(response) = scope_of(&headers) {
+        return *response;
+    }
+    answer(Ok(other_calendars::list()))
+}
+
+/// `GET /accounting/calendars/day`: one day in every calendar, or the day that another calendar calls so.
+async fn day_in_calendars(
+    State(graph): GraphState,
+    headers: HeaderMap,
+    RawQuery(query): RawQuery,
+) -> Response {
+    let scope = match scope_of(&headers) {
+        Ok(scope) => scope,
+        Err(response) => return *response,
+    };
+    let asked = query_object(query.as_deref());
+    answer(
+        crate::book_day(graph.as_ref(), &scope)
+            .and_then(|today| other_calendars::day(&asked, &today)),
+    )
+}
+
+/// `GET /accounting/repeating-entries`: what comes back by itself, when it comes next, and what waits.
+async fn list_repeating(State(graph): GraphState, headers: HeaderMap) -> Response {
+    let scope = match scope_of(&headers) {
+        Ok(scope) => scope,
+        Err(response) => return *response,
+    };
+    let today = match crate::book_day(graph.as_ref(), &scope) {
+        Ok(today) => today,
+        Err(error) => return answer(Err(error)),
+    };
+    answer(repeating_entries::list(graph.as_ref(), &scope, &today))
+}
+
+/// `POST /accounting/repeating-entries`: write one down. The first one gives the Book the rule that posts them every day.
+async fn create_repeating(
+    State(graph): GraphState,
+    headers: HeaderMap,
+    payload: Option<Json<Value>>,
+) -> Response {
+    let scope = match scope_of(&headers) {
+        Ok(scope) => scope,
+        Err(response) => return *response,
+    };
+    answer(may_repeat_entries(graph.as_ref(), &scope).and_then(|()| {
+        let kept = repeating_entries::create(
+            graph.as_ref(),
+            &scope,
+            &body_of(payload),
+            &crate::book_day(graph.as_ref(), &scope)?,
+        )?;
+        automation_hands::standard::install_repeating_rule(graph.as_ref(), &scope, moment())?;
+        Ok(kept)
+    }))
+}
+
+/// A protected journal takes an entry only with the approval of a person, which a clock cannot give.
+fn may_repeat_entries(
+    graph: &(impl store::Graph + ?Sized),
+    scope: &store::BookScope,
+) -> Result<(), store::StoreError> {
+    match crate::journal_trust::mode(graph, &scope.book_id)? {
+        crate::journal_trust::JournalMode::Legacy => Ok(()),
+        crate::journal_trust::JournalMode::Protected(_) => Err(store::StoreError::BadRequest(
+            "A Book with a protected journal cannot have entries that repeat by themselves yet."
+                .into(),
+        )),
+    }
+}
+
+/// `POST /accounting/repeating-entries/post`: post everything that is due now.
+async fn post_repeating(State(graph): GraphState, headers: HeaderMap) -> Response {
+    let scope = match scope_of(&headers) {
+        Ok(scope) => scope,
+        Err(response) => return *response,
+    };
+    answer(may_repeat_entries(graph.as_ref(), &scope).and_then(|()| {
+        repeating_entries::post_due(
+            graph.as_ref(),
+            &scope,
+            &crate::book_day(graph.as_ref(), &scope)?,
+            &common::dates::written_at(moment()),
+        )
+    }))
+}
+
+/// `POST /accounting/repeating-entries/{id}/skip`: leave out the one of a date.
+async fn skip_repeating(
+    State(graph): GraphState,
+    Path(id): Path<String>,
+    headers: HeaderMap,
+    payload: Option<Json<Value>>,
+) -> Response {
+    let scope = match scope_of(&headers) {
+        Ok(scope) => scope,
+        Err(response) => return *response,
+    };
+    answer(repeating_entries::skip(
+        graph.as_ref(),
+        &scope,
+        &id,
+        &body_of(payload),
+    ))
+}
+
+/// `POST /accounting/repeating-entries/{id}/stop`: no more of it is posted.
+async fn stop_repeating(
+    State(graph): GraphState,
+    Path(id): Path<String>,
+    headers: HeaderMap,
+) -> Response {
+    let scope = match scope_of(&headers) {
+        Ok(scope) => scope,
+        Err(response) => return *response,
+    };
+    let today = match crate::book_day(graph.as_ref(), &scope) {
+        Ok(today) => today,
+        Err(error) => return answer(Err(error)),
+    };
+    answer(repeating_entries::stop(graph.as_ref(), &scope, &id, &today))
+}
+
+/// `POST /accounting/book-currency`: keep the Book in another money from now on. What was recorded stays as it was.
+async fn change_book_money(
+    State(graph): GraphState,
+    headers: HeaderMap,
+    payload: Option<Json<Value>>,
+) -> Response {
+    let scope = match scope_of(&headers) {
+        Ok(scope) => scope,
+        Err(response) => return *response,
+    };
+    let mut body = body_of(payload);
+    // the day is the engine's: a change counts from when it is made
+    let changed = may_change_its_money(graph.as_ref(), &scope)
+        .and_then(|()| crate::book_day(graph.as_ref(), &scope))
+        .map(|today| body["changed_at"] = json!(today))
+        .and_then(|()| functional_currency::change_book_money(graph.as_ref(), &scope, &body));
+    answer(changed)
+}
+
+/// The reports of a protected Book are worked out from its sealed journal, and they do not read the changes yet.
+pub(crate) fn may_change_its_money(
+    graph: &(impl store::Graph + ?Sized),
+    scope: &store::BookScope,
+) -> Result<(), store::StoreError> {
+    match crate::journal_trust::mode(graph, &scope.book_id)? {
+        crate::journal_trust::JournalMode::Legacy => Ok(()),
+        crate::journal_trust::JournalMode::Protected(_) => Err(store::StoreError::BadRequest(
+            "A Book with a protected journal cannot change its currency yet.".into(),
+        )),
+    }
+}
+
 /// `POST /accounting/fx-difference/`: the difference the rate made on a payment, posted on its own.
 async fn fx_difference(
     State(graph): GraphState,
@@ -880,6 +1258,9 @@ fn change_period(
             answer((|| {
                 let authority = trust.load(graph.as_ref(), &context)?;
                 let fields = periods::prepare_protected_change(operation, &payload)?;
+                if matches!(operation, PeriodOperation::Close) {
+                    periods::require_own_period(graph.as_ref(), context.scope(), &fields)?;
+                }
                 security_services::enforcement::integration::ledger::execute_period_change(
                     graph.as_ref(),
                     &context,
@@ -1380,6 +1761,135 @@ async fn post_payroll(
         Err(response) => return *response,
     };
     answer(payroll::post_run(graph.as_ref(), &scope, &body_of(payload)))
+}
+
+/// A pay run is worked out in the Book's own money.
+async fn open_pay_run(
+    State(graph): GraphState,
+    headers: HeaderMap,
+    payload: Option<Json<Value>>,
+) -> Response {
+    let scope = match scope_of(&headers) {
+        Ok(scope) => scope,
+        Err(response) => return *response,
+    };
+    let opened =
+        accounting::document_currency::book_currency(graph.as_ref(), &scope).and_then(|currency| {
+            pay_runs::open(
+                graph.as_ref(),
+                &scope,
+                &currency,
+                &body_of(payload),
+                moment(),
+            )
+        });
+    answer(opened)
+}
+
+async fn list_pay_runs(
+    State(graph): GraphState,
+    headers: HeaderMap,
+    RawQuery(query): RawQuery,
+) -> Response {
+    let scope = match scope_of(&headers) {
+        Ok(scope) => scope,
+        Err(response) => return *response,
+    };
+    answer(pay_runs::runs(
+        graph.as_ref(),
+        &scope,
+        &query_object(query.as_deref()),
+    ))
+}
+
+async fn get_pay_run(
+    State(graph): GraphState,
+    headers: HeaderMap,
+    Path(run_id): Path<String>,
+) -> Response {
+    let scope = match scope_of(&headers) {
+        Ok(scope) => scope,
+        Err(response) => return *response,
+    };
+    answer(pay_runs::run(graph.as_ref(), &scope, &run_id))
+}
+
+async fn change_pay_run(
+    State(graph): GraphState,
+    headers: HeaderMap,
+    Path(run_id): Path<String>,
+    payload: Option<Json<Value>>,
+) -> Response {
+    let scope = match scope_of(&headers) {
+        Ok(scope) => scope,
+        Err(response) => return *response,
+    };
+    answer(pay_run_moves::change(
+        graph.as_ref(),
+        &scope,
+        &run_id,
+        &body_of(payload),
+        moment(),
+    ))
+}
+
+async fn approve_pay_run(
+    State(graph): GraphState,
+    headers: HeaderMap,
+    Path(run_id): Path<String>,
+    payload: Option<Json<Value>>,
+) -> Response {
+    let scope = match scope_of(&headers) {
+        Ok(scope) => scope,
+        Err(response) => return *response,
+    };
+    let revision = text(&body_of(payload), "revision");
+    answer(pay_run_moves::approve(
+        graph.as_ref(),
+        &scope,
+        &run_id,
+        &revision,
+        moment(),
+    ))
+}
+
+async fn cancel_pay_run(
+    State(graph): GraphState,
+    headers: HeaderMap,
+    Path(run_id): Path<String>,
+    payload: Option<Json<Value>>,
+) -> Response {
+    let scope = match scope_of(&headers) {
+        Ok(scope) => scope,
+        Err(response) => return *response,
+    };
+    let revision = text(&body_of(payload), "revision");
+    answer(pay_run_moves::cancel(
+        graph.as_ref(),
+        &scope,
+        &run_id,
+        &revision,
+        moment(),
+    ))
+}
+
+async fn post_pay_run(
+    State(graph): GraphState,
+    headers: HeaderMap,
+    Path(run_id): Path<String>,
+    payload: Option<Json<Value>>,
+) -> Response {
+    let scope = match scope_of(&headers) {
+        Ok(scope) => scope,
+        Err(response) => return *response,
+    };
+    answer(calculation::financial::payroll::payroll_commitment::commit(
+        graph.as_ref(),
+        &scope,
+        &run_id,
+        &body_of(payload),
+        moment(),
+    ))
 }
 
 async fn list_payroll(
@@ -2396,6 +2906,57 @@ pub fn router(graph: GraphHandle) -> Router {
             )
             // a foreign debt paid at a different rate records the difference, and a period end restates what is held:
             // both are records of what happened, never a movement of money
+            .route(
+                &format!("{prefix}/book-currency"),
+                get(book_money).post(change_book_money),
+            )
+            // the financial year a day is in, which need not start in January
+            .route(
+                &format!("{prefix}/financial-year"),
+                get(financial_year).post(change_financial_year),
+            )
+            // the days a business works, and its holidays
+            .route(
+                &format!("{prefix}/working-days"),
+                get(read_working_days).post(change_working_week),
+            )
+            .route(
+                &format!("{prefix}/time-zone"),
+                get(read_time_zone).post(change_time_zone),
+            )
+            .route(&format!("{prefix}/time-zones"), get(list_time_zones))
+            .route(&format!("{prefix}/calendars"), get(list_calendars))
+            .route(&format!("{prefix}/calendars/day"), get(day_in_calendars))
+            .route(&format!("{prefix}/working-days/day"), get(read_working_day))
+            .route(
+                &format!("{prefix}/working-days/holidays"),
+                post(add_holiday),
+            )
+            .route(
+                &format!("{prefix}/working-days/open-days"),
+                post(add_open_day),
+            )
+            .route(
+                &format!("{prefix}/working-days/:id"),
+                delete(remove_from_working_days),
+            )
+            // what comes back by itself, such as the rent
+            .route(
+                &format!("{prefix}/repeating-entries"),
+                get(list_repeating).post(create_repeating),
+            )
+            .route(
+                &format!("{prefix}/repeating-entries/post"),
+                post(post_repeating),
+            )
+            .route(
+                &format!("{prefix}/repeating-entries/:id/skip"),
+                post(skip_repeating),
+            )
+            .route(
+                &format!("{prefix}/repeating-entries/:id/stop"),
+                post(stop_repeating),
+            )
             .route(&format!("{prefix}/fx-settlement"), post(settle_foreign))
             .route(&format!("{prefix}/fx-revaluation"), post(revalue_foreign))
             // the documents held in another money, so a restatement can start from the books rather than from memory
@@ -2486,6 +3047,27 @@ pub fn router(graph: GraphHandle) -> Router {
             .route(
                 &format!("{prefix}/payroll"),
                 post(post_payroll).get(list_payroll),
+            )
+            // the run behind it: who is paid, what is taken off, approved before it reaches the books
+            .route(
+                &format!("{prefix}/pay-runs"),
+                post(open_pay_run).get(list_pay_runs),
+            )
+            .route(
+                &format!("{prefix}/pay-runs/:run_id"),
+                get(get_pay_run).put(change_pay_run),
+            )
+            .route(
+                &format!("{prefix}/pay-runs/:run_id/approve"),
+                post(approve_pay_run),
+            )
+            .route(
+                &format!("{prefix}/pay-runs/:run_id/cancel"),
+                post(cancel_pay_run),
+            )
+            .route(
+                &format!("{prefix}/pay-runs/:run_id/post"),
+                post(post_pay_run),
             )
             .route(
                 &format!("{prefix}/cash-receipts-journal"),

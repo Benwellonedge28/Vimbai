@@ -34,7 +34,7 @@
           "credit_balance": 400.0
         }
       ],
-      "total": 500.0
+      "total": 300.0
     },
     "equity": {
       "accounts": [],
@@ -47,7 +47,12 @@
     "expenses": {
       "accounts": [],
       "total": 0
+    },
+    "unclassified": {
+      "accounts": [],
+      "total": 0
     }
   },
-  "ignore": []
+  "ignore": [],
+  "corrected": "Corrected on 2026-12-26: a loan of 400 with 100 paid back comes to 300. The Python service added the two and gave 500. Accounts of no known kind are named."
 }

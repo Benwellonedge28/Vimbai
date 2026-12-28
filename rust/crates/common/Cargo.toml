@@ -10,3 +10,33 @@ description = "Shared helpers for the Vimbai calculation libraries"
 serde = { workspace = true }
 serde_json = { workspace = true }
 bigdecimal = { workspace = true }
+sha2 = "0.10"
+getrandom = "0.2"
+
+[[bench]]
+name = "accumulation"
+harness = false
+
+[[bench]]
+name = "allocation"
+harness = false
+
+[[bench]]
+name = "encoding"
+harness = false
+
+[[bench]]
+name = "hashing"
+harness = false
+
+[[bench]]
+name = "identifiers"
+harness = false
+
+[[bench]]
+name = "monetary"
+harness = false
+
+[[bench]]
+name = "numerical"
+harness = false

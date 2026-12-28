@@ -1,5 +1,18 @@
 # File companion: currencies_page.dart
 
+## As built, 2026-12-27
+
+This section describes the current code. Everything below it is the earlier design; where it says no Rust file exists, it is out of date.
+
+| Rule | Where it is tested |
+| --- | --- |
+| Currencies in use are offered first. Ended ones come last, because old documents may still need them | `test/features/banking/currencies_test.dart` |
+| "Added" is said only when the Book, read again, holds the currency. Otherwise the page says it is not confirmed, and sends nothing twice | same file |
+| A button opens the page that changes the Book's money | No test yet |
+| A money of one's own can be added | `apps/flutter/test/features/banking/currencies_test.dart` |
+
+The list to choose from is in `currency_chooser.dart`, which the page for a new Book uses too.
+
 **Exact source:** [apps/flutter/lib/features/banking/presentation/currencies_page.dart](https://github.com/Benwellonedge28/Vimbai/blob/ddae2b599eecf9032955ce2d6fa2698e358ccd1d/apps/flutter/lib/features/banking/presentation/currencies_page.dart)
 
 **Git blob:** `66ca2026c165937f7b8e5513e248c607737a77d0` · 6916 bytes · mode `100644`

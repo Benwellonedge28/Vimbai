@@ -7,6 +7,8 @@ authors.workspace = true
 description = "Capital budgeting & valuation math: NPV, IRR, payback, discount factors, DCF utilities"
 
 [dependencies]
+vimbai_calendar = { path = "../../common/calendar" }
 vimbai_common = { path = "../../common" }
+vimbai_market_risk = { path = "../market_risk" }
 serde = { workspace = true }
 serde_json = { workspace = true }

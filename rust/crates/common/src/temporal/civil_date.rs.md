@@ -1,3 +1,18 @@
+# temporal/civil_date.rs
+
+## As built, 2026-12-26
+
+This section describes the current code. Everything below it is the earlier design; where it says no Rust file exists, it is out of date.
+
+A day from 0001-01-01 to 9999-12-31, with no time and no place.
+
+| Rule | Where it is tested |
+| --- | --- |
+| A day that is not on the calendar, such as 31 February, is refused | `a_day_that_is_not_on_the_calendar_is_refused` |
+| Counting days agrees with walking 800 years day by day | `walking_eight_hundred_years_day_by_day_agrees_with_the_count` |
+| Counting stops with an error at the ends of the calendar | `counting_days_stops_at_the_ends_of_the_calendar` |
+| A date in a file is checked | `a_date_in_a_file_is_checked` |
+
 <!-- Common civil date contract; planned design only, no implementation claimed. -->
 
 # Ownership

@@ -10,19 +10,24 @@ import 'package:vimbai_mobile_client/core/widgets/could_not_read.dart';
 import 'package:vimbai_mobile_client/features/accounting/data/accounting_api_service.dart';
 import 'package:vimbai_mobile_client/features/accounting/data/general_ledger.dart';
 import 'package:vimbai_mobile_client/features/accounting/presentation/ledger_page.dart';
+import 'package:vimbai_mobile_client/features/year_end/data/financial_year.dart';
+import 'package:vimbai_mobile_client/core/widgets/whole_amount.dart';
 
 /// The window the report runs over. A report of a whole Book is read for a period, so the periods people actually ask for
 /// are offered by name rather than left to two date pickers.
 enum _Window { everything, thisMonth, thisYear }
 
 class GeneralLedgerPage extends StatefulWidget {
-  const GeneralLedgerPage({super.key, this.service, this.today});
+  const GeneralLedgerPage({super.key, this.service, this.today, this.yearOf});
 
   /// The engine, injected so a test can answer without a phone.
   final AccountingApiService? service;
 
   /// The day the periods are counted from, injected for the same reason.
   final DateTime? today;
+
+  /// Which financial year a day is in. The engine answers it.
+  final YearOf? yearOf;
 
   @override
   State<GeneralLedgerPage> createState() => _GeneralLedgerPageState();
@@ -42,7 +47,7 @@ class _GeneralLedgerPageState extends State<GeneralLedgerPage> {
   }
 
   /// The window as the engine wants it: a start and an end, or neither.
-  (DateTime?, DateTime?) get _dates {
+  Future<(DateTime?, DateTime?)> _dates() async {
     switch (_window) {
       case _Window.everything:
         return (null, null);
@@ -52,12 +57,14 @@ class _GeneralLedgerPageState extends State<GeneralLedgerPage> {
         final last = DateTime(_today.year, _today.month + 1, 0);
         return (first, last);
       case _Window.thisYear:
-        return (DateTime(_today.year), DateTime(_today.year, 12, 31));
+        final yearOf = widget.yearOf ?? FinancialYearService.instance.yearOf;
+        final year = await yearOf(_today);
+        return (year.first, year.last);
     }
   }
 
-  Future<GeneralLedgerReport> _read() {
-    final (start, end) = _dates;
+  Future<GeneralLedgerReport> _read() async {
+    final (start, end) = await _dates();
     return _apiService.getGeneralLedger(startDate: start, endDate: end);
   }
 
@@ -195,7 +202,10 @@ class _Figure extends StatelessWidget {
   Widget build(BuildContext context) {
     return Row(
       mainAxisAlignment: MainAxisAlignment.spaceBetween,
-      children: [Text(label), Text(amount.toDecimalString())],
+      children: [
+        Text(label),
+        WholeAmount(child: Text(amount.toDecimalString())),
+      ],
     );
   }
 }
@@ -267,7 +277,7 @@ class _Row extends StatelessWidget {
                   row.description.isEmpty ? row.sourceModule : row.description,
                 ),
               ),
-              Text('$side $amount'),
+              WholeAmount(child: Text('$side $amount')),
             ],
           ),
           Text(

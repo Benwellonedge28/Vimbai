@@ -5,11 +5,9 @@
 //! request is turned into library types, the library does the work, and the
 //! result is serialised back. That keeps the numbers identical to the Rust tests.
 
-use std::collections::HashMap;
-
 use serde::Deserialize;
 
-use vimbai_advisory::evaluate_controls;
+use vimbai_advisory::audit::controls_from_json;
 use vimbai_common::Money;
 use vimbai_group_accounting::buyout::{self, BuyoutRequest, RemainingPartner};
 use vimbai_group_accounting::combination::{self, AcquisitionRequest, IdentifiableAsset};
@@ -17,12 +15,6 @@ use vimbai_group_accounting::consolidation;
 use vimbai_group_accounting::impairment::{self, Cgu, ImpairmentRequest, TestMethod};
 use vimbai_group_accounting::partnership::{self, Partner, PartnershipRequest};
 use vimbai_group_accounting::pension::{self, PensionRequest};
-use vimbai_market_risk::credit::{self as credit_risk};
-use vimbai_market_risk::distress;
-use vimbai_market_risk::fraud;
-use vimbai_market_risk::options;
-use vimbai_market_risk::regulatory;
-use vimbai_market_risk::var;
 use vimbai_performance_measures::controls;
 use vimbai_performance_measures::fx;
 use vimbai_performance_measures::inventory;
@@ -43,7 +35,7 @@ pub struct ExpenditureDto {
     pub category: String,
     #[serde(default)]
     pub description: String,
-    pub amount: f64,
+    pub amount: Money,
     #[serde(default)]
     pub qualifies: bool,
 }
@@ -56,9 +48,9 @@ pub struct CreditDto {
     pub expenditures: Vec<ExpenditureDto>,
     /// The service let a caller override the statutory rates, so the seam must too.
     #[serde(default)]
-    pub credit_rate: Option<f64>,
+    pub credit_rate: Option<Money>,
     #[serde(default)]
-    pub alternative_rate: Option<f64>,
+    pub alternative_rate: Option<Money>,
 }
 
 pub fn credit_json(payload: &str) -> Result<String, String> {
@@ -71,7 +63,7 @@ pub fn credit_json(payload: &str) -> Result<String, String> {
             .map(|e| Expenditure {
                 category: e.category.clone(),
                 description: e.description.clone(),
-                amount: e.amount,
+                amount: e.amount.clone(),
                 qualifies: e.qualifies,
             })
             .collect(),
@@ -92,19 +84,19 @@ pub struct SubsidiaryDto {
     pub entity_name: String,
     #[serde(default)]
     pub jurisdiction: String,
-    pub pre_tax_income: f64,
+    pub pre_tax_income: Money,
     #[serde(default)]
-    pub tax_paid: f64,
-    pub tax_rate: f64,
+    pub tax_paid: Money,
+    pub tax_rate: Money,
 }
 
 #[derive(Debug, Clone, Deserialize)]
 pub struct GroupTaxDto {
     pub group_id: String,
     pub fiscal_year: i32,
-    pub group_tax_rate: f64,
+    pub group_tax_rate: Money,
     #[serde(default)]
-    pub intercompany_eliminations: f64,
+    pub intercompany_eliminations: Money,
     #[serde(default)]
     pub subsidiaries: Vec<SubsidiaryDto>,
 }
@@ -123,10 +115,10 @@ pub fn group_tax_json(payload: &str) -> Result<String, String> {
                 entity_id: s.entity_id.clone(),
                 entity_name: s.entity_name.clone(),
                 jurisdiction: s.jurisdiction.clone(),
-                pre_tax_income: s.pre_tax_income,
-                tax_paid: s.tax_paid,
-                tax_rate: s.tax_rate,
-                loss_carryforward: 0.0,
+                pre_tax_income: s.pre_tax_income.clone(),
+                tax_paid: s.tax_paid.clone(),
+                tax_rate: s.tax_rate.clone(),
+                loss_carryforward: Money::zero(),
             })
             .collect(),
     };
@@ -137,8 +129,8 @@ pub fn group_tax_json(payload: &str) -> Result<String, String> {
 pub struct VatTransactionDto {
     #[serde(default)]
     pub description: String,
-    pub amount: f64,
-    pub vat_rate: f64,
+    pub amount: Money,
+    pub vat_rate: Money,
     #[serde(default)]
     pub transaction_type: String,
 }
@@ -158,8 +150,8 @@ fn vat_lines(lines: &[VatTransactionDto]) -> Vec<VatTransaction> {
         .iter()
         .map(|t| VatTransaction {
             description: t.description.clone(),
-            amount: t.amount,
-            vat_rate: t.vat_rate,
+            amount: t.amount.clone(),
+            vat_rate: t.vat_rate.clone(),
             transaction_type: t.transaction_type.clone(),
         })
         .collect()
@@ -180,8 +172,8 @@ pub fn vat_return_json(payload: &str) -> Result<String, String> {
 pub struct DifferenceDto {
     #[serde(default)]
     pub description: String,
-    pub book_amount: f64,
-    pub tax_amount: f64,
+    pub book_amount: Money,
+    pub tax_amount: Money,
     #[serde(rename = "type", default)]
     pub kind: String,
 }
@@ -190,16 +182,16 @@ pub struct DifferenceDto {
 pub struct ProvisionDto {
     pub company_id: String,
     pub fiscal_year: i32,
-    pub pre_tax_income: f64,
-    pub statutory_rate: f64,
+    pub pre_tax_income: Money,
+    pub statutory_rate: Money,
     #[serde(default)]
-    pub permanent_differences: f64,
+    pub permanent_differences: Money,
     #[serde(default)]
     pub temp_differences: Vec<DifferenceDto>,
     #[serde(default)]
-    pub loss_carryforward: f64,
+    pub loss_carryforward: Money,
     #[serde(default)]
-    pub valuation_allowance: f64,
+    pub valuation_allowance: Money,
 }
 
 pub fn tax_provision_json(payload: &str) -> Result<String, String> {
@@ -215,8 +207,8 @@ pub fn tax_provision_json(payload: &str) -> Result<String, String> {
             .iter()
             .map(|d| TemporaryDifference {
                 description: d.description.clone(),
-                book_amount: d.book_amount,
-                tax_amount: d.tax_amount,
+                book_amount: d.book_amount.clone(),
+                tax_amount: d.tax_amount.clone(),
                 r#type: d.kind.clone(),
             })
             .collect(),
@@ -233,8 +225,8 @@ pub struct RiskItemDto {
     pub description: String,
     #[serde(default)]
     pub risk_type: String,
-    pub potential_exposure: f64,
-    pub probability: f64,
+    pub potential_exposure: Money,
+    pub probability: Money,
     #[serde(default)]
     pub jurisdiction: String,
     #[serde(default)]
@@ -259,8 +251,8 @@ pub fn tax_risk_json(payload: &str) -> Result<String, String> {
             risk_id: r.risk_id.clone(),
             description: r.description.clone(),
             risk_type: r.risk_type.clone(),
-            potential_exposure: r.potential_exposure,
-            probability: r.probability,
+            potential_exposure: r.potential_exposure.clone(),
+            probability: r.probability.clone(),
             jurisdiction: r.jurisdiction.clone(),
             mitigation_actions: r.mitigation_actions.clone(),
         })
@@ -276,7 +268,7 @@ pub struct GrantDto {
     pub grant_name: String,
     #[serde(default)]
     pub granting_authority: String,
-    pub grant_amount: f64,
+    pub grant_amount: Money,
     #[serde(default)]
     pub grant_type: String,
     #[serde(default)]
@@ -284,7 +276,7 @@ pub struct GrantDto {
     #[serde(default = "default_life")]
     pub asset_useful_life: i32,
     #[serde(default)]
-    pub related_asset_cost: f64,
+    pub related_asset_cost: Money,
     #[serde(default)]
     pub conditions: Vec<String>,
     #[serde(default = "default_compliance")]
@@ -327,7 +319,7 @@ pub fn grant_json(payload: &str) -> Result<String, String> {
 #[derive(Debug, Clone, Deserialize)]
 pub struct ConceptDto {
     pub concept: String,
-    pub value: f64,
+    pub value: Money,
     #[serde(default = "default_context")]
     pub context_ref: String,
     #[serde(default = "default_unit")]
@@ -379,7 +371,7 @@ pub fn xbrl_json(payload: &str, generated_at: &str) -> Result<String, String> {
             .iter()
             .map(|c| FinancialConcept {
                 concept: c.concept.clone(),
-                value: c.value,
+                value: c.value.clone(),
                 context_ref: c.context_ref.clone(),
                 unit_ref: c.unit_ref.clone(),
                 decimals: c.decimals,
@@ -394,18 +386,14 @@ pub struct PartnerDto {
     pub partner_id: String,
     #[serde(default)]
     pub name: String,
-    pub capital_contribution: f64,
-    pub profit_share_pct: f64,
+    pub capital_contribution: Money,
+    pub profit_share_pct: Money,
     #[serde(default)]
-    pub salary: f64,
-    #[serde(default = "default_rate")]
-    pub interest_on_capital_rate: f64,
+    pub salary: Money,
+    /// This partner's own rate, when it differs from the one for everybody.
+    pub interest_on_capital_rate: Option<Money>,
     #[serde(default)]
-    pub drawings: f64,
-}
-
-fn default_rate() -> f64 {
-    0.05
+    pub drawings: Money,
 }
 
 #[derive(Debug, Clone, Deserialize)]
@@ -413,33 +401,42 @@ pub struct PartnershipDto {
     pub company_id: String,
     #[serde(default)]
     pub period: String,
-    pub net_profit: f64,
-    #[serde(default = "default_rate")]
-    pub interest_rate_on_capital: f64,
+    pub net_profit: Money,
+    pub interest_rate_on_capital: Option<Money>,
     #[serde(default)]
     pub partners: Vec<PartnerDto>,
 }
 
 pub fn partnership_allocation_json(payload: &str) -> Result<String, String> {
     let dto: PartnershipDto = serde_json::from_str(payload).map_err(|e| e.to_string())?;
+    let everybody = &dto.interest_rate_on_capital;
+    let rate_of = |partner: &PartnerDto| {
+        partner
+            .interest_on_capital_rate
+            .as_ref()
+            .or(everybody.as_ref())
+            .cloned()
+            .ok_or("interest_rate_on_capital is needed: send 0 when none was agreed")
+    };
     let request = PartnershipRequest {
         company_id: dto.company_id,
         period: dto.period,
         net_profit: dto.net_profit,
-        interest_rate_on_capital: dto.interest_rate_on_capital,
         partners: dto
             .partners
             .iter()
-            .map(|p| Partner {
-                partner_id: p.partner_id.clone(),
-                name: p.name.clone(),
-                capital_contribution: p.capital_contribution,
-                profit_share_pct: p.profit_share_pct,
-                salary: p.salary,
-                interest_on_capital_rate: p.interest_on_capital_rate,
-                drawings: p.drawings,
+            .map(|p| {
+                Ok(Partner {
+                    partner_id: p.partner_id.clone(),
+                    name: p.name.clone(),
+                    capital_contribution: p.capital_contribution.clone(),
+                    profit_share_pct: p.profit_share_pct.clone(),
+                    salary: p.salary.clone(),
+                    interest_on_capital_rate: rate_of(p)?,
+                    drawings: p.drawings.clone(),
+                })
             })
-            .collect(),
+            .collect::<Result<_, String>>()?,
     };
     serde_json::to_string(&partnership::allocate(&request)).map_err(|e| e.to_string())
 }
@@ -449,7 +446,7 @@ pub struct RemainingPartnerDto {
     pub partner_id: String,
     #[serde(default)]
     pub name: String,
-    pub share_pct: f64,
+    pub share_pct: Money,
 }
 
 #[derive(Debug, Clone, Deserialize)]
@@ -459,14 +456,14 @@ pub struct BuyoutDto {
     pub outgoing_partner_id: String,
     #[serde(default)]
     pub outgoing_partner_name: String,
-    pub capital_balance: f64,
+    pub capital_balance: Money,
     #[serde(default)]
-    pub share_of_goodwill: f64,
+    pub share_of_goodwill: Money,
     #[serde(default)]
-    pub share_of_reserves: f64,
+    pub share_of_reserves: Money,
     #[serde(default)]
-    pub loan_to_partner: f64,
-    pub agreed_payment: f64,
+    pub loan_to_partner: Money,
+    pub agreed_payment: Money,
     #[serde(default)]
     pub remaining_partners: Vec<RemainingPartnerDto>,
 }
@@ -488,7 +485,7 @@ pub fn partner_buyout_json(payload: &str) -> Result<String, String> {
             .map(|p| RemainingPartner {
                 partner_id: p.partner_id.clone(),
                 name: p.name.clone(),
-                share_pct: p.share_pct,
+                share_pct: p.share_pct.clone(),
             })
             .collect(),
     };
@@ -500,24 +497,19 @@ pub struct GoodwillPartnerDto {
     pub partner_id: String,
     #[serde(default)]
     pub name: String,
-    pub capital: f64,
-    pub share_pct: f64,
+    pub capital: Money,
+    pub share_pct: Money,
 }
 
 #[derive(Debug, Clone, Deserialize)]
 pub struct PartnershipGoodwillDto {
     pub company_id: String,
-    pub avg_profit: f64,
-    #[serde(default = "default_years")]
-    pub years: i32,
-    #[serde(default)]
-    pub rate: f64,
+    pub avg_profit: Money,
+    /// The years of extra profit to pay for, and the normal yearly return on capital. Neither is filled in.
+    pub years: Money,
+    pub rate: Money,
     #[serde(default)]
     pub partners: Vec<GoodwillPartnerDto>,
-}
-
-fn default_years() -> i32 {
-    3
 }
 
 pub fn partnership_goodwill_json(payload: &str) -> Result<String, String> {
@@ -533,10 +525,10 @@ pub fn partnership_goodwill_json(payload: &str) -> Result<String, String> {
             .map(|p| RemainingPartner {
                 partner_id: p.partner_id.clone(),
                 name: p.name.clone(),
-                share_pct: p.share_pct,
+                share_pct: p.share_pct.clone(),
             })
             .collect(),
-        capitals: dto.partners.iter().map(|p| p.capital).collect(),
+        capitals: dto.partners.iter().map(|p| p.capital.clone()).collect(),
     };
     serde_json::to_string(&buyout::goodwill(&request)).map_err(|e| e.to_string())
 }
@@ -545,7 +537,7 @@ pub fn partnership_goodwill_json(payload: &str) -> Result<String, String> {
 pub struct AssetDto {
     #[serde(default)]
     pub name: String,
-    pub fair_value: f64,
+    pub fair_value: Money,
     #[serde(rename = "type", default)]
     pub kind: String,
 }
@@ -557,17 +549,17 @@ pub struct AcquisitionDto {
     pub acquirer: String,
     #[serde(default)]
     pub acquiree: String,
-    pub purchase_price: f64,
+    pub purchase_price: Money,
     #[serde(default = "default_true")]
     pub goodwill_recognized: bool,
     #[serde(default)]
     pub identifiable_assets: Vec<AssetDto>,
     #[serde(default)]
-    pub contingent_consideration: f64,
+    pub contingent_consideration: Money,
     #[serde(default)]
-    pub acquisition_costs: f64,
+    pub acquisition_costs: Money,
     #[serde(default)]
-    pub non_controlling_interest: f64,
+    pub non_controlling_interest: Money,
 }
 
 fn default_true() -> bool {
@@ -587,7 +579,7 @@ pub fn acquisition_json(payload: &str) -> Result<String, String> {
             .iter()
             .map(|a| IdentifiableAsset {
                 name: a.name.clone(),
-                fair_value: a.fair_value,
+                fair_value: a.fair_value.clone(),
                 r#type: a.kind.clone(),
             })
             .collect(),
@@ -604,13 +596,13 @@ pub struct CguDto {
     pub cgu_id: String,
     #[serde(default)]
     pub name: String,
-    pub carrying_value: f64,
+    pub carrying_value: Money,
     #[serde(default)]
-    pub goodwill_allocated: f64,
+    pub goodwill_allocated: Money,
     #[serde(default)]
-    pub fair_value: f64,
+    pub fair_value: Money,
     #[serde(default)]
-    pub value_in_use: f64,
+    pub value_in_use: Money,
 }
 
 #[derive(Debug, Clone, Deserialize)]
@@ -650,26 +642,25 @@ pub struct PensionDto {
     pub fiscal_year: i32,
     #[serde(default)]
     pub plan_name: String,
-    pub obligation_beginning: f64,
+    pub obligation_beginning: Money,
     #[serde(default)]
-    pub service_cost: f64,
+    pub service_cost: Money,
     #[serde(default)]
-    pub interest_cost: f64,
+    pub interest_cost: Money,
     #[serde(default)]
-    pub benefits_paid: f64,
+    pub benefits_paid: Money,
     #[serde(default)]
-    pub actuarial_gain_loss: f64,
+    pub actuarial_gain_loss: Money,
     #[serde(default)]
-    pub past_service_cost: f64,
-    pub plan_assets_beginning: f64,
+    pub past_service_cost: Money,
+    pub plan_assets_beginning: Money,
     #[serde(default)]
-    pub contributions: f64,
+    pub contributions: Money,
     #[serde(default)]
-    pub expected_return: f64,
+    pub expected_return: Money,
+    pub actual_return: Option<Money>,
     #[serde(default)]
-    pub actual_return: f64,
-    #[serde(default)]
-    pub benefits_paid_from_assets: f64,
+    pub benefits_paid_from_assets: Money,
 }
 
 pub fn pension_json(payload: &str) -> Result<String, String> {
@@ -693,52 +684,6 @@ pub fn pension_json(payload: &str) -> Result<String, String> {
     serde_json::to_string(&pension::calculate(&request)).map_err(|e| e.to_string())
 }
 
-#[derive(Debug, Clone, Deserialize)]
-pub struct SubsidiaryFinancialsDto {
-    pub subsidiary_id: String,
-    #[serde(default)]
-    pub name: String,
-    pub ownership_percentage: f64,
-    #[serde(default)]
-    pub non_controlling_interests_percentage: Option<f64>,
-    pub revenue: f64,
-    pub profit: f64,
-    pub assets: f64,
-    pub liabilities: f64,
-    #[serde(default)]
-    pub equity: Option<f64>,
-    #[serde(default)]
-    pub goodwill: f64,
-}
-
-#[derive(Debug, Clone, Deserialize)]
-pub struct IntercompanyDto {
-    #[serde(default)]
-    pub description: String,
-    #[serde(default = "default_type")]
-    pub transaction_type: String,
-    pub amount: f64,
-}
-
-fn default_type() -> String {
-    "sale".to_string()
-}
-
-#[derive(Debug, Clone, Deserialize)]
-pub struct ConsolidationDto {
-    pub parent_company_id: String,
-    #[serde(default)]
-    pub period: String,
-    pub parent_revenue: f64,
-    pub parent_profit: f64,
-    pub parent_assets: f64,
-    pub parent_liabilities: f64,
-    #[serde(default)]
-    pub subsidiaries: Vec<SubsidiaryFinancialsDto>,
-    #[serde(default)]
-    pub intercompany_transactions: Vec<IntercompanyDto>,
-}
-
 pub fn consolidation_json(payload: &str) -> Result<String, String> {
     let value: serde_json::Value = serde_json::from_str(payload).map_err(|e| e.to_string())?;
     let answer = consolidation::consolidate_from_json(&value)?;
@@ -752,10 +697,10 @@ pub struct KpiDto {
     pub name: String,
     #[serde(default = "default_financial")]
     pub perspective: String,
-    pub target: f64,
-    pub actual: f64,
-    #[serde(default = "default_weight")]
-    pub weight: f64,
+    pub target: Money,
+    pub actual: Money,
+    #[serde(default = "one")]
+    pub weight: Money,
     #[serde(default)]
     pub unit: String,
 }
@@ -764,8 +709,8 @@ fn default_financial() -> String {
     "financial".to_string()
 }
 
-fn default_weight() -> f64 {
-    1.0
+fn one() -> Money {
+    Money::from_i64(1)
 }
 
 #[derive(Debug, Clone, Deserialize)]
@@ -788,9 +733,9 @@ pub fn scorecard_json(payload: &str) -> Result<String, String> {
             .map(|k| scorecard::Kpi {
                 name: k.name.clone(),
                 perspective: k.perspective.clone(),
-                target: k.target,
-                actual: k.actual,
-                weight: k.weight,
+                target: k.target.clone(),
+                actual: k.actual.clone(),
+                weight: k.weight.clone(),
                 unit: k.unit.clone(),
             })
             .collect(),
@@ -861,22 +806,22 @@ pub fn profit_json(payload: &str) -> Result<String, String> {
 
 #[derive(Debug, Clone, Deserialize)]
 pub struct ProfitDto {
-    pub revenue: f64,
-    pub total_costs: f64,
+    pub revenue: Money,
+    pub total_costs: Money,
 }
 
 #[derive(Debug, Clone, Deserialize)]
 pub struct PurchaseDto {
     pub date: String,
     pub quantity: i64,
-    pub unit_cost: f64,
+    pub unit_cost: Money,
 }
 
 #[derive(Debug, Clone, Deserialize)]
 pub struct SaleDto {
     pub date: String,
     pub quantity: i64,
-    pub unit_price: f64,
+    pub unit_price: Money,
 }
 
 #[derive(Debug, Clone, Deserialize)]
@@ -889,18 +834,13 @@ pub struct InventoryDto {
     #[serde(default)]
     pub sales: Vec<SaleDto>,
     #[serde(default)]
-    pub opening_inventory: f64,
+    pub opening_inventory: Money,
     #[serde(default)]
     pub opening_qty: i64,
 }
 
 fn default_fifo() -> String {
     "fifo".to_string()
-}
-
-/// A typed float from the service payload, as the decimal the library works in.
-fn decimal(value: f64) -> Money {
-    Money::parse(&value.to_string()).unwrap_or_else(|_| Money::zero())
 }
 
 pub fn inventory_json(payload: &str) -> Result<String, String> {
@@ -914,7 +854,7 @@ pub fn inventory_json(payload: &str) -> Result<String, String> {
             .map(|p| inventory::PurchaseRecord {
                 date: p.date.clone(),
                 quantity: p.quantity,
-                unit_cost: decimal(p.unit_cost),
+                unit_cost: p.unit_cost.clone(),
             })
             .collect(),
         sales: dto
@@ -923,10 +863,10 @@ pub fn inventory_json(payload: &str) -> Result<String, String> {
             .map(|s| inventory::SaleRecord {
                 date: s.date.clone(),
                 quantity: s.quantity,
-                unit_price: decimal(s.unit_price),
+                unit_price: s.unit_price.clone(),
             })
             .collect(),
-        opening_inventory: decimal(dto.opening_inventory),
+        opening_inventory: dto.opening_inventory,
         opening_qty: dto.opening_qty,
     };
     serde_json::to_string(&inventory::calculate(&request)).map_err(|e| e.to_string())
@@ -943,25 +883,25 @@ pub fn nrv_json(payload: &str) -> Result<String, String> {
 #[derive(Debug, Clone, Deserialize)]
 pub struct NrvDto {
     #[serde(default)]
-    pub selling_price: Option<f64>,
+    pub selling_price: Option<Money>,
     #[serde(default, rename = "selling_Price")]
-    pub selling_price_upper: Option<f64>,
+    pub selling_price_upper: Option<Money>,
     #[serde(default)]
-    pub completion_cost: Option<f64>,
+    pub completion_cost: Option<Money>,
     #[serde(default, rename = "Completion_Cost")]
-    pub completion_cost_upper: Option<f64>,
+    pub completion_cost_upper: Option<Money>,
     #[serde(default)]
-    pub selling_cost: f64,
+    pub selling_cost: Money,
 }
 
 #[derive(Debug, Clone, Deserialize)]
 pub struct ScrapDto {
-    pub original_cost: f64,
-    pub accumulated_depreciation: f64,
+    pub original_cost: Money,
+    pub accumulated_depreciation: Money,
     #[serde(default)]
-    pub disposal_cost: f64,
+    pub disposal_cost: Money,
     #[serde(default)]
-    pub proceeds_from_sale: f64,
+    pub proceeds_from_sale: Money,
 }
 
 pub fn scrap_json(payload: &str) -> Result<String, String> {
@@ -972,8 +912,8 @@ pub fn scrap_json(payload: &str) -> Result<String, String> {
 
 #[derive(Debug, Clone, Deserialize)]
 pub struct ResidualDto {
-    pub original_cost: f64,
-    pub depreciation_rate: f64,
+    pub original_cost: Money,
+    pub depreciation_rate: Money,
     pub useful_life_years: i32,
 }
 
@@ -999,7 +939,9 @@ pub fn nrv_compare_json(payload: &str) -> Result<String, String> {
 pub struct ConversionDto {
     pub from_currency: String,
     pub to_currency: String,
-    pub amount: f64,
+    pub amount: Money,
+    #[serde(default)]
+    pub rate: Money,
     #[serde(default)]
     pub rate_date: String,
 }
@@ -1010,6 +952,7 @@ pub fn fx_convert_json(payload: &str, today: &str) -> Result<String, String> {
         from_currency: dto.from_currency,
         to_currency: dto.to_currency,
         amount: dto.amount,
+        rate: dto.rate,
         rate_date: dto.rate_date,
     };
     serde_json::to_string(&fx::convert(&request, today).map_err(|e| e.to_string())?)
@@ -1020,11 +963,13 @@ pub fn fx_convert_json(payload: &str, today: &str) -> Result<String, String> {
 pub struct HedgeDto {
     pub company_id: String,
     pub currency: String,
-    pub exposure_amount: f64,
-    #[serde(default = "default_weight")]
-    pub hedge_ratio: f64,
+    pub exposure_amount: Money,
+    #[serde(default = "one")]
+    pub hedge_ratio: Money,
     #[serde(default)]
-    pub forward_rate: f64,
+    pub spot_rate: Money,
+    #[serde(default)]
+    pub forward_rate: Money,
 }
 
 pub fn fx_hedge_json(payload: &str) -> Result<String, String> {
@@ -1034,6 +979,7 @@ pub fn fx_hedge_json(payload: &str) -> Result<String, String> {
         currency: dto.currency,
         exposure_amount: dto.exposure_amount,
         hedge_ratio: dto.hedge_ratio,
+        spot_rate: dto.spot_rate,
         forward_rate: dto.forward_rate,
     };
     serde_json::to_string(&fx::hedge(&request).map_err(|e| e.to_string())?)
@@ -1042,335 +988,40 @@ pub fn fx_hedge_json(payload: &str) -> Result<String, String> {
 
 // ---- market and credit risk ----
 
-#[derive(Debug, Clone, Deserialize)]
-pub struct OptionDto {
-    #[serde(default = "default_call")]
-    pub option_type: String,
-    pub strike_price: f64,
-    pub spot_price: f64,
-    pub time_to_expiry: f64,
-    pub volatility: f64,
-    pub risk_free_rate: f64,
-    #[serde(default = "default_weight")]
-    pub notional: f64,
-}
-
-fn default_call() -> String {
-    "call".to_string()
-}
-
-#[derive(Debug, Clone, Deserialize)]
-pub struct PricingDto {
-    pub company_id: String,
-    #[serde(default)]
-    pub options: Vec<OptionDto>,
+fn answered(
+    payload: &str,
+    by: fn(&serde_json::Value) -> Result<serde_json::Value, String>,
+) -> Result<String, String> {
+    let payload = serde_json::from_str(payload).map_err(|e| e.to_string())?;
+    by(&payload).map(|answer| answer.to_string())
 }
 
 pub fn options_price_json(payload: &str) -> Result<String, String> {
-    let value: serde_json::Value = serde_json::from_str(payload).map_err(|e| e.to_string())?;
-    let answer = options::pricing_from_json(&value)?;
-    serde_json::to_string(&answer).map_err(|e| e.to_string())
-}
-
-#[derive(Debug, Clone, Deserialize)]
-pub struct PositionDto {
-    #[serde(default)]
-    pub instrument: String,
-    pub exposure: f64,
-    #[serde(default = "default_vol")]
-    pub volatility: f64,
-    #[serde(default = "default_weight")]
-    pub correlation: f64,
-}
-
-fn default_vol() -> f64 {
-    0.15
-}
-
-#[derive(Debug, Clone, Deserialize)]
-pub struct VarDto {
-    pub company_id: String,
-    #[serde(default)]
-    pub portfolio_name: String,
-    #[serde(default)]
-    pub positions: Vec<PositionDto>,
-    #[serde(default = "default_confidence")]
-    pub confidence_level: f64,
-    #[serde(default = "default_days")]
-    pub holding_period_days: i32,
-}
-
-fn default_confidence() -> f64 {
-    0.95
-}
-
-fn default_days() -> i32 {
-    1
+    answered(payload, vimbai_market_risk::options::pricing_from_json)
 }
 
 pub fn var_json(payload: &str) -> Result<String, String> {
-    let dto: VarDto = serde_json::from_str(payload).map_err(|e| e.to_string())?;
-    let request = var::VarRequest {
-        company_id: dto.company_id,
-        portfolio_name: dto.portfolio_name,
-        positions: dto
-            .positions
-            .iter()
-            .map(|p| var::Position {
-                instrument: p.instrument.clone(),
-                exposure: p.exposure,
-                volatility: p.volatility,
-                correlation: p.correlation,
-            })
-            .collect(),
-        confidence_level: dto.confidence_level,
-        holding_period_days: dto.holding_period_days,
-    };
-    serde_json::to_string(&var::calculate(&request)).map_err(|e| e.to_string())
-}
-
-#[derive(Debug, Clone, Deserialize)]
-pub struct BorrowerDto {
-    pub borrower_id: String,
-    #[serde(default)]
-    pub borrower_name: String,
-    #[serde(default = "default_term")]
-    pub facility_type: String,
-    pub total_exposure: f64,
-    #[serde(default)]
-    pub current_exposure: Option<f64>,
-    #[serde(default)]
-    pub undrawn_committed: f64,
-    #[serde(default)]
-    pub collateral_value: f64,
-    #[serde(default)]
-    pub guarantee_value: f64,
-}
-
-fn default_term() -> String {
-    "term_loan".to_string()
-}
-
-#[derive(Debug, Clone, Deserialize)]
-pub struct FinancialsDto {
-    pub debt_to_equity: f64,
-    pub interest_coverage: f64,
-    pub current_ratio: f64,
-    #[serde(default)]
-    pub free_cash_flow: f64,
-}
-
-#[derive(Debug, Clone, Deserialize)]
-pub struct QualitativeDto {
-    #[serde(default = "default_neutral")]
-    pub industry_outlook: String,
-    #[serde(default = "default_fair")]
-    pub management_quality: String,
-    #[serde(default = "default_average")]
-    pub market_position: String,
-}
-
-fn default_neutral() -> String {
-    "neutral".to_string()
-}
-
-fn default_fair() -> String {
-    "fair".to_string()
-}
-
-fn default_average() -> String {
-    "average".to_string()
-}
-
-#[derive(Debug, Clone, Deserialize)]
-pub struct CreditDto2 {
-    pub borrower: BorrowerDto,
-    pub financials: FinancialsDto,
-    #[serde(default)]
-    pub qualitative: Option<QualitativeDto>,
-    #[serde(default = "default_year")]
-    pub credit_period_days: f64,
-}
-
-fn default_year() -> f64 {
-    365.0
+    answered(payload, vimbai_market_risk::var::calculate_from_json)
 }
 
 pub fn credit_risk_json(payload: &str) -> Result<String, String> {
-    let dto: CreditDto2 = serde_json::from_str(payload).map_err(|e| e.to_string())?;
-    let borrower = &dto.borrower;
-    let qualitative = dto.qualitative.unwrap_or(QualitativeDto {
-        industry_outlook: default_neutral(),
-        management_quality: default_fair(),
-        market_position: default_average(),
-    });
-    let request = credit_risk::CreditRequest {
-        borrower: credit_risk::Borrower {
-            borrower_id: borrower.borrower_id.clone(),
-            borrower_name: borrower.borrower_name.clone(),
-            facility_type: borrower.facility_type.clone(),
-            total_exposure: borrower.total_exposure,
-            current_exposure: borrower.current_exposure.unwrap_or(borrower.total_exposure),
-            undrawn_committed: borrower.undrawn_committed,
-            collateral_value: borrower.collateral_value,
-            guarantee_value: borrower.guarantee_value,
-        },
-        financials: credit_risk::Financials {
-            debt_to_equity: dto.financials.debt_to_equity,
-            interest_coverage: dto.financials.interest_coverage,
-            current_ratio: dto.financials.current_ratio,
-            free_cash_flow: dto.financials.free_cash_flow,
-        },
-        qualitative: credit_risk::Qualitative {
-            industry_outlook: qualitative.industry_outlook,
-            management_quality: qualitative.management_quality,
-            market_position: qualitative.market_position,
-        },
-        credit_period_days: dto.credit_period_days,
-    };
-    serde_json::to_string(&credit_risk::analyze(&request)).map_err(|e| e.to_string())
+    answered(payload, vimbai_market_risk::credit::analyze_from_json)
 }
 
 pub fn pd_historical_json(payload: &str) -> Result<String, String> {
-    let dto: PdDto = serde_json::from_str(payload).map_err(|e| e.to_string())?;
-    serde_json::to_string(&credit_risk::historical_pd(
-        dto.number_defaults,
-        dto.total_observations,
-        dto.confidence_level,
-    ))
-    .map_err(|e| e.to_string())
-}
-
-#[derive(Debug, Clone, Deserialize)]
-pub struct PdDto {
-    pub number_defaults: i64,
-    pub total_observations: i64,
-    #[serde(default = "default_confidence")]
-    pub confidence_level: f64,
-}
-
-#[derive(Debug, Clone, Deserialize)]
-pub struct FraudDto {
-    #[serde(default)]
-    pub audit_id: String,
-    pub company_id: String,
-    #[serde(default)]
-    pub industry: String,
-    #[serde(default)]
-    pub company_size: String,
-    #[serde(default)]
-    pub financial_indicators: HashMap<String, f64>,
-    #[serde(default)]
-    pub management_characteristics: Vec<String>,
-    #[serde(default)]
-    pub internal_control_gaps: Vec<String>,
-    #[serde(default)]
-    pub prior_fraud_history: bool,
+    answered(payload, vimbai_market_risk::credit::historical_pd_from_json)
 }
 
 pub fn fraud_risk_json(payload: &str) -> Result<String, String> {
-    let dto: FraudDto = serde_json::from_str(payload).map_err(|e| e.to_string())?;
-    let request = fraud::FraudAssessmentRequest {
-        audit_id: dto.audit_id,
-        company_id: dto.company_id,
-        industry: dto.industry,
-        company_size: dto.company_size,
-        financial_indicators: dto.financial_indicators.into_iter().collect(),
-        management_characteristics: dto.management_characteristics,
-        internal_control_gaps: dto.internal_control_gaps,
-        prior_fraud_history: dto.prior_fraud_history,
-    };
-    serde_json::to_string(&fraud::assess(&request)).map_err(|e| e.to_string())
-}
-
-#[derive(Debug, Clone, Deserialize)]
-pub struct CompanyDto {
-    pub company_id: String,
-    #[serde(default)]
-    pub company_name: String,
-    #[serde(default)]
-    pub industry: String,
-    #[serde(default)]
-    pub working_capital: f64,
-    pub total_assets: f64,
-    #[serde(default)]
-    pub ebit: f64,
-    #[serde(default)]
-    pub total_equity: f64,
-    #[serde(default)]
-    pub total_liabilities: f64,
-    #[serde(default)]
-    pub revenue: f64,
-    #[serde(default)]
-    pub retained_earnings: f64,
-    #[serde(default)]
-    pub market_cap: f64,
-    #[serde(default)]
-    pub current_assets: f64,
-    #[serde(default)]
-    pub current_liabilities: f64,
-}
-
-#[derive(Debug, Clone, Deserialize)]
-pub struct DistressDto {
-    pub company: CompanyDto,
-    /// Accepted for compatibility with the service payload. Only the Altman
-    /// variant was ever implemented, so the value is not used.
-    #[serde(default)]
-    #[allow(dead_code)]
-    pub model: String,
+    answered(payload, vimbai_market_risk::fraud::assess_from_json)
 }
 
 pub fn distress_json(payload: &str) -> Result<String, String> {
-    let dto: DistressDto = serde_json::from_str(payload).map_err(|e| e.to_string())?;
-    let c = &dto.company;
-    let company = distress::CompanyData {
-        company_id: c.company_id.clone(),
-        company_name: c.company_name.clone(),
-        industry: c.industry.clone(),
-        working_capital: c.working_capital,
-        total_assets: c.total_assets,
-        ebit: c.ebit,
-        total_equity: c.total_equity,
-        total_liabilities: c.total_liabilities,
-        revenue: c.revenue,
-        retained_earnings: c.retained_earnings,
-        market_cap: c.market_cap,
-        current_assets: c.current_assets,
-        current_liabilities: c.current_liabilities,
-    };
-    serde_json::to_string(&distress::predict(&company)).map_err(|e| e.to_string())
-}
-
-#[derive(Debug, Clone, Deserialize)]
-pub struct RegulatoryDto {
-    pub company_id: String,
-    #[serde(default)]
-    pub regulator_type: String,
-    pub tier1_capital: f64,
-    #[serde(default)]
-    pub tier2_capital: f64,
-    pub risk_weighted_assets: f64,
-    pub total_capital: f64,
-    pub total_assets: f64,
-    pub liquid_assets: f64,
-    pub net_loan: f64,
+    answered(payload, vimbai_market_risk::distress::predict_from_json)
 }
 
 pub fn regulatory_ratio_json(payload: &str) -> Result<String, String> {
-    let dto: RegulatoryDto = serde_json::from_str(payload).map_err(|e| e.to_string())?;
-    let request = regulatory::RegulatoryRequest {
-        company_id: dto.company_id,
-        regulator_type: dto.regulator_type,
-        tier1_capital: dto.tier1_capital,
-        tier2_capital: dto.tier2_capital,
-        risk_weighted_assets: dto.risk_weighted_assets,
-        total_capital: dto.total_capital,
-        total_assets: dto.total_assets,
-        liquid_assets: dto.liquid_assets,
-        net_loan: dto.net_loan,
-    };
-    serde_json::to_string(&regulatory::calculate(&request)).map_err(|e| e.to_string())
+    answered(payload, vimbai_market_risk::regulatory::calculate_from_json)
 }
 
 #[cfg(test)]
@@ -1394,8 +1045,8 @@ mod tests {
             ]
         }"#;
         let out = value(credit_json(payload).unwrap());
-        assert_eq!(out["credit_regular"], 22_500.08);
-        assert_eq!(out["credit_alternative"], 30_000.1);
+        assert_eq!(out["credit_regular"], "22500.08");
+        assert_eq!(out["credit_alternative"], "30000.10");
         assert_eq!(out["recommended_method"], "alternative_simplified");
     }
 
@@ -1413,9 +1064,9 @@ mod tests {
             ]
         }"#;
         let out = value(vat_return_json(payload).unwrap());
-        assert_eq!(out["total_output_vat"], 16_500.0);
-        assert_eq!(out["net_vat_payable"], 7_500.0);
-        assert_eq!(out["vat_due_to_authority"], 7_500.0);
+        assert_eq!(out["total_output_vat"], "16500.00");
+        assert_eq!(out["net_vat_payable"], "7500.00");
+        assert_eq!(out["vat_due_to_authority"], "7500.00");
     }
 
     #[test]
@@ -1432,8 +1083,23 @@ mod tests {
             ]
         }"#;
         let out = value(partnership_allocation_json(payload).unwrap());
-        assert_eq!(out["residual_profit"], 250_000.0);
-        assert_eq!(out["partner_accounts"][0]["closing_capital"], 370_000.0);
+        assert_eq!(out["residual_profit"], "250000.00");
+        assert_eq!(out["partner_accounts"][0]["closing_capital"], "370000.00");
+    }
+
+    #[test]
+    fn a_partnership_rate_nobody_agreed_is_asked_for() {
+        let partner =
+            r#"{"partner_id": "p1", "capital_contribution": 1000, "profit_share_pct": 100}"#;
+        let payload =
+            format!(r#"{{"company_id": "co", "net_profit": 100, "partners": [{partner}]}}"#);
+        let error = partnership_allocation_json(&payload).unwrap_err();
+        assert!(error.contains("interest_rate_on_capital"), "{error}");
+        for (missing, sent) in [("rate", r#""years": 2"#), ("years", r#""rate": 0.1"#)] {
+            let payload = format!(r#"{{"company_id": "co", "avg_profit": 100, {sent}}}"#);
+            let error = partnership_goodwill_json(&payload).unwrap_err();
+            assert!(error.contains(missing), "{error}");
+        }
     }
 
     #[test]
@@ -1457,11 +1123,11 @@ mod tests {
         let out = value(consolidation_json(payload).unwrap());
         assert_eq!(
             out["consolidated_revenue"]["consolidated_revenue"],
-            11_800_000.0
+            "11800000.00"
         );
         assert_eq!(
             out["consolidated_profit"]["attributable_to_parent"],
-            1_800_000.0
+            "1800000.00"
         );
         assert!(out.get("consolidated_cash_flow").is_none());
     }
@@ -1477,16 +1143,15 @@ mod risk_tests {
     }
 
     #[test]
-    fn scorecard_and_controls_keep_their_scale_quirks() {
+    fn scorecard_and_controls_answer() {
         let payload = r#"{"company_id":"co","period":"2026-Q1","kpis":[
             {"name":"Revenue growth","perspective":"financial","target":1000000,"actual":800000,"weight":2},
             {"name":"NPS","perspective":"customer","target":50,"actual":30}]}"#;
         let out = value(scorecard_json(payload).unwrap());
-        // one financial KPI at 80% and one customer KPI at 60%, each weighted 1-2:
-        // perspective scores are percentages multiplied by 100 again
-        assert_eq!(out["financial_score"], 8_000.0);
-        assert_eq!(out["customer_score"], 6_000.0);
-        assert_eq!(out["overall_score"], 3_500.0);
+        // one area at 80% and one at 60%; the two without targets do not count
+        assert_eq!(out["financial_score"], "80.0");
+        assert_eq!(out["customer_score"], "60.0");
+        assert_eq!(out["overall_score"], "70.0");
 
         let controls = r#"{"company_id":"co","fiscal_year":2026,"controls":[
             {"id":"c1","name":"Bank rec","test_sample_size":40,"exceptions_found":0},
@@ -1501,18 +1166,20 @@ mod risk_tests {
 
     #[test]
     fn fx_and_inventory_match_the_service() {
-        let payload = r#"{"from_currency":"USD","to_currency":"ZAR","amount":1000}"#;
+        let payload = r#"{"from_currency":"USD","to_currency":"ZAR","amount":1000,"rate":"18.5"}"#;
         let out = value(fx_convert_json(payload, "2026-11-03").unwrap());
-        assert_eq!(out["converted_amount"], 18_500.0);
+        assert_eq!(out["converted_amount"], "18500.00");
         assert_eq!(out["rate_date"], "2026-11-03");
+        let without = r#"{"from_currency":"USD","to_currency":"ZAR","amount":1000}"#;
+        assert!(fx_convert_json(without, "2026-11-03").is_err());
 
         let inventory = r#"{"company_id":"co","method":"lifo","opening_inventory":5000,"opening_qty":50,
             "purchases":[{"date":"2026-02-01","quantity":100,"unit_cost":110},
                          {"date":"2026-01-15","quantity":100,"unit_cost":100}],
             "sales":[{"date":"2026-03-01","quantity":120,"unit_price":200}]}"#;
         let out = value(inventory_json(inventory).unwrap());
-        assert_eq!(out["cost_of_goods_sold"], 13_000.0);
-        assert_eq!(out["ending_inventory"], 13_000.0);
+        assert_eq!(out["cost_of_goods_sold"], "13000.00");
+        assert_eq!(out["ending_inventory"], "13000.00");
     }
 
     #[test]
@@ -1523,14 +1190,14 @@ mod risk_tests {
             {"option_type":"put","strike_price":90,"spot_price":100,"time_to_expiry":0.5,
              "volatility":0.25,"risk_free_rate":0.05,"notional":500}]}"#;
         let out = value(options_price_json(payload).unwrap());
-        assert_eq!(out["option_valuations"][0]["premium"], 10.4506);
-        assert_eq!(out["greeks_summary"]["delta"], 534.6039);
+        assert_eq!(out["option_valuations"][0]["premium"], "10.4506");
+        assert_eq!(out["greeks_summary"]["delta"], "534.6039");
 
         let var_payload = r#"{"company_id":"co","portfolio_name":"Book","holding_period_days":10,
             "positions":[{"instrument":"equity","exposure":1000000,"volatility":0.2},
                          {"instrument":"bond","exposure":500000,"volatility":0.08}]}"#;
         let out = value(var_json(var_payload).unwrap());
-        assert_eq!(out["var_95"], 1_061_197.14);
+        assert_eq!(out["var_95"], "1248467.22");
         assert_eq!(out["risk_level"], "high");
     }
 
@@ -1552,7 +1219,7 @@ mod risk_tests {
         assert_eq!(out["credit_rating"], "AAA");
         assert_eq!(out["rating_grade"], 1);
         assert_eq!(out["pd_calculations"]["rating_grade"], 1);
-        assert_eq!(out["lgd_calculations"]["recovery_rate"], 0.5);
+        assert_eq!(out["lgd_calculations"]["recovery_rate"], "0.5000");
     }
 
     #[test]
@@ -1561,15 +1228,15 @@ mod risk_tests {
             "working_capital":200000,"total_assets":1000000,"ebit":120000,"total_equity":400000,
             "total_liabilities":600000,"revenue":1500000,"retained_earnings":150000}}"#;
         let out = value(distress_json(payload).unwrap());
-        assert_eq!(out["z_score"], 2.75);
+        assert_eq!(out["z_score"], "2.75");
         assert_eq!(out["zone"], "GREY");
 
-        let regulatory = r#"{"company_id":"co","regulator_type":"bank","tier1_capital":900000,
+        let regulatory = r#"{"company_id":"co","regulator_type":"bank","cet1_capital":900000,"tier1_capital":900000,
             "tier2_capital":200000,"risk_weighted_assets":10000000,"total_capital":1100000,
             "total_assets":20000000,"liquid_assets":3000000,"net_loan":2500000}"#;
         let out = value(regulatory_ratio_json(regulatory).unwrap());
         assert_eq!(out["overall_compliance"], "compliant");
-        assert_eq!(out["capital_ratios"][0]["actual_value"], 0.09);
+        assert_eq!(out["capital_ratios"][0]["actual_value"], "0.0900");
     }
 }
 
@@ -1579,7 +1246,7 @@ mod risk_tests {
 /// deficiency.
 pub fn control_evaluation_json(payload: &str) -> Result<String, String> {
     let request: serde_json::Value = serde_json::from_str(payload).map_err(|e| e.to_string())?;
-    let answer = evaluate_controls(&request);
+    let answer = controls_from_json(&request)?;
     serde_json::to_string(&answer).map_err(|e| e.to_string())
 }
 
@@ -1587,32 +1254,26 @@ pub fn control_evaluation_json(payload: &str) -> Result<String, String> {
 pub fn payment_optimization_json(payload: &str) -> Result<String, String> {
     let request: serde_json::Value = serde_json::from_str(payload).map_err(|e| e.to_string())?;
     let answer = vimbai_treasury_fx::payment_optimization::evaluate(&request)?;
-    // the library keeps amounts as text; this service already publishes floats
-    let legacy = crate::floats_from_strings(&answer);
-    serde_json::to_string(&legacy).map_err(|e| e.to_string())
+    serde_json::to_string(&answer).map_err(|e| e.to_string())
 }
 
 /// substantive-testing-service `/test`.
 pub fn substantive_testing_json(payload: &str) -> Result<String, String> {
     let request: serde_json::Value = serde_json::from_str(payload).map_err(|e| e.to_string())?;
     let answer = vimbai_advisory::substantive_testing::evaluate(&request)?;
-    let legacy = crate::floats_from_strings(&answer);
-    serde_json::to_string(&legacy).map_err(|e| e.to_string())
+    serde_json::to_string(&answer).map_err(|e| e.to_string())
 }
 
 /// divestiture-service `/dispose`.
 pub fn divestiture_json(payload: &str) -> Result<String, String> {
     let request: serde_json::Value = serde_json::from_str(payload).map_err(|e| e.to_string())?;
     let answer = vimbai_group_accounting::divestiture::evaluate(&request)?;
-    let legacy = crate::floats_from_strings(&answer);
-    serde_json::to_string(&legacy).map_err(|e| e.to_string())
+    serde_json::to_string(&answer).map_err(|e| e.to_string())
 }
 
 /// capital-expenditure-budget-service `/prepare`.
 pub fn capex_budget_json(payload: &str) -> Result<String, String> {
     let request: serde_json::Value = serde_json::from_str(payload).map_err(|e| e.to_string())?;
     let answer = vimbai_budgeting::capex::prepare_from_json(&request)?;
-    // budget_year is numeric-looking text and must stay text
-    let legacy = crate::floats_from_strings_except(&answer, &["budget_year"]);
-    serde_json::to_string(&legacy).map_err(|e| e.to_string())
+    serde_json::to_string(&answer).map_err(|e| e.to_string())
 }

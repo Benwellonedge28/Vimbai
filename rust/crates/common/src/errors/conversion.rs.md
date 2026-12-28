@@ -1,3 +1,18 @@
+# errors/conversion.rs
+
+## As built, 2026-12-26
+
+This section describes the current code. Everything below it is the earlier design; where it says no Rust file exists, it is out of date.
+
+| Failure | Meaning |
+| --- | --- |
+| `Inexact` | Possible, but digits would be lost and an exact conversion was asked for |
+| `Unrepresentable` | The target cannot hold the value, however it is rounded |
+| `InvalidSource` | The original is not valid |
+| `UnitMismatch` | The units do not convert to each other |
+
+Its codes are tested with all other families in [mod.rs](mod.rs.md).
+
 # Ownership
 
 This file owns the planned `src/errors/conversion.rs` responsibility in the [Common design](../../COMMON-DESIGN.md). Distinguish invalid input, unit mismatch, unrepresentable value and explicit requested rounding.

@@ -1,3 +1,11 @@
+# localisation/formatting_policy.rs
+
+## As built, 2026-12-27
+
+This section describes the current code. Everything below it is the earlier design; where it says no Rust file exists, it is out of date.
+
+Not built. The names are English. Other languages follow with the Internationalisation part, step 6 of phase P16.
+
 <!-- Units formatting policy contract; planned design only, no implementation claimed. -->
 
 # Ownership

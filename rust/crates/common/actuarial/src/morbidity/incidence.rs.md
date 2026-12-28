@@ -1,6 +1,6 @@
 # Ownership
 
-This file owns the incidence contract in Actuarial `morbidity`. Planned Rust target: `src/morbidity/incidence.rs`. See pinned [Actuarial design](../../ACTUARIAL-DESIGN.md) at source line 528. This is not an implemented target at the pin.
+This file owns the incidence contract in Actuarial `morbidity`. Planned Rust target: `src/morbidity/incidence.rs`. See pinned [Actuarial design](../../ACTUARIAL-DESIGN.md) at source line 540. This is not an implemented target at the pin.
 
 Exact planned placement: [pinned master](../../ACTUARIAL-DESIGN.md) at source line 540; design contract only, not source implementation or execution assertion.
 

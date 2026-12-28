@@ -1,0 +1,118 @@
+{
+  "edition": "1",
+  "cases": [
+    {
+      "id": "TEM-01",
+      "operation": "date",
+      "given": {
+        "date": "1900-02-29"
+      },
+      "expected": "temporal.invalid_date"
+    },
+    {
+      "id": "TEM-02",
+      "operation": "date",
+      "given": {
+        "date": "2000-02-29"
+      },
+      "expected": "2000-02-29"
+    },
+    {
+      "id": "TEM-03",
+      "operation": "date",
+      "given": {
+        "date": "2026-13-01"
+      },
+      "expected": "temporal.invalid_date"
+    },
+    {
+      "id": "TEM-04",
+      "operation": "date",
+      "given": {
+        "date": "2026-2-1"
+      },
+      "expected": "representation.malformed"
+    },
+    {
+      "id": "TEM-05",
+      "operation": "days_until",
+      "given": {
+        "from": "1900-01-01",
+        "to": "2000-01-01"
+      },
+      "expected": "36524"
+    },
+    {
+      "id": "TEM-06",
+      "operation": "days_until",
+      "given": {
+        "from": "2026-12-31",
+        "to": "2027-01-01"
+      },
+      "expected": "1"
+    },
+    {
+      "id": "TEM-07",
+      "operation": "days_until",
+      "given": {
+        "from": "2027-03-01",
+        "to": "2027-02-01"
+      },
+      "expected": "-28"
+    },
+    {
+      "id": "TEM-08",
+      "operation": "days_until",
+      "given": {
+        "from": "0001-01-01",
+        "to": "9999-12-31"
+      },
+      "expected": "3652058"
+    },
+    {
+      "id": "TEM-09",
+      "operation": "moment",
+      "given": {
+        "moment": "2026-03-29T02:30:00"
+      },
+      "expected": "validation.missing"
+    },
+    {
+      "id": "TEM-10",
+      "operation": "moment",
+      "given": {
+        "moment": "2026-12-26T01:30:00+02:00"
+      },
+      "expected": "2026-12-25T23:30:00Z"
+    },
+    {
+      "id": "TEM-11",
+      "operation": "moment",
+      "given": {
+        "moment": "2026-12-31T23:59:59.25-05:30"
+      },
+      "expected": "2027-01-01T05:29:59.25Z"
+    },
+    {
+      "id": "TEM-12",
+      "operation": "moment",
+      "given": {
+        "moment": "2026-12-26T25:00:00Z"
+      },
+      "expected": "temporal.invalid_time"
+    },
+    {
+      "id": "TEM-13",
+      "operation": "adjoining",
+      "given": {
+        "starts": [
+          "2027-01-01",
+          "2027-02-01",
+          "2027-03-01",
+          "2028-03-01"
+        ]
+      },
+      "expected": "425 of 425"
+    }
+  ]
+}

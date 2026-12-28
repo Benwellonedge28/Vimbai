@@ -1,276 +1,228 @@
-//! cash-flow-forecasting-service: a daily cash forecast rolled up to weeks and
-//! months, with a burn rate and a runway.
-//!
-//! Python quirks kept, because treasurers reconcile against these figures:
-//! - only `daily` and `weekly` items are forecast; `monthly` and `annual`
-//!   items are silently ignored, so a monthly rent never appears;
-//! - a weekly item lands on day 1, 8, 15, ... because the check is
-//!   `day % 7 == 0` against a zero-based day;
-//! - weekly and monthly rollups sum the ROUNDED daily figures, so they drift
-//!   from the rounded week-end balance;
-//! - the runway divides start cash by the average outflow and ignores inflows
-//!   entirely, and is null when the burn rate is zero.
+//! A cash forecast day by day, added up to weeks and months, with how fast the cash goes and how long it lasts.
 
-use serde::{Deserialize, Serialize};
-use vimbai_common::py_round2;
+use serde::Deserialize;
+use serde_json::{json, Value};
+use vimbai_common::Money;
 
-#[derive(Debug, Clone, Default, Serialize, Deserialize)]
+use crate::{hundredths, ratio, read, text, text_or_null};
+
+/// A hundred years. A longer forecast is refused, so that one request cannot use up the machine.
+const MOST_DAYS: i64 = 36_525;
+
+#[derive(Debug, Clone, Deserialize)]
 pub struct CashFlowItem {
     #[serde(default)]
     pub category: String,
-    pub amount: f64,
-    #[serde(default)]
+    pub amount: Money,
+    /// `daily`, `weekly`, `monthly` or `annual`.
     pub frequency: String,
-    #[serde(default)]
-    pub certainty: String,
 }
 
-#[derive(Debug, Clone, Default, Serialize, Deserialize)]
+impl CashFlowItem {
+    /// How many days there are between two payments. A month is 30 days, as in the monthly totals.
+    fn every(&self) -> Result<i64, String> {
+        match self.frequency.as_str() {
+            "daily" => Ok(1),
+            "weekly" => Ok(7),
+            "monthly" => Ok(30),
+            "annual" => Ok(365),
+            other => Err(format!(
+                "frequency {other:?} of {:?}: use daily, weekly, monthly or annual",
+                self.category
+            )),
+        }
+    }
+}
+
+#[derive(Debug, Clone, Deserialize)]
 pub struct CashFlowForecastRequest {
+    #[serde(default)]
     pub company_id: String,
-    pub starting_cash: f64,
+    pub starting_cash: Money,
     #[serde(default)]
     pub inflows: Vec<CashFlowItem>,
     #[serde(default)]
     pub outflows: Vec<CashFlowItem>,
-    #[serde(default)]
     pub forecast_period_days: i64,
-    #[serde(default)]
-    pub scenario: String,
 }
 
-#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
-pub struct DailyForecastRow {
-    pub day: i64,
-    pub inflow: f64,
-    pub outflow: f64,
-    pub net_flow: f64,
-    pub ending_cash: f64,
+struct Day {
+    inflow: Money,
+    outflow: Money,
+    cash: Money,
 }
 
-#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
-pub struct PeriodSummary {
-    /// The service publishes this as `week` for weekly buckets and `month`
-    /// for monthly ones, so the seam renames it per rollup.
-    pub index: i64,
-    pub total_inflow: f64,
-    pub total_outflow: f64,
-    pub ending_cash: f64,
-}
-
-#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
-pub struct ScenarioRow {
-    pub ending_cash: f64,
-    pub peak_need: f64,
-}
-
-#[derive(Debug, Clone, Serialize, Deserialize)]
-pub struct CashFlowForecastResult {
-    pub company_id: String,
-    pub period_days: i64,
-    pub daily_forecasts: Vec<DailyForecastRow>,
-    pub weekly_summary: Vec<PeriodSummary>,
-    pub monthly_summary: Vec<PeriodSummary>,
-    pub ending_cash: f64,
-    pub peak_cash_needed: f64,
-    pub min_cash_balance: f64,
-    pub cash_burn_rate: f64,
-    pub runway_days: Option<f64>,
-    pub scenarios: std::collections::BTreeMap<String, ScenarioRow>,
-}
-
-/// Python checks `day % 1 == 0` for a daily item, which is always true; the
-/// match arm simply returns true here.
-fn due(item: &CashFlowItem, day: i64) -> bool {
-    match item.frequency.as_str() {
-        "daily" => true,
-        "weekly" => day % 7 == 0,
-        _ => false,
+/// Each payment falls on day 1 and then after every period: a weekly one on day 1, 8, 15 and so on.
+///
+/// - the weeks have 7 days and the months 30, and the last one can be shorter;
+/// - the cash lasts for as many days as it covers the average outflow, without counting on anything coming in. Without an
+///   outflow there is no such number;
+/// - the good scenario ends with 20% more cash and 20% less need, the bad one with 30% less cash and 30% more need.
+///
+/// Until 2026-12-26 a monthly or annual payment, such as rent, was left out without a word, and the good scenario of a
+/// company in debt had more debt than the bad one.
+pub fn forecast_cash_flow(req: &CashFlowForecastRequest) -> Result<Value, String> {
+    if !(0..=MOST_DAYS).contains(&req.forecast_period_days) {
+        return Err(format!(
+            "forecast_period_days must be from 0 to {MOST_DAYS}"
+        ));
     }
-}
+    let with_days = |items: &[CashFlowItem]| -> Result<Vec<(i64, Money)>, String> {
+        let one = |item: &CashFlowItem| Ok((item.every()?, item.amount.clone()));
+        items.iter().map(one).collect()
+    };
+    let (inflows, outflows) = (with_days(&req.inflows)?, with_days(&req.outflows)?);
+    let due = |items: &[(i64, Money)], day: i64| {
+        let falls = items.iter().filter(|(every, _)| day % every == 0);
+        Money::sum(falls.map(|(_, amount)| amount))
+    };
 
-fn roll_up(rows: &[DailyForecastRow], size: usize, starting_cash: f64) -> Vec<PeriodSummary> {
-    let mut out = Vec::new();
-    let mut index = 0;
-    while index < rows.len() {
-        let end = (index + size).min(rows.len());
-        let chunk = &rows[index..end];
-        let inflow: f64 = chunk.iter().map(|r| r.inflow).sum();
-        let outflow: f64 = chunk.iter().map(|r| r.outflow).sum();
-        out.push(PeriodSummary {
-            index: (index / size) as i64 + 1,
-            total_inflow: py_round2(inflow),
-            total_outflow: py_round2(outflow),
-            ending_cash: chunk.last().map(|r| r.ending_cash).unwrap_or(starting_cash),
-        });
-        index = end;
-    }
-    out
-}
-
-pub fn forecast_cash_flow(req: &CashFlowForecastRequest) -> CashFlowForecastResult {
-    let mut daily = Vec::new();
-    let mut balance = req.starting_cash;
-    let mut min_cash = req.starting_cash;
-    let mut peak_needed: f64 = 0.0;
-
-    for day in 0..req.forecast_period_days.max(0) {
-        let inflow: f64 = req
-            .inflows
-            .iter()
-            .filter(|i| due(i, day))
-            .map(|i| i.amount)
-            .sum();
-        let outflow: f64 = req
-            .outflows
-            .iter()
-            .filter(|i| due(i, day))
-            .map(|i| i.amount)
-            .sum();
-
-        balance += inflow - outflow;
-        min_cash = min_cash.min(balance);
-
-        daily.push(DailyForecastRow {
-            day: day + 1,
-            inflow: py_round2(inflow),
-            outflow: py_round2(outflow),
-            net_flow: py_round2(inflow - outflow),
-            ending_cash: py_round2(balance),
-        });
-
-        if balance < 0.0 {
-            peak_needed = peak_needed.max(balance.abs());
+    let mut days = Vec::new();
+    let mut cash = req.starting_cash.clone();
+    let mut least = cash.clone();
+    let mut spent = Money::zero();
+    for day in 0..req.forecast_period_days {
+        let (inflow, outflow) = (due(&inflows, day), due(&outflows, day));
+        cash = cash.plus(&inflow).minus(&outflow);
+        spent = spent.plus(&outflow);
+        if cash < least {
+            least = cash.clone();
         }
+        days.push(Day {
+            inflow,
+            outflow,
+            cash: cash.clone(),
+        });
     }
+    let need = least.negate().max_zero();
+    let burn = spent.over(&Money::from_i64(req.forecast_period_days));
+    let lasts = ratio(&req.starting_cash, &burn);
 
-    let weekly = roll_up(&daily, 7, req.starting_cash);
-    let monthly = roll_up(&daily, 30, req.starting_cash);
-
-    let total_outflow: f64 = daily.iter().map(|d| d.outflow).sum();
-    let burn_rate = if req.forecast_period_days != 0 {
-        total_outflow / req.forecast_period_days as f64
-    } else {
-        0.0
+    let better = |amount: &Money, by: i64| amount.plus(&amount.abs().times(&hundredths(by)));
+    let scenario = |cash_by: i64, need_by: i64| {
+        json!({
+            "ending_cash": text(&better(&cash, cash_by), 2),
+            "peak_need": text(&better(&need, need_by), 2),
+        })
     };
-    let runway = if burn_rate > 0.0 {
-        Some(req.starting_cash / burn_rate)
-    } else {
-        None
-    };
+    let daily: Vec<Value> = days
+        .iter()
+        .enumerate()
+        .map(|(place, day)| {
+            json!({
+                "day": place + 1,
+                "inflow": text(&day.inflow, 2),
+                "outflow": text(&day.outflow, 2),
+                "net_flow": text(&day.inflow.minus(&day.outflow), 2),
+                "ending_cash": text(&day.cash, 2),
+            })
+        })
+        .collect();
+    Ok(json!({
+        "company_id": req.company_id,
+        "period_days": req.forecast_period_days,
+        "daily_forecasts": daily,
+        "weekly_summary": added_up(&days, 7, "week"),
+        "monthly_summary": added_up(&days, 30, "month"),
+        "ending_cash": text(&cash, 2),
+        "peak_cash_needed": text(&need, 2),
+        "min_cash_balance": text(&least, 2),
+        "cash_burn_rate": text(&burn, 2),
+        "runway_days": text_or_null(lasts.as_ref(), 2),
+        "scenarios": {
+            "base": scenario(0, 0),
+            "optimistic": scenario(20, -20),
+            "pessimistic": scenario(-30, 30),
+        },
+    }))
+}
 
-    let mut scenarios = std::collections::BTreeMap::new();
-    scenarios.insert(
-        "base".to_string(),
-        ScenarioRow {
-            ending_cash: balance,
-            peak_need: peak_needed,
-        },
-    );
-    // Optimistic and pessimistic are the base scaled, not a re-run, and they
-    // are not rounded the way the headline figures are.
-    scenarios.insert(
-        "optimistic".to_string(),
-        ScenarioRow {
-            ending_cash: balance * 1.2,
-            peak_need: peak_needed * 0.8,
-        },
-    );
-    scenarios.insert(
-        "pessimistic".to_string(),
-        ScenarioRow {
-            ending_cash: balance * 0.7,
-            peak_need: peak_needed * 1.3,
-        },
-    );
+fn added_up(days: &[Day], size: usize, name: &str) -> Vec<Value> {
+    days.chunks(size)
+        .enumerate()
+        .map(|(place, days)| {
+            json!({
+                name: place + 1,
+                "total_inflow": text(&Money::sum(days.iter().map(|day| &day.inflow)), 2),
+                "total_outflow": text(&Money::sum(days.iter().map(|day| &day.outflow)), 2),
+                "ending_cash": text_or_null(days.last().map(|day| &day.cash), 2),
+            })
+        })
+        .collect()
+}
 
-    CashFlowForecastResult {
-        company_id: req.company_id.clone(),
-        period_days: req.forecast_period_days,
-        daily_forecasts: daily,
-        weekly_summary: weekly,
-        monthly_summary: monthly,
-        ending_cash: py_round2(balance),
-        peak_cash_needed: py_round2(peak_needed),
-        min_cash_balance: py_round2(min_cash),
-        cash_burn_rate: py_round2(burn_rate),
-        runway_days: runway.map(py_round2),
-        scenarios,
-    }
+pub fn from_json(payload: &Value) -> Result<Value, String> {
+    forecast_cash_flow(&read(payload)?)
 }
 
 #[cfg(test)]
 mod tests {
     use super::*;
 
-    fn item(amount: f64, frequency: &str) -> CashFlowItem {
-        CashFlowItem {
-            category: "ops".into(),
-            amount,
-            frequency: frequency.into(),
-            certainty: "high".into(),
-        }
+    fn asked(starting_cash: &str, inflows: Value, outflows: Value) -> Value {
+        json!({
+            "company_id": "c1", "starting_cash": starting_cash, "forecast_period_days": 40,
+            "inflows": inflows, "outflows": outflows,
+        })
     }
 
-    fn request() -> CashFlowForecastRequest {
-        CashFlowForecastRequest {
-            company_id: "c1".into(),
-            starting_cash: 100_000.0,
-            inflows: vec![item(5_000.0, "daily"), item(20_000.0, "weekly")],
-            outflows: vec![item(6_000.0, "daily"), item(50_000.0, "monthly")],
-            forecast_period_days: 10,
-            scenario: "base".into(),
-        }
+    fn item(amount: &str, frequency: &str) -> Value {
+        json!({ "category": "ops", "amount": amount, "frequency": frequency })
     }
 
     #[test]
-    fn monthly_items_are_ignored_and_weekly_lands_on_day_one() {
-        let r = forecast_cash_flow(&request());
-        assert_eq!(r.daily_forecasts[0].inflow, 25_000.0);
-        assert_eq!(r.daily_forecasts[0].outflow, 6_000.0);
-        // day 8 is the next weekly landing
-        assert_eq!(r.daily_forecasts[7].inflow, 25_000.0);
-        assert_eq!(r.daily_forecasts[6].inflow, 5_000.0);
-        // the 50k monthly outflow never appears in any day
-        assert!(r.daily_forecasts.iter().all(|d| d.outflow == 6_000.0));
+    fn every_payment_falls_on_the_first_day_and_after_each_period() {
+        let inflows = json!([item("5000", "daily"), item("20000", "weekly")]);
+        let outflows = json!([
+            item("6000", "daily"),
+            item("50000", "monthly"),
+            item("7", "annual")
+        ]);
+        let out = from_json(&asked("100000", inflows, outflows)).unwrap();
+        let day = |number: usize| &out["daily_forecasts"][number - 1];
+        assert_eq!(day(1)["inflow"], "25000.00");
+        assert_eq!(day(1)["outflow"], "56007.00");
+        assert_eq!(day(7)["inflow"], "5000.00");
+        assert_eq!(day(8)["inflow"], "25000.00");
+        assert_eq!(day(30)["outflow"], "6000.00");
+        assert_eq!(day(31)["outflow"], "56000.00");
+        // 40 days of 5,000, 6 weeks of 20,000; 40 days of 6,000, two months of rent and one yearly payment
+        assert_eq!(out["ending_cash"], "79993.00");
+        assert_eq!(out["cash_burn_rate"], "8500.18");
     }
 
     #[test]
-    fn rollups_use_the_rounded_daily_figures() {
-        let r = forecast_cash_flow(&request());
-        let week = &r.weekly_summary[0];
-        let summed: f64 = r.daily_forecasts[..7].iter().map(|d| d.inflow).sum();
-        assert_eq!(week.total_inflow, summed);
-        assert_eq!(week.ending_cash, r.daily_forecasts[6].ending_cash);
-        assert_eq!(r.monthly_summary.len(), 1);
-        assert_eq!(
-            r.monthly_summary[0].ending_cash,
-            r.daily_forecasts[9].ending_cash
-        );
+    fn weeks_and_months_are_added_up_and_the_last_can_be_shorter() {
+        let out = from_json(&asked("0", json!([item("0.105", "daily")]), json!([]))).unwrap();
+        let weeks = out["weekly_summary"].as_array().unwrap();
+        assert_eq!(weeks.len(), 6);
+        // seven times 0.105, not seven times a rounded 0.10
+        assert_eq!(weeks[0]["total_inflow"], "0.74");
+        assert_eq!(weeks[5]["week"], 6);
+        assert_eq!(weeks[5]["total_inflow"], "0.52");
+        assert_eq!(out["monthly_summary"][1]["month"], 2);
+        assert_eq!(out["monthly_summary"][1]["ending_cash"], "4.20");
+        assert!(out["runway_days"].is_null());
     }
 
     #[test]
-    fn runway_ignores_inflows_and_is_null_without_burn() {
-        let r = forecast_cash_flow(&request());
-        assert_eq!(r.cash_burn_rate, 6_000.0);
-        assert_eq!(r.runway_days, Some(py_round2(100_000.0 / 6_000.0)));
-
-        let mut idle = request();
-        idle.outflows.clear();
-        idle.inflows.clear();
-        let flat = forecast_cash_flow(&idle);
-        assert_eq!(flat.runway_days, None);
-        assert_eq!(flat.ending_cash, 100_000.0);
+    fn the_good_scenario_is_better_even_in_debt() {
+        let out = from_json(&asked("10000", json!([]), json!([item("500", "daily")]))).unwrap();
+        assert_eq!(out["ending_cash"], "-10000.00");
+        assert_eq!(out["peak_cash_needed"], "10000.00");
+        assert_eq!(out["runway_days"], "20.00");
+        assert_eq!(out["scenarios"]["optimistic"]["ending_cash"], "-8000.00");
+        assert_eq!(out["scenarios"]["optimistic"]["peak_need"], "8000.00");
+        assert_eq!(out["scenarios"]["pessimistic"]["ending_cash"], "-13000.00");
+        assert_eq!(out["scenarios"]["pessimistic"]["peak_need"], "13000.00");
     }
 
     #[test]
-    fn negative_balance_drives_the_peak_need() {
-        let mut req = request();
-        req.starting_cash = 10_000.0;
-        req.inflows.clear();
-        let r = forecast_cash_flow(&req);
-        assert!(r.peak_cash_needed > 0.0);
-        assert_eq!(r.scenarios["base"].peak_need, r.peak_cash_needed);
-        assert_eq!(r.scenarios["optimistic"].ending_cash, r.ending_cash * 1.2);
+    fn a_payment_that_cannot_be_placed_is_refused() {
+        let why = from_json(&asked("0", json!([item("1", "fortnightly")]), json!([]))).unwrap_err();
+        assert!(why.contains("fortnightly") && why.contains("ops"));
+        let mut long = asked("0", json!([]), json!([]));
+        long["forecast_period_days"] = json!(36_526);
+        assert!(from_json(&long).is_err());
     }
 }

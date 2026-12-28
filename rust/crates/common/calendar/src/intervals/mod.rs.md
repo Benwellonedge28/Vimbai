@@ -1,3 +1,11 @@
+# intervals/mod.rs
+
+## As built, 2026-12-27
+
+This section describes the current code. Everything below it is the earlier design; where it says no Rust file exists, it is out of date.
+
+Declares the files that exist here. A period is `DatePeriod` in `vimbai_common::temporal`: whole days, with the first and the last in it.
+
 # Ownership
 
 This file owns the intervals module surface contract in Calendar `intervals`. Planned Rust target: `src/intervals/mod.rs`. See pinned [Calendar design](../../CALENDAR-DESIGN.md) at source line 528. This target is not implemented at the pin.

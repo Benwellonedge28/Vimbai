@@ -1,4 +1,4 @@
-Worked for 50s
+**Status:** design specification. It is not evidence that anything described here is implemented.
 
 ### Vimbai Assets — Comprehensive System Design
 
@@ -27,7 +27,7 @@ Inspected commit:
 
 `a8d6fd427f6ae99c3b63349e85318bb444ba5c8d`
 
-[View the existing Assets crate on GitHub](https://github.com/Benwellonedge28/Vimbai/tree/a8d6fd427f6ae99c3b63349e85318bb444ba5c8d/rust/crates/domains/assets?utm_source=chatgpt.com)
+[View the existing Assets crate on GitHub](https://github.com/Benwellonedge28/Vimbai/tree/a8d6fd427f6ae99c3b63349e85318bb444ba5c8d/rust/crates/domains/assets)
 
 ### 1.1 Existing directory structure
 
@@ -89,7 +89,7 @@ The crate's source documentation and public exports establish the following resp
 | fixed_assets_register.rs | Asset registration and lifecycle records                     |
 | goodwill.rs              | Goodwill impairment testing                                  |
 | intangible_assets.rs     | Intangible asset registration and amortisation               |
-| inventory.rs             | Inventory valuation                                          |
+| inventory.rs             | Moved on 2026-12-27 to calculations/performance_measures       |
 | investment_property.rs   | Investment property processing                               |
 | lease_termination.rs     | Lease exits and settlements                                  |
 | revaluation.rs           | Asset revaluation                                            |

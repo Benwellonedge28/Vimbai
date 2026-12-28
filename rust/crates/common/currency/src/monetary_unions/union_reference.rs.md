@@ -1,3 +1,15 @@
+# monetary_unions/union_reference.rs
+
+## As built, 2026-12-27
+
+This section describes the current code. Everything below it is the earlier design; where it says no Rust file exists, it is out of date.
+
+A union, its currency, its members and the source.
+
+| Rule | Where it is tested |
+| --- | --- |
+| A union without a name, or with one place twice on the same day, is refused | `nobody_is_a_member_twice` in `membership_history.rs` |
+
 <!-- Currency union reference contract; planned design only, no implementation claimed. -->
 
 # Ownership

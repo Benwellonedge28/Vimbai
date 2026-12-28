@@ -1,5 +1,11 @@
 # Coverage ratios and covenant samples
 
+## As built, 2026-12-26
+
+This section describes the current code. Everything below it is the earlier design; where it says no Rust file exists, it is out of date.
+
+Moved on 2026-12-26 to where the same sums already were: a suspense account to [accounting/src/suspense.rs](../../../domains/accounting/src/suspense.rs.md), bank charges and the cover of interest to [reporting/src/analysis.rs](../../reporting/src/analysis.rs.md).
+
 Pinned source: [rust/crates/calculations/ratios_statements/src/ledger_controls.rs](https://github.com/Benwellonedge28/Vimbai/blob/ddae2b599eecf9032955ce2d6fa2698e358ccd1d/rust/crates/calculations/ratios_statements/src/ledger_controls.rs). Git blob `56c52007f10e830d7c31a0073b83c4589239388f`.
 
 **Observed at the pin.** Defines suspense/fees payloads with no mutations; coverage ratios independently guarded, bands at4/2, preset covenants 2.5/1.25/.25 compare raw values.

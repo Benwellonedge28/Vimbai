@@ -61,6 +61,13 @@ impl Scripted {
 impl Graph for Scripted {
     fn run(&self, statement: Statement<'_>) -> Result<Vec<Value>, StoreError> {
         let (cypher, params) = statement.into_parts();
+        // whether the Book has changed its money is asked beside almost every report, and is no part of a script
+        if cypher.contains(store::BOOK_CURRENCY_CHANGE.label)
+            || cypher.contains(store::BOOK_YEAR_CHANGE.label)
+            || cypher.contains(store::BOOK_TIME_ZONE.label)
+        {
+            return Ok(Vec::new());
+        }
         self.seen.lock().unwrap().push((cypher.to_owned(), params));
         let mut queue = self.queue.lock().unwrap();
         if queue.is_empty() {
@@ -1930,13 +1937,12 @@ async fn an_allocation_run_takes_its_pool_from_the_query() {
                     "allocation_basis": "headcount", "allocation_method": "direct",
                     "excluded_departments": []}),
         ],
-        vec![json!({"id": "p-1"})],
         vec![
             json!({"id": "d-1", "department_code": "OPS", "department_name": "Ops",
-                    "status": "active"}),
+                    "status": "active", "headcount": "4"}),
         ],
-        vec![json!({"id": "a-1"})],
         vec![],
+        vec![json!({"id": "a-1"})],
         vec![json!({"id": "p-1", "status": "closed"})],
     ]);
     let (status, body) = call_with(
@@ -1962,13 +1968,12 @@ async fn a_second_allocation_run_replaces_the_first() {
                     "allocation_basis": "headcount", "allocation_method": "direct",
                     "excluded_departments": []}),
         ],
-        vec![json!({"id": "p-1"})],
         vec![
             json!({"id": "d-1", "department_code": "OPS", "department_name": "Ops",
-                    "status": "active"}),
+                    "status": "active", "headcount": "4"}),
         ],
-        vec![json!({"id": "a-2"})],
         vec![json!({"id": "a-1", "cost_pool_id": "p-1"})],
+        vec![json!({"id": "a-2"})],
         vec![json!({"id": "a-1"})],
         vec![json!({"id": "p-1", "status": "closed"})],
     ]);
@@ -1981,16 +1986,18 @@ async fn a_second_allocation_run_replaces_the_first() {
     )
     .await;
     assert_eq!(status, StatusCode::OK);
-    let (cypher, _) = seen.statement(5);
+    // the new result is written before the old one goes
+    let (cypher, params) = seen.statement(4);
     assert!(cypher.contains("DETACH DELETE"), "{cypher}");
+    assert!(params.to_string().contains("a-1"), "{params}");
 }
 
 #[tokio::test]
 async fn the_comparison_report_reads_the_same_on_both_shapes() {
     let query = "period_start=2026-03-01T00:00:00Z&period_end=2026-03-31T00:00:00Z";
     let graph = Scripted::queue(vec![
-        vec![json!({"id": "d-1", "department_name": "Ops"})],
         vec![],
+        vec![json!({"id": "d-1", "department_name": "Ops"})],
     ]);
     let (status, body) = call_with(
         graph,
@@ -2250,6 +2257,8 @@ async fn a_sales_invoice_is_posted_and_answered_over_http() {
         // the chain so far
         vec![],
         vec![json!({"id": "je-1"})],
+        // the Book's settings, for its currency
+        vec![],
         vec![json!({"id": "doc-1"})],
     ]);
     let (status, body) = call_with(
@@ -2582,7 +2591,7 @@ async fn a_compliance_report_answers_over_http_and_says_when_checks_have_not_run
         body["recommendations"],
         json!(["Run compliance checks first"])
     );
-    assert_eq!(body["compliance_rate"], json!(1.0));
+    assert_eq!(body["compliance_rate"], Value::Null);
 }
 
 #[tokio::test]
@@ -2596,7 +2605,7 @@ async fn the_compliance_checks_list_answers_at_the_address_the_service_published
     assert_eq!(body["company_id"], json!("c-1"));
     assert_eq!(body["total"], json!(2));
     assert_eq!(body["compliant"], json!(1));
-    assert_eq!(body["compliance_rate"], json!(0.5));
+    assert_eq!(body["compliance_rate"], json!("0.5000"));
 }
 
 #[tokio::test]
@@ -2663,7 +2672,7 @@ async fn the_fx_table_and_a_conversion_answer_over_http() {
         graph,
         "POST",
         "/records/foreign-exchange/convert",
-        Some(json!({"from_currency": "USD", "to_currency": "ZWL", "amount": "10"})),
+        Some(json!({"from_currency": "USD", "to_currency": "ZWL", "amount": "10", "rate": "15.5"})),
     )
     .await;
     assert_eq!(status, StatusCode::OK);

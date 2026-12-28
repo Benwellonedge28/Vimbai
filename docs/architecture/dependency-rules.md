@@ -11,6 +11,7 @@ identifiers the code prints, and a test asserts the two lists agree, so this pag
 | Family | Where it lives | What it is |
 | --- | --- | --- |
 | common | `rust/crates/common` | Shared vocabulary: money, identifiers, hashing, dates, normalisation |
+| specialist | `rust/crates/common/*` | Shared vocabulary for one subject, such as currency, calendar or jurisdiction ([ADR-019](../decisions/ADR-019-specialist-common-crates.md)). Designed; none is in the workspace yet |
 | kernel | `rust/crates/kernel/*` | The ledger: `ledger-core` decides posting integrity, `ledger-services` reads and reconciles |
 | calculations | `rust/crates/calculations/*` | Arithmetic with no state and no store: amounts in, amounts out |
 | platform | `rust/crates/platform/*` | Identity, access control, events, documents, notifications, integrations, offline sync, cache, alerts, webhooks, admin |
@@ -28,10 +29,11 @@ gate. A new crate therefore needs a home rather than a naming convention.
 | Rule | Family | May depend on | Why |
 | --- | --- | --- | --- |
 | R1 | common | nothing | It is the vocabulary everything shares; a dependency here is a cycle waiting to happen |
-| R2 | kernel | common, kernel | The posting authority must not be able to borrow a business rule |
-| R3 | calculations | common, kernel, calculations | Arithmetic stays pure. This rule is what stopped a calculation crate importing a domain to reach one function |
-| R4 | platform | common, kernel, platform, adapters | Infrastructure may use the store; it may not grow a business rule |
-| R5 | domain | common, kernel, calculations, platform, adapters | A domain may not import another domain. Two domains talk through a published surface |
+| R10 | specialist | common, specialist | Still vocabulary. It may build on `Money` and on its neighbours, and on nothing that decides or stores. Cargo refuses a cycle |
+| R2 | kernel | common, specialist, kernel | The posting authority must not be able to borrow a business rule |
+| R3 | calculations | common, specialist, kernel, calculations | Arithmetic stays pure. This rule is what stopped a calculation crate importing a domain to reach one function |
+| R4 | platform | common, specialist, kernel, platform, adapters | Infrastructure may use the store; it may not grow a business rule |
+| R5 | domain | common, specialist, kernel, calculations, platform, adapters | A domain may not import another domain. Two domains talk through a published surface |
 | R6 | adapters | anything below it | The edge of the system: the store and the wire seam reach inward |
 | R7 | application | everything except apps and tooling | Use cases compose the layers beneath them |
 | R8 | tooling | nothing | The gates must build before the workspace does, so they cannot be made to agree with the code by the code |

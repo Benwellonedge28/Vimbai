@@ -1,159 +1,163 @@
-//! income-statement-service `/prepare`: full statement build-up from
-//! revenue through EBITDA, EBIT, tax and net income with margins.
-use serde::{Deserialize, Serialize};
-use vimbai_common::py_round2;
+//! An income statement built up from the revenue to the profit for each share.
 
-#[derive(Debug, Clone, Default, Serialize, Deserialize)]
-pub struct IncomeStatementInput {
-    pub company_id: String,
-    pub fiscal_year: String,
-    pub revenue: f64,
-    pub other_income: f64,
-    pub cost_of_goods_sold: f64,
-    pub operating_expenses: f64,
-    pub depreciation: f64,
-    pub amortization: f64,
-    pub interest_expense: f64,
-    pub other_expenses: f64,
-    pub tax_rate: f64,
-    #[serde(default)]
-    pub shares_outstanding: Option<f64>,
-    #[serde(default)]
-    pub diluted_shares: Option<f64>,
-}
+use serde_json::{json, Value};
+use vimbai_common::figures::{as_sent, from_zero_to, not_below_zero, text, Lines};
+use vimbai_common::Money;
 
-#[derive(Debug, Clone, Default, Serialize, Deserialize)]
-pub struct IncomeStatementOutput {
-    pub company_id: String,
-    pub fiscal_year: String,
-    pub revenue: f64,
-    pub other_income: f64,
-    pub total_revenue: f64,
-    pub cogs: f64,
-    pub gross_profit: f64,
-    pub gross_margin: f64,
-    pub operating_expenses: f64,
-    pub depreciation_amortization: f64,
-    pub operating_income: f64,
-    pub operating_margin: f64,
-    pub interest_expense: f64,
-    pub other_expenses: f64,
-    pub pretax_income: f64,
-    pub tax_expense: f64,
-    pub net_income: f64,
-    pub net_margin: f64,
-    pub eps: Option<f64>,
-    pub diluted_eps: Option<f64>,
-    pub ebitda: f64,
-    pub ebit: f64,
-}
+use crate::{minus, object, over, share, shown};
 
-fn div(num: f64, den: f64) -> f64 {
-    if den == 0.0 {
-        0.0
-    } else {
-        num / den
+/// The statement.
+///
+/// - the gross profit and the margins are of the revenue alone. The other income comes after the profit from the work itself, so
+///   it is taxed and it is in the profit;
+/// - a loss is not taxed and earns nothing back;
+/// - `revenue`, `cost_of_goods_sold`, `operating_expenses` and `tax_rate` are needed. One that was not sent is in
+///   `missing_figures` and what needs it is null. The other lines are zero when they are not sent;
+/// - without shares there is no profit for each: a number that was not sent is named as missing, and one of zero is not.
+///
+/// Until 2026-12-26 the other income was in the total revenue and was left out of the profit.
+pub fn prepare_from_json(payload: &Value) -> Result<Value, String> {
+    let mut lines = Lines::of(object(payload, "an income statement")?);
+    let revenue = lines.need("revenue")?;
+    let cogs = lines.need("cost_of_goods_sold")?;
+    let running = lines.need("operating_expenses")?;
+    let rate = lines.need("tax_rate")?;
+    let shares = lines.need("shares_outstanding")?;
+    let diluted = lines.need("diluted_shares")?;
+    if let Some(rate) = &rate {
+        from_zero_to(rate, 1, "tax_rate")?;
     }
-}
-
-pub fn prepare_income_statement(input: &IncomeStatementInput) -> IncomeStatementOutput {
-    let total_revenue = input.revenue + input.other_income;
-    let gross_profit = input.revenue - input.cost_of_goods_sold;
-    let gross_margin = div(gross_profit * 100.0, input.revenue);
-    let da = input.depreciation + input.amortization;
-    let operating_income = gross_profit - input.operating_expenses - da;
-    let operating_margin = div(operating_income * 100.0, input.revenue);
-    let ebitda = gross_profit - input.operating_expenses;
-    let pretax = operating_income - input.interest_expense - input.other_expenses;
-    // PYTHON QUIRK: tax base floors at zero, so a loss attracts no credit.
-    let tax = pretax.max(0.0) * input.tax_rate;
-    let net_income = pretax - tax;
-    let net_margin = div(net_income * 100.0, input.revenue);
-    let eps = input
-        .shares_outstanding
-        .filter(|s| *s != 0.0)
-        .map(|s| py_round2(net_income / s));
-    let diluted_eps = input
-        .diluted_shares
-        .filter(|s| *s != 0.0)
-        .map(|s| py_round2(net_income / s));
-
-    IncomeStatementOutput {
-        company_id: input.company_id.clone(),
-        fiscal_year: input.fiscal_year.clone(),
-        revenue: py_round2(input.revenue),
-        other_income: py_round2(input.other_income),
-        total_revenue: py_round2(total_revenue),
-        cogs: py_round2(input.cost_of_goods_sold),
-        gross_profit: py_round2(gross_profit),
-        gross_margin: py_round2(gross_margin),
-        operating_expenses: py_round2(input.operating_expenses),
-        depreciation_amortization: py_round2(da),
-        operating_income: py_round2(operating_income),
-        operating_margin: py_round2(operating_margin),
-        interest_expense: py_round2(input.interest_expense),
-        other_expenses: py_round2(input.other_expenses),
-        pretax_income: py_round2(pretax),
-        tax_expense: py_round2(tax),
-        net_income: py_round2(net_income),
-        net_margin: py_round2(net_margin),
-        eps,
-        diluted_eps,
-        ebitda: py_round2(ebitda),
-        ebit: py_round2(operating_income),
+    for (count, name) in [
+        (&shares, "shares_outstanding"),
+        (&diluted, "diluted_shares"),
+    ] {
+        if let Some(count) = count {
+            not_below_zero(count, name)?;
+        }
     }
+    let or_none = |name: &str| lines.read(name).map(Option::unwrap_or_default);
+    let other = or_none("other_income")?;
+    let wear = or_none("depreciation")?.plus(&or_none("amortization")?);
+    let interest = or_none("interest_expense")?;
+    let more = or_none("other_expenses")?;
+
+    let revenue = revenue.as_ref();
+    let gross = minus(revenue, cogs.as_ref());
+    let ebitda = minus(gross.as_ref(), running.as_ref());
+    let operating = minus(ebitda.as_ref(), Some(&wear));
+    let before_tax = operating
+        .as_ref()
+        .map(|profit| profit.plus(&other).minus(&interest).minus(&more));
+    let tax = before_tax
+        .as_ref()
+        .zip(rate.as_ref())
+        .map(|(profit, rate)| profit.max_zero().times(rate).round(2));
+    let profit = minus(before_tax.as_ref(), tax.as_ref());
+
+    let sum = |amount: &Option<Money>| amount.as_ref().map(as_sent);
+    let margin = |amount: &Option<Money>| shown(share(amount.as_ref(), revenue), 2);
+    Ok(json!({
+        "company_id": lines.lines.get("company_id"),
+        "fiscal_year": lines.lines.get("fiscal_year"),
+        "revenue": revenue.map(as_sent),
+        "other_income": as_sent(&other),
+        "total_revenue": revenue.map(|revenue| as_sent(&revenue.plus(&other))),
+        "cogs": sum(&cogs),
+        "gross_profit": sum(&gross),
+        "gross_margin": margin(&gross),
+        "operating_expenses": sum(&running),
+        "depreciation_amortization": as_sent(&wear),
+        "operating_income": sum(&operating),
+        "operating_margin": margin(&operating),
+        "interest_expense": as_sent(&interest),
+        "other_expenses": as_sent(&more),
+        "pretax_income": sum(&before_tax),
+        "tax_expense": tax.as_ref().map(|tax| text(tax, 2)),
+        "net_income": sum(&profit),
+        "net_margin": margin(&profit),
+        "eps": shown(over(profit.as_ref(), shares.as_ref()), 4),
+        "diluted_eps": shown(over(profit.as_ref(), diluted.as_ref()), 4),
+        "ebitda": sum(&ebitda),
+        "ebit": sum(&operating),
+        "missing_figures": lines.missing,
+    }))
 }
 
 #[cfg(test)]
 mod tests {
     use super::*;
 
-    fn input() -> IncomeStatementInput {
-        IncomeStatementInput {
-            company_id: "c1".into(),
-            fiscal_year: "2026".into(),
-            revenue: 1_000_000.0,
-            other_income: 20_000.0,
-            cost_of_goods_sold: 600_000.0,
-            operating_expenses: 150_000.0,
-            depreciation: 40_000.0,
-            amortization: 10_000.0,
-            interest_expense: 30_000.0,
-            other_expenses: 5_000.0,
-            tax_rate: 0.25,
-            shares_outstanding: Some(100_000.0),
-            diluted_shares: None,
+    fn year() -> Value {
+        json!({
+            "company_id": "c1", "fiscal_year": "2026", "revenue": 1_000_000, "other_income": 20_000,
+            "cost_of_goods_sold": 600_000, "operating_expenses": 150_000, "depreciation": 40_000,
+            "amortization": 10_000, "interest_expense": 30_000, "other_expenses": 5_000, "tax_rate": 0.25,
+            "shares_outstanding": 100_000, "diluted_shares": 0
+        })
+    }
+
+    #[test]
+    fn from_the_revenue_to_the_profit() {
+        let out = prepare_from_json(&year()).unwrap();
+        for (line, amount) in [
+            ("total_revenue", "1020000.00"),
+            ("gross_profit", "400000.00"),
+            ("gross_margin", "40.00"),
+            ("ebitda", "250000.00"),
+            ("depreciation_amortization", "50000.00"),
+            ("operating_income", "200000.00"),
+            ("ebit", "200000.00"),
+            ("operating_margin", "20.00"),
+            // the other income of 20,000 is in it
+            ("pretax_income", "185000.00"),
+            ("tax_expense", "46250.00"),
+            ("net_income", "138750.00"),
+            ("eps", "1.3875"),
+        ] {
+            assert_eq!(out[line], amount, "{line}");
         }
+        assert!(out["diluted_eps"].is_null());
+        assert_eq!(out["missing_figures"], json!([]));
     }
 
     #[test]
-    fn build_up_from_revenue_to_net_income() {
-        let r = prepare_income_statement(&input());
-        assert_eq!(r.total_revenue, 1_020_000.0);
-        assert_eq!(r.gross_profit, 400_000.0);
-        assert_eq!(r.gross_margin, 40.0);
-        assert_eq!(r.depreciation_amortization, 50_000.0);
-        assert_eq!(r.ebitda, 250_000.0);
-        assert_eq!(r.operating_income, 200_000.0);
-        assert_eq!(r.ebit, 200_000.0);
-        assert_eq!(r.pretax_income, 165_000.0);
-        assert_eq!(r.tax_expense, 41_250.0);
-        assert_eq!(r.net_income, 123_750.0);
-        assert_eq!(r.net_margin, 12.38);
-        assert_eq!(r.eps, Some(1.24));
-        assert_eq!(r.diluted_eps, None);
+    fn a_loss_is_not_taxed() {
+        let mut asked = year();
+        asked["operating_expenses"] = json!(500_000);
+        let out = prepare_from_json(&asked).unwrap();
+        assert_eq!(out["tax_expense"], "0.00");
+        assert_eq!(out["net_income"], "-165000.00");
+        assert_eq!(out["eps"], "-1.6500");
     }
 
     #[test]
-    fn loss_gets_no_tax_credit() {
-        let r = prepare_income_statement(&IncomeStatementInput {
-            revenue: 100_000.0,
-            cost_of_goods_sold: 80_000.0,
-            operating_expenses: 40_000.0,
-            ..input()
-        });
-        assert!(r.pretax_income < 0.0);
-        assert_eq!(r.tax_expense, 0.0);
-        assert_eq!(r.net_income, r.pretax_income);
+    fn what_was_not_sent_is_named() {
+        let out = prepare_from_json(&json!({ "revenue": 0, "cost_of_goods_sold": 0 })).unwrap();
+        assert_eq!(out["gross_profit"], "0.00");
+        assert!(out["gross_margin"].is_null());
+        assert!(out["net_income"].is_null());
+        assert_eq!(
+            out["missing_figures"],
+            json!([
+                "operating_expenses",
+                "tax_rate",
+                "shares_outstanding",
+                "diluted_shares"
+            ])
+        );
+    }
+
+    #[test]
+    fn a_long_revenue_keeps_its_cent_and_a_bad_rate_is_refused() {
+        let mut asked = year();
+        asked["revenue"] = json!("123456789012345678901.25");
+        let out = prepare_from_json(&asked).unwrap();
+        assert_eq!(out["gross_profit"], "123456789012345078901.25");
+        asked["tax_rate"] = json!(25);
+        assert!(prepare_from_json(&asked).unwrap_err().contains("tax_rate"));
+        asked["tax_rate"] = json!(0);
+        asked["shares_outstanding"] = json!(-1);
+        assert!(prepare_from_json(&asked).is_err());
+        assert!(prepare_from_json(&json!([])).is_err());
     }
 }

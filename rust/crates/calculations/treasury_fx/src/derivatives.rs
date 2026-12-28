@@ -1,357 +1,310 @@
-//! Derivative and hedge analytics: cross-currency swaps, interest rate
-//! swap valuation, futures positions, commodity hedges and interest rate
-//! sensitivity.
-use serde::{Deserialize, Serialize};
+//! What swaps are worth: one of interest in two currencies, and one of a fixed against a floating rate.
+
 use std::collections::BTreeMap;
 
-use crate::fx_rates::round_half_even;
+use serde::Deserialize;
+use serde_json::{json, Value};
+use vimbai_common::Money;
 
-// ---------------------------------------------------------------- swaps
+use crate::{above_zero, discount, hundredths, percent, read, text, text_or_null};
 
-#[derive(Debug, Clone, Default, Serialize, Deserialize)]
+/// A swap over more years than this is refused, so that one request cannot use up the machine.
+const MOST_YEARS: i64 = 100;
+
+#[derive(Debug, Clone, Deserialize)]
 pub struct CrossCurrencySwap {
     pub swap_id: String,
-    pub notional_1: f64,
+    /// The company receives this amount and its interest.
+    pub notional_1: Money,
     pub currency_1: String,
-    pub rate_1: f64,
-    pub notional_2: f64,
+    /// The interest of a year that was agreed, as a part of 1.
+    pub rate_1: Money,
+    /// And pays this amount and its interest.
+    pub notional_2: Money,
     pub currency_2: String,
-    pub rate_2: f64,
-    pub tenor_years: f64,
-    pub exchange_at_inception: bool,
+    pub rate_2: Money,
+    pub tenor_years: Money,
 }
 
-#[derive(Debug, Clone, Default, Serialize, Deserialize)]
+#[derive(Debug, Clone, Deserialize)]
 pub struct CrossCurrencySwapRequest {
+    #[serde(default)]
     pub company_id: String,
     pub swaps: Vec<CrossCurrencySwap>,
-    /// Sent as JSON objects by the service, so they arrive as maps.
-    pub fx_spot: BTreeMap<String, f64>,
-    pub ois_rates: BTreeMap<String, f64>,
+    /// `USD/EUR` is how many euros one dollar is worth.
+    #[serde(default)]
+    pub fx_spot: BTreeMap<String, Money>,
+    /// The rate to count back with for each currency, compounded without a pause. The rate that was agreed when there is
+    /// none.
+    #[serde(default)]
+    pub ois_rates: BTreeMap<String, Money>,
 }
 
-#[derive(Debug, Clone, Default, Serialize, Deserialize)]
-pub struct CrossCurrencySwapValuation {
-    pub swap_id: String,
-    pub notional_1: f64,
-    pub currency_1: String,
-    pub notional_2: f64,
-    pub currency_2: String,
-    pub rate_1: f64,
-    pub rate_2: f64,
-    pub tenor_years: f64,
-    pub pv_leg_1: f64,
-    pub pv_leg_2: f64,
-    pub mtm: f64,
-    pub mtm_currency1: f64,
-    pub cross_currency_basis: f64,
-}
-
-#[derive(Debug, Clone, Default, Serialize, Deserialize)]
-pub struct CurrencyExposure {
-    pub total_mtm: f64,
-    /// Serialised as a JSON object, matching the service.
-    pub by_currency: BTreeMap<String, f64>,
-}
-
-#[derive(Debug, Clone, Default, Serialize, Deserialize)]
-pub struct CrossCurrencySwapResult {
-    pub company_id: String,
-    pub swap_valuations: Vec<CrossCurrencySwapValuation>,
-    pub currency_exposure: CurrencyExposure,
-    pub recommendations: Vec<String>,
-}
-
-fn lookup(table: &BTreeMap<String, f64>, key: &str) -> Option<f64> {
-    table.get(key).copied()
-}
-
-fn add_exposure(map: &mut BTreeMap<String, f64>, key: &str, delta: f64) {
-    if let Some(slot) = map.get_mut(key) {
-        *slot += delta;
-    } else {
-        map.insert(key.to_string(), delta);
+impl CrossCurrencySwapRequest {
+    /// An amount of the second currency of a swap in its first.
+    fn in_the_first(&self, amount: &Money, swap: &CrossCurrencySwap) -> Result<Money, String> {
+        let (first, second) = (&swap.currency_1, &swap.currency_2);
+        if first == second {
+            return Ok(amount.clone());
+        }
+        let pair = format!("{first}/{second}");
+        let turned = format!("{second}/{first}");
+        if let Some(rate) = self.fx_spot.get(&pair) {
+            above_zero(rate, &pair)?;
+            return Ok(amount.over(rate));
+        }
+        let rate = self
+            .fx_spot
+            .get(&turned)
+            .ok_or_else(|| format!("fx_spot: there is no rate for {pair}"))?;
+        above_zero(rate, &turned)?;
+        Ok(amount.times(rate))
     }
 }
 
-/// `/value` on the cross-currency swap service.
+/// What an amount with yearly interest is worth today. The interest is paid after every full year, and for the part of a
+/// year that is left at the end, together with the amount.
+fn worth_today(
+    amount: &Money,
+    agreed: &Money,
+    rate: &Money,
+    years: &Money,
+) -> Result<Money, String> {
+    let whole = years.truncate();
+    let mut paid = discount(rate, years)?;
+    let mut year = Money::from_i64(1);
+    while year <= whole {
+        paid = paid.plus(&agreed.times(&discount(rate, &year)?));
+        year = year.plus(&Money::from_i64(1));
+    }
+    let left = years.minus(&whole);
+    paid = paid.plus(&agreed.times(&left).times(&discount(rate, years)?));
+    Ok(amount.times(&paid))
+}
+
+/// A cross-currency swap is what comes in less what goes out, both today and in the first currency of the swap.
 ///
-/// PYTHON QUIRKS, all preserved:
-/// - discounting uses the OIS rate for a currency when one is supplied but
-///   the COUPON uses the swap's contractual rate, so a supplied OIS rate
-///   changes the discount factors without changing the coupon;
-/// - for tenors up to five years the coupon leg is the rate times the SUM
-///   OF ANNUAL DISCOUNT FACTORS, with no payment frequency and no year
-///   fraction, while a fractional tenor simply drops the years it does not
-///   reach;
-/// - beyond five years the coupon leg divides by the discount rate, giving
-///   notional times `rate / OIS * (1 - exp(-OIS t))`. When no OIS rate is
-///   supplied the two rates ARE the same and cancel, collapsing the leg to
-///   the notional less its discount; when one is supplied they differ and
-///   the contractual rate is amplified instead;
-/// - the second leg is translated at the currency pair's spot rate, which
-///   defaults to 1 when absent;
-/// - the reported `pv_leg` figures include the coupon legs;
-/// - the cross-currency basis is the contractual rate difference in basis
-///   points, not a market basis.
-pub fn value_cross_currency_swaps(req: &CrossCurrencySwapRequest) -> CrossCurrencySwapResult {
-    let mut swap_valuations = Vec::new();
-    let mut total_mtm = 0.0;
-    let mut exposure_by_currency: BTreeMap<String, f64> = BTreeMap::new();
-
+/// - `cross_currency_basis` is the second agreed rate less the first, in hundredths of a percent;
+/// - `by_currency` is what is received less what has to be paid at the end, in each currency;
+/// - swaps that are worth amounts in different currencies cannot be added up: then `total_mtm` is null, and
+///   `mtm_by_currency` has them all.
+///
+/// Until 2026-12-26 the second currency was multiplied by the rate instead of divided by it, a pair without a rate was
+/// counted at 1, interest for a part of a year was forgotten, and over five years it was worked out in another way than
+/// below.
+pub fn value_cross_currency_swaps(req: &CrossCurrencySwapRequest) -> Result<Value, String> {
+    let mut lines = Vec::new();
+    let mut worth: BTreeMap<&str, Money> = BTreeMap::new();
+    let mut held: BTreeMap<&str, Money> = BTreeMap::new();
     for swap in &req.swaps {
-        let rate_1 = lookup(&req.ois_rates, &swap.currency_1).unwrap_or(swap.rate_1);
-        let rate_2 = lookup(&req.ois_rates, &swap.currency_2).unwrap_or(swap.rate_2);
-        let fx = lookup(
-            &req.fx_spot,
-            &format!("{}/{}", swap.currency_1, swap.currency_2),
-        )
-        .unwrap_or(1.0);
-
-        let pv_leg_1 = swap.notional_1 * (-rate_1 * swap.tenor_years).exp();
-        let pv_leg_2 = swap.notional_2 * (-rate_2 * swap.tenor_years).exp();
-
-        let pv_interest_1 = if swap.tenor_years <= 5.0 {
-            let sum: f64 = [1.0, 2.0, 3.0, 4.0, 5.0]
-                .iter()
-                .filter(|t| **t <= swap.tenor_years)
-                .map(|t| (-rate_1 * t).exp())
-                .sum();
-            swap.notional_1 * swap.rate_1 * sum
-        } else {
-            // the coupon rate divides out, leaving the par approximation
-            swap.notional_1 * swap.rate_1 / rate_1 * (1.0 - (-rate_1 * swap.tenor_years).exp())
-        };
-        let pv_interest_2 = if swap.tenor_years <= 5.0 {
-            let sum: f64 = [1.0, 2.0, 3.0, 4.0, 5.0]
-                .iter()
-                .filter(|t| **t <= swap.tenor_years)
-                .map(|t| (-rate_2 * t).exp())
-                .sum();
-            swap.notional_2 * swap.rate_2 * sum
-        } else {
-            swap.notional_2 * swap.rate_2 / rate_2 * (1.0 - (-rate_2 * swap.tenor_years).exp())
-        };
-
-        let mtm_1 = pv_leg_1 + pv_interest_1;
-        let mtm_2 = (pv_leg_2 + pv_interest_2) * fx;
-        let net_mtm = mtm_1 - mtm_2;
-
-        swap_valuations.push(CrossCurrencySwapValuation {
-            swap_id: swap.swap_id.clone(),
-            notional_1: swap.notional_1,
-            currency_1: swap.currency_1.clone(),
-            notional_2: swap.notional_2,
-            currency_2: swap.currency_2.clone(),
-            rate_1: swap.rate_1,
-            rate_2: swap.rate_2,
-            tenor_years: swap.tenor_years,
-            pv_leg_1: round_half_even(mtm_1, 2),
-            pv_leg_2: round_half_even(mtm_2, 2),
-            mtm: round_half_even(net_mtm, 2),
-            mtm_currency1: round_half_even(net_mtm, 2),
-            cross_currency_basis: round_half_even((rate_2 - rate_1) * 100.0, 4),
-        });
-
-        total_mtm += net_mtm;
-        add_exposure(&mut exposure_by_currency, &swap.currency_1, swap.notional_1);
-        add_exposure(
-            &mut exposure_by_currency,
-            &swap.currency_2,
-            -swap.notional_2,
-        );
+        let of_swap = |why: String| format!("{}: {why}", swap.swap_id);
+        above_zero(&swap.tenor_years, "tenor_years").map_err(of_swap)?;
+        if swap.tenor_years > Money::from_i64(MOST_YEARS) {
+            return Err(of_swap(format!("tenor_years is more than {MOST_YEARS}")));
+        }
+        let back_1 = req.ois_rates.get(&swap.currency_1).unwrap_or(&swap.rate_1);
+        let back_2 = req.ois_rates.get(&swap.currency_2).unwrap_or(&swap.rate_2);
+        let years = &swap.tenor_years;
+        let comes_in =
+            worth_today(&swap.notional_1, &swap.rate_1, back_1, years).map_err(of_swap)?;
+        let goes_out =
+            worth_today(&swap.notional_2, &swap.rate_2, back_2, years).map_err(of_swap)?;
+        let goes_out = req.in_the_first(&goes_out, swap).map_err(of_swap)?;
+        let value = comes_in.minus(&goes_out);
+        let basis = swap
+            .rate_2
+            .minus(&swap.rate_1)
+            .times(&Money::from_i64(10_000));
+        lines.push(json!({
+            "swap_id": swap.swap_id,
+            "notional_1": text(&swap.notional_1, 2),
+            "currency_1": swap.currency_1,
+            "notional_2": text(&swap.notional_2, 2),
+            "currency_2": swap.currency_2,
+            "rate_1": swap.rate_1,
+            "rate_2": swap.rate_2,
+            "tenor_years": swap.tenor_years,
+            "pv_leg_1": text(&comes_in, 2),
+            "pv_leg_2": text(&goes_out, 2),
+            "mtm": text(&value, 2),
+            "mtm_currency1": text(&value, 2),
+            "cross_currency_basis": text(&basis, 4),
+        }));
+        added(&mut worth, &swap.currency_1, &value);
+        added(&mut held, &swap.currency_1, &swap.notional_1);
+        added(&mut held, &swap.currency_2, &swap.notional_2.negate());
     }
-
+    let total = match worth.len() {
+        0 => Some(Money::zero()),
+        1 => worth.values().next().cloned(),
+        _ => None,
+    };
     let mut recommendations = Vec::new();
-    if total_mtm.abs() > 1_000_000.0 {
-        recommendations.push("Significant MTM - review counterparty exposure".to_string());
+    if worth
+        .values()
+        .any(|value| value.abs() > Money::from_i64(1_000_000))
+    {
+        recommendations.push("Significant MTM - review counterparty exposure");
     }
-    if exposure_by_currency.len() > 3 {
-        recommendations
-            .push("Complex multi-currency exposure - simplify where possible".to_string());
+    if held.len() > 3 {
+        recommendations.push("Complex multi-currency exposure - simplify where possible");
     }
-
-    CrossCurrencySwapResult {
-        company_id: req.company_id.clone(),
-        currency_exposure: CurrencyExposure {
-            total_mtm: round_half_even(total_mtm, 2),
-            by_currency: exposure_by_currency
-                .into_iter()
-                .map(|(k, v)| (k, round_half_even(v, 2)))
-                .collect(),
+    Ok(json!({
+        "company_id": req.company_id,
+        "swap_valuations": lines,
+        "currency_exposure": {
+            "total_mtm": text_or_null(total.as_ref(), 2),
+            "mtm_by_currency": in_text(&worth),
+            "by_currency": in_text(&held),
         },
-        swap_valuations,
-        recommendations,
-    }
+        "recommendations": recommendations,
+    }))
 }
 
-#[derive(Debug, Clone, Default, Serialize, Deserialize)]
+fn added<'a>(to: &mut BTreeMap<&'a str, Money>, key: &'a str, amount: &Money) {
+    let sum = to.entry(key).or_insert_with(Money::zero);
+    *sum = sum.plus(amount);
+}
+
+fn in_text(amounts: &BTreeMap<&str, Money>) -> BTreeMap<String, Value> {
+    let one = |(key, amount): (&&str, &Money)| (key.to_string(), text(amount, 2));
+    amounts.iter().map(one).collect()
+}
+
+pub fn cross_currency_from_json(payload: &Value) -> Result<Value, String> {
+    value_cross_currency_swaps(&read(payload)?)
+}
+
+#[derive(Debug, Clone, Deserialize)]
 pub struct Swap {
     pub swap_id: String,
+    /// `pay_fixed` or `receive_fixed`.
     pub swap_type: String,
-    pub notional: f64,
-    pub fixed_rate: f64,
-    pub floating_rate: f64,
+    pub notional: Money,
+    pub fixed_rate: Money,
+    pub floating_rate: Money,
     pub tenor_years: u32,
+    /// `annual`, `semi-annual`, `quarterly` or `monthly`.
     pub payment_frequency: String,
 }
 
-#[derive(Debug, Clone, Default, Serialize, Deserialize)]
+#[derive(Debug, Clone, Deserialize)]
 pub struct SwapValuationRequest {
+    #[serde(default)]
     pub company_id: String,
+    #[serde(default)]
     pub swaps: Vec<Swap>,
-    /// Sent as a JSON object by the service. Carried but unused, exactly as in
-    /// the Python valuation, which discounts off the single OIS rate.
-    pub current_yield_curve: BTreeMap<String, f64>,
-    pub ois_rate: f64,
+    /// The yearly rate to count back with.
+    pub ois_rate: Money,
 }
 
-#[derive(Debug, Clone, Default, Serialize, Deserialize)]
-pub struct SwapValuation {
-    pub swap_id: String,
-    /// The service calls this key `type`.
-    #[serde(rename = "type")]
-    pub swap_type: String,
-    pub notional: f64,
-    pub fixed_rate: f64,
-    pub floating_rate: f64,
-    pub fixed_leg_pv: f64,
-    pub floating_leg_pv: f64,
-    pub market_value: f64,
-    pub market_value_pct: f64,
-    pub receive_fixed: bool,
-}
-
-#[derive(Debug, Clone, Default, Serialize, Deserialize)]
-pub struct PortfolioSummary {
-    pub total_mtm: f64,
-    pub receive_fixed_pv: f64,
-    pub pay_fixed_pv: f64,
-    pub swap_count: usize,
-}
-
-#[derive(Debug, Clone, Default, Serialize, Deserialize)]
-pub struct CounterpartyExposure {
-    pub net_exposure: f64,
-    pub gross_exposure: f64,
-    pub largest_exposure: f64,
-}
-
-#[derive(Debug, Clone, Default, Serialize, Deserialize)]
-pub struct SwapValuationResult {
-    pub company_id: String,
-    pub swap_valuations: Vec<SwapValuation>,
-    pub portfolio_summary: PortfolioSummary,
-    pub counterparty_exposure: CounterpartyExposure,
-    pub recommendations: Vec<String>,
-}
-
-/// `/value` on the swap valuation service.
+/// A swap is worth the difference between the two rates on every day of payment, each counted back to today.
 ///
-/// PYTHON QUIRKS, preserved:
-/// - only "semi-annual" and "quarterly" set the payment frequency; every
-///   other label, including monthly and annual, is treated as annual;
-/// - the discount amount is a SUM of discount factors at every payment
-///   date, never averaged or scaled by the period, so longer tenors and
-///   higher frequencies inflate both legs;
-/// - both legs use the same discount amount, so the market value is simply
-///   the rate difference times the notional, and neither the swap type nor
-///   the yield curve has any effect;
-/// - "receive_fixed" is inferred from the sign rather than the contract;
-/// - the counterparty figures are built from the ROUNDED market values.
-pub fn value_swaps(req: &SwapValuationRequest) -> SwapValuationResult {
-    let mut swap_valuations = Vec::new();
-    let mut total_mtm = 0.0;
+/// - the floating rate of today is taken for all the payments, and one rate counts them all back: a `current_yield_curve`
+///   that is sent is not used;
+/// - the net exposure is what all the swaps together are worth, and never below zero; the gross one adds them up without
+///   their signs.
+///
+/// Until 2026-12-26 a swap that pays the fixed rate was valued as if it received it, monthly payments were counted as
+/// yearly ones, and the net exposure was the gross one.
+pub fn value_swaps(req: &SwapValuationRequest) -> Result<Value, String> {
+    let one = Money::from_i64(1);
+    let growth = one.plus(&req.ois_rate);
+    above_zero(&growth, "1 + ois_rate")?;
+    let growth = vimbai_market_risk::growth::logarithm(&growth, crate::PLACES)?;
 
+    let mut lines = Vec::new();
+    let (mut receives, mut pays, mut gross) = (Money::zero(), Money::zero(), Money::zero());
+    let mut largest = Money::zero();
     for swap in &req.swaps {
-        let payments_per_year = if swap.payment_frequency == "semi-annual" {
-            2u32
-        } else if swap.payment_frequency == "quarterly" {
-            4u32
-        } else {
-            1u32
+        let refused = |why: String| format!("{}: {why}", swap.swap_id);
+        let in_a_year: u32 = match swap.payment_frequency.as_str() {
+            "annual" => 1,
+            "semi-annual" => 2,
+            "quarterly" => 4,
+            "monthly" => 12,
+            other => {
+                let words = "use annual, semi-annual, quarterly or monthly";
+                return Err(refused(format!("payment_frequency {other:?}: {words}")));
+            }
         };
-
-        let periods = swap.tenor_years * payments_per_year;
-        let discount_factor: f64 = (1..=periods)
-            .map(|i| 1.0 / (1.0 + req.ois_rate).powf(i as f64 / payments_per_year as f64))
-            .sum();
-
-        let fixed_pv = swap.notional * swap.fixed_rate / payments_per_year as f64 * discount_factor;
-        let floating_pv =
-            swap.notional * swap.floating_rate / payments_per_year as f64 * discount_factor;
-        let mtm = fixed_pv - floating_pv;
-
-        swap_valuations.push(SwapValuation {
-            swap_id: swap.swap_id.clone(),
-            swap_type: swap.swap_type.clone(),
-            notional: swap.notional,
-            fixed_rate: swap.fixed_rate,
-            floating_rate: swap.floating_rate,
-            fixed_leg_pv: round_half_even(fixed_pv, 2),
-            floating_leg_pv: round_half_even(floating_pv, 2),
-            market_value: round_half_even(mtm, 2),
-            market_value_pct: round_half_even(
-                if swap.notional != 0.0 {
-                    mtm / swap.notional * 100.0
-                } else {
-                    0.0
-                },
-                4,
-            ),
-            receive_fixed: mtm > 0.0,
-        });
-        total_mtm += mtm;
-    }
-
-    let receive_fixed: f64 = swap_valuations
-        .iter()
-        .filter(|s| s.receive_fixed)
-        .map(|s| s.market_value)
-        .sum();
-    let pay_fixed: f64 = swap_valuations
-        .iter()
-        .filter(|s| !s.receive_fixed)
-        .map(|s| s.market_value)
-        .sum();
-
-    let counterparty_exposure = CounterpartyExposure {
-        // `pay_fixed` is a negative sum, so subtracting it adds the magnitude,
-        // which is what the service's max(receive - pay, 0) does.
-        net_exposure: round_half_even((receive_fixed - pay_fixed).max(0.0), 2),
-        gross_exposure: round_half_even(receive_fixed + pay_fixed.abs(), 2),
-        // the largest single market value, which can itself be negative
-        largest_exposure: if swap_valuations.is_empty() {
-            0.0
+        let receive_fixed = match swap.swap_type.as_str() {
+            "receive_fixed" => true,
+            "pay_fixed" => false,
+            other => {
+                return Err(refused(format!(
+                    "swap_type {other:?}: use pay_fixed or receive_fixed"
+                )))
+            }
+        };
+        if i64::from(swap.tenor_years) > MOST_YEARS {
+            return Err(refused(format!("tenor_years is more than {MOST_YEARS}")));
+        }
+        let parts = Money::from_u64(u64::from(in_a_year));
+        let step = discount(&growth, &one.over(&parts))?;
+        let (mut today, mut all) = (one.clone(), Money::zero());
+        for _ in 0..swap.tenor_years * in_a_year {
+            today = today.times(&step).round(i64::from(crate::PLACES));
+            all = all.plus(&today);
+        }
+        let leg = |rate: &Money| swap.notional.times(rate).times(&all).over(&parts);
+        let (fixed, floating) = (leg(&swap.fixed_rate), leg(&swap.floating_rate));
+        let value = if receive_fixed {
+            fixed.minus(&floating)
         } else {
-            swap_valuations
-                .iter()
-                .map(|s| s.market_value)
-                .fold(f64::NEG_INFINITY, f64::max)
-        },
-    };
-
-    let total_notional: f64 = req.swaps.iter().map(|s| s.notional).sum();
+            floating.minus(&fixed)
+        };
+        lines.push(json!({
+            "swap_id": swap.swap_id,
+            "type": swap.swap_type,
+            "notional": text(&swap.notional, 2),
+            "fixed_rate": swap.fixed_rate,
+            "floating_rate": swap.floating_rate,
+            "fixed_leg_pv": text(&fixed, 2),
+            "floating_leg_pv": text(&floating, 2),
+            "market_value": text(&value, 2),
+            "market_value_pct": text_or_null(percent(&value, &swap.notional).as_ref(), 4),
+            "receive_fixed": receive_fixed,
+        }));
+        let side = if receive_fixed {
+            &mut receives
+        } else {
+            &mut pays
+        };
+        *side = side.plus(&value);
+        gross = gross.plus(&value.abs());
+        if value > largest {
+            largest = value;
+        }
+    }
+    let total = receives.plus(&pays);
+    let notional = Money::sum(req.swaps.iter().map(|swap| &swap.notional));
     let mut recommendations = Vec::new();
-    if total_mtm < 0.0 && total_mtm.abs() > total_notional * 0.1 {
-        recommendations.push("Significant negative MTM - monitor counterparty risk".to_string());
+    if total < notional.times(&hundredths(-10)) {
+        recommendations.push("Significant negative MTM - monitor counterparty risk");
     }
-    if counterparty_exposure.largest_exposure > total_notional * 0.3 {
-        recommendations.push(
-            "Concentrated exposure to single counterparty - consider diversification".to_string(),
-        );
+    if largest > notional.times(&hundredths(30)) {
+        recommendations
+            .push("Concentrated exposure to single counterparty - consider diversification");
     }
-
-    SwapValuationResult {
-        company_id: req.company_id.clone(),
-        portfolio_summary: PortfolioSummary {
-            total_mtm: round_half_even(total_mtm, 2),
-            receive_fixed_pv: round_half_even(receive_fixed, 2),
-            pay_fixed_pv: round_half_even(pay_fixed, 2),
-            swap_count: req.swaps.len(),
+    Ok(json!({
+        "company_id": req.company_id,
+        "swap_valuations": lines,
+        "portfolio_summary": {
+            "total_mtm": text(&total, 2),
+            "receive_fixed_pv": text(&receives, 2),
+            "pay_fixed_pv": text(&pays, 2),
+            "swap_count": req.swaps.len(),
         },
-        counterparty_exposure,
-        swap_valuations,
-        recommendations,
-    }
+        "counterparty_exposure": {
+            "net_exposure": text(&total.max_zero(), 2),
+            "gross_exposure": text(&gross, 2),
+            "largest_exposure": text(&largest, 2),
+        },
+        "recommendations": recommendations,
+    }))
+}
+
+pub fn swaps_from_json(payload: &Value) -> Result<Value, String> {
+    value_swaps(&read(payload)?)
 }

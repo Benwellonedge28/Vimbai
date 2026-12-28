@@ -1,5 +1,16 @@
 # discounting.rs design contract
 
+## As built, 2026-12-26
+
+This section describes the current code. Everything below it is the earlier design; where it says no Rust file exists, it is out of date.
+
+| Rule | Where it is tested |
+| --- | --- |
+| A flow is discounted once for every year | `a_flow_one_year_out_is_discounted_once`, `a_flow_three_years_out_is_discounted_three_times` |
+| A residual comes with the last flow | `the_inflows_carry_a_residual_in_its_final_year` |
+| A rate of -1 and an empty series are refused | `a_rate_of_minus_one_is_refused_rather_than_dividing_by_nothing`, `an_empty_series_is_refused` |
+| `/npv` takes its rate as a percentage and answers in text | `the_realtime_engine_takes_its_rate_as_a_percent` |
+
 **Contract:** TRUST9-049 · **Owner lane:** Consumer-facing adapters and domains · **Status:** Proposed · **Acceptance:** NotRun
 
 **Source:** [Pinned Rust file](https://github.com/Benwellonedge28/Vimbai/blob/ddae2b599eecf9032955ce2d6fa2698e358ccd1d/rust/crates/domains/finance/src/discounting.rs). Pinned path verified. Not a full source, call-site, profile, or runtime review.

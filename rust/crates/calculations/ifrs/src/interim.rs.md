@@ -1,5 +1,20 @@
 # Synthetic interim statements
 
+## As built, 2026-12-26
+
+This section describes the current code. Everything below it is the earlier design; where it says no Rust file exists, it is out of date.
+
+A report before the year is over. Addresses `interim-reporting-prepare` (new), `interim-reporting-year-to-date` and
+`interim-reporting-effective-tax-rate`.
+
+| Rule | Where it is tested |
+| --- | --- |
+| The report is made of the figures of the books. Every company had sales of 2,500,000 a quarter before | `a_report_is_made_of_the_figures_of_the_books` |
+| The balance sheet, the equity and the cash are checked against each other | `the_statements_are_checked_against_each_other` |
+| What was not sent is named, and what needs it is null | `what_was_not_sent_is_named_and_not_made_up` |
+| The periods add up to the year so far | `the_periods_add_up_to_the_year_so_far` |
+| The tax rate is the one of the books; there is none without a profit, and no rate of the law is made up. It was 25% before | `the_tax_rate_is_the_one_of_the_books` |
+
 Pinned source: [rust/crates/calculations/ifrs/src/interim.rs](https://github.com/Benwellonedge28/Vimbai/blob/ddae2b599eecf9032955ce2d6fa2698e358ccd1d/rust/crates/calculations/ifrs/src/interim.rs). Git blob `19f9ff01d831183a91bb2d4ec722dc3612316101`.
 
 **Observed at the pin.** prepare scales preset revenue with period number and builds fixed ratios; same current/YTD output and fixed cash200000; comparison balance sheet absent.

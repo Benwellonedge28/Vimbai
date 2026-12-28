@@ -1,3 +1,15 @@
+# issuing_authorities/authority_type.rs
+
+## As built, 2026-12-27
+
+This section describes the current code. Everything below it is the earlier design; where it says no Rust file exists, it is out of date.
+
+Central bank, other public issuer, or private issuer. It says nothing about legal tender.
+
+| Rule | Where it is tested |
+| --- | --- |
+| One name with two kinds is two issuers | `one_name_with_two_kinds_is_two_issuers` in `authority_reference.rs` |
+
 <!-- Authority type scoped evidence; planned design only, no implementation claimed. -->
 
 # Ownership

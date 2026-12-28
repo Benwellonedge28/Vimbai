@@ -4,12 +4,9 @@
 //! The register of what has been issued: each issue records how many shares went out and what they
 //! raised, the shareholder register says who holds them, and the summary adds the two figures up.
 //!
-//! Kept as shipped, and it is a real quirk rather than an accident of sampling: the issue entry
-//! credits share capital at **one currency unit per share**, whatever class or price the shares were,
-//! and puts everything else to premium. So a preference issue and an ordinary issue at the same price
-//! post the same capital, and an issue below one unit posts negative premium. The service hard-coded
-//! that nominal figure rather than taking one, and a records system that silently "fixed" it would
-//! disagree with every entry it has already written. It is pinned by a test instead.
+//! The issue entry credits share capital with the shares' `nominal_value` and puts the rest to premium.
+//! The service this came from never took a nominal value and used **one currency unit per share**. When
+//! none is sent that is still used, and the issue says so in `nominal_assumed`.
 //!
 //! The summary is shares issued and proceeds raised, both summed across issues.
 
@@ -32,7 +29,7 @@ fn count(payload: &Value, key: &str) -> i64 {
         .unwrap_or(0)
 }
 
-/// The nominal the issue entry credits share capital at: one unit a share, as shipped.
+/// The nominal value used when none is sent: one unit a share, as shipped.
 pub const NOMINAL_PER_SHARE: i64 = 1;
 
 /// What an issue raises.
@@ -40,9 +37,9 @@ pub fn issue_proceeds(price: &Money, shares: i64) -> Money {
     price.times(&Money::from_i64(shares))
 }
 
-/// The capital an issue credits, at the hard-coded nominal.
-pub fn issue_capital(shares: i64) -> Money {
-    Money::from_i64(shares * NOMINAL_PER_SHARE)
+/// The capital an issue credits.
+pub fn issue_capital(nominal: &Money, shares: i64) -> Money {
+    nominal.times(&Money::from_i64(shares))
 }
 
 /// `/issue`.
@@ -56,7 +53,20 @@ pub fn record_issue<G: Graph + ?Sized>(
     let share_class = text(payload, "share_class");
     let date = text(payload, "issue_date");
     let proceeds = issue_proceeds(&price, shares);
-    let capital = issue_capital(shares);
+    let nominal_assumed = payload
+        .get("nominal_value")
+        .is_none_or(|value| value.is_null() || value.as_str().is_some_and(str::is_empty));
+    let nominal = if nominal_assumed {
+        Money::from_i64(NOMINAL_PER_SHARE)
+    } else {
+        amount_or_zero(payload, "nominal_value")?
+    };
+    if nominal.is_negative() {
+        return Err(StoreError::Invalid(
+            "nominal_value cannot be below zero".into(),
+        ));
+    }
+    let capital = issue_capital(&nominal, shares);
     let premium = proceeds.minus(&capital);
     let zero = Money::zero();
     // the money the issue raised, the capital it credited and what was paid above nominal all belong where this Book
@@ -117,6 +127,8 @@ pub fn record_issue<G: Graph + ?Sized>(
             "share_class": share_class,
             "shares_issued": shares,
             "issue_price": wire(&price),
+            "nominal_value": wire(&nominal),
+            "nominal_assumed": nominal_assumed,
             "total_proceeds": wire(&proceeds),
             "journal_entry": journal,
         }),
@@ -223,7 +235,7 @@ mod tests {
     }
 
     #[test]
-    fn a_preference_issue_credits_the_same_capital_because_the_nominal_is_hard_coded() {
+    fn without_a_nominal_value_every_class_is_taken_at_one_unit() {
         let graph = book();
         record_issue(
             &graph,
@@ -238,6 +250,30 @@ mod tests {
             .expect("lines");
         assert_eq!(lines[1]["credit"], json!("100.000000"));
         assert_eq!(lines[2]["credit"], json!("400.000000"));
+    }
+
+    #[test]
+    fn a_nominal_value_that_was_sent_is_the_capital() {
+        let issue = |nominal: Value| {
+            let graph = book();
+            record_issue(
+                &graph,
+                &scope(),
+                &json!({"company_id": "co-1", "shares_issued": 1000, "issue_price": "2.25",
+                        "nominal_value": nominal, "share_class": "ordinary",
+                        "issue_date": "2026-03-01"}),
+            )?;
+            let (_, params) = graph.last();
+            Ok::<Value, StoreError>(params["props"].clone())
+        };
+        let written = issue(json!("0.01")).expect("issued");
+        let lines = &written["journal_entry"]["entries"];
+        assert_eq!(lines[1]["credit"], json!("10.000000"));
+        assert_eq!(lines[2]["credit"], json!("2240.000000"));
+        assert_eq!(written["nominal_assumed"], json!(false));
+        assert_eq!(issue(Value::Null).unwrap()["nominal_assumed"], json!(true));
+        assert!(issue(json!("-1")).is_err());
+        assert!(issue(json!("a cent")).is_err());
     }
 
     #[test]

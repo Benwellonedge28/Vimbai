@@ -2,7 +2,7 @@
 
 This file owns the proposed documentary boundary for Worker workload definition inventory reference. Exact master path: `rust/apps/worker/contracts/WORKLOAD-REGISTRATION-CONTRACT.md`.
 
-Source: [WORKER-DESIGN.md](../WORKER-DESIGN.md) line 3186, SHA-256 `5fe091c9213070eadec2968738d39f03ecca24fb6969e50a6175a7737feaf60e`. Preview merged main pin f92f21c4bca020860b7ecc05f7cb6133a3fa2a87 with 136, 138 and 139 documentary overlays. This file is an inert design only.
+Source: [WORKER-DESIGN.md](../WORKER-DESIGN.md) line 3186, SHA-256 `07ba95d2a2b7d5d2a31626f14c08742d30716dfdede727d7539684d8c514042c`. Preview merged main pin f92f21c4bca020860b7ecc05f7cb6133a3fa2a87 with 136, 138 and 139 documentary overlays. This file is an inert design only.
 
 # Does not own
 

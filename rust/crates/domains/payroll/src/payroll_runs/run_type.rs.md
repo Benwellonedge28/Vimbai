@@ -1,3 +1,6 @@
+> **Do not create this Rust file.** `registry.rs` reads the kind of run and applies its one rule. Reason and full list: [the folder page](mod.rs.md). The rest of this page is kept as
+> design history.
+
 <!-- Payroll runs / run type; planned design only, no implementation claimed. -->
 
 # Ownership

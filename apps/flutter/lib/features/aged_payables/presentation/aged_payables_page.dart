@@ -12,6 +12,7 @@ import 'package:flutter/services.dart';
 import 'package:vimbai_mobile_client/core/api/amount.dart';
 import 'package:vimbai_mobile_client/core/widgets/could_not_read.dart';
 import 'package:vimbai_mobile_client/features/aged_payables/data/aged_payables_service.dart';
+import 'package:vimbai_mobile_client/core/widgets/whole_amount.dart';
 
 class AgedPayablesPage extends StatefulWidget {
   const AgedPayablesPage({super.key, this.service, this.today});
@@ -209,9 +210,11 @@ class _AgedPayablesPageState extends State<AgedPayablesPage> {
                     style: theme.textTheme.titleMedium,
                   ),
                 ),
-                Text(
-                  owed?.toDecimalString() ?? supplier.owed,
-                  style: theme.textTheme.titleMedium,
+                WholeAmount(
+                  child: Text(
+                    owed?.toDecimalString() ?? supplier.owed,
+                    style: theme.textTheme.titleMedium,
+                  ),
                 ),
               ],
             ),
@@ -318,9 +321,11 @@ class _AgedPayablesPageState extends State<AgedPayablesPage> {
               ],
             ),
           ),
-          Text(
-            outstanding?.toDecimalString() ?? bill.outstanding,
-            style: theme.textTheme.bodyMedium,
+          WholeAmount(
+            child: Text(
+              outstanding?.toDecimalString() ?? bill.outstanding,
+              style: theme.textTheme.bodyMedium,
+            ),
           ),
         ],
       ),

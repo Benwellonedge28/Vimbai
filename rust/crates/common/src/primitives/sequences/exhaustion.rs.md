@@ -1,3 +1,13 @@
+# primitives/sequences/exhaustion.rs
+
+## As built, 2026-12-26
+
+This section describes the current code. Everything below it is the earlier design; where it says no Rust file exists, it is out of date.
+
+| Rule | Where it is tested |
+| --- | --- |
+| A finished sequence does not start again from the beginning | `a_finished_sequence_does_not_start_again` |
+
 <!-- Common exhaustion contract; planned design only, no implementation claimed. -->
 
 # Ownership

@@ -8,7 +8,7 @@ This file does not own source mutations, Accounting recognition, Ledger posting,
 
 # Invariants
 
-Treat events as input, not audit or execution receipt. Deduplicate by owner+event ID and qualify gap-free watermark. Use cooperative cancellation and resolve lost receipts by original operation; restore does not reactivate writer or recipient permission. Expose only declared child interfaces: `cache_freshness.rs`, `cache_invalidation.rs`, `cache_policy_binding.rs`, `cache_scope.rs`, `dashboard_cache_binding.rs`, `dashboard_projection.rs`, `definition_cache_binding.rs`, `incremental_projection.rs`, `materialised_view_binding.rs`, `measure_cache_binding.rs`, `projection_rebuild.rs`, `projection_reconciliation.rs`, `projection_validation.rs`, `projection_watermark.rs`, `report_cache_key.rs`, `report_projection.rs`, `security_context_invalidation.rs`, `snapshot_cache_binding.rs`. Import does not render, publish, transmit or grant access.
+Treat events as input, not audit or execution receipt. Deduplicate by owner+event ID and qualify gap-free watermark. Use cooperative cancellation and resolve lost receipts by original operation; restore does not reactivate writer or recipient permission. Expose only declared child interfaces: `cache_freshness.rs`, `cache_invalidation.rs`, `cache_policy_binding.rs`, `cache_scope.rs`, `dashboard_cache_binding.rs`, `definition_cache_binding.rs`, `materialised_view_binding.rs`, `measure_cache_binding.rs`, `report_cache_key.rs`, `security_context_invalidation.rs`, `snapshot_cache_binding.rs`. Import does not render, publish, transmit or grant access.
 
 # Integration
 

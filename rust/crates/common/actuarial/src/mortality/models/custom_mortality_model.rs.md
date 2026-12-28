@@ -1,6 +1,6 @@
 # Ownership
 
-This file owns the custom mortality model contract in Actuarial `mortality/models`. Planned Rust target: `src/mortality/models/custom_mortality_model.rs`. See pinned [Actuarial design](../../../ACTUARIAL-DESIGN.md) at source line 493. This is not an implemented target at the pin.
+This file owns the custom mortality model contract in Actuarial `mortality/models`. Planned Rust target: `src/mortality/models/custom_mortality_model.rs`. See pinned [Actuarial design](../../../ACTUARIAL-DESIGN.md) at source line 505. This is not an implemented target at the pin.
 
 Exact planned placement: [pinned master](../../../ACTUARIAL-DESIGN.md) at source line 505; design contract only, not source implementation or execution assertion.
 

@@ -1,3 +1,11 @@
+# localisation/cldr/parser.rs
+
+## As built, 2026-12-27
+
+This section describes the current code. Everything below it is the earlier design; where it says no Rust file exists, it is out of date.
+
+Not built. See `localisation/cldr/mod.rs.md`.
+
 <!-- Currency parser contract; planned design only, no implementation claimed. -->
 
 # Ownership

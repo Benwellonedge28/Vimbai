@@ -1,6 +1,6 @@
 # Ownership
 
-This file owns the lib contract in Financial Instruments `src`. Planned Rust target: `src/lib.rs`. See pinned [Financial Instruments design](../FINANCIAL-INSTRUMENTS.md) at source line 322. This is not an implemented target at the pin.
+This file owns the lib contract in Financial Instruments `src`. Planned Rust target: `src/lib.rs`. See pinned [Financial Instruments design](../FINANCIAL-INSTRUMENTS.md) at source line 326. This is not an implemented target at the pin.
 
 Exact planned placement: [pinned master](../FINANCIAL-INSTRUMENTS.md) at source line 326; design contract only, not source implementation or execution assertion.
 

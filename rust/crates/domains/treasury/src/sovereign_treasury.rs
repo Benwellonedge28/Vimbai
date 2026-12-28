@@ -73,7 +73,7 @@ pub fn list_accounts<G: Graph + ?Sized>(
     country: &str,
 ) -> Result<Value, StoreError> {
     let mut mine: Vec<Value> = Records::new(graph, SOVEREIGN_ACCOUNT)
-        .list(scope, 2000)?
+        .every_newest_first(scope)?
         .into_iter()
         .filter(|row| field(row, "country") == country)
         .collect();
@@ -128,7 +128,7 @@ pub fn list_debts<G: Graph + ?Sized>(
     country: &str,
 ) -> Result<Value, StoreError> {
     let mut mine: Vec<Value> = Records::new(graph, SOVEREIGN_DEBT)
-        .list(scope, 2000)?
+        .every_newest_first(scope)?
         .into_iter()
         .filter(|row| field(row, "country") == country)
         .collect();

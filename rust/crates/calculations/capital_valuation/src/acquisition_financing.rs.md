@@ -1,5 +1,19 @@
 # Financing structure compatibility
 
+## As built, 2026-12-26
+
+This section describes the current code. Everything below it is the earlier design; where it says no Rust file exists, it is out of date.
+
+Address `acquisition-financing-structure`.
+
+| Rule | Where it is tested |
+| --- | --- |
+| Every percentage is of the price, and the lines come to all of it (B103-28-A) | `every_part_is_of_the_price_and_together_they_are_all_of_it` |
+| The loans come to the debt, to the cent | `a_debt_that_does_not_split_evenly_loses_no_cent` |
+| Own money, tax rate and earnings that were not sent are named | `what_nobody_sent_is_named_and_not_made_up` |
+| What the buyer lacks, debt dearer than own money, and a heavy interest are said | `what_to_look_at` |
+| A deal that cannot be is refused | `a_deal_that_cannot_be_is_refused` |
+
 Pinned source: [rust/crates/calculations/capital_valuation/src/acquisition_financing.rs](https://github.com/Benwellonedge28/Vimbai/blob/ddae2b599eecf9032955ce2d6fa2698e358ccd1d/rust/crates/calculations/capital_valuation/src/acquisition_financing.rs). Git blob `d2b86dd9c860beb4e11647f337c179a63d9a5203`.
 
 **Observed at the pin.** structure models 60/25/15 debt with base-rate margins 0/3/6 points; financing_options mixes fractional WACC for low/high with percent for chosen.

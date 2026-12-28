@@ -7,7 +7,11 @@
       "revenue": 10000000.0
     },
     "growth_assumptions": {
-      "revenue_growth": 0.12
+      "revenue_growth": 0.12,
+      "cost_ratio": 0.7,
+      "capital_expenditure_ratio": 0.1,
+      "working_capital_ratio": 0.15,
+      "debt_ratio": 0.4
     },
     "strategic_initiatives": []
   },
@@ -51,30 +55,38 @@
       }
     },
     "key_assumptions": {
-      "revenue_growth": 0.12
+      "revenue_growth": 0.12,
+      "cost_ratio": 0.7,
+      "capital_expenditure_ratio": 0.1,
+      "working_capital_ratio": 0.15,
+      "debt_ratio": 0.4
     },
     "sensitivity_analysis": {
       "revenue_growth": [
-        10080000.000000002,
-        11289600.000000002,
-        12644352.000000004,
-        14161674.240000006,
-        15861075.148800006
+        10080000.0,
+        11289600.0,
+        12644352.0,
+        14161674.24,
+        15861075.15
       ],
       "cost_increase": [
-        8232000.000000001,
+        8232000.0,
         9219840.0,
-        10326220.800000003,
-        11565367.296000004,
-        12953211.371520003
-      ]
+        10326220.8,
+        11565367.3,
+        12953211.37
+      ],
+      "revenue_fall": 0.1,
+      "cost_rise": 0.05
     },
     "recommendations": [
       "Monitor revenue growth assumptions quarterly",
       "Review cost structure annually",
       "Maintain capital reserve for contingencies"
-    ]
+    ],
+    "missing_figures": []
   },
   "route": "financial-planning-plan",
-  "ignore": []
+  "ignore": [],
+  "corrected": "Corrected on 2026-12-26: the parts of the revenue that are spent, bought, kept and borrowed are asked for, and the request now sends those the Python service gave every company. The two tests are in the answer with two decimal places."
 }

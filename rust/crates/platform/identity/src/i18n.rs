@@ -6,6 +6,7 @@
 //! organisation's default locale.
 
 use std::fmt;
+use vimbai_common::Money;
 
 use serde::{Deserialize, Serialize};
 
@@ -66,7 +67,7 @@ impl fmt::Display for Locale {
 
 /// One entry in `Accept-Language`, in the order the client ranked it.
 pub fn accept_language(header: &str) -> Vec<Locale> {
-    let mut ranked: Vec<(f64, usize, Locale)> = header
+    let mut ranked: Vec<(Money, usize, Locale)> = header
         .split(',')
         .enumerate()
         .filter_map(|(position, part)| {
@@ -77,19 +78,15 @@ pub fn accept_language(header: &str) -> Vec<Locale> {
             }
             let quality = pieces
                 .find_map(|piece| piece.trim().strip_prefix("q="))
-                .and_then(|value| value.parse::<f64>().ok())
-                .unwrap_or(1.0);
-            if quality <= 0.0 {
+                .and_then(|value| value.trim().parse::<Money>().ok())
+                .unwrap_or_else(|| Money::from_i64(1));
+            if quality <= Money::zero() {
                 return None;
             }
             Locale::parse(tag).map(|locale| (quality, position, locale))
         })
         .collect();
-    ranked.sort_by(|a, b| {
-        b.0.partial_cmp(&a.0)
-            .unwrap_or(std::cmp::Ordering::Equal)
-            .then(a.1.cmp(&b.1))
-    });
+    ranked.sort_by(|a, b| b.0.cmp(&a.0).then(a.1.cmp(&b.1)));
     ranked.into_iter().map(|(_, _, locale)| locale).collect()
 }
 

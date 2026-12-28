@@ -36,6 +36,7 @@
 //! before each line, which is not a running balance at all.
 
 use serde_json::{json, Value};
+use vimbai_books::configuration::figures::kept;
 use vimbai_common::Money;
 use vimbai_store::amounts::wire;
 use vimbai_store::{
@@ -65,7 +66,7 @@ fn listing(
     query: &Value,
     date_key: &str,
     owner: Option<(&str, &str)>,
-) -> Result<Value, StoreError> {
+) -> Result<Vec<Value>, StoreError> {
     let from = optional(query, "start_date");
     let until = optional(query, "end_date");
     let mut rows: Vec<Value> = Records::new(graph, kind)
@@ -73,13 +74,13 @@ fn listing(
         .into_iter()
         .filter(|row| {
             from.as_deref()
-                .map(|b| field(row, date_key) >= b)
+                .map(|b| vimbai_common::dates::on_or_after(field(row, date_key), b))
                 .unwrap_or(true)
         })
         .filter(|row| {
             until
                 .as_deref()
-                .map(|b| field(row, date_key) <= b)
+                .map(|b| vimbai_common::dates::on_or_before(field(row, date_key), b))
                 .unwrap_or(true)
         })
         .filter(|row| {
@@ -95,7 +96,7 @@ fn listing(
             .cmp(field(one, date_key))
             .then(field(two, "created_at").cmp(field(one, "created_at")))
     });
-    Ok(Value::Array(rows))
+    Ok(rows)
 }
 
 // --- petty cash ---
@@ -108,10 +109,8 @@ pub fn create_petty_cash_fund(
 ) -> Result<Value, StoreError> {
     let imprest = money(payload, "imprest_amount")?;
     let balance = money_or_nothing(payload, "current_balance")?;
-    remember(
-        graph,
+    kept(graph, PETTY_CASH_FUND).remember(
         scope,
-        PETTY_CASH_FUND,
         json!({
             "fund_name": text(payload, "fund_name"),
             "fund_number": text(payload, "fund_number"),
@@ -129,7 +128,7 @@ pub fn list_petty_cash_funds(
     graph: &(impl Graph + ?Sized),
     scope: &BookScope,
 ) -> Result<Value, StoreError> {
-    Records::new(graph, PETTY_CASH_FUND)
+    kept(graph, PETTY_CASH_FUND)
         .list(scope, 2000)
         .map(Value::Array)
 }
@@ -204,14 +203,21 @@ pub fn list_petty_cash_entries(
     scope: &BookScope,
     query: &Value,
 ) -> Result<Value, StoreError> {
-    listing(
+    let rows = listing(
         graph,
         scope,
         PETTY_CASH_ENTRY,
         query,
         "voucher_date",
         Some(("fund_id", "petty_cash_fund_id")),
+    )?;
+    crate::foreign_currency::functional_currency::posted_with_journals(
+        graph,
+        scope,
+        rows,
+        &["amount"],
     )
+    .map(Value::Array)
 }
 
 // --- bank reconciliation ---
@@ -223,7 +229,10 @@ pub fn create_bank_reconciliation(
     payload: &Value,
 ) -> Result<Value, StoreError> {
     let parsed = parse_reconciliation(payload)?;
-    let journal = Records::new(graph, vimbai_store::JOURNAL_ENTRY).list(scope, 4000)?;
+    let journal = Records::new(graph, vimbai_store::JOURNAL_ENTRY)
+        .every_with_children(scope, vimbai_store::JOURNAL_LINE)?;
+    let journal =
+        crate::foreign_currency::functional_currency::in_present_money(graph, scope, journal)?;
     remember(
         graph,
         scope,
@@ -278,7 +287,7 @@ fn reconciliation_from(
         .iter()
         .filter(|entry| field(entry, "status") == "posted")
     {
-        if field(entry, "entry_date") > statement_date.as_str() {
+        if !vimbai_common::dates::on_or_before(field(entry, "entry_date"), &statement_date) {
             continue;
         }
         for line in entry
@@ -362,6 +371,7 @@ pub fn list_bank_reconciliations(
         "statement_date",
         Some(("bank_account", "bank_account_number")),
     )
+    .map(Value::Array)
 }
 
 /// `GET /bank-reconciliation/latest/{account}`: the most recent statement for one account.
@@ -1150,5 +1160,19 @@ mod tests {
         ]);
         let answer = latest_bank_reconciliation(&graph, &scope(), "1000").expect("latest");
         assert_eq!(answer["id"], json!("br-2"));
+    }
+
+    #[test]
+    fn a_reconciliation_reads_the_lines_of_entries_a_store_holds() {
+        let graph = vimbai_store::fake::MemoryGraph::new();
+        crate::chart::seed_opening_chart(&graph, &scope(), "business").expect("a chart");
+        let entry = json!({"entry_date": "2026-03-01", "description": "taken", "status": "posted",
+                           "lines": [{"account_number": "1000", "debit": "500.00", "credit": "0"},
+                                     {"account_number": "4000", "debit": "0", "credit": "500.00"}]});
+        crate::ledger_book::create_entry(&graph, &scope(), &entry).expect("posted");
+        let asked = json!({"bank_account": "1000", "statement_date": "2026-03-31", "statement_balance": "500.00"});
+        let answer = create_bank_reconciliation(&graph, &scope(), &asked).expect("reconciled");
+        assert_eq!(answer["book_balance"], json!("500.000000"));
+        assert_eq!(answer["is_reconciled"], json!(true));
     }
 }

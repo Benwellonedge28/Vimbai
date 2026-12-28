@@ -1,5 +1,16 @@
 # Grant recognition projection
 
+## As built, 2026-12-26
+
+This section describes the current code. Everything below it is the earlier design; where it says no Rust file exists, it is out of date.
+
+Money given by a government, spread over the years. Exact decimals; amounts are answered as text with two decimal places. The part of a year is rounded to the cent before it is taken off, so the parts add up.
+
+| Rule | Where it is tested |
+| --- | --- |
+| A grant for an asset is spread over its life | `asset_grant_matches_the_service` |
+| A grant for income counts at once | `income_grant_matches_the_service_including_its_wording` |
+
 Pinned source: [rust/crates/calculations/tax_reporting/src/grants.rs](https://github.com/Benwellonedge28/Vimbai/blob/ddae2b599eecf9032955ce2d6fa2698e358ccd1d/rust/crates/calculations/tax_reporting/src/grants.rs). Git blob `7cf8fb16b4e70ecbc6cc64a63aec4ab9b3e9202e`.
 
 **Observed at the pin.** recognize separates asset and income grants, guards zero useful life and returns proposed recognition/journal rows, with default conditions text.

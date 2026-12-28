@@ -1,3 +1,15 @@
+# discovery/search.rs
+
+## As built, 2026-12-27
+
+This section describes the current code. Everything below it is the earlier design; where it says no Rust file exists, it is out of date.
+
+Finds units by a part of a name.
+
+| Rule | Where it is tested |
+| --- | --- |
+| A part of a name is enough | `a_part_of_a_name_is_enough` |
+
 <!-- Units search contract; planned design only, no implementation claimed. -->
 
 # Ownership

@@ -1,3 +1,11 @@
+# categories/mod.rs
+
+## As built, 2026-12-27
+
+This section describes the current code. Everything below it is the earlier design; where it says no Rust file exists, it is out of date.
+
+Declares the files of this folder. It holds no logic.
+
 # Ownership
 
 This file owns **categories public surface** for `units/categories`. Planned target `src/categories/mod.rs` appears in the [pinned design](../../UNITS-DESIGN.md) at source line 517; no existing source is replaced.

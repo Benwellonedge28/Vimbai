@@ -1,5 +1,16 @@
 # revaluation.rs design contract
 
+## As built, 2026-12-26
+
+This section describes the current code. Everything below it is the earlier design; where it says no Rust file exists, it is out of date.
+
+Every amount is a decimal from the request to the answer.
+
+| Rule | Where it is tested |
+| --- | --- |
+| A fair value sent as text is used to its last digit, and one that cannot be read is refused. Leaving it out silently would value the asset at its cost | `a_fair_value_sent_as_text_counts_to_the_last_digit_and_an_unreadable_one_is_refused` |
+| An asset with no fair value given is measured at cost | `an_asset_with_no_fair_value_is_measured_at_cost` |
+
 **Contract:** TRUST8-048 · **Owner lane:** Assets · **Status:** Proposed · **Acceptance:** NotRun
 
 **Source:** [Pinned Rust file](https://github.com/Benwellonedge28/Vimbai/blob/ddae2b599eecf9032955ce2d6fa2698e358ccd1d/rust/crates/domains/assets/src/revaluation.rs). Pinned path verified. Not a full source, call-site, profile, or runtime review.

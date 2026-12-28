@@ -38,18 +38,24 @@
     "strengths": [],
     "weaknesses": [
       "current_ratio",
-      "net_margin"
+      "net_margin",
+      "debt_to_equity"
     ],
     "improvement_areas": [
       {
         "ratio": "current_ratio",
-        "industry_avg": 50
+        "industry_avg": 1.6
       },
       {
         "ratio": "net_margin",
-        "industry_avg": 50
+        "industry_avg": 8.8333
+      },
+      {
+        "ratio": "debt_to_equity",
+        "industry_avg": 1.2333
       }
     ]
   },
-  "ignore": []
+  "ignore": [],
+  "corrected": "Corrected on 2026-12-26: more debt than most is a weak place, and the average is that of the peers. The Python service gave 50 for every ratio."
 }

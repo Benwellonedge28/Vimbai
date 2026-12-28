@@ -1,184 +1,133 @@
-#![forbid(unsafe_code)]
-//! Make-or-buy decision, ported from make-or-buy-decision-service
-//! `/analyze`.
+//! Making a part or buying it.
 
-use serde::{Deserialize, Serialize};
-use vimbai_common::py_round2;
+use serde::Deserialize;
+use serde_json::{json, Value};
+use vimbai_common::figures::{as_sent, not_below_zero, ratio, read, text, text_or_null};
+use vimbai_common::Money;
 
-#[derive(Debug, Clone, Serialize, Deserialize)]
-pub struct MakeCost {
-    pub direct_materials: f64,
-    pub direct_labour: f64,
-    pub variable_overhead: f64,
-    pub fixed_overhead: f64,
+#[derive(Debug, Clone, Deserialize)]
+struct Make {
+    direct_materials: Money,
+    direct_labour: Money,
+    variable_overhead: Money,
     #[serde(default)]
-    pub setup_cost: f64,
+    fixed_overhead: Money,
     #[serde(default)]
-    pub tooling_cost: f64,
+    setup_cost: Money,
+    #[serde(default)]
+    tooling_cost: Money,
 }
 
-#[derive(Debug, Clone, Serialize, Deserialize)]
-pub struct BuyCost {
-    pub unit_purchase_price: f64,
+#[derive(Debug, Clone, Deserialize)]
+struct Buy {
+    unit_purchase_price: Money,
     #[serde(default)]
-    pub ordering_cost: f64,
+    ordering_cost: Money,
     #[serde(default)]
-    pub carrying_cost_per_unit: f64,
+    carrying_cost_per_unit: Money,
     #[serde(default)]
-    pub quality_inspection_cost: f64,
+    quality_inspection_cost: Money,
 }
 
-#[derive(Debug, Clone, Serialize, Deserialize)]
-pub struct MakeOrBuyRequest {
-    pub company_id: String,
-    pub product_name: String,
-    pub annual_volume: i64,
-    pub make_costs: MakeCost,
-    pub buy_costs: BuyCost,
+#[derive(Debug, Clone, Deserialize)]
+struct Request {
     #[serde(default)]
-    pub opportunity_cost: f64,
+    company_id: String,
     #[serde(default)]
-    pub quality_considerations: String,
+    product_name: String,
+    annual_volume: Money,
+    make_costs: Make,
+    buy_costs: Buy,
+    #[serde(default)]
+    opportunity_cost: Money,
+    #[serde(default)]
+    quality_considerations: String,
 }
 
-#[derive(Debug, Clone, Serialize, Deserialize)]
-pub struct MakeOrBuyResult {
-    pub company_id: String,
-    pub product_name: String,
-    pub annual_volume: i64,
-    pub make_total_cost: f64,
-    pub buy_total_cost: f64,
-    pub difference: f64,
-    pub recommendation: &'static str,
-    pub make_cost_per_unit: f64,
-    pub buy_cost_per_unit: f64,
-    pub qualitative_factors: Vec<String>,
-}
+const TO_THINK_ABOUT: [&str; 6] = [
+    "Quality control over production process",
+    "Lead time and delivery reliability",
+    "Supplier dependency risk",
+    "Strategic core competency",
+    "Capacity utilization",
+    "Intellectual property protection",
+];
 
-/// Make-or-buy analysis (make-or-buy-decision-service `/analyze`).
-/// `MAKE` only when strictly cheaper; ties go to `BUY`.
-pub fn analyze_make_or_buy(req: &MakeOrBuyRequest) -> MakeOrBuyResult {
-    let vol = req.annual_volume as f64;
-    let m = &req.make_costs;
-    let b = &req.buy_costs;
-    let make_total = (m.direct_materials + m.direct_labour + m.variable_overhead) * vol
-        + m.fixed_overhead
-        + m.setup_cost
-        + m.tooling_cost
-        + req.opportunity_cost;
-    let buy_total = (b.unit_purchase_price + b.quality_inspection_cost) * vol
-        + b.ordering_cost
-        + (b.carrying_cost_per_unit * vol);
-    let difference = make_total - buy_total;
-    let recommendation: &'static str = if make_total < buy_total {
-        "MAKE"
-    } else {
-        "BUY"
-    };
-    let make_per_unit = if vol != 0.0 { make_total / vol } else { 0.0 };
-    let buy_per_unit = if vol != 0.0 { buy_total / vol } else { 0.0 };
-
-    let mut qualitative_factors = vec![
-        "Quality control over production process".to_string(),
-        "Lead time and delivery reliability".to_string(),
-        "Supplier dependency risk".to_string(),
-        "Strategic core competency".to_string(),
-        "Capacity utilization".to_string(),
-        "Intellectual property protection".to_string(),
-    ];
-    if !req.quality_considerations.is_empty() {
-        qualitative_factors.insert(0, req.quality_considerations.clone());
-    }
-
-    MakeOrBuyResult {
-        company_id: req.company_id.clone(),
-        product_name: req.product_name.clone(),
-        annual_volume: req.annual_volume,
-        make_total_cost: py_round2(make_total),
-        buy_total_cost: py_round2(buy_total),
-        difference: py_round2(difference),
-        recommendation,
-        make_cost_per_unit: py_round2(make_per_unit),
-        buy_cost_per_unit: py_round2(buy_per_unit),
-        qualitative_factors,
-    }
+/// What each way costs for a year. Making is advised when it costs less, before rounding, and buying otherwise.
+///
+/// `fixed_overhead` is only what would stop if the part were bought. `opportunity_cost` is what the room could earn instead.
+pub fn analyse_from_json(payload: &Value) -> Result<Value, String> {
+    let request: Request = read(payload)?;
+    let volume = &request.annual_volume;
+    not_below_zero(volume, "annual_volume")?;
+    let (make, buy) = (&request.make_costs, &request.buy_costs);
+    let making = make
+        .direct_materials
+        .plus(&make.direct_labour)
+        .plus(&make.variable_overhead)
+        .times(volume)
+        .plus(&make.fixed_overhead)
+        .plus(&make.setup_cost)
+        .plus(&make.tooling_cost)
+        .plus(&request.opportunity_cost);
+    let buying = buy
+        .unit_purchase_price
+        .plus(&buy.quality_inspection_cost)
+        .plus(&buy.carrying_cost_per_unit)
+        .times(volume)
+        .plus(&buy.ordering_cost);
+    let sent = Some(request.quality_considerations.as_str()).filter(|sent| !sent.is_empty());
+    let factors: Vec<&str> = sent.into_iter().chain(TO_THINK_ABOUT).collect();
+    Ok(json!({
+        "company_id": request.company_id,
+        "product_name": request.product_name,
+        "annual_volume": as_sent(volume),
+        "make_total_cost": text(&making, 2),
+        "buy_total_cost": text(&buying, 2),
+        "difference": text(&making.minus(&buying), 2),
+        "recommendation": if making < buying { "MAKE" } else { "BUY" },
+        "make_cost_per_unit": text_or_null(ratio(&making, volume).as_ref(), 4),
+        "buy_cost_per_unit": text_or_null(ratio(&buying, volume).as_ref(), 4),
+        "qualitative_factors": factors,
+    }))
 }
 
 #[cfg(test)]
 mod tests {
     use super::*;
 
-    fn req() -> MakeOrBuyRequest {
-        MakeOrBuyRequest {
-            company_id: "c1".into(),
-            product_name: "Bracket".into(),
-            annual_volume: 10000,
-            make_costs: MakeCost {
-                direct_materials: 5.0,
-                direct_labour: 4.0,
-                variable_overhead: 1.0,
-                fixed_overhead: 8000.0,
-                setup_cost: 2000.0,
-                tooling_cost: 0.0,
-            },
-            buy_costs: BuyCost {
-                unit_purchase_price: 10.5,
-                ordering_cost: 1000.0,
-                carrying_cost_per_unit: 0.2,
-                quality_inspection_cost: 0.1,
-            },
-            opportunity_cost: 0.0,
-            quality_considerations: "Custom finish required".into(),
-        }
+    fn ask(volume: i64, price: &str) -> Value {
+        analyse_from_json(&json!({
+            "annual_volume": volume, "opportunity_cost": 100, "quality_considerations": "Tight limits",
+            "make_costs": {"direct_materials": 5, "direct_labour": 4, "variable_overhead": 1, "fixed_overhead": 600, "setup_cost": 200,
+                           "tooling_cost": 100},
+            "buy_costs": {"unit_purchase_price": price, "ordering_cost": 300, "carrying_cost_per_unit": "0.2",
+                          "quality_inspection_cost": "0.1"}
+        }))
+        .unwrap()
     }
 
     #[test]
-    fn make_wins() {
-        let r = analyze_make_or_buy(&req());
-        // make = 10*10000 + 8000 + 2000 = 110000
-        assert_eq!(r.make_total_cost, 110000.0);
-        // buy = 10.6*10000 + 1000 + 2000 = 109000
-        assert_eq!(r.buy_total_cost, 109000.0);
-        assert_eq!(r.difference, 1000.0);
-        assert_eq!(r.recommendation, "BUY");
-        assert_eq!(r.make_cost_per_unit, 11.0);
-        assert_eq!(r.buy_cost_per_unit, 10.9);
-        // custom consideration inserted first
-        assert_eq!(r.qualitative_factors[0], "Custom finish required");
-        assert_eq!(r.qualitative_factors.len(), 7);
+    fn what_each_way_costs() {
+        let answer = ask(1000, "10.5");
+        assert_eq!(answer["make_total_cost"], json!("11000.00"));
+        assert_eq!(answer["buy_total_cost"], json!("11100.00"));
+        assert_eq!(answer["difference"], json!("-100.00"));
+        assert_eq!(answer["recommendation"], json!("MAKE"));
+        assert_eq!(answer["make_cost_per_unit"], json!("11.0000"));
+        assert_eq!(answer["qualitative_factors"][0], json!("Tight limits"));
     }
 
     #[test]
-    fn make_cheaper_when_volume_low() {
-        let mut rq = req();
-        rq.annual_volume = 1000;
-        let r = analyze_make_or_buy(&rq);
-        // make = 10000 + 10000 = 20000; buy = 10600 + 1000 + 200 = 11800 -> BUY
-        assert_eq!(r.recommendation, "BUY");
-        let mut rq2 = req();
-        rq2.buy_costs.unit_purchase_price = 30.0;
-        // buy = 30.1*10000 + 1000 + 2000 = 304000 -> MAKE
-        let r2 = analyze_make_or_buy(&rq2);
-        assert_eq!(r2.recommendation, "MAKE");
+    fn a_difference_below_a_cent_decides_and_a_tie_is_bought() {
+        let close = ask(1000, "10.400001");
+        assert_eq!(close["difference"], json!("0.00"));
+        assert_eq!(close["recommendation"], json!("MAKE"));
+        assert_eq!(ask(1000, "10.4")["recommendation"], json!("BUY"));
     }
 
     #[test]
-    fn tie_goes_to_buy() {
-        let mut rq = req();
-        rq.buy_costs.unit_purchase_price = 0.0;
-        rq.buy_costs.quality_inspection_cost = 0.0;
-        rq.buy_costs.ordering_cost = 0.0;
-        rq.buy_costs.carrying_cost_per_unit = 0.0;
-        assert_eq!(analyze_make_or_buy(&rq).recommendation, "BUY");
-    }
-
-    #[test]
-    fn zero_volume_guards() {
-        let mut rq = req();
-        rq.annual_volume = 0;
-        let r = analyze_make_or_buy(&rq);
-        assert_eq!(r.make_total_cost, 10000.0); // fixed only
-        assert_eq!(r.make_cost_per_unit, 0.0);
-        assert_eq!(r.buy_cost_per_unit, 0.0);
+    fn nothing_made_has_no_cost_for_each() {
+        assert_eq!(ask(0, "10")["make_cost_per_unit"], Value::Null);
     }
 }

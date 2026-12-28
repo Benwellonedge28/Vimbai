@@ -1,4 +1,4 @@
-Worked for 1m 2s
+**Status:** design specification. It is not evidence that anything described here is implemented. **Start with "How the two halves fit together", the last section.**
 
 ### VIMBAI — Universal Jurisdiction Infrastructure
 
@@ -63,7 +63,7 @@ The previously discussed Commodities design has not yet appeared in this commit.
 
 Therefore, Jurisdiction shall be introduced as a new specialist foundation, while reconciling any jurisdiction-related functionality already implemented elsewhere in Vimbai.
 
-[View the verified common directory](https://github.com/Benwellonedge28/Vimbai/tree/f54657152668fa897240979147a642a45b78ade8/rust/crates/common?utm_source=chatgpt.com).
+[View the verified common directory](https://github.com/Benwellonedge28/Vimbai/tree/f54657152668fa897240979147a642a45b78ade8/rust/crates/common).
 
 ### 1.2 Verified jurisdiction-related implementations
 
@@ -125,19 +125,19 @@ These weaknesses must be addressed through coordinated migration. The Jurisdicti
 
 The following are actual inspected repository files:
 
-* [Taxation rates](https://github.com/Benwellonedge28/Vimbai/blob/f54657152668fa897240979147a642a45b78ade8/rust/crates/domains/taxation/src/rates.rs?utm_source=chatgpt.com)
+* [Taxation rates](https://github.com/Benwellonedge28/Vimbai/blob/f54657152668fa897240979147a642a45b78ade8/rust/crates/domains/taxation/src/rates.rs)
 
-* [Regulatory compliance](https://github.com/Benwellonedge28/Vimbai/blob/f54657152668fa897240979147a642a45b78ade8/rust/crates/domains/compliance/src/regulation.rs?utm_source=chatgpt.com)
+* [Regulatory compliance](https://github.com/Benwellonedge28/Vimbai/blob/f54657152668fa897240979147a642a45b78ade8/rust/crates/domains/compliance/src/regulation.rs)
 
-* [Accounting taxes](https://github.com/Benwellonedge28/Vimbai/blob/f54657152668fa897240979147a642a45b78ade8/rust/crates/domains/accounting/src/taxes.rs?utm_source=chatgpt.com)
+* [Accounting taxes](https://github.com/Benwellonedge28/Vimbai/blob/f54657152668fa897240979147a642a45b78ade8/rust/crates/domains/accounting/src/taxes.rs)
 
-* [Organisation and tenancy](https://github.com/Benwellonedge28/Vimbai/blob/f54657152668fa897240979147a642a45b78ade8/rust/crates/platform/tenancy/src/organisation.rs?utm_source=chatgpt.com)
+* [Organisation and tenancy](https://github.com/Benwellonedge28/Vimbai/blob/f54657152668fa897240979147a642a45b78ade8/rust/crates/platform/tenancy/src/organisation.rs)
 
-* [Zero-trust security](https://github.com/Benwellonedge28/Vimbai/blob/f54657152668fa897240979147a642a45b78ade8/rust/crates/domains/security/src/zero_trust.rs?utm_source=chatgpt.com)
+* [Zero-trust security](https://github.com/Benwellonedge28/Vimbai/blob/f54657152668fa897240979147a642a45b78ade8/rust/crates/domains/security/src/zero_trust.rs)
 
-* [Shared dates](https://github.com/Benwellonedge28/Vimbai/blob/f54657152668fa897240979147a642a45b78ade8/rust/crates/common/src/dates.rs?utm_source=chatgpt.com)
+* [Shared dates](https://github.com/Benwellonedge28/Vimbai/blob/f54657152668fa897240979147a642a45b78ade8/rust/crates/common/src/dates.rs)
 
-* [Ledger Core](https://github.com/Benwellonedge28/Vimbai/blob/f54657152668fa897240979147a642a45b78ade8/rust/crates/kernel/ledger-core/src/lib.rs?utm_source=chatgpt.com)
+* [Ledger Core](https://github.com/Benwellonedge28/Vimbai/blob/f54657152668fa897240979147a642a45b78ade8/rust/crates/kernel/ledger-core/src/lib.rs)
 
 The inspection establishes the need for a shared jurisdiction foundation. Full source inspection and repository-wide consumer reconciliation remain necessary before D4 certification.
 
@@ -2539,3 +2539,63 @@ Archived requirements retained below as proposed design, not runtime or coverage
 ### Rev148: Jurisdiction file-level readiness
 
 The mapped tree now has 508 colocated Rust companions. No source, manifest, dataset or workflow changed. [Acceptance cases](ACCEPTANCE-148.md) remain NotRun.
+
+---
+
+## Reconciled requirements
+
+This design has a second half: [RECONCILED-REQUIREMENTS.md](RECONCILED-REQUIREMENTS.md). Read both before implementing. This file governs scope, file paths and module layout; the second half adds requirements, interfaces and acceptance cases. A binding ADR outranks both. Where the two halves disagree and no ADR settles it, record the conflict and stop.
+
+
+---
+
+## How the two halves fit together
+
+Compared on 2026-12-26. This section settles where this design and [RECONCILED-REQUIREMENTS.md](RECONCILED-REQUIREMENTS.md) differ. Read it
+first: where it speaks, it governs both. The rules shared by all sixteen specialists are in
+[COMMON-DESIGN.md](../COMMON-DESIGN.md), under "Rules for the sixteen specialists".
+
+### Where each requirement goes
+
+This design's file layout stands. The other half names some files that are not in it. Each such requirement (FC) goes to the files on the
+right, under `src/`, and is not a file to create. The first file listed holds the function; the others hold the types and checks it uses.
+
+| Requirement | Named in the other half as | Belongs to |
+| --- | --- | --- |
+| FC-193 | `applicability/context.rs` | `context/jurisdiction_context.rs`, `resolution/resolver.rs`, `resolution/resolution_result.rs` |
+| FC-195 | `authority/instruments.rs` | `authorities/authority_mandate.rs`, `treaties/`, `provenance/source_reference.rs` |
+| FC-197 | `compatibility/mapping.rs` | `compatibility/migration_mapping.rs`, `compatibility/legacy_country_code.rs`, `definition/jurisdiction_alias.rs` |
+| FC-199 | `identity/authority.rs` | `identity/authority_id.rs`, `authorities/authority_definition.rs` |
+| FC-203 | `registry/validation.rs` | `validation/registry.rs`, `validation/validation_report.rs` |
+| FC-205 | `territory/relationships.rs` | `relationships/relationship_graph.rs`, `relationships/containment.rs`, `relationships/overlap.rs` |
+| FC-206 | `validity/bitemporal.rs` | `temporal/temporal_query.rs`, `temporal/effective_period.rs`, `temporal/knowledge_time.rs` |
+
+### Decisions
+
+| Question | Decision |
+| --- | --- |
+| Which law applies | This crate returns every match with its evidence. It never picks a winner between rival claims |
+| No tax rule found | Taxation reports it. The default rate of 20 in today's tax code does not move here |
+| Where instrument references go | The master has no `instruments` folder. Laws and treaties are references held in `authorities/`, `treaties/` and `provenance/` |
+
+### One definition each
+
+These pairs share a name and would define the same thing twice. The file on the left defines it. The one on the right uses it and adds only
+what its own folder needs.
+
+| Defines | Uses |
+| --- | --- |
+| `resolution/identity_resolution.rs` | `identity/identity_resolution.rs` |
+| `relationships/delegation.rs` | `authorities/delegation.rs` |
+| `supranational/customs_union.rs` | `functional/customs/customs_union.rs` |
+| `historical/historical_country.rs` | `countries/historical_country.rs` |
+| `definition/legal_basis.rs` | `legal_systems/legal_basis.rs` |
+| `scope/geographical_scope.rs` | `geography/geographical_scope.rs` |
+| `temporal/effective_period.rs` | `definition/effective_period.rs` |
+| `interoperability/external_mapping.rs` | `standards/external_mapping.rs` |
+
+### Still open
+
+- The source of country and territory data is not chosen.
+
+No test named in this design has been run.

@@ -1,3 +1,15 @@
+# localisation/month_names.rs
+
+## As built, 2026-12-27
+
+This section describes the current code. Everything below it is the earlier design; where it says no Rust file exists, it is out of date.
+
+The names of the months of each calendar in Latin letters.
+
+| Rule | Where it is tested |
+| --- | --- |
+| Every month of every calendar has a name of its own | `every_month_of_every_calendar_has_a_name_of_its_own` |
+
 <!-- Calendar month names contract; planned design only, no implementation claimed. -->
 
 # Ownership

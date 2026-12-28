@@ -1,3 +1,11 @@
+# systems/historical/transition.rs
+
+## As built, 2026-12-27
+
+This section describes the current code. Everything below it is the earlier design; where it says no Rust file exists, it is out of date.
+
+Not built. Days before a reform can be written with the Julian calendar. Which country changed when is not kept.
+
 <!-- Calendar transition contract; planned design only, no implementation claimed. -->
 
 # Ownership

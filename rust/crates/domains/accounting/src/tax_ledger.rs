@@ -35,10 +35,6 @@ use crate::taxes;
 /// leave the liability looking unpaid.
 pub const MODULE: &str = "TaxLedger";
 
-/// How many entries the ledger reads. A Book that has posted more tax than this in its life is one where the window
-/// should be narrowed rather than the reading widened.
-const REACH: usize = 4000;
-
 /// What one movement in a tax account is, in the words a person reading the ledger would use.
 fn kind_of(source: &str, debit: &Money) -> &'static str {
     let paid_by_this_ledger = source == MODULE;
@@ -128,7 +124,7 @@ pub fn tax_ledger<G: Graph + ?Sized>(
 ) -> Result<Value, StoreError> {
     let from = text(query, "from").trim().to_string();
     let until = text(query, "to").trim().to_string();
-    if !from.is_empty() && !until.is_empty() && from > until {
+    if !from.is_empty() && !until.is_empty() && !vimbai_common::dates::on_or_before(&from, &until) {
         return Err(refused(&format!(
             "The period runs backwards: from {from} is after to {until}."
         )));
@@ -147,11 +143,14 @@ pub fn tax_ledger<G: Graph + ?Sized>(
     }
     numbers.sort();
 
-    let mut entries: Vec<Value> = Records::new(graph, JOURNAL_ENTRY)
-        .list_with_children(scope, REACH, JOURNAL_LINE)?
-        .into_iter()
-        .filter(|entry| field(entry, "status") == "posted")
-        .collect();
+    let mut entries: Vec<Value> = crate::foreign_currency::functional_currency::in_present_money(
+        graph,
+        scope,
+        Records::new(graph, JOURNAL_ENTRY).every_with_children(scope, JOURNAL_LINE)?,
+    )?
+    .into_iter()
+    .filter(|entry| field(entry, "status") == "posted")
+    .collect();
     // oldest first, so the running balance reads the way the account was lived
     entries.sort_by(|one, two| {
         field(one, "entry_date")
@@ -180,8 +179,8 @@ pub fn tax_ledger<G: Graph + ?Sized>(
             let effect = credit.minus(&debit);
             // the opening is everything before the window: a movement inside it moves the running balance and is
             // counted in what the window did, and one before it only sets where the window starts
-            let inside = (from.is_empty() || date.as_str() >= from.as_str())
-                && (until.is_empty() || date.as_str() <= until.as_str());
+            let inside = (from.is_empty() || vimbai_common::dates::on_or_after(&date, &from))
+                && (until.is_empty() || vimbai_common::dates::on_or_before(&date, &until));
             if inside {
                 match field(&movement, "kind") {
                     "charged" => buckets.charged = buckets.charged.plus(&credit),
@@ -193,7 +192,7 @@ pub fn tax_ledger<G: Graph + ?Sized>(
                 let mut row = movement;
                 row["balance"] = wire(&running);
                 kept.push(row);
-            } else if date.as_str() < from.as_str() {
+            } else if !vimbai_common::dates::on_or_after(&date, &from) {
                 buckets.opening = buckets.opening.plus(&effect);
             }
         }
@@ -288,11 +287,14 @@ fn owed_on<G: Graph + ?Sized>(
     scope: &BookScope,
     account: &str,
 ) -> Result<Money, StoreError> {
-    let entries: Vec<Value> = Records::new(graph, JOURNAL_ENTRY)
-        .list_with_children(scope, REACH, JOURNAL_LINE)?
-        .into_iter()
-        .filter(|entry| field(entry, "status") == "posted")
-        .collect();
+    let entries: Vec<Value> = crate::foreign_currency::functional_currency::in_present_money(
+        graph,
+        scope,
+        Records::new(graph, JOURNAL_ENTRY).every_with_children(scope, JOURNAL_LINE)?,
+    )?
+    .into_iter()
+    .filter(|entry| field(entry, "status") == "posted")
+    .collect();
     let mut owed = Money::zero();
     for movement in movements_for(&entries, account)? {
         let debit = money_or_nothing(&movement, "debit")?;

@@ -8,6 +8,8 @@ authors.workspace = true
 description = "HTTP surface for the Vimbai calculation library. Safe Rust only."
 
 [dependencies]
+vimbai_currency = { path = "../../crates/common/currency" }
+vimbai_books = { path = "../../crates/platform/books" }
 # a page is handed over one line at a time rather than built into one body
 futures-util = { version = "0.3", default-features = false, features = ["std"] }
 analytics = { package = "vimbai_service_analytics", path = "../../crates/domains/analytics" }
@@ -39,6 +41,7 @@ mfa = { package = "vimbai_sso", path = "../../crates/platform/identity" }
 book_sync = { package = "vimbai_service_offline_sync", path = "../../crates/platform/offline-sync" }
 events = { package = "vimbai_service_events", path = "../../crates/platform/events" }
 data = { package = "vimbai_service_data", path = "../../crates/domains/data" }
+inventory = { package = "vimbai_inventory", path = "../../crates/domains/inventory" }
 invoicing = { package = "vimbai_service_invoicing", path = "../../crates/domains/invoicing" }
 automation = { package = "vimbai_automation", path = "../../crates/domains/automation" }
 automation_hands = { package = "vimbai_automation_hands", path = "../../crates/application/automation-hands" }
@@ -74,6 +77,7 @@ serde = { workspace = true }
 serde_json = { workspace = true }
 axum = { version = "0.7", features = ["ws"] }
 base64 = "0.22"
+tower = { version = "0.5", features = ["util"] }
 url = "2"
 tokio = { version = "1", features = ["rt-multi-thread", "macros", "net", "sync", "time"] }
 chrono = { version = "0.4", default-features = false, features = ["std", "clock"] }
@@ -83,7 +87,6 @@ sha2 = "0.10"
 [dev-dependencies]
 p256 = { version = "0.13", features = ["ecdsa"] }
 vimbai_test_support = { path = "../../tests/support" }
-tower = { version = "0.5", features = ["util"] }
 # the engine's own tests reach a real Postgres when one is offered, rather than trusting a fake to agree with itself
 postgres = { version = "0.19", features = ["with-serde_json-1"] }
 # a real socket is the only honest way to test the socket door, so the test suite speaks the protocol itself

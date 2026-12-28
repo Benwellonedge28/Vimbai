@@ -1,3 +1,6 @@
+> **Do not create this Rust file.** `src/integrity/hash_chains/verification.rs` does this job ([specification](../integrity/mod.rs.md)). Every requirement below applies there. Reason:
+> [LEDGER-DESIGN.md](../../LEDGER-DESIGN.md), "How the two halves fit together".
+
 <!-- Ledger Core chain verifier; planned design only, no implementation claimed. -->
 
 # Ownership

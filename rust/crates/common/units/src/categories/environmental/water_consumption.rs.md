@@ -1,3 +1,11 @@
+# categories/environmental/water_consumption.rs
+
+## As built, 2026-12-27
+
+This section describes the current code. Everything below it is the earlier design; where it says no Rust file exists, it is out of date.
+
+There is no Rust file for this page: it would hold nothing of its own. It has no unit of its own. It is written with others, such as `m^3`, and read by `parsing/unit_expression.rs`.
+
 <!-- Units water consumption contract; planned design only, no implementation claimed. -->
 
 # Ownership

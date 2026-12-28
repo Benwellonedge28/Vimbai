@@ -1,3 +1,11 @@
+# intervals/instant_interval.rs
+
+## As built, 2026-12-27
+
+This section describes the current code. Everything below it is the earlier design; where it says no Rust file exists, it is out of date.
+
+Not built. It needs moments with a time zone, which follow later in this crate.
+
 <!-- Calendar instant interval contract; planned design only, no implementation claimed. -->
 
 # Ownership

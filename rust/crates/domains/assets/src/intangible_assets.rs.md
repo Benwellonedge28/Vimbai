@@ -1,5 +1,15 @@
 # intangible_assets.rs design contract
 
+## As built, 2026-12-27
+
+This section describes the current code. Everything below it is the earlier design; where it says no Rust file exists, it is out of date.
+
+Intangible assets and what is written off them each month. The rules of the calculation are tested in the file.
+
+| Rule | Where it is tested |
+| --- | --- |
+| Amounts are read and changed in the money the Book keeps now | No test of its own yet; tested in `rust/crates/platform/books/src/configuration/figures.rs` |
+
 **Contract:** TRUST8-043 · **Owner lane:** Assets · **Status:** Proposed · **Acceptance:** NotRun
 
 **Source:** [Pinned Rust file](https://github.com/Benwellonedge28/Vimbai/blob/ddae2b599eecf9032955ce2d6fa2698e358ccd1d/rust/crates/domains/assets/src/intangible_assets.rs). Pinned path verified. Not a full source, call-site, profile, or runtime review.

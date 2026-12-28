@@ -1,5 +1,20 @@
 # Regulatory forms heuristic
 
+## As built, 2026-12-26
+
+This section describes the current code. Everything below it is the earlier design; where it says no Rust file exists, it is out of date.
+
+What a bank files with its supervisor. Address `regulatory-report-generate`.
+
+| Rule | Where it is tested |
+| --- | --- |
+| A filing has a reference, and thirty days from `prepared_on`, which is today when it was not sent | `a_filing_has_a_reference_and_thirty_days` |
+| A limit that is not kept stops the filing; the adequacy of the capital is checked too | `a_limit_that_is_not_kept_stops_the_filing` |
+| A limit without its figure is not kept. A large exposure that was not sent passed before | `a_limit_without_its_figure_is_not_kept` |
+| Three filings are checked only for having figures, and an unknown one is refused | `three_filings_are_checked_for_having_figures` |
+
+Open, for the owner: what those three filings have to be checked for.
+
 Pinned source: [rust/crates/calculations/reporting/src/regulatory.rs](https://github.com/Benwellonedge28/Vimbai/blob/ddae2b599eecf9032955ce2d6fa2698e358ccd1d/rust/crates/calculations/reporting/src/regulatory.rs). Git blob `a2a520ad78a7f7a1220e0000ee7b48300a5a2fff`.
 
 **Observed at the pin.** generate_report builds filing reference and ValidationCheck outputs; several report types only evaluate completeness, not substantive thresholds.

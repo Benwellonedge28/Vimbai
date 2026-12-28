@@ -18,6 +18,7 @@
 
 use serde_json::{json, Value};
 
+use vimbai_common::figures::text_or_null;
 use vimbai_common::ids::service_id;
 use vimbai_common::Money;
 use vimbai_store::amounts::wire;
@@ -93,10 +94,10 @@ fn contribute(payload: &Value) -> Result<Contribution, StoreError> {
     let roi = if cost.is_zero() {
         None
     } else {
-        Some(net.over(&cost).round(2).to_f64_lossy())
+        Some(net.over(&cost))
     };
-    let recommended =
-        matches!(roi, Some(rate) if rate > 1.0) && matches!(risk.as_str(), "low" | "medium");
+    let recommended = matches!(&roi, Some(rate) if *rate > Money::from_i64(1))
+        && matches!(risk.as_str(), "low" | "medium");
     let detail = json!({
         "id": field(payload, "id"),
         "name": field(payload, "name"),
@@ -106,10 +107,7 @@ fn contribute(payload: &Value) -> Result<Contribution, StoreError> {
         "net_benefit": wire(&rounded(&net)),
         "risk_level": risk,
         "timeframe": vimbai_store::read::or_default(payload, "timeframe", "short-term"),
-        "roi": match roi {
-            Some(rate) => json!(rate),
-            None => Value::Null,
-        },
+        "roi": text_or_null(roi.as_ref(), 2),
     });
     Ok(Contribution {
         detail,
@@ -180,7 +178,7 @@ mod tests {
         BookScope::new("user-1", "book-1")
     }
 
-    fn strategy(name: &str, savings: f64, cost: f64, risk: &str) -> Value {
+    fn strategy(name: &str, savings: &str, cost: &str, risk: &str) -> Value {
         json!({
             "id": format!("s-{name}"),
             "name": name,
@@ -199,7 +197,7 @@ mod tests {
         let answer = create_strategy(
             &graph,
             &scope(),
-            &strategy("Accelerate deductions", 5000.0, 0.0, "low"),
+            &strategy("Accelerate deductions", "5000.0", "0.0", "low"),
         )
         .expect("stored");
         assert_eq!(field(&answer, "name"), "Accelerate deductions");
@@ -210,7 +208,7 @@ mod tests {
     #[test]
     fn a_strategy_named_without_an_identifier_is_given_one() {
         let graph = FakeGraph::queue(vec![vec![json!({"id": "made-1"})]]);
-        let mut payload = strategy("Structure the group", 9000.0, 1000.0, "medium");
+        let mut payload = strategy("Structure the group", "9000.0", "1000.0", "medium");
         payload.as_object_mut().unwrap().remove("id");
         create_strategy(&graph, &scope(), &payload).expect("stored");
         let (_, params) = graph.last();
@@ -228,7 +226,7 @@ mod tests {
             "fiscal_year": 2026,
             "current_taxable_income": 500000,
             "current_tax": 125000.555,
-            "strategies": [strategy("Accelerate deductions", 5000.4, 1000.25, "low")],
+            "strategies": [strategy("Accelerate deductions", "5000.4", "1000.25", "low")],
         }))
         .expect("planned");
         assert_eq!(field(&answer, "current_tax"), "125000.560000");
@@ -244,7 +242,7 @@ mod tests {
             "fiscal_year": 2026,
             "current_taxable_income": 500000,
             "current_tax": 1000,
-            "strategies": [strategy("Treaty relief", 5000.0, 0.0, "low")],
+            "strategies": [strategy("Treaty relief", "5000.0", "0.0", "low")],
         }))
         .expect("planned");
         assert_eq!(field(&answer, "projected_tax"), "0.000000");
@@ -256,7 +254,7 @@ mod tests {
             "company_id": "co-1",
             "fiscal_year": 2026,
             "current_tax": 100000,
-            "strategies": [strategy("Free claim", 5000.0, 0.0, "low")],
+            "strategies": [strategy("Free claim", "5000.0", "0.0", "low")],
         }))
         .expect("planned");
         assert_eq!(answer["strategies"][0]["roi"], Value::Null);
@@ -270,10 +268,10 @@ mod tests {
             "fiscal_year": 2026,
             "current_tax": 100000,
             "strategies": [
-                strategy("Worth doing", 4000.0, 1000.0, "low"),
-                strategy("Too risky", 40000.0, 1000.0, "high"),
-                strategy("Not worth it", 900.0, 1000.0, "medium"),
-                strategy("Break even", 1000.0, 1000.0, "medium"),
+                strategy("Worth doing", "4000.0", "1000.0", "low"),
+                strategy("Too risky", "40000.0", "1000.0", "high"),
+                strategy("Not worth it", "900.0", "1000.0", "medium"),
+                strategy("Break even", "1000.0", "1000.0", "medium"),
             ],
         }))
         .expect("planned");

@@ -21,6 +21,7 @@
 use std::collections::BTreeMap;
 use std::sync::{Mutex, OnceLock};
 
+use crate::code_delivery::{Gateway, Message};
 use axum::extract::{Path, RawQuery, State};
 use axum::http::{HeaderMap, StatusCode};
 use axum::response::{IntoResponse, Response};
@@ -62,8 +63,6 @@ const REFRESH_TOKEN_DAYS: i64 = 7;
 const RESET_TOKEN_HOURS: i64 = 24;
 /// How long an MFA code lives, as shipped.
 const MFA_CODE_MINUTES: i64 = 5;
-/// How many wrong guesses a code takes before it is spent, as shipped.
-const MFA_CODE_ATTEMPTS: i64 = 3;
 
 fn now() -> DateTime<Utc> {
     Utc::now()
@@ -183,8 +182,10 @@ struct RefreshGrant {
 
 struct Code {
     user_id: String,
+    /// How it was sent, and where to. A code turns on the factor it was sent for and no other.
+    method: MfaMethod,
+    sent_to: String,
     expires_at: DateTime<Utc>,
-    attempts: i64,
 }
 
 fn live() -> &'static Mutex<Live> {
@@ -204,9 +205,15 @@ fn sign_in_pause(identifier: &str) -> Option<i64> {
 /// Record a wrong guess, starting the count afresh once the pause has run out.
 fn record_wrong(identifier: &str) {
     let folded = identifier.trim().to_lowercase();
-    let at = now();
-    let mut held = live().lock().expect("the identity state is never poisoned");
-    let entry = held.attempts.entry(folded).or_insert(Attempts {
+    count_wrong(
+        &mut live().lock().expect("the identity state is never poisoned"),
+        folded,
+        now(),
+    );
+}
+
+fn count_wrong(held: &mut Live, key: String, at: DateTime<Utc>) {
+    let entry = held.attempts.entry(key).or_insert(Attempts {
         wrong: 0,
         first: at,
         last: at,
@@ -228,6 +235,49 @@ fn clear_wrong(identifier: &str) {
         .expect("the identity state is never poisoned")
         .attempts
         .remove(&folded);
+}
+
+/// The count of wrong second-factor codes is kept against the person, apart from their password's count: signing in with
+/// the password again, or asking for a new challenge, must not give someone who has the password a fresh set of guesses.
+/// The space cannot appear in the count of a sign-in name, which is trimmed.
+fn second_factor_key(user_id: &str) -> String {
+    format!(" second-factor {user_id}")
+}
+
+/// Take one try at a person's second factor, or be told to wait.
+///
+/// The try is counted before the code is looked at, under one lock, so a burst of guesses sent together cannot all be
+/// checked before the first is counted. A right code gives the tries back through [`second_factor_passed`].
+fn second_factor_try(user_id: &str) -> Result<(), Box<Response>> {
+    let key = second_factor_key(user_id);
+    let at = now();
+    let mut held = live().lock().expect("the identity state is never poisoned");
+    if let Some(seconds) = held.attempts.get(&key).and_then(|one| one.pause_left(at)) {
+        return Err(Box::new(too_many(seconds)));
+    }
+    count_wrong(&mut held, key, at);
+    Ok(())
+}
+
+fn second_factor_passed(user_id: &str) {
+    live()
+        .lock()
+        .expect("the identity state is never poisoned")
+        .attempts
+        .remove(&second_factor_key(user_id));
+}
+
+/// The answer to somebody who must wait before trying again.
+fn too_many(seconds: i64) -> Response {
+    (
+        StatusCode::TOO_MANY_REQUESTS,
+        [("retry-after", seconds.to_string())],
+        Json(json!({
+            "error": format!("Too many sign-in attempts. Try again in {seconds} seconds."),
+            "retry_after": seconds,
+        })),
+    )
+        .into_response()
 }
 
 /// A unique name for something made now. Not a secret: anything that has to be unguessable uses [`random_token`].
@@ -283,7 +333,9 @@ fn roles_of(graph: &GraphHandle) -> PlatformRecords<'_, dyn store::Graph + Send 
 /// that is already there is never written twice.
 fn known_roles(graph: &GraphHandle) -> Vec<Role> {
     let records = roles_of(graph);
-    let stored = records.list(500).unwrap_or_default();
+    let mut stored = records.list(500).unwrap_or_default();
+    // the store lists newest first, and the roles read from the administrator down as they were written
+    stored.reverse();
     if stored.is_empty() {
         for role in default_roles() {
             let _ = records.create(&json!({
@@ -827,57 +879,96 @@ fn sign_in_answer(
 }
 
 /// The six digits a person is sent. Codes are keyed by the digits themselves, as shipped, so a person holding two
-/// codes from two accounts is still checked against the account the code names.
-fn raise_code(user_id: &str) -> String {
+/// codes from two accounts is still checked against the account the code names. A new code puts the older ones of the
+/// same person out of use.
+fn raise_code(user_id: &str, method: MfaMethod, sent_to: &str) -> Result<String, String> {
     let mut held = live().lock().expect("the identity state is never poisoned");
-    held.made += 1;
-    let seed = held.made;
-    // six digits from the operating system's entropy, kept uniform: a modulo of a large number would favour the low
-    // digits, which is the kind of quiet weakness a code must not have
-    let code = loop {
+    let at = now();
+    held.codes
+        .retain(|_, entry| entry.user_id != user_id && entry.expires_at >= at);
+    // Codes in use are few against a million, so a free one comes at once; a crowd that filled them all is refused.
+    for _ in 0..64 {
         let mut bytes = [0u8; 4];
-        getrandom::getrandom(&mut bytes).expect("the operating system provides entropy");
-        let drawn = u32::from_be_bytes(bytes) % 1_000_000;
-        let text = format!("{drawn:06}");
-        if !held.codes.contains_key(&text) {
-            break text;
+        getrandom::getrandom(&mut bytes)
+            .map_err(|_| "the operating system gave no random number".to_string())?;
+        // Uniform: the numbers above the last whole million are drawn again, or low digits would come up more often.
+        let drawn = u32::from_be_bytes(bytes);
+        if drawn >= u32::MAX - u32::MAX % 1_000_000 {
+            continue;
         }
-        // a collision is astronomically unlikely; the loop is here so it cannot be a hang
-        if seed == 0 {
-            break text;
+        let code = format!("{:06}", drawn % 1_000_000);
+        if held.codes.contains_key(&code) {
+            continue;
         }
-    };
-    held.codes.insert(
-        code.clone(),
-        Code {
-            user_id: user_id.to_string(),
-            expires_at: now() + Duration::minutes(MFA_CODE_MINUTES),
-            attempts: 0,
-        },
-    );
-    code
+        held.codes.insert(
+            code.clone(),
+            Code {
+                user_id: user_id.to_string(),
+                method,
+                sent_to: sent_to.to_string(),
+                expires_at: at + Duration::minutes(MFA_CODE_MINUTES),
+            },
+        );
+        return Ok(code);
+    }
+    Err("too many codes are in use".to_string())
 }
 
-/// Check and spend a code. A wrong guess is counted, and the code is burned after the shipped number of tries so a
-/// million-digit space cannot be walked.
-fn spend_code(code: &str, user_id: &str) -> bool {
+/// Raise a code and send it by the method chosen. The code is in no answer and no record: only the message holds it.
+///
+/// One that could not be sent is put out of use, so nothing waits for a code nobody has.
+async fn send_code(user_id: &str, method: MfaMethod, to: &str) -> Result<(), String> {
+    let gateway = Gateway::configured()
+        .ok_or_else(|| "this server has no message gateway set up".to_string())?;
+    let code = raise_code(user_id, method, to)?;
+    let sent = gateway
+        .send(Message {
+            channel: method.as_str(),
+            to: to.to_string(),
+            purpose: "second_factor",
+            code: code.clone(),
+            expires_in_minutes: MFA_CODE_MINUTES,
+        })
+        .await;
+    if sent.is_err() {
+        live()
+            .lock()
+            .expect("the identity state is never poisoned")
+            .codes
+            .remove(&code);
+    }
+    sent
+}
+
+/// Where a code for this account goes: the address the factor was turned on with, or else the one on the account.
+///
+/// The first matters. Whoever holds a session can change the phone number of the account, and codes that followed the
+/// change would let them past the factor they do not have.
+fn code_address(account: &Value, user: &User, method: MfaMethod) -> Option<String> {
+    if user.mfa_enabled {
+        if let Some(kept) = account["mfa_address"]
+            .as_str()
+            .filter(|one| !one.is_empty())
+        {
+            return Some(kept.to_string());
+        }
+    }
+    match method {
+        MfaMethod::Sms => user.phone.clone().filter(|one| !one.trim().is_empty()),
+        MfaMethod::Email => Some(user.email.clone()).filter(|one| !one.trim().is_empty()),
+        MfaMethod::Totp => None,
+    }
+}
+
+/// Check a code and spend it: the right one works once. Wrong guesses are counted by [`second_factor_try`].
+fn spend_code(code: &str, user_id: &str) -> Option<Code> {
     let mut held = live().lock().expect("the identity state is never poisoned");
-    let Some(entry) = held.codes.get_mut(code) else {
-        return false;
-    };
-    if entry.user_id != user_id {
-        return false;
+    if held.codes.get(code)?.user_id != user_id {
+        return None;
     }
-    if now() > entry.expires_at {
-        held.codes.remove(code);
-        return false;
-    }
-    entry.attempts += 1;
-    let spent = entry.attempts >= MFA_CODE_ATTEMPTS;
-    if spent {
-        held.codes.remove(code);
-    }
-    true
+    held.codes
+        .remove(code)
+        .filter(|entry| now() <= entry.expires_at)
 }
 
 // ---------------------------------------------------------------------------
@@ -1119,15 +1210,7 @@ async fn login(
 
     // Too many wrong guesses already: answer at once, and say how long to wait, rather than hashing another try.
     if let Some(seconds) = sign_in_pause(&identifier) {
-        return (
-            StatusCode::TOO_MANY_REQUESTS,
-            [("retry-after", seconds.to_string())],
-            Json(json!({
-                "error": format!("Too many sign-in attempts. Try again in {seconds} seconds."),
-                "retry_after": seconds,
-            })),
-        )
-            .into_response();
+        return too_many(seconds);
     }
 
     let users: Vec<User> = PlatformRecords::new(graph.as_ref(), ACCOUNT)
@@ -1170,7 +1253,24 @@ async fn login(
                 Err(failure) => return stored(failure),
             };
             if user.mfa_secret.is_none() {
-                raise_code(&user.id);
+                let sent = match code_address(&account, &user, user.mfa_method) {
+                    Some(to) => send_code(&user.id, user.mfa_method, &to).await,
+                    None => Err("the account has no address for its codes".to_string()),
+                };
+                if let Err(why) = sent {
+                    audit(
+                        &graph,
+                        &user.id,
+                        "mfa.code_not_sent",
+                        "User",
+                        &user.id,
+                        json!({ "method": user.mfa_method.as_str(), "reason": why }),
+                    );
+                    // A recovery code still opens the door, so an account that has some is not left outside.
+                    if user.mfa_recovery.is_empty() {
+                        return error(503, "Your sign-in code could not be sent. Try again later, or ask whoever runs this server.");
+                    }
+                }
             }
             audit(
                 &graph,
@@ -1244,6 +1344,9 @@ async fn verify_mfa_login(
     if claims.mfa_binding.as_deref() != Some(binding.as_str()) {
         return error(401, "Invalid temporary token");
     }
+    if let Err(response) = second_factor_try(&user.id) {
+        return *response;
+    }
     let totp = user.mfa_secret.as_deref().and_then(|secret| {
         let at = u64::try_from(now().timestamp()).ok()?;
         let step = totp::verify_at(secret, &code, at, totp::DRIFT_STEPS)?;
@@ -1254,15 +1357,24 @@ async fn verify_mfa_login(
         })
     });
     if totp.is_none()
-        && !(user.mfa_secret.is_none() && spend_code(&code, &user.id))
+        && !(user.mfa_secret.is_none() && spend_code(&code, &user.id).is_some())
         && !spend_recovery(&graph, &user, &code)
     {
+        audit(
+            &graph,
+            &user.id,
+            "mfa.failed",
+            "User",
+            &user.id,
+            json!({ "reason": "invalid_code" }),
+        );
         return error(401, "Invalid MFA code");
     }
     let response = sign_in_answer(&graph, &user, None, totp);
     if !response.status().is_success() {
         return response;
     }
+    second_factor_passed(&user.id);
     audit(
         &graph,
         &user.id,
@@ -1609,12 +1721,29 @@ async fn setup_mfa(
     if let Err(response) = self_or_admin(&graph, &headers, &user_id) {
         return *response;
     }
-    let Some(user) = stored_user(&graph, &user_id) else {
+    let account = match accounts_of(&graph).get(&user_id) {
+        Ok(Some(account)) => account,
+        Ok(None) => return error(404, "User not found"),
+        Err(failure) => return stored(failure),
+    };
+    let Some(user) = user_from(&account) else {
         return error(404, "User not found");
     };
     let sent = fields(None, body.as_deref());
-    let method = MfaMethod::parse(&sent.get("method").cloned().unwrap_or_default())
-        .unwrap_or(MfaMethod::Totp);
+    let asked = sent.get("method").cloned().unwrap_or_default();
+    let method = match MfaMethod::parse(&asked) {
+        Some(method) => method,
+        None if asked.is_empty() => MfaMethod::Totp,
+        None => return error(400, "The method is totp, sms or email."),
+    };
+    // A factor in use is turned off with a code from it before another takes its place. Setting up over it would let a
+    // session alone replace it. A sent code may be asked for again: it is what turns such a factor off.
+    if user.mfa_enabled && !(user.mfa_secret.is_none() && method == user.mfa_method) {
+        return error(
+            409,
+            "This account already has a second factor. Turn it off first, with a code from it or a recovery code.",
+        );
+    }
     if method == MfaMethod::Totp {
         // An authenticator app is the one delivery channel that needs neither a mail server nor a phone number, so this is
         // the method that can be finished by a real person on a real device. The secret is handed over once, here, and the
@@ -1649,14 +1778,33 @@ async fn setup_mfa(
         }))
         .into_response();
     }
-    let code = raise_code(&user.id);
+    let Some(to) = code_address(&account, &user, method) else {
+        return error(
+            400,
+            "This account has no phone number to send a code to. Add one first.",
+        );
+    };
+    if let Err(why) = send_code(&user.id, method, &to).await {
+        audit(
+            &graph,
+            &user.id,
+            "mfa.code_not_sent",
+            "User",
+            &user.id,
+            json!({ "method": method.as_str(), "reason": why }),
+        );
+        return error(
+            503,
+            "This server could not send a code that way. Use an authenticator app, or ask whoever runs the server.",
+        );
+    }
     audit(
         &graph,
         &user.id,
         "mfa.setup",
         "User",
         &user.id,
-        json!({ "method": method.as_str(), "code": code }),
+        json!({ "method": method.as_str() }),
     );
     Json(json!({
         "mfa_method": method.as_str(),
@@ -1696,22 +1844,42 @@ async fn verify_mfa_setup(
         }
     };
     let Some(enrolment) = enrolment else {
-        // no enrolment waiting: this is the raised-code method, whose code was recorded when it was set up
-        let method = MfaMethod::parse(&sent.get("method").cloned().unwrap_or_default())
-            .unwrap_or(user.mfa_method);
-        if !spend_code(&code, &user.id) {
-            return error(400, "Invalid MFA code");
+        // no enrolment waiting: this is a factor whose codes are sent, and the code says how and where it was sent
+        if let Err(response) = second_factor_try(&user.id) {
+            return *response;
         }
-        let _ = accounts_of(&graph).update(
+        let Some(proof) = spend_code(&code, &user.id) else {
+            return error(400, "Invalid MFA code");
+        };
+        if user.mfa_enabled {
+            return error(409, "This account already has a second factor.");
+        }
+        second_factor_passed(&user.id);
+        let (codes, held) = recovery::issue(&user_id);
+        match accounts_of(&graph).update(
             &user_id,
             &json!({
                 "mfa_enabled": true,
-                "mfa_method": method.as_str(),
+                "mfa_method": proof.method.as_str(),
+                "mfa_address": proof.sent_to,
+                "mfa_secret": Value::Null,
+                "mfa_epoch": common::ids::service_id(),
+                "mfa_recovery": held,
                 "updated_at": iso(now()),
             }),
-        );
+        ) {
+            Ok(Some(_)) => {}
+            Ok(None) => return error(404, "User not found"),
+            Err(failure) => return stored(failure),
+        }
         audit(&graph, &user_id, "mfa.enabled", "User", &user_id, json!({}));
-        return Json(json!({ "ok": true, "message": "MFA enabled successfully" })).into_response();
+        return Json(json!({
+            "ok": true,
+            "message": "MFA enabled successfully",
+            "recovery_codes": codes,
+            "recovery_codes_note": "Each of these works once, in place of a code that is sent to you. Keep them somewhere safe.",
+        }))
+        .into_response();
     };
 
     let Some(step) = totp::verify_at(
@@ -1737,6 +1905,7 @@ async fn verify_mfa_setup(
         &json!({
             "mfa_enabled": true,
             "mfa_method": enrolment.method,
+            "mfa_address": Value::Null,
             "mfa_secret": enrolment.secret,
             "mfa_epoch": common::ids::service_id(),
             "mfa_last_step": step,
@@ -1774,6 +1943,9 @@ async fn disable_mfa(
     let code = sent.get("code").cloned().unwrap_or_default();
     // Turning the second factor off needs a code from it, or the second factor was never needed: someone holding an unlocked
     // phone must not be able to take it off and walk through the door with only a password.
+    if let Err(response) = second_factor_try(&user.id) {
+        return *response;
+    }
     let from_app = match user.mfa_secret.as_deref() {
         Some(secret) => totp::verify_at(
             secret,
@@ -1783,14 +1955,19 @@ async fn disable_mfa(
         ),
         None => None,
     };
-    if from_app.is_none() && !spend_code(&code, &user.id) {
+    if from_app.is_none()
+        && !(user.mfa_secret.is_none() && spend_code(&code, &user.id).is_some())
+        && !spend_recovery(&graph, &user, &code)
+    {
         return error(400, "Invalid MFA code");
     }
+    second_factor_passed(&user.id);
     match accounts_of(&graph).update(
         &user_id,
         &json!({
             "mfa_enabled": false,
             "mfa_method": Value::Null,
+            "mfa_address": Value::Null,
             "mfa_secret": Value::Null,
             "mfa_epoch": common::ids::service_id(),
             "mfa_last_step": Value::Null,
@@ -2278,17 +2455,56 @@ async fn request_password_reset(
                 sha256_hex(&raw),
                 (user.id.clone(), now() + Duration::hours(RESET_TOKEN_HOURS)),
             );
-        audit(
-            &graph,
-            &user.id,
-            "password.reset.requested",
-            "User",
-            &user.id,
-            json!({ "reset_token": raw }),
-        );
+        match Gateway::configured() {
+            // Sent on its own, so that the answer takes as long for an address nobody has.
+            Some(gateway) => {
+                audit(
+                    &graph,
+                    &user.id,
+                    "password.reset.requested",
+                    "User",
+                    &user.id,
+                    json!({}),
+                );
+                let graph = graph.clone();
+                tokio::spawn(async move {
+                    let message = Message {
+                        channel: MfaMethod::Email.as_str(),
+                        to: user.email.clone(),
+                        purpose: "password_reset",
+                        code: raw,
+                        expires_in_minutes: RESET_TOKEN_HOURS * 60,
+                    };
+                    if let Err(why) = gateway.send(message).await {
+                        audit(
+                            &graph,
+                            &user.id,
+                            "password.reset.not_sent",
+                            "User",
+                            &user.id,
+                            json!({ "reason": why }),
+                        );
+                    }
+                });
+            }
+            None => audit(
+                &graph,
+                &user.id,
+                "password.reset.requested",
+                "User",
+                &user.id,
+                json!({ "reset_token": raw }),
+            ),
+        }
+    }
+    if Gateway::configured().is_some() {
+        return Json(json!({
+            "message": "If that address belongs to an account, a reset code is on its way to it by email. It is valid for 24 hours."
+        }))
+        .into_response();
     }
     // The same answer whether or not the address is registered: this endpoint must not say which emails exist. It also
-    // says what actually happens next rather than promising a link: this engine has no mail transport, so the code is
+    // says what actually happens next rather than promising a link: without a message gateway nothing can be sent, so the code is
     // recorded in the audit trail for whoever runs the server to pass on. A person reading "a link has been sent" and then
     // finding no email would be told something untrue, and would not know where to go.
     Json(json!({

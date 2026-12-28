@@ -1,3 +1,6 @@
+> **Do not create this Rust file.** The worked-out figures are kept on the run record by `registry.rs`. Reason and full list: [the folder page](mod.rs.md). The rest of this page is kept as
+> design history.
+
 <!-- Immutable calculation result basis; planned design only, no implementation claimed. -->
 
 # Ownership

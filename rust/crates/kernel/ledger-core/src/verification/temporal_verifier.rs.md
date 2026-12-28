@@ -1,3 +1,6 @@
+> **Do not create this Rust file.** `src/temporal/verification.rs` does this job ([specification](../temporal/verification.rs.md)). Every requirement below applies there. Reason:
+> [LEDGER-DESIGN.md](../../LEDGER-DESIGN.md), "How the two halves fit together".
+
 <!-- Ledger Core temporal verifier; planned design only, no implementation claimed. -->
 
 # Ownership

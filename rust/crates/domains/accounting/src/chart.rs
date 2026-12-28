@@ -84,7 +84,7 @@ pub const CORE: [StandardAccount; 8] = [
 ///
 /// The two return accounts are here because goods coming back is ordinary trading: a sale taken back needs somewhere to
 /// go that is not Sales, and goods returned to a supplier needs somewhere that is not Cost of Sales.
-pub const BUSINESS: [StandardAccount; 24] = [
+pub const BUSINESS: [StandardAccount; 25] = [
     roled(
         "1100",
         "Accounts Receivable",
@@ -130,6 +130,14 @@ pub const BUSINESS: [StandardAccount; 24] = [
         "purchases_returns",
     ),
     roled("5800", "Exchange Loss", "expense", "debit", "exchange_loss"),
+    // where a country has no small coins a total paid in cash is rounded; what that costs or brings is kept apart
+    roled(
+        "5810",
+        "Cash Rounding Differences",
+        "expense",
+        "debit",
+        "rounding_difference",
+    ),
     // the wear on what the business keeps is a cost of trading, and it belongs to a business rather than a household
     roled(
         "6200",
@@ -287,7 +295,7 @@ pub fn seed_opening_chart<G: Graph + ?Sized>(
     tier: &str,
 ) -> Result<usize, StoreError> {
     let existing: Vec<String> = Records::new(graph, LEDGER_ACCOUNT)
-        .list(scope, 2000)?
+        .every_newest_first(scope)?
         .iter()
         .map(|row| text(row, "account_number"))
         .collect();
@@ -312,6 +320,69 @@ pub fn seed_opening_chart<G: Graph + ?Sized>(
         added += 1;
     }
     Ok(added)
+}
+
+/// The purposes a posting may open an account for. Both come from the chart a business opens with, so nothing here is
+/// invented; a control account such as receivables is never on this list (ADR-015).
+const OPENED_WHEN_NEEDED: [&str; 2] = ["depreciation_expense", "accumulated_depreciation"];
+
+/// Open the account a Book's chart lacks for a purpose, as a business Book would have had it, and answer its number.
+///
+/// A household that owns a car is as entitled to depreciation as a business, and its chart opened without the accounts
+/// for it. The account takes its standard number, or the next free one in the same band when the Book uses that number
+/// for something else, and is marked `provisional` so a person can find it and rename it.
+pub(crate) fn open_for_purpose<G: Graph + ?Sized>(
+    graph: &G,
+    scope: &BookScope,
+    purpose: &str,
+) -> Result<Option<String>, StoreError> {
+    if !OPENED_WHEN_NEEDED.contains(&purpose) {
+        return Ok(None);
+    }
+    let Some(standard) = BUSINESS.iter().find(|one| one.role == purpose) else {
+        return Ok(None);
+    };
+    let records = Records::new(graph, LEDGER_ACCOUNT);
+    let taken: Vec<String> = records
+        .list(scope, 2000)?
+        .iter()
+        .map(|row| text(row, "account_number"))
+        .collect();
+    let first: u32 = standard.number.parse().unwrap_or(0);
+    let band_end = first - first % 1000 + 1000;
+    let Some(number) = (first..band_end)
+        .map(|number| number.to_string())
+        .find(|number| !taken.contains(number))
+    else {
+        return Ok(None);
+    };
+    let opened = records.create(
+        scope,
+        &json!({
+            // one id for one purpose in one Book, so two postings that need it together cannot open it twice
+            "id": format!("{}-{purpose}", scope.book_id),
+            "account_number": number,
+            "name": standard.name,
+            "account_type": standard.account_type,
+            "normal_balance": standard.normal_balance,
+            "role": standard.role,
+            "description": "opened by the first posting that needed it",
+            "provisional": true,
+            "parent_account_number": Value::Null,
+            "created_at": "",
+            "updated_at": "",
+        }),
+    );
+    match opened {
+        Ok(_) => Ok(Some(number)),
+        Err(error) => {
+            let held = records.list(scope, 2000)?;
+            match held.iter().find(|row| text(row, "role") == purpose) {
+                Some(row) => Ok(Some(text(row, "account_number"))),
+                None => Err(error),
+            }
+        }
+    }
 }
 
 #[cfg(test)]
@@ -446,6 +517,20 @@ mod tests {
             .expect("a trial balance");
         assert_eq!(balance["total_debits"], json!("250.000000"), "{balance}");
         assert_eq!(balance["is_balanced"], json!(true), "{balance}");
+    }
+
+    #[test]
+    fn an_account_that_is_changed_stays_the_same_account() {
+        let graph = MemoryGraph::new();
+        seed_opening_chart(&graph, &scope(), "business").expect("a chart");
+        let before = crate::ledger_book::get_account(&graph, &scope(), "4000").expect("sales");
+        crate::ledger_book::update_account(&graph, &scope(), "4000", &json!({"name": "Turnover"}))
+            .expect("renaming sales");
+        let after = crate::ledger_book::get_account(&graph, &scope(), "4000").expect("sales");
+        assert_eq!(after["id"], before["id"]);
+        assert_eq!(after["created_at"], before["created_at"]);
+        assert_eq!(after["account_type"], before["account_type"]);
+        assert_eq!(after["name"], json!("Turnover"));
     }
 
     #[test]

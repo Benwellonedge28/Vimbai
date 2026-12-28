@@ -1,5 +1,13 @@
 # File companion: general_ledger.dart
 
+## As built, 2026-12-27
+
+This section describes the current code. Everything below it is the earlier design; where it says no Rust file exists, it is out of date.
+
+| Rule | Where it is tested |
+| --- | --- |
+| Each account carries what the business did there over the period, without the entry that closes a year. It is unknown when the engine does not say | `each line is compared with what its account did` in `test/features/budgeting/budget_comparison_test.dart` |
+
 **Exact source:** [apps/flutter/lib/features/accounting/data/general_ledger.dart](https://github.com/Benwellonedge28/Vimbai/blob/ddae2b599eecf9032955ce2d6fa2698e358ccd1d/apps/flutter/lib/features/accounting/data/general_ledger.dart)
 
 **Git blob:** `8a4e33bbd7568bfff7909c7f3422f7a0d92c26a1` · 5695 bytes · mode `100644`

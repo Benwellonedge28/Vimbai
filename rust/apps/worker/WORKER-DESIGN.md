@@ -310,7 +310,7 @@ At the same repository commit, I inspected the directory structures of the suppo
 ### 9.1 Shared Runtime
 
 ```text
-rust/crates/runtime/
+rust/crates/platform/runtime/
 └── RUNTIME-DESIGN.md
 ```
 

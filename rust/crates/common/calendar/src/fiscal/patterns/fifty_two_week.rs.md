@@ -1,3 +1,11 @@
+# fiscal/patterns/fifty_two_week.rs
+
+## As built, 2026-12-27
+
+This section describes the current code. Everything below it is the earlier design; where it says no Rust file exists, it is out of date.
+
+There is no Rust file for this page: it would hold nothing of its own. A year of 52 weeks is one of the years of `fiscal/patterns/fifty_three_week.rs`: whole weeks need a 53rd now and then.
+
 <!-- Calendar fifty two week contract; planned design only, no implementation claimed. -->
 
 # Ownership

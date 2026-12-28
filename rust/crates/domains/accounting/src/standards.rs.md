@@ -1,5 +1,15 @@
 # standards.rs design contract
 
+## As built, 2026-12-27
+
+This section describes the current code. Everything below it is the earlier design; where it says no Rust file exists, it is out of date.
+
+| Rule | Where it is tested |
+| --- | --- |
+| Settings sent without a currency keep the one the Book has. Until 2026-12-27 they turned the Book into a dollar Book | `settings_sent_without_a_currency_keep_the_books_own` |
+| A word that is no currency is refused | same test |
+| A new reporting currency goes through `foreign_currency/functional_currency.rs`: it needs its rate once the Book holds figures | `the_settings_route_does_not_read_old_figures_as_new_money` in `rust/apps/api-server/tests/money_of_the_book_http.rs` |
+
 **Contract:** TRUST7-052 · **Owner lane:** Accounting · **Status:** Proposed · **Acceptance:** NotRun
 
 **Source:** [Pinned Rust file](https://github.com/Benwellonedge28/Vimbai/blob/ddae2b599eecf9032955ce2d6fa2698e358ccd1d/rust/crates/domains/accounting/src/standards.rs). Pinned path verified. Not a full source, call-site, profile, or runtime review.

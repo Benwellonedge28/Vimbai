@@ -1,5 +1,19 @@
 # Exact statement model and health score
 
+## As built, 2026-12-26
+
+This section describes the current code. Everything below it is the earlier design; where it says no Rust file exists, it is out of date.
+
+Address `financial-statements-prepare`.
+
+| Rule | Where it is tested |
+| --- | --- |
+| Totals, seven ratios and a score | `the_statements_of_a_healthy_company` |
+| A weak company is told why | `a_weak_company_is_told_why` |
+| Every digit is kept | `long_figures_still_balance` |
+| A line that was not sent is named, and is not zero | `a_line_that_was_not_sent_is_named_and_not_zero` |
+| Without current debts a company is not short of money | `a_company_without_current_debts_is_not_short_of_money` |
+
 Pinned source: [rust/crates/calculations/ratios_statements/src/statements.rs](https://github.com/Benwellonedge28/Vimbai/blob/ddae2b599eecf9032955ce2d6fa2698e358ccd1d/rust/crates/calculations/ratios_statements/src/statements.rs). Git blob `05029f6df182b533871e4a106ae0cc27dac6398d`.
 
 **Observed at the pin.** prepare_statements keeps Money amounts with string JSON and numeric ratios; adapter may default missing current values to1 but explicit zero denominator yields0; score mixes raw and rounded ratios.

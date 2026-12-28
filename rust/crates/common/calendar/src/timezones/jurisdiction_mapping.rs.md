@@ -1,3 +1,11 @@
+# timezones/jurisdiction_mapping.rs
+
+## As built, 2026-12-27
+
+This section describes the current code. Everything below it is the earlier design; where it says no Rust file exists, it is out of date.
+
+Not built. Which zones a country has belongs to the Jurisdiction crate, which follows this one. A person chooses the zone by its city.
+
 <!-- Calendar jurisdiction mapping contract; planned design only, no implementation claimed. -->
 
 # Ownership

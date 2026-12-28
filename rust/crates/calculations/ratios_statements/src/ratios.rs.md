@@ -1,5 +1,11 @@
 # Typed legacy ratio calculation
 
+## As built, 2026-12-26
+
+This section describes the current code. Everything below it is the earlier design; where it says no Rust file exists, it is out of date.
+
+Moved on 2026-12-26 to [ratio_analysis.rs](ratio_analysis.rs.md), which has the same ratios, in exact decimals, and answers at `ratio-analysis-ratios`. No address used this file.
+
 Pinned source: [rust/crates/calculations/ratios_statements/src/ratios.rs](https://github.com/Benwellonedge28/Vimbai/blob/ddae2b599eecf9032955ce2d6fa2698e358ccd1d/rust/crates/calculations/ratios_statements/src/ratios.rs). Git blob `8bd9b5e69987b84683bf9163ac6256d2443257ae`.
 
 **Observed at the pin.** calculate_ratios accepts RatioInput with f64 monetary fields and produces liquidity/profitability/leverage/efficiency/valuation and score/recommendations.

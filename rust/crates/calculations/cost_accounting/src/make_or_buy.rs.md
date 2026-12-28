@@ -1,5 +1,19 @@
 # Make or buy cost comparison
 
+## As built, 2026-12-26
+
+This section describes the current code. Everything below it is the earlier design; where it says no Rust file exists, it is out of date.
+
+Address `make-or-buy-analyze`, new on 2026-12-27.
+
+| Rule | Where it is tested |
+| --- | --- |
+| What each way costs, with what the room could earn instead | `what_each_way_costs` |
+| The costs are compared before rounding, and a tie is bought | `a_difference_below_a_cent_decides_and_a_tie_is_bought` |
+| Nothing made has no cost for each | `nothing_made_has_no_cost_for_each` |
+
+`fixed_overhead` is only what would stop if the part were bought.
+
 Pinned source: [rust/crates/calculations/cost_accounting/src/make_or_buy.rs](https://github.com/Benwellonedge28/Vimbai/blob/ddae2b599eecf9032955ce2d6fa2698e358ccd1d/rust/crates/calculations/cost_accounting/src/make_or_buy.rs). Git blob `0a16b97b40cf8c3bd463feea9b321c8d52ca3126`.
 
 **Observed at the pin.** Combines modeled make, buy and nonproduction costs; difference make−buy; strict cheaper selects MAKE, ties BUY; zero volume per-unit guard.

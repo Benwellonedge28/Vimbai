@@ -1,5 +1,13 @@
 # Capital reserves and dividends
 
+## As built, 2026-12-26
+
+This section describes the current code. Everything below it is the earlier design; where it says no Rust file exists, it is out of date.
+
+Moved on 2026-12-26 to the equity domain, which had the same rules and keeps the records: bonus and rights issues to
+[share_events.rs](../../../domains/equity/src/share_events.rs.md) and the interim dividend to
+[retained_profits.rs](../../../domains/equity/src/retained_profits.rs.md).
+
 Pinned source: [rust/crates/calculations/equity_payroll/src/share_capital.rs](https://github.com/Benwellonedge28/Vimbai/blob/ddae2b599eecf9032955ce2d6fa2698e358ccd1d/rust/crates/calculations/equity_payroll/src/share_capital.rs). Git blob `60fbd26912e985841d64960f3723ef4643617c0d`.
 
 **Observed at the pin.** issue_bonus_shares uses nominal values and unknown reserve fallback; rights_acceptance separates issuance and nominal; interim dividend emits proposed journal.

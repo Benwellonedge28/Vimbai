@@ -1,3 +1,15 @@
+# historical/timeline.rs
+
+## As built, 2026-12-27
+
+This section describes the current code. Everything below it is the earlier design; where it says no Rust file exists, it is out of date.
+
+What came before a currency and what came after it. It does the work of `predecessor` and `successor`.
+
+| Rule | Where it is tested |
+| --- | --- |
+| The line stops where one money was given up and not changed into the next | `the_money_of_zimbabwe_is_followed_from_the_first_dollar_to_the_zig` |
+
 <!-- Currency timeline contract; planned design only, no implementation claimed. -->
 
 # Ownership

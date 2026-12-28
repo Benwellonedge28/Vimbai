@@ -1,4 +1,4 @@
-Worked for 52s
+**Status:** design specification. It is not evidence that anything described here is implemented.
 
 ### VIMBAI ALERTS
 
@@ -24,7 +24,7 @@ I accessed the actual Vimbai repository using the Repository Manager.
 
 Verified commit: `d8a12ec767fe71a084d71ccd20ae7e1df97f757e`
 
-[View the verified Alerts crate on GitHub](https://github.com/Benwellonedge28/Vimbai/tree/d8a12ec767fe71a084d71ccd20ae7e1df97f757e/rust/crates/platform/alerts?utm_source=chatgpt.com)
+[View the verified Alerts crate on GitHub](https://github.com/Benwellonedge28/Vimbai/tree/d8a12ec767fe71a084d71ccd20ae7e1df97f757e/rust/crates/platform/alerts)
 
 The existing directory structure is:
 

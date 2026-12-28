@@ -30,52 +30,45 @@
   },
   "response": {
     "company_id": "c-1",
+    "method": "equal_weights",
     "optimized_allocations": [
       {
         "asset_id": "a1",
         "asset_name": "Equities",
-        "current_weight": 0.6,
-        "optimal_weight": 0.3333,
-        "target_allocation": 33.33,
-        "adjustment_needed": -266666.67
+        "current_weight": "0.6000",
+        "optimal_weight": "0.3333",
+        "target_allocation": "33.33",
+        "adjustment_needed": "-266666.67"
       },
       {
         "asset_id": "a2",
         "asset_name": "Bonds",
-        "current_weight": 0.3,
-        "optimal_weight": 0.3333,
-        "target_allocation": 33.33,
-        "adjustment_needed": 33333.33
+        "current_weight": "0.3000",
+        "optimal_weight": "0.3333",
+        "target_allocation": "33.33",
+        "adjustment_needed": "33333.33"
       },
       {
         "asset_id": "a3",
         "asset_name": "Cash",
-        "current_weight": 0.1,
-        "optimal_weight": 0.3333,
-        "target_allocation": 33.33,
-        "adjustment_needed": 233333.33
+        "current_weight": "0.1000",
+        "optimal_weight": "0.3333",
+        "target_allocation": "33.33",
+        "adjustment_needed": "233333.33"
       }
     ],
-    "expected_return": 0.0867,
-    "expected_risk": 0.15,
-    "sharpe_ratio": 0.2778,
-    "efficient_frontier": [
-      {
-        "return": 0.05,
-        "risk": 0.08
-      },
-      {
-        "return": 0.08,
-        "risk": 0.12
-      },
-      {
-        "return": 0.12,
-        "risk": 0.18
-      },
-      {
-        "return": 0.15,
-        "risk": 0.22
-      }
+    "risk_free_rate": "0.045",
+    "expected_return": null,
+    "expected_risk": null,
+    "sharpe_ratio": null,
+    "within_max_weight": true,
+    "reaches_target_return": null,
+    "efficient_frontier": null,
+    "missing_figures": [
+      "returns of a1",
+      "returns of a2",
+      "expected_return of a3",
+      "returns of a3"
     ],
     "recommendations": [
       "Rebalance portfolio to optimal weights",
@@ -83,5 +76,6 @@
       "Consider risk-adjusted returns"
     ]
   },
-  "ignore": []
+  "ignore": [],
+  "corrected": "Corrected on 2026-12-26: the return and the risk are null and named when the figures for them were not sent. The Python service took 0.10 for the cash, always a risk of 0.15, and the same four points as the efficient frontier of every portfolio."
 }

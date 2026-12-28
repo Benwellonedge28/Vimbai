@@ -1,3 +1,11 @@
+# compatibility/legacy_numeric_quantity.rs
+
+## As built, 2026-12-27
+
+This section describes the current code. Everything below it is the earlier design; where it says no Rust file exists, it is out of date.
+
+There is no Rust file for this page: it would hold nothing of its own. The older records hold a figure without a unit, and nothing here changes them. Each part of Vimbai moves to this crate in its own phase, and until then its figures mean what they meant before.
+
 <!-- Units legacy numeric quantity contract; planned design only, no implementation claimed. -->
 
 # Ownership

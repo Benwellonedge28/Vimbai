@@ -33,6 +33,7 @@ const JOURNAL_FIELDS: &[&str] = &[
     "source_module",
     "status",
     "reverses_entry_id",
+    "recorded_in",
     "entry_hash",
     "prev_hash",
     "created_at",

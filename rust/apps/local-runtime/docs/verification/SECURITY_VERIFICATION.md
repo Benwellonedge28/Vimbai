@@ -2,7 +2,7 @@
 
 This file owns the proposed documentary boundary for independent local host security verification evidence. Exact master path: `rust/apps/local-runtime/docs/verification/SECURITY_VERIFICATION.md`.
 
-Source: [LOCAL-RUNTIME-DESIGN.md](../../LOCAL-RUNTIME-DESIGN.md) line 2815, SHA-256 `25ac62c3c7fa48866133e0dc57823de419055e70a602a5b58b566e064489339b`. Preview pin ad1ab92eba34d692aa4ab992876ee5d7a72c7b52 with 136, 138 and current 139 documentary overlays. This file is an inert design only.
+Source: [LOCAL-RUNTIME-DESIGN.md](../../LOCAL-RUNTIME-DESIGN.md) line 2815, SHA-256 `8b8ca316a0e69d0e0cd60172f75f6c85ca6b29f6b7a776ff8b3b68cd35955d15`. Preview pin ad1ab92eba34d692aa4ab992876ee5d7a72c7b52 with 136, 138 and current 139 documentary overlays. This file is an inert design only.
 
 # Does not own
 

@@ -1,3 +1,13 @@
+# compatibility/legacy_identifier.rs
+
+## As built, 2026-12-26
+
+This section describes the current code. Everything below it is the earlier design; where it says no Rust file exists, it is out of date.
+
+| Rule | Where it is tested |
+| --- | --- |
+| An old name stands for one thing or is refused | `an_old_name_stands_for_one_thing_or_is_refused` |
+
 <!-- Common legacy identifier contract; planned design only, no implementation claimed. -->
 
 # Ownership

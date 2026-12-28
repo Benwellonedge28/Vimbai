@@ -16,11 +16,11 @@ void main() {
       expect(amountFromJson(250.5), 250.5);
     });
 
-    test('nothing at all reads as nothing, never a crash', () {
-      expect(amountFromJson(null), 0.0);
-      expect(amountFromJson(''), 0.0);
-      expect(amountFromJson('not a number'), 0.0);
-      expect(amountFromJson(true), 0.0);
+    test('what is no figure is no figure, never nothing and never a crash', () {
+      expect(amountFromJson(null), isNull);
+      expect(amountFromJson(''), isNull);
+      expect(amountFromJson('not a number'), isNull);
+      expect(amountFromJson(true), isNull);
     });
   });
 }

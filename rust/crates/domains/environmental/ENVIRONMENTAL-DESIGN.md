@@ -1,4 +1,4 @@
-Worked for 3m 6s
+**Status:** design specification. It is not evidence that anything described here is implemented.
 
 ### VIMBAI — Universal Environmental and Natural Capital Infrastructure
 
@@ -30,7 +30,7 @@ I inspected the current Vimbai domain directory through the Repository Manager.
 | Target design readiness            | D4                                       |
 | Dedicated Environmental directory  | Not present at inspected commit          |
 
-[View the verified repository snapshot](https://github.com/Benwellonedge28/Vimbai/tree/dd02f555f4833a7bdaa0d3ec68f54573d5ffd435/rust/crates/domains?utm_source=chatgpt.com).
+[View the verified repository snapshot](https://github.com/Benwellonedge28/Vimbai/tree/dd02f555f4833a7bdaa0d3ec68f54573d5ffd435/rust/crates/domains).
 
 ### 1.1 Previously designed specialist domains
 
@@ -121,7 +121,7 @@ All fifteen previously discussed common foundation design documents are present 
 
 ### A. Existing ESG reporting
 
-Source: [calculations/reporting/src/esg.rs](https://github.com/Benwellonedge28/Vimbai/blob/dd02f555f4833a7bdaa0d3ec68f54573d5ffd435/rust/crates/calculations/reporting/src/esg.rs?utm_source=chatgpt.com).
+Source: [calculations/reporting/src/esg.rs](https://github.com/Benwellonedge28/Vimbai/blob/dd02f555f4833a7bdaa0d3ec68f54573d5ffd435/rust/crates/calculations/reporting/src/esg.rs).
 
 The existing implementation evaluates environmental, social and governance metrics against targets.
 
@@ -142,7 +142,7 @@ Environmental metrics cannot share one universal evaluation direction.
 
 ### B. Biological assets
 
-Source: [domains/assets/src/biological_assets.rs](https://github.com/Benwellonedge28/Vimbai/blob/dd02f555f4833a7bdaa0d3ec68f54573d5ffd435/rust/crates/domains/assets/src/biological_assets.rs?utm_source=chatgpt.com).
+Source: [domains/assets/src/biological_assets.rs](https://github.com/Benwellonedge28/Vimbai/blob/dd02f555f4833a7bdaa0d3ec68f54573d5ffd435/rust/crates/domains/assets/src/biological_assets.rs).
 
 The existing implementation supports biological assets, agricultural produce, biological transformation and fair value calculations.
 
@@ -154,7 +154,7 @@ Environmental shall provide ecological and physical information about biological
 
 ### C. Environmental provisions
 
-Source: [calculations/ifrs/src/provisions.rs](https://github.com/Benwellonedge28/Vimbai/blob/dd02f555f4833a7bdaa0d3ec68f54573d5ffd435/rust/crates/calculations/ifrs/src/provisions.rs?utm_source=chatgpt.com).
+Source: [calculations/ifrs/src/provisions.rs](https://github.com/Benwellonedge28/Vimbai/blob/dd02f555f4833a7bdaa0d3ec68f54573d5ffd435/rust/crates/calculations/ifrs/src/provisions.rs).
 
 The inspected implementation defaults missing probability information to `true` and missing monetary values to zero.
 
@@ -166,7 +166,7 @@ Actuarial, Statistics and Valuation may supply applicable mathematical estimates
 
 ### D. Inventory and physical quantities
 
-Source: [domains/assets/src/inventory.rs](https://github.com/Benwellonedge28/Vimbai/blob/dd02f555f4833a7bdaa0d3ec68f54573d5ffd435/rust/crates/domains/assets/src/inventory.rs?utm_source=chatgpt.com).
+Source: [domains/assets/src/inventory.rs](https://github.com/Benwellonedge28/Vimbai/blob/dd02f555f4833a7bdaa0d3ec68f54573d5ffd435/rust/crates/domains/assets/src/inventory.rs).
 
 The existing inventory implementation uses floating-point quantities and monetary values.
 
@@ -176,7 +176,7 @@ Physical quantities must not be represented as monetary amounts simply because a
 
 ### E. Actuarial boundary
 
-The actual [ACTUARIAL-DESIGN.md](https://github.com/Benwellonedge28/Vimbai/blob/dd02f555f4833a7bdaa0d3ec68f54573d5ffd435/rust/crates/common/actuarial/ACTUARIAL-DESIGN.md?utm_source=chatgpt.com) is present.
+The actual [ACTUARIAL-DESIGN.md](https://github.com/Benwellonedge28/Vimbai/blob/dd02f555f4833a7bdaa0d3ec68f54573d5ffd435/rust/crates/common/actuarial/ACTUARIAL-DESIGN.md) is present.
 
 Its stated responsibility is actuarial mathematics, uncertain future obligations, demographic models and insurance-related mathematics.
 

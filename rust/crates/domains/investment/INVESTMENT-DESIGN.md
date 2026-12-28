@@ -1,4 +1,4 @@
-Worked for 2m 39s
+**Status:** design specification. It is not evidence that anything described here is implemented.
 
 ### VIMBAI — Universal Investment Infrastructure
 
@@ -53,7 +53,7 @@ There is no dedicated Investment crate in the inspected snapshot. However, inves
 
 The new Investment domain must consolidate appropriate existing functionality rather than create parallel investment systems.
 
-[View the inspected repository snapshot](https://github.com/Benwellonedge28/Vimbai/tree/1f98734ee77ebe25b91dead85ce7393abd021ff1/rust/crates?utm_source=chatgpt.com)
+[View the inspected repository snapshot](https://github.com/Benwellonedge28/Vimbai/tree/1f98734ee77ebe25b91dead85ce7393abd021ff1/rust/crates)
 
 ### 1.1 Existing investment-related files
 

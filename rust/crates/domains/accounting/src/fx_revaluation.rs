@@ -98,7 +98,7 @@ pub fn revalue(
             "{entry_date} is not a day. A restatement is dated on the last day of the period, written YYYY-MM-DD."
         ))
     })?;
-    if periods::closed_months(graph, scope)?.contains(&period) {
+    if let Some(period) = periods::closed_on(graph, scope, &entry_date)? {
         return Err(StoreError::BadRequest(format!(
             "{period} has been closed, so its figures cannot be restated. Post the restatement into the current month."
         )));

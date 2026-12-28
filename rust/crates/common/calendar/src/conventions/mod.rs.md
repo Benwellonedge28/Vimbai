@@ -1,3 +1,11 @@
+# conventions/mod.rs
+
+## As built, 2026-12-27
+
+This section describes the current code. Everything below it is the earlier design; where it says no Rust file exists, it is out of date.
+
+Declares the folders that exist here.
+
 # Ownership
 
 This file owns the conventions module surface contract in Calendar `conventions`. Planned Rust target: `src/conventions/mod.rs`. See pinned [Calendar design](../../CALENDAR-DESIGN.md) at source line 633. This target is not implemented at the pin.

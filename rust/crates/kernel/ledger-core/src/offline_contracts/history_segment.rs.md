@@ -1,3 +1,6 @@
+> **Do not create this Rust file.** `src/distributed_contracts/replication/segment_contract.rs` does this job ([specification](../distributed_contracts/replication/segment_contract.rs.md)). Every requirement below applies there. Reason:
+> [LEDGER-DESIGN.md](../../LEDGER-DESIGN.md), "How the two halves fit together".
+
 <!-- History Segment owner evidence; planned design only, no implementation claimed. -->
 
 # Ownership

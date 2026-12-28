@@ -11,5 +11,6 @@ automation = { package = "vimbai_automation", path = "../../domains/automation" 
 accounting = { package = "vimbai_service_accounting", path = "../../domains/accounting" }
 assets = { package = "vimbai_assets", path = "../../domains/assets" }
 common = { package = "vimbai_common", path = "../../common" }
+vimbai_books = { path = "../../platform/books" }
 store = { package = "vimbai_store", path = "../../adapters/database" }
 serde_json = { workspace = true }

@@ -97,7 +97,7 @@ pub fn create_transfer(
     let to_id = text(payload, "to_account_id");
     let amount_moved = money(payload, "amount")?;
 
-    let accounts = Records::new(graph, CASH_ACCOUNT).list(scope, 2000)?;
+    let accounts = Records::new(graph, CASH_ACCOUNT).every_newest_first(scope)?;
     let find = |id: &str| accounts.iter().find(|row| field(row, "id") == id).cloned();
     let (Some(from), Some(to)) = (find(&from_id), find(&to_id)) else {
         return Err(StoreError::NotFound);
@@ -179,7 +179,7 @@ pub fn calculate_liquidity(
     let mut reserve = Money::zero();
     let mut invested = Money::zero();
 
-    for account in Records::new(graph, CASH_ACCOUNT).list(scope, 2000)? {
+    for account in Records::new(graph, CASH_ACCOUNT).every_newest_first(scope)? {
         let balance = money_or_nothing(&account, "balance")?;
         match field(&account, "type") {
             "operating" => operating = operating.plus(&balance),

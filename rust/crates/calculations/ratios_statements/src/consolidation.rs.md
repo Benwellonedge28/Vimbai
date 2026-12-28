@@ -1,5 +1,11 @@
 # Consolidation, eliminations and goodwill models
 
+## As built, 2026-12-26
+
+This section describes the current code. Everything below it is the earlier design; where it says no Rust file exists, it is out of date.
+
+This path only passes on `vimbai_group_accounting`, where consolidation is described and tested: [consolidation](../../group_accounting/src/consolidation.rs.md) and [its breakdowns](../../group_accounting/src/consolidation_views.rs.md). A second copy with made-up figures was here until 2026-12-26. Nothing used it, and all five of its calculations are in the one place.
+
 Pinned source: [rust/crates/calculations/ratios_statements/src/consolidation.rs](https://github.com/Benwellonedge28/Vimbai/blob/ddae2b599eecf9032955ce2d6fa2698e358ccd1d/rust/crates/calculations/ratios_statements/src/consolidation.rs). Git blob `c0e7e953d78f6bd68315d05da4b080478d8d5187`.
 
 **Observed at the pin.** Uses fixed parent inputs; weights subsidiary revenue/profit but not assets/liabilities; deducts intercompany sales, average NCI percentage differs from dedicated NCI; fixed goodwill inputs and floor.

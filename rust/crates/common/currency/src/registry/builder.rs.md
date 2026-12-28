@@ -1,3 +1,20 @@
+# registry/builder.rs
+
+## As built, 2026-12-27
+
+This section describes the current code. Everything below it is the earlier design; where it says no Rust file exists, it is out of date.
+
+Puts a register together and refuses one that contradicts itself.
+
+| Rule | Where it is tested |
+| --- | --- |
+| One identity cannot be defined twice | `one_identity_cannot_be_defined_twice` |
+| A change names two currencies that are in the register | `a_change_to_a_currency_nobody_defined_is_refused` |
+| The order of adding makes no difference | `the_order_of_adding_does_not_change_the_register` |
+| A use told twice for one day, or of a currency nobody defined, is refused | `a_use_told_twice_or_of_an_unknown_currency_is_refused` |
+| A note told twice or worth nothing, two cash steps at one place, and exchange terms that end before they begin are refused | `a_note_worth_nothing_or_told_twice_is_refused`, `a_place_has_one_cash_step_at_a_time` |
+| One symbol for two currencies that are in use together, or two names in one language, is refused | `a_symbol_stands_for_one_currency_and_a_language_has_one_name` |
+
 <!-- Currency builder contract; planned design only, no implementation claimed. -->
 
 # Ownership

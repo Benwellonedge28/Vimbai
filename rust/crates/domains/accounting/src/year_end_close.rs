@@ -11,6 +11,7 @@
 //!
 //! What this keeps, and why:
 //!
+//! * the year is the Book's own financial year, which may start on any day;
 //! * the closing entry is dated the first day of the year after, not the last day of the year it closes. A closed month is
 //!   never written into - that is the rule the whole ledger is held to - and the year's own reports should go on showing
 //!   what it earned. Dated the day after, the entry leaves 2026's sales in 2026 and starts 2027 with nothing behind it;
@@ -27,6 +28,9 @@
 //!   so plainly rather than leaving the books quietly wrong.
 
 use serde_json::{json, Value};
+use vimbai_books::configuration::financial_year::{financial_years, said};
+use vimbai_calendar::fiscal::{FiscalCalendar, FiscalYear};
+use vimbai_calendar::CalendarError;
 use vimbai_common::Money;
 use vimbai_store::amounts::wire;
 use vimbai_store::read::{field, refused, text};
@@ -35,34 +39,21 @@ use vimbai_store::{BookScope, Graph, Records, StoreError, YEAR_END_CLOSE};
 
 use crate::ledger_book;
 use crate::periods;
+use crate::periods::fiscal_year::closed_days;
 use crate::subsidiary_journals::{account_named, post_lines};
 
-/// The year a caller means, as four digits, and the days it runs between.
-fn year_of(payload: &Value) -> Result<(String, String, String), StoreError> {
-    let said = text(payload, "year").trim().to_string();
-    if said.len() != 4 || !said.chars().all(|letter| letter.is_ascii_digit()) {
-        return Err(refused(
-            "Say which year is being closed, as 2026. A year is four digits.",
-        ));
-    }
-    Ok((
-        said.clone(),
-        format!("{said}-01-01"),
-        format!("{said}-12-31"),
-    ))
-}
-
-/// Every month of the year has to be closed first: the year is closed after its months are.
-fn months_still_open<G: Graph + ?Sized>(
-    graph: &G,
-    scope: &BookScope,
-    year: &str,
-) -> Result<Vec<String>, StoreError> {
-    let closed = periods::closed_months(graph, scope)?;
-    Ok((1..=12)
-        .map(|month| format!("{year}-{month:02}"))
-        .filter(|month| !closed.contains(month))
-        .collect())
+/// The year a caller means: `2026` for the financial year that ends in 2026, or `2026-03` for the one that ends in that month.
+fn year_of(years: &FiscalCalendar, payload: &Value) -> Result<FiscalYear, StoreError> {
+    let asked = text(payload, "year").trim().to_string();
+    years.year_named(&asked).map_err(|error| match error {
+        CalendarError::Ambiguous { meant, .. } => refused(&format!(
+            "Two financial years end in {asked}. Say which one is being closed: {}.",
+            meant.join(" or ")
+        )),
+        _ => refused(
+            "Say which year is being closed, as 2026: the year it ends in. A year is four digits.",
+        ),
+    })
 }
 
 /// `POST /year-end-close`: move the year's profit to retained earnings and leave its trading accounts at nothing.
@@ -71,13 +62,20 @@ pub fn close_year(
     scope: &BookScope,
     payload: &Value,
 ) -> Result<Value, StoreError> {
-    let (year, from, until) = year_of(payload)?;
+    let closing = year_of(&financial_years(graph, scope)?, payload)?;
+    let year = closing.name().to_owned();
+    let days = closing.days();
+    let (from, until) = (days.first().to_string(), days.last().to_string());
     // a year is closed once: the reference is the year, so the ledger refuses a second entry, but the refusal is said in
     // words the person can act on rather than as a duplicate reference
     if let Some(already) = Records::new(graph, YEAR_END_CLOSE)
-        .list(scope, 5000)?
+        .every_newest_first(scope)?
         .into_iter()
-        .find(|row| field(row, "year") == year)
+        .find_map(|row| match closed_days(&row) {
+            Ok(closed) => closed.overlaps(days).then_some(Ok(row)),
+            Err(error) => Some(Err(error)),
+        })
+        .transpose()?
     {
         return Err(refused(&format!(
             "{year} has already been closed, on {}. A correction to a closed year belongs in the year that is open, as a \
@@ -85,7 +83,8 @@ pub fn close_year(
             field(&already, "entry_date")
         )));
     }
-    let open = months_still_open(graph, scope, &year)?;
+    // the year is closed after its months are
+    let open = periods::open_in(graph, scope, &closing)?;
     if !open.is_empty() {
         return Err(refused(&format!(
             "{year} is not ready to close: {} {} still open. Close the months first, because closing the year puts the \
@@ -96,13 +95,12 @@ pub fn close_year(
     }
     // the day after the year it closes: the first day of the next year, which is the earliest day that is not inside a
     // month this close has just required to be closed
-    let next_year: u32 = year
-        .parse::<u32>()
-        .map_err(|_| refused("That year does not read as a year."))?
-        + 1;
     let entry_date = {
         let stated = text(payload, "entry_date").trim().to_string();
-        let earliest = format!("{next_year}-01-01");
+        let earliest = {
+            let next = days.last().plus_days(1);
+            next.map_err(|error| said(error.into()))?.to_string()
+        };
         if stated.is_empty() {
             earliest.clone()
         } else if stated.as_str() < earliest.as_str() {
@@ -128,6 +126,8 @@ pub fn close_year(
     let mut earned = Money::zero();
     let mut spent = Money::zero();
     for (number, moved) in &activity {
+        // an entry holds six places, and a figure turned into the Book's present money may have more
+        let moved = &moved.round(vimbai_store::amounts::WIRE_AMOUNT_SCALE);
         if moved.is_zero() {
             continue;
         }
@@ -226,6 +226,8 @@ pub fn close_year(
         YEAR_END_CLOSE,
         json!({
             "year": year,
+            "first_day": from,
+            "last_day": until,
             "entry_date": entry_date,
             "earned": wire(&earned),
             "spent": wire(&spent),
@@ -245,27 +247,27 @@ pub fn list_closed_years<G: Graph + ?Sized>(
     query: &Value,
 ) -> Result<Value, StoreError> {
     let asked = text(query, "year");
-    let closed = periods::closed_months(graph, scope)?;
+    let years = financial_years(graph, scope)?;
     let mut rows: Vec<Value> = Records::new(graph, YEAR_END_CLOSE)
         .list(scope, 5000)?
         .into_iter()
         .filter(|row| asked.trim().is_empty() || field(row, "year") == asked.trim())
-        .map(|row| {
-            let year = field(&row, "year");
-            let reopened: Vec<String> = (1..=12)
-                .map(|month| format!("{year}-{month:02}"))
-                .filter(|month| !closed.contains(month))
-                .collect();
-            let mut row = row;
+        .map(|mut row| {
+            let days = closed_days(&row)?;
+            let year = years.year_on(days.first()).map_err(said)?;
+            let reopened = periods::open_in(graph, scope, &year)?;
             if let Some(object) = row.as_object_mut() {
                 // a closed year whose month has been reopened no longer describes the year: say so rather than let the
                 // closing entry quietly stand for books that have moved since
                 object.insert("months_reopened_since".to_string(), json!(reopened));
+                // a close from before 2026-12-27 kept only its year
+                object.insert("first_day".to_string(), json!(days.first().to_string()));
+                object.insert("last_day".to_string(), json!(days.last().to_string()));
             }
-            row
+            Ok(row)
         })
-        .collect();
-    rows.sort_by(|a, b| field(b, "year").cmp(field(a, "year")));
+        .collect::<Result<_, StoreError>>()?;
+    rows.sort_by(|a, b| field(b, "last_day").cmp(field(a, "last_day")));
     Ok(Value::Array(rows))
 }
 
@@ -370,6 +372,64 @@ mod tests {
         assert_eq!(field(&entry, "entry_date"), "2027-01-01");
         assert_eq!(field(&entry, "reference_number"), "YEC-2026");
         assert_eq!(field(&entry, "source_module"), "YearEndClose");
+    }
+
+    #[test]
+    fn closing_a_year_takes_nothing_off_the_next_years_sales() {
+        // the closing entry is dated the first of January, inside the next year's own reports
+        let (graph, scope) = business();
+        trade(&graph, &scope);
+        close_months(&graph, &scope, "2026");
+        close_year(&graph, &scope, &json!({"year": "2026"})).expect("closed");
+        post(
+            &graph,
+            &scope,
+            "2027-01-05",
+            "S-2027",
+            "1100",
+            "4000",
+            "1200.00",
+        );
+        let window = json!({"start_date": "2027-01-01", "end_date": "2027-01-31"});
+        let statement =
+            crate::ledger_book::income_statement(&graph, &scope, &window).expect("a statement");
+        assert_eq!(statement["revenues"][0]["amount"], json!("1200.000000"));
+        assert_eq!(statement["net_income"], json!("1200.000000"));
+
+        // the ledger still shows the closing entry, and says beside it what the business did
+        let ledger = crate::ledger_book::general_ledger(&graph, &scope, &window).expect("a ledger");
+        let sales = ledger["accounts"]
+            .as_array()
+            .expect("accounts")
+            .iter()
+            .find(|account| field(account, "account_number") == "4000")
+            .expect("sales");
+        assert_eq!(sales["total_debit"], json!("1000.000000"));
+        assert_eq!(sales["activity"], json!("1200.000000"));
+        assert_eq!(sales["end_balance"], json!("1200.000000"));
+    }
+
+    #[test]
+    fn taking_back_the_closing_of_a_year_is_not_trading_either() {
+        let (graph, scope) = business();
+        trade(&graph, &scope);
+        close_months(&graph, &scope, "2026");
+        let closed = close_year(&graph, &scope, &json!({"year": "2026"})).expect("closed");
+        crate::ledger_book::reverse_entry(
+            &graph,
+            &scope,
+            field(&closed, "journal_entry_id"),
+            Some("2027-01-02"),
+        )
+        .expect("reversed");
+        let statement = crate::ledger_book::income_statement(
+            &graph,
+            &scope,
+            &json!({"start_date": "2027-01-01", "end_date": "2027-01-31"}),
+        )
+        .expect("a statement");
+        assert_eq!(statement["net_income"], json!("0.000000"));
+        assert_eq!(statement["revenues"], json!([]));
     }
 
     #[test]

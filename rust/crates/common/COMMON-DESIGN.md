@@ -1,4 +1,4 @@
-Worked for 43s
+**Status:** design specification. It is not evidence that anything described here is implemented. **Start with "How the two halves fit together", the last section.**
 
 ### Vimbai Common — Master Architecture and Design
 
@@ -16,7 +16,7 @@ The design is based on the repository at commit:
 
 `ed207525a2c1f32eebb9f021ac54d264f00c1562`
 
-[Common repository directory](https://github.com/Benwellonedge28/Vimbai/tree/ed207525a2c1f32eebb9f021ac54d264f00c1562/rust/crates/common?utm_source=chatgpt.com)
+[Common repository directory](https://github.com/Benwellonedge28/Vimbai/tree/ed207525a2c1f32eebb9f021ac54d264f00c1562/rust/crates/common)
 
 The repository inspection confirms that Common is an existing Rust crate, named `vimbai_common`, with the following direct dependencies:
 
@@ -1735,3 +1735,182 @@ Proposed acceptance IDs ML01, ML02, ML03 in PROFILE-ACCEPTANCE.md. These cases a
 Added 140 co-located companions. All 153 paths from the checked Common module trees now have existing source or a companion design. This is not a runtime completion claim. [money.rs](https://github.com/Benwellonedge28/Vimbai/blob/2187ba166dcc30a77bdfd54f24547caff9a3f0cb/rust/crates/common/src/money.rs) wraps BigDecimal; the compatibility decoder accepts decimal strings and JSON numbers and maps JSON null to zero. Its legacy division returns zero for a zero divisor and otherwise rounds to scale 34, and its legacy allocation maps negative weights to zero and splits evenly when the effective weight total is zero. Preserve existing behavior at explicit legacy entry points, not as qualified defaults.
 
 Implement shared type and presence distinctions first, then exact encoding and arithmetic, then typed integration and migration. Preserve legacy entry points and prior evidence through [CM111 acceptance](COMMON-PRIMITIVES-ACCEPTANCE-111.md). Keep accounting/business formulas and policy in their owning components.
+
+---
+
+## Reconciled contract: vimbai_common crate architecture
+
+> Merged unchanged from the former design overlay. It describes a design scope rather than one source file. Its requirements add to those above. If the two disagree, a binding ADR decides; without one, record the conflict before implementing.
+
+## vimbai_common crate architecture
+
+D2 candidate. Source root rust/crates/common; pinned commit 0801fdb6807c99f985a6a8ace878cf9de42345c6. Authority: shared financial and calculation primitives, not ledger posting, identity issuance, database transactions, fiscal policy approval or deployment key custody. Source directory contract: src/DESIGN.md. Manifest contract: Cargo.toml.md. File contracts remain sole owners of detailed algorithms.
+
+### Public boundary and deployment
+Consumers receive validated values, immutable policy snapshots and typed failures. Application composition supplies local clock, entropy, registry and key services; pure calculation never performs hidden I/O. Preserve Safe Rust first-party enforcement; review transitive dependencies separately. Workspace dependency versions and feature flags require actual workspace manifest and lockfile audit. No mandatory central network or country default. Independent deployments maintain their own approved policy snapshots and local unit namespaces. Cross-deployment import validates identity and revision rather than trusting matching strings.
+
+### Implementation sequence
+First reconcile Money, dates, hash, IDs and clock contracts with wire schemas and callers. Then catalogue and currency resolution, document valuation, FX and ledger replay. Finally migrate approximate analytics and public exports. Introduce versioned adapters before removing old APIs; never silently change posted values. Record source/target digest, migration result and rollback plan. Test against durable database adapters for financial persistence; this crate does not assert transaction guarantees. No secret logging, no implicit money transfer, no arbitrary business ceilings; explicit bounded execution for untrusted inputs.
+
+### Acceptance
+1. Workspace builds on supported targets with approved features.
+2. All source modules and manifest mapped to contracts.
+3. Every public interface has inventoried consumers and compatibility tests.
+4. Historical calculations replay with original revisions after upgrade.
+5. Offline operation needs no remote service.
+6. Security and resource conformance evidence reviewed before D4/D5.
+
+Outstanding: workspace manifest, nested instructions, actual consumer graph, wire contracts and runtime tests. This consolidation is proposed, not frozen.
+
+---
+
+## Reconciled contract: Common source directory authority
+
+> Merged unchanged from the former design overlay. It describes a design scope rather than one source file. Its requirements add to those above. If the two disagree, a binding ADR decides; without one, record the conflict before implementing.
+
+## Common source directory authority
+
+D2 candidate. Pinned repository commit 0801fdb6807c99f985a6a8ace878cf9de42345c6. The inspected lib.rs declares twelve modules: clock, currencies, dates, document_money, fx, hash, ids, iso_currencies, ledger, money, normal, numbers. Each has a corresponding file specification in this directory. lib.rs owns public exports; Cargo.toml.md owns dependency contract. This is a directory integration contract, not a second definition of their APIs.
+
+### Dependency order
+Money and dates provide exact values; clock provides observed time evidence; hash and ids provide separate digest and identifier primitives. iso_currencies supplies immutable catalogue data; currencies resolves definitions and quantization; document_money validates document valuation input; fx consumes approved rates and monetary definitions; ledger replays validated scoped events. numbers and normal are approximate analytics only. lib.rs exposes approved interfaces and transitional bridges. No dependency on storage, network or application services; inject snapshots, entropy and clock providers from composition root. Do not introduce reverse dependency from Money to currencies or from dates to fx.
+
+### Integration invariants
+All persisted financial values use exact decimal wire contracts, explicit unit and revision. Missing/invalid/zero are distinct. Approximate analytics results cannot directly post. User-provided effective dates are distinct from trusted audit time. IDs are not bearer credentials. Digest is not authentication. Secret resolution moves to deployment key authority; compatibility bridge is restricted and removed only after consumers migrate. Shared error codes are stable and redacted. Pure operations have explicit resource budgets where input size drives work; no global mutable policy. Restore preserves revisions and historical calculations. Offline tests use injected deterministic providers.
+
+### Acceptance
+1. All declared modules have source-specific contracts.
+2. Dependency graph is acyclic at compile-time and has no storage dependency.
+3. Exact/approximate boundary enforced by types and tests.
+4. Cross-module currency/date/rate replay is deterministic.
+5. Legacy bridges have inventoried consumers and migration gates.
+6. Fuzz, property, concurrency and resource tests pass before freeze.
+
+Actual consumer graph, workspace manifest and nested instructions remain unverified. No claim of D4 or freeze.
+
+---
+
+## Reconciled requirements
+
+This design has a second half: [RECONCILED-REQUIREMENTS.md](RECONCILED-REQUIREMENTS.md). Read both before implementing. This file governs scope, file paths and module layout; the second half adds requirements, interfaces and acceptance cases. A binding ADR outranks both. Where the two halves disagree and no ADR settles it, record the conflict and stop.
+
+
+---
+
+## How the two halves fit together
+
+Compared on 2026-12-26. This section settles where this design and [RECONCILED-REQUIREMENTS.md](RECONCILED-REQUIREMENTS.md) differ. Read it
+first: where it speaks, it governs both. They agree on one `Money`, exact arithmetic, strict parsing, conserved allocation, ownership of
+each responsibility and the six-place journal contract.
+
+### Where files go
+
+**The sixteen specialists are separate crates.** The other half places them inside this crate, at `src/currency/` and so on, because packaging
+was not approved. [ADR-019](../../../docs/decisions/ADR-019-specialist-common-crates.md) approved it. So:
+
+| The other half says | Use |
+| --- | --- |
+| `src/<specialist>/<path>` | `<specialist>/src/<path>` |
+| `src/<specialist>/mod.rs` | `<specialist>/src/lib.rs` |
+| `tests/<specialist>/contracts.rs` | `<specialist>/tests/contracts.rs` |
+| `test_vectors/<specialist>/vectors.json` | `<specialist>/test_vectors/vectors.json` |
+| `specifications/<specialist>/<NAME>.md` | `<specialist>/docs/specifications/<NAME>.md` |
+| `tests/specialists.rs`, `tests/cross_component.rs` | [rust/tests/conformance](../../tests/conformance/CONFORMANCE-DESIGN.md), because this crate may not depend on specialists |
+| `specifications/<NAME>.md`, `conformance/<NAME>.md` | `docs/specifications/<NAME>.md`, `docs/conformance/<NAME>.md` |
+
+Each specialist's own master design decides its file names. Of the 244 specialist file contracts in the other half, 69 name a file that is in
+the specialist's design, 54 are for a `mod.rs` that is not, and the other 121 are placed one by one in the last section of the specialist's design. Sections 3.1 and 32.1, the packaging sentence in section 53 of the other half, and Batch 15's
+"root-internal" placement are settled by ADR-019.
+
+**Changes to the tree in section 4:**
+
+| File | Change |
+| --- | --- |
+| `src/numeric/approximation/solvers.rs`, `transcendental.rs`, `interpolation.rs` | Added. [One page](src/numeric/approximation/solvers.rs.md) covers all three |
+| `src/compatibility/legacy_decimal_text.rs` | Added ([specification](src/compatibility/legacy_decimal_text.rs.md)) |
+| `src/compatibility/legacy_float.rs` | Do not create. `legacy_decimal_text.rs` takes over its job |
+| `tests/conformance.rs` and fourteen case files | Added. [One page](tests/conformance.rs.md) covers them |
+| `benches/numerical.rs`, `examples/exact_money.rs` | Added, covered by the same page |
+
+Error types live in `src/errors/`, not `foundation/errors`.
+
+**Approved on 2026-12-26 and built:** fifteen files for [rates of change](src/numeric/differentiation/mod.rs.md), [matrices](src/numeric/linear_algebra/mod.rs.md)
+and [finding the best answer](src/numeric/optimisation/mod.rs.md). Statistics has files for matrices and optimisation in its design. They use these and do
+not make a second `Matrix` or a second search.
+
+**The owner approved all design documents on 2026-12-26.** Where a page still says "proposed", "conditional" or "not approved", read "approved". Where a page
+leaves a choice open, or two pages disagree, the choice still has to be made.
+
+### Decisions
+
+| Question | Decision |
+| --- | --- |
+| Floating point | The owner's rule of 2026-12-09 holds: no `f32` or `f64` in new code, storage, decoding or approximation. Where this design allows legacy float adapters, and where the other half still lists `f64` in the interfaces of FC-019, FC-105, FC-109 and FC-110, those take original text or exact numbers instead |
+| Money is always decimal | The owner's rule of 2026-12-26: from the key a person presses to the store and back. A JSON number is read from its own digits with `Money::from_number`. Calculators that still work in floats move in step 6 |
+| Showing amounts | The owner's rule of 2026-12-26: every digit, however many. No exponent, no thousands or millions, no "…". A long amount goes on to another line |
+| Existing float functions | They stay until each user has moved, and get no new users |
+| Old hashes made from floats | They must keep verifying. Rebuild the same digits with exact integers; [ledger-core](../kernel/ledger-core/src/canonicalisation/mod.rs.md) says how |
+| Approximate mathematics | Decimal, with proven bounds. Only `numeric/approximation` implements it; specialists call it |
+| Currency on an amount | `currency_amount.rs` holds `Money` and an opaque currency id. It does not look the currency up, because this crate may not depend on Currency |
+| Consumer lists in the CO and DA tables | They show who uses a meaning. They are not permission to import. The dependencies are those in section 32, which has no cycles |
+| Budgets | `src/validation/resource_budget.rs` is the only budget type |
+| Calendar dates | A valid date and simple date arithmetic are here. Holidays, business days and day counts are in Calendar |
+| SHA-256 | One implementation, chosen and reviewed here, and used by Ledger Core. It is the `sha2` library, which Ledger Core and sign-in already used. `cryptography/hashing` wraps it, `hash.rs` calls that, and the copy written by hand is now only a test that no digest has changed |
+| JSON from outside | An object with a field given twice is refused. A number with a point has to come as text, because a JSON number can lose digits while it is read |
+
+### Rules for the sixteen specialists
+
+These apply to every specialist crate. Each specialist's design ends with its own section of the same name as this one, for what only it needs.
+
+| Subject | Rule |
+| --- | --- |
+| "Not admitted", "root-internal", "package decision pending" | History. ADR-019 settled it: each is its own crate |
+| Files | The specialist's master design decides. The table in its last section says where each differently named requirement goes |
+| Requirements for a `mod.rs` | Follow them in that folder's own `mod.rs`, or in `lib.rs` for the top one. If the folder is not in the design, nothing needs creating |
+| `docs/specifications/`, `test_vectors/`, `tests/contracts.rs` | Placed as in the first table above |
+| Who may depend on whom | Section 32, with one addition: Contracts may also use Units. A specialist may depend on this crate. This crate depends on none of them, whatever a specialist's design says |
+| Tables of "integrations" in a design | They show who works with whom. They are not permission to import. Where section 32 has no dependency, hold the other part's identifier as plain data |
+| Numbers | Decimals, fractions and whole numbers only, no `f32` or `f64`. An approximate result carries proven bounds |
+| Files named `numeric`, `precision`, `allocation`, `solvers` or `rounding` in a specialist | They choose policies and call this crate. They do not repeat its arithmetic |
+| Files named `integrity`, `digest_reference`, `verifier` | They use this crate's encoding and SHA-256. Security decides which signatures to trust |
+| `execution`, budgets and cancellation | The caller supplies the budget, using this crate's one budget type. Specialists start no threads, timers or network calls |
+| `registry` and `repository` | Fixed, versioned data handed in by the caller. Downloading, storing and approving it belong to the platform |
+| A missing value | An error or "unavailable". Never zero, never a default, never the latest edition instead of the one asked for |
+| Two files with one name | One defines, the other uses. `validation/` runs checks that other files define. `diagnostics/` only reports. `mod.rs` holds no logic |
+| Existing code in `crates/common/src` that a specialist will take over | It stays, with its results unchanged, until every user has moved. This crate does not re-export the specialist |
+
+### Splitting an amount: fault found and fixed
+
+`Money::allocate` in `src/money.rs` used to round each share to the nearest unit and could then loop for ever. Splitting 200.00 over twelve
+months never returned. It was fixed on 2026-12-26: shares are rounded down first, then the units left over go to the largest remainders. The
+tests are beside the code. Two of its habits are kept for existing users and must not be copied into the new `monetary/allocation`:
+
+- Negative weights count as zero, and all-zero weights split evenly. New code reports an error unless the caller chose an even split.
+- When two shares are tied at exactly half a unit, an odd unit count goes before an even one, then position decides. This keeps the results that
+  bankers' rounding gave before. New code decides ties by recipient id.
+
+### Build order
+
+1. Fix `Money::allocate`. Done.
+2. `errors`, `foundation`, `validation/resource_budget.rs`. Done.
+3. `numeric` except `approximation`, then `monetary`. Done.
+4. `primitives`, `temporal`, `encoding`, `cryptography`, `accumulation`. Done.
+5. `numeric/approximation`, then `compatibility`. Done.
+6. Move users, one existing file at a time. Done on 2026-12-27. As section 43.1 says, the older names stay
+   as short forms; a test in `compatibility/deprecated_exports.rs` holds them to their successors. A figure that was not sent is no longer
+   read as zero.
+
+This replaces the order of phases 5 to 11 in section 49, which put Money before the errors and budgets it needs. The specialists follow in the
+order of phases P16 and P25 of [the roadmap](../../../docs/ROADMAP.md), which keeps every need in section 32.
+
+### Random source
+
+The owner approved the random numbers of the operating system, through the library `getrandom`, on 2026-12-27. `SystemRandom` in
+`src/primitives/identifiers/generation.rs` is the one place that asks for them.
+
+### Still open
+
+- More than six decimal places at the journal boundary, which needs its own approved change.
+- The seventeen OVL findings in section 48, which need evidence from code.
+
+Tests have been run only for what a file's "As built" section names.

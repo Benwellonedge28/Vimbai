@@ -1,5 +1,22 @@
 # Exact payroll accounting projection
 
+## As built, 2026-12-26
+
+This section describes the current code. Everything below it is the earlier design; where it says no Rust file exists, it is out of date.
+
+The journal of a payroll, at `payroll-accounting-process`. Before 2026-12-26 PAYE of 25%, NSSA of 3% and pension of 5% were filled in, and the employer always
+paid 7% and 3%. Now `paye_rate` (or `paye`, the amount from the tax bands), `nassa_rate` and `pension_rate` of every person, and `employer_pension_rate` and
+`employer_nassa_rate`, have to be sent; 0 means none. The lines are a proposal and nothing is posted.
+
+| Rule | Where it is tested |
+| --- | --- |
+| The journal is the sum of the payslips and its two sides are equal | `the_journal_is_the_sum_of_the_payslips_and_balances` |
+| A missing rate is asked for by name | `a_rate_nobody_sent_is_asked_for` |
+| PAYE can be an amount | `paye_can_be_the_amount_from_the_tax_bands` |
+| `nassa_earnings_limit` stops NSSA for both sides | `nssa_stops_at_its_limit_for_both_sides` |
+| Deductions above the pay are refused, naming the person | `a_pay_that_goes_below_nothing_is_refused_by_name` |
+| Every digit is kept | `every_digit_of_a_large_salary_is_kept` |
+
 Pinned source: [rust/crates/calculations/equity_payroll/src/payroll_accounting.rs](https://github.com/Benwellonedge28/Vimbai/blob/ddae2b599eecf9032955ce2d6fa2698e358ccd1d/rust/crates/calculations/equity_payroll/src/payroll_accounting.rs). Git blob `d6d545e24d43ccbddb3df09bdb4c23f08d69a973`.
 
 **Observed at the pin.** process_payroll aggregates salary/deduction amounts via Common Money; modeled pension0.07 and employer NSSA0.03; JSON adapter fixed names and defaults.

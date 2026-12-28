@@ -1,3 +1,16 @@
+# numeric/decimal/arithmetic.rs
+
+## As built, 2026-12-26
+
+This section describes the current code. Everything below it is the earlier design; where it says no Rust file exists, it is out of date.
+
+| Rule | Where it is tested |
+| --- | --- |
+| A tenth and two tenths are three tenths | `a_tenth_and_two_tenths_are_three_tenths` |
+| Adding a little to a lot keeps both | `adding_a_little_to_a_lot_keeps_both` |
+| Dividing gives a fraction, so nothing is rounded until somebody asks | `a_third_stays_a_third` |
+| Numbers with very different scales are paid for before their zeros are written | `a_far_away_scale_is_refused_before_its_zeros_are_written`, `a_zero_costs_nothing_to_line_up` |
+
 <!-- Common arithmetic contract; planned design only, no implementation claimed. -->
 
 # Ownership

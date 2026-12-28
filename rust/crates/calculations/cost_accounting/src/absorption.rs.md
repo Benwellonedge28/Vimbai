@@ -1,5 +1,11 @@
 # Absorption costing and pricing
 
+## As built, 2026-12-26
+
+This section describes the current code. Everything below it is the earlier design; where it says no Rust file exists, it is out of date.
+
+Moved on 2026-12-27 to `rust/crates/domains/costing/src/absorption.rs`, which has the same three sums in exact decimals and saves product costs. No address used this file.
+
 Pinned source: [rust/crates/calculations/cost_accounting/src/absorption.rs](https://github.com/Benwellonedge28/Vimbai/blob/ddae2b599eecf9032955ce2d6fa2698e358ccd1d/rust/crates/calculations/cost_accounting/src/absorption.rs). Git blob `8424b0713c6b51c1472e46b05a67f219abaf4457`.
 
 **Observed at the pin.** product_cost sums direct materials labor and expenses then manufacturing overhead; overhead_absorption divides by positive base; cost_plus_pricing applies percent markup.

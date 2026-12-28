@@ -10,7 +10,7 @@
 
 use serde_json::{json, Value};
 
-use vimbai_common::Money;
+use vimbai_common::figures::{ratio, text_or_null};
 
 use vimbai_store::amounts::{amount, amount_or_zero, stored_amount, wire};
 use vimbai_store::{BookScope, Graph, Records, StoreError, INSURANCE_CLAIM};
@@ -110,11 +110,7 @@ pub fn process_claim<G: Graph + ?Sized>(
         covered = coverage_limit.clone();
     }
     covered = covered.minus(&deductible).max_zero();
-    let ratio = if claim_amount.is_zero() {
-        Money::zero()
-    } else {
-        covered.over(&claim_amount).round(4)
-    };
+    let covered_part = ratio(&covered, &claim_amount);
 
     let status = if covered.is_zero() {
         "denied"
@@ -130,7 +126,7 @@ pub fn process_claim<G: Graph + ?Sized>(
         "covered_amount": wire(&covered.round(2)),
         "deductible_applied": wire(&deductible),
         "settlement_amount": wire(&covered.round(2)),
-        "coverage_ratio": ratio.to_f64_lossy(),
+        "coverage_ratio": text_or_null(covered_part.as_ref(), 4),
     }))
 }
 
@@ -187,7 +183,7 @@ mod tests {
         // 8000 cap, less the 300 deductible: 7700, and 0.77 of the claim
         assert_eq!(out["covered_amount"], json!("7700.000000"));
         assert_eq!(out["status"], json!("approved"));
-        assert_eq!(out["coverage_ratio"], json!(0.77));
+        assert_eq!(out["coverage_ratio"], json!("0.7700"));
     }
 
     #[test]
@@ -202,7 +198,7 @@ mod tests {
         let out = process_claim(&graph, &scope(), "c-1", "claim-2").unwrap();
         assert_eq!(out["covered_amount"], json!("0.000000"));
         assert_eq!(out["status"], json!("denied"));
-        assert_eq!(out["coverage_ratio"], json!(0.0));
+        assert_eq!(out["coverage_ratio"], json!("0.0000"));
     }
 
     #[test]

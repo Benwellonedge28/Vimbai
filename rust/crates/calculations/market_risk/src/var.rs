@@ -1,122 +1,121 @@
-//! Value at risk: weighted volatility, scaled by a diversification discount.
+//! Value at risk: the swings of the positions, put together with how far they move as one.
 
 use serde::{Deserialize, Serialize};
+use serde_json::Value;
+use vimbai_common::money::two_places;
+use vimbai_common::Money;
 
-use vimbai_common::numbers::{money, round_dp};
+use crate::{millionths, read};
 
-#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
+fn usual_volatility() -> Money {
+    millionths(150_000)
+}
+
+fn one() -> Money {
+    Money::from_i64(1)
+}
+
+fn one_day() -> i32 {
+    1
+}
+
+#[derive(Debug, Clone, Deserialize)]
 pub struct Position {
+    #[serde(default)]
     pub instrument: String,
-    pub exposure: f64,
-    pub volatility: f64,
-    pub correlation: f64,
+    pub exposure: Money,
+    #[serde(default = "usual_volatility")]
+    pub volatility: Money,
+    #[serde(default = "one")]
+    pub correlation: Money,
 }
 
-impl Position {
-    pub fn new(instrument: &str, exposure: f64, volatility: f64) -> Position {
-        Position {
-            instrument: instrument.to_string(),
-            exposure,
-            volatility,
-            correlation: 1.0,
-        }
-    }
-
-    pub fn correlated(mut self, correlation: f64) -> Position {
-        self.correlation = correlation;
-        self
-    }
-}
-
-#[derive(Debug, Clone, PartialEq)]
+/// A `confidence_level` may be sent and is not read: both 95% and 99% are always answered.
+#[derive(Debug, Clone, Deserialize)]
 pub struct VarRequest {
     pub company_id: String,
+    #[serde(default)]
     pub portfolio_name: String,
+    #[serde(default)]
     pub positions: Vec<Position>,
-    pub confidence_level: f64,
+    #[serde(default = "one_day")]
     pub holding_period_days: i32,
-}
-
-impl VarRequest {
-    pub fn new(company_id: &str, portfolio_name: &str, positions: Vec<Position>) -> VarRequest {
-        VarRequest {
-            company_id: company_id.to_string(),
-            portfolio_name: portfolio_name.to_string(),
-            positions,
-            confidence_level: 0.95,
-            holding_period_days: 1,
-        }
-    }
-
-    pub fn over_days(mut self, days: i32) -> VarRequest {
-        self.holding_period_days = days;
-        self
-    }
 }
 
 #[derive(Debug, Clone, PartialEq, Serialize)]
 pub struct VarResult {
     pub company_id: String,
     pub portfolio_name: String,
-    pub total_exposure: f64,
-    pub portfolio_volatility: f64,
-    pub var_95: f64,
-    pub var_99: f64,
-    pub expected_shortfall: f64,
-    pub stress_loss_2sd: f64,
-    pub stress_loss_3sd: f64,
+    #[serde(serialize_with = "two_places")]
+    pub total_exposure: Money,
+    pub portfolio_volatility: String,
+    #[serde(serialize_with = "two_places")]
+    pub var_95: Money,
+    #[serde(serialize_with = "two_places")]
+    pub var_99: Money,
+    #[serde(serialize_with = "two_places")]
+    pub expected_shortfall: Money,
+    #[serde(serialize_with = "two_places")]
+    pub stress_loss_2sd: Money,
+    #[serde(serialize_with = "two_places")]
+    pub stress_loss_3sd: Money,
     pub risk_level: String,
 }
 
 /// Calculate VaR.
 ///
-/// Preserved quirk, and the most important thing to know about this crate's risk
-/// figures: the portfolio volatility is a weighted average discounted by a flat
-/// 85%, so positions are only weakly diversified. `correlation` is accepted and
-/// never used, and both VaR figures are returned whatever confidence level the
-/// caller asked for, because 95 and 99 are hardcoded. A portfolio that really is
-/// diversified will be over-reported here.
-pub fn calculate(request: &VarRequest) -> VarResult {
-    let total: f64 = request.positions.iter().map(|p| p.exposure).sum();
-    let weighted_vol = if total != 0.0 {
-        request
-            .positions
-            .iter()
-            .map(|p| p.exposure * p.volatility)
-            .sum::<f64>()
-            / total
-    } else {
-        0.0
-    };
-    let portfolio_vol = weighted_vol * 0.85;
+/// `correlation` is how closely a position follows the market, from -1 to 1. The part that follows it adds up; the rest of
+/// each position moves by itself, and evens out in part. Without a figure a position counts as following fully, which is
+/// the careful side. Until 2026-12-26 the figure was ignored and every portfolio got the same discount of 15%.
+pub fn calculate(request: &VarRequest) -> Result<VarResult, String> {
+    let total = Money::sum(request.positions.iter().map(|position| &position.exposure));
+    let one = one();
+    let (mut together, mut alone) = (Money::zero(), Money::zero());
+    for position in &request.positions {
+        let correlation = &position.correlation;
+        if correlation.abs() > one {
+            return Err(format!(
+                "correlation: that of `{}` has to be from -1 to 1",
+                position.instrument
+            ));
+        }
+        let swing = position.exposure.times(&position.volatility);
+        together = together.plus(&swing.times(correlation));
+        let by_itself = one.minus(&correlation.pow(2));
+        alone = alone.plus(&swing.pow(2).times(&by_itself));
+    }
+    // the volatility of the whole times the exposure, in money
+    let swing = together.pow(2).plus(&alone).square_root();
+    let swing = swing.ok_or("positions: they are too large")?;
+    let days = Money::from_i64(request.holding_period_days.into())
+        .square_root()
+        .ok_or("holding_period_days: it cannot be below zero")?;
+    let over_the_days = |times: i64| swing.times(&millionths(times)).times(&days);
+    let var_95 = over_the_days(1_645_000);
 
-    let (z_95, z_99) = (1.645_f64, 2.326_f64);
-    let scale = (request.holding_period_days as f64).sqrt();
-    let var_95 = total * portfolio_vol * z_95 * scale;
-    let var_99 = total * portfolio_vol * z_99 * scale;
-    let es = total * portfolio_vol * 2.063 * scale;
-    let stress_2sd = total * portfolio_vol * 2.0;
-    let stress_3sd = total * portfolio_vol * 3.0;
-
-    let ratio = if total != 0.0 { var_95 / total } else { 0.0 };
-    let risk_level = if ratio > 0.20 {
+    let ratio = var_95.over(&total);
+    let risk_level = if ratio > millionths(200_000) {
         "high"
-    } else if ratio > 0.10 {
+    } else if ratio > millionths(100_000) {
         "medium"
     } else {
         "low"
     };
-
-    VarResult {
+    Ok(VarResult {
         company_id: request.company_id.clone(),
         portfolio_name: request.portfolio_name.clone(),
-        total_exposure: money(total),
-        portfolio_volatility: round_dp(portfolio_vol, 4),
-        var_95: money(var_95),
-        var_99: money(var_99),
-        expected_shortfall: money(es),
-        stress_loss_2sd: money(stress_2sd),
-        stress_loss_3sd: money(stress_3sd),
+        portfolio_volatility: swing.over(&total).to_fixed(4),
+        total_exposure: total,
+        var_95,
+        var_99: over_the_days(2_326_000),
+        expected_shortfall: over_the_days(2_063_000),
+        stress_loss_2sd: swing.times(&Money::from_i64(2)),
+        stress_loss_3sd: swing.times(&Money::from_i64(3)),
         risk_level: risk_level.to_string(),
-    }
+    })
+}
+
+pub fn calculate_from_json(payload: &Value) -> Result<Value, String> {
+    let request: VarRequest = read(payload)?;
+    serde_json::to_value(calculate(&request)?).map_err(|error| error.to_string())
 }

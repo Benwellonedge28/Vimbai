@@ -4,7 +4,7 @@ Prior content and past clarifications retained in full. These notes specify safe
 
 | Master candidate | Area | Clarification |
 |---|---|---|
-| [.github/workflows/WORKFLOWS-DESIGN.md](../docs/trust-ci/workflows/WORKFLOWS-DESIGN.md) | Acceptance and isolated recovery | Require independent exact gross/net, fees, bank coverage and zero provider mutation witnesses under same build/profile. No skip or missing source qualifies release. |
+| [.github/workflows/WORKFLOWS-DESIGN.md](../.github/workflows/WORKFLOWS-DESIGN.md) | Acceptance and isolated recovery | Require independent exact gross/net, fees, bank coverage and zero provider mutation witnesses under same build/profile. No skip or missing source qualifies release. |
 | [apps/flutter/FLUTTER-DESIGN.md](../apps/flutter/FLUTTER-DESIGN.md) | Offline capture, API and exact client display | Show exact Money, pending versus confirmed tender, expected versus received bank net, and unknown posting independently. Never float-collapse legacy and new amounts. |
 | [apps/flutter/android/ANDROID-DESIGN.md](../apps/flutter/android/ANDROID-DESIGN.md) | Acceptance and isolated recovery | Restart preserves scoped pending states without asserting capture, settlement or Ledger effects; no offline Book creation. |
 | [rust/apps/api-server/API-SERVER-DESIGN.md](../rust/apps/api-server/API-SERVER-DESIGN.md) | Offline capture, API and exact client display | Model trusted external observations as separate typed actions, not provider instructions. Keep reply loss, duplicate identity, pending state and existing owner results distinct. |

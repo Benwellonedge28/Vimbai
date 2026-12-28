@@ -1,5 +1,13 @@
 # Divestiture estimate and retained interest
 
+## As built, 2026-12-27
+
+This section describes the current code. Everything below it is the earlier design; where it says no Rust file exists, it is out of date.
+
+| Rule | Where it is tested |
+| --- | --- |
+| The price and the carrying value are needed, and the value of a part that is kept. Costs and goodwill may be left out. Until 2026-12-27 a missing price was nothing, which made the sale a loss | `a_sale_without_its_price_is_refused_and_not_a_loss` |
+
 Pinned source: [rust/crates/calculations/group_accounting/src/divestiture.rs](https://github.com/Benwellonedge28/Vimbai/blob/ddae2b599eecf9032955ce2d6fa2698e358ccd1d/rust/crates/calculations/group_accounting/src/divestiture.rs). Git blob `a18593b54ffcfd17229055ae062825c8f0015641`.
 
 **Observed at the pin.** evaluate integrates net proceeds, carrying net of goodwill and retained fair value; still derecognizes full carrying value on retained-interest branch.

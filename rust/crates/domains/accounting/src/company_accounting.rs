@@ -32,6 +32,7 @@
 //! accounts a new company needs are returned the same way.
 
 use serde_json::{json, Value};
+use vimbai_common::figures::{percent, text_or_null};
 use vimbai_common::Money;
 
 use vimbai_store::amounts::{amount, wire};
@@ -70,6 +71,14 @@ fn shares(record: &Value) -> i64 {
         .unwrap_or_default()
 }
 
+/// A holding as hundredths of all the shares, with two places; null while there are none.
+fn holding(held: i64, total: i64) -> Value {
+    text_or_null(
+        percent(&Money::from_i64(held), &Money::from_i64(total)).as_ref(),
+        2,
+    )
+}
+
 fn amount_or_zero(payload: &Value, key: &str) -> Result<Money, StoreError> {
     match payload.get(key) {
         None | Some(Value::Null) => Ok(Money::zero()),
@@ -84,7 +93,7 @@ fn kept<G: Graph + ?Sized>(
     company_id: &str,
 ) -> Result<Vec<Value>, StoreError> {
     Ok(Records::new(graph, kind)
-        .list(scope, 1000)?
+        .every_newest_first(scope)?
         .into_iter()
         .filter(|row| field(row, "company_id") == company_id)
         .collect())
@@ -238,18 +247,18 @@ pub fn register_shareholder<G: Graph + ?Sized>(
         created_record(&register.create(scope, &vimbai_store::shareholder_record(payload))?);
     let company_id = field(&written, "company_id").to_string();
 
-    let holders: Vec<Value> = Records::new(graph, SHAREHOLDER)
-        .list(scope, 1000)?
+    let holders: Vec<Value> = register
+        .every_newest_first(scope)?
         .into_iter()
         .filter(|row| field(row, "company_id") == company_id)
         .collect();
     let total: i64 = holders.iter().map(shares).sum();
-    if total > 0 {
-        for holder in &holders {
-            let percentage = (shares(holder) as f64 / total as f64) * 100.0;
-            let id = field(holder, "id").to_string();
-            register.update(scope, &id, &json!({"percentage_holding": percentage}))?;
-        }
+    for holder in &holders {
+        register.update(
+            scope,
+            field(holder, "id"),
+            &json!({"percentage_holding": holding(shares(holder), total)}),
+        )?;
     }
 
     register.get(scope, field(&written, "id"))
@@ -444,11 +453,15 @@ pub fn list_capital_transactions<G: Graph + ?Sized>(
                     .unwrap_or(true)
                 && start
                     .as_deref()
-                    .map(|want| field(row, "transaction_date") >= want)
+                    .map(|want| {
+                        vimbai_common::dates::on_or_after(field(row, "transaction_date"), want)
+                    })
                     .unwrap_or(true)
                 && end
                     .as_deref()
-                    .map(|want| field(row, "transaction_date") <= want)
+                    .map(|want| {
+                        vimbai_common::dates::on_or_before(field(row, "transaction_date"), want)
+                    })
                     .unwrap_or(true)
         })
         .collect();
@@ -762,7 +775,7 @@ pub fn equity_statement<G: Graph + ?Sized>(
     let mut movements = Vec::new();
     for transaction in kept(graph, scope, CAPITAL_TRANSACTION, company_id)? {
         let date = field(&transaction, "transaction_date");
-        if !as_of.is_empty() && date > as_of.as_str() {
+        if !as_of.is_empty() && !vimbai_common::dates::on_or_before(date, &as_of) {
             continue;
         }
         movements.push(json!({
@@ -799,33 +812,20 @@ pub fn shareholder_register<G: Graph + ?Sized>(
 ) -> Result<Value, StoreError> {
     let company = Records::new(graph, COMPANY).get(scope, company_id)?;
     let mut holders = kept(graph, scope, SHAREHOLDER, company_id)?;
-    holders.sort_by(|left, right| {
-        let left = left
-            .get("percentage_holding")
-            .and_then(Value::as_f64)
-            .unwrap_or_default();
-        let right = right
-            .get("percentage_holding")
-            .and_then(Value::as_f64)
-            .unwrap_or_default();
-        right
-            .partial_cmp(&left)
-            .unwrap_or(std::cmp::Ordering::Equal)
-    });
+    holders.sort_by_key(|holder| std::cmp::Reverse(shares(holder)));
+    let total: i64 = holders.iter().map(shares).sum();
 
     let rows: Vec<Value> = holders
         .iter()
         .map(|holder| {
-            let percentage = holder
-                .get("percentage_holding")
-                .and_then(Value::as_f64)
-                .unwrap_or_default();
+            // worked out from the shares themselves, so it cannot disagree with them
+            let percentage = holding(shares(holder), total);
             json!({
                 "name": field(holder, "shareholder_name"),
                 "type": field(holder, "shareholder_type"),
                 "shares_held": shares(holder),
                 // two decimal places and a percent sign, as the report always printed it
-                "percentage": format!("{percentage:.2}%"),
+                "percentage": percentage.as_str().map(|percentage| format!("{percentage}%")),
                 "controlling_party": holder
                     .get("is_controlling_party")
                     .and_then(Value::as_bool)
@@ -918,9 +918,9 @@ mod tests {
         .expect("registered");
         assert_eq!(answer["id"], json!("h-1"));
         let (_, first) = graph.statement(2);
-        assert_eq!(first["patch"]["percentage_holding"], json!(25.0));
+        assert_eq!(first["patch"]["percentage_holding"], json!("25.00"));
         let (_, second) = graph.statement(3);
-        assert_eq!(second["patch"]["percentage_holding"], json!(75.0));
+        assert_eq!(second["patch"]["percentage_holding"], json!("75.00"));
     }
 
     #[test]
@@ -1104,10 +1104,10 @@ mod tests {
             vec![json!({"id": "c-1", "company_code": "ACME"})],
             vec![
                 json!({"id": "h-1", "company_id": "c-1", "shareholder_name": "Ana",
-                       "shareholder_type": "individual", "shares_held": 999,
+                       "shareholder_type": "individual", "shares_held": 1000,
                        "percentage_holding": 33.3333, "is_controlling_party": false}),
                 json!({"id": "h-2", "company_id": "c-1", "shareholder_name": "Bem",
-                       "shareholder_type": "corporate", "shares_held": 2001,
+                       "shareholder_type": "corporate", "shares_held": 2000,
                        "percentage_holding": 66.6667, "is_controlling_party": true}),
             ],
         ]);

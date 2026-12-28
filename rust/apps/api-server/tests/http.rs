@@ -100,7 +100,7 @@ async fn payment_optimization_decides_on_the_wire() {
             "available_cash": "100000",
             "payments": [
                 {"payment_id": "p1", "amount": "50000", "due_date": "2026-03-31",
-                 "discount_available": "10", "discount_days": 10},
+                 "discount_available": "1000", "discount_days": 10},
             ],
         })),
     )
@@ -214,21 +214,19 @@ async fn du_pont_decomposes_and_calls_the_industry_gap() {
             "company_id": "c1", "period": "2026",
             "revenue": 1_000_000.0, "net_income": 120_000.0, "ebt": 160_000.0,
             "ebit": 200_000.0, "total_assets": 800_000.0, "total_equity": 400_000.0,
-            "total_debt": 400_000.0,
+            "total_debt": 400_000.0, "industry_avg_roe": 15,
         })),
     )
     .await;
     assert_eq!(status, StatusCode::OK);
     let metrics = &body["du_pont_metrics"];
-    assert_eq!(metrics["net_profit_margin"], 0.12);
-    assert_eq!(metrics["asset_turnover"], 1.25);
-    assert_eq!(metrics["financial_leverage"], 2.0);
+    assert_eq!(metrics["net_profit_margin"], "0.1200");
+    assert_eq!(metrics["asset_turnover"], "1.2500");
+    assert_eq!(metrics["financial_leverage"], "2.0000");
     // the three factors multiply back to ROE
-    let roe = metrics["return_on_equity"].as_f64().unwrap();
-    let product = 0.12 * 1.25 * 2.0;
-    assert!((roe - product).abs() < 1e-9);
+    assert_eq!(metrics["return_on_equity"], "0.3000");
     assert_eq!(body["conclusions"]["profitability"], "Strong");
-    assert_eq!(body["peer_comparison"]["industry_avg_roe"], 15.0);
+    assert_eq!(body["peer_comparison"]["vs_industry"], "15.00");
 }
 
 #[tokio::test]
@@ -246,7 +244,7 @@ async fn turnover_reports_a_whole_day_count() {
     )
     .await;
     assert_eq!(status, StatusCode::OK);
-    assert_eq!(body["turnover_metrics"]["total_asset_turnover"], 1.8);
+    assert_eq!(body["turnover_metrics"]["total_asset_turnover"], "1.80");
     // dso 48.67 + dio 54.75 - dpo 48.67, truncated to whole days
     assert_eq!(body["turnover_metrics"]["cash_conversion_cycle"], 54);
     assert_eq!(body["efficiency_assessment"], "efficient");
@@ -270,17 +268,25 @@ async fn croic_keeps_free_cash_flow_exact_for_a_huge_company() {
     .await;
     assert_eq!(status, StatusCode::OK);
     // the subtraction keeps every cent, and the ratio is only rounded on the way out
-    assert_eq!(body["current_croic"]["free_cash_flow"], 1234333322233333.3);
+    assert_eq!(
+        body["current_croic"]["free_cash_flow"],
+        "1234333322233333.33"
+    );
     assert_eq!(
         body["current_croic"]["invested_capital"],
-        9998999999999999.99
+        "9998999999999999.99"
     );
     // about 0.1234 of invested capital: past 0.10, short of 0.15
     assert_eq!(body["current_croic"]["capital_efficiency_rating"], "good");
+    // the two earlier years were only named, so nothing is known of them
+    assert_eq!(
+        body["missing_figures"],
+        json!(["history: 2024", "history: 2025"])
+    );
 }
 
 #[tokio::test]
-async fn eva_charges_exact_capital_and_splits_the_segments() {
+async fn eva_charges_exact_capital_and_makes_up_no_segments() {
     let (status, body) = call(
         "/calc/eva",
         Some(json!({
@@ -295,13 +301,15 @@ async fn eva_charges_exact_capital_and_splits_the_segments() {
     .await;
     assert_eq!(status, StatusCode::OK);
     let metrics = &body["eva_metrics"];
-    assert_eq!(metrics["invested_capital"], 4_000_000.0);
-    assert_eq!(metrics["weighted_average_cost_of_capital"], 0.09);
-    assert_eq!(metrics["net_operating_profit_after_tax"], 675_000.0);
-    assert_eq!(metrics["capital_charge"], 360_000.0);
-    assert_eq!(metrics["economic_value_added"], 315_000.0);
+    assert_eq!(metrics["invested_capital"], "4000000.00");
+    assert_eq!(metrics["weighted_average_cost_of_capital"], "0.0900");
+    assert_eq!(metrics["net_operating_profit_after_tax"], "675000.00");
+    assert_eq!(metrics["capital_charge"], "360000.00");
+    assert_eq!(metrics["economic_value_added"], "315000.00");
     assert_eq!(body["wealth_created"], true);
-    assert_eq!(body["eva_momentum"], "improving");
+    // nothing was sent to compare it with, and no part of it was given to a segment
+    assert!(body["eva_momentum"].is_null());
+    assert!(body["eva_by_segment"].is_null());
 }
 
 #[tokio::test]
@@ -329,12 +337,12 @@ async fn amortization_charges_exact_decimals_down_to_the_cent() {
     assert_eq!(body["period"]["start"], "2026-01-01");
     let patent = &body["schedules"][1];
     // (123456.79 - 20000.05) * 0.2 = 20691.348, to the cent
-    assert_eq!(patent["annual_amortization"], 20691.35);
-    assert_eq!(patent["monthly_amortization"], 1724.28);
-    assert_eq!(patent["net_book_value"], 82765.39);
+    assert_eq!(patent["annual_amortization"], "20691.35");
+    assert_eq!(patent["monthly_amortization"], "1724.28");
+    assert_eq!(patent["net_book_value"], "82765.39");
     // totals are summed as decimals, not folded in a double
-    assert_eq!(body["total_amortization"], 32691.35);
-    assert_eq!(body["total_net_book_value"], 108765.39);
+    assert_eq!(body["total_amortization"], "32691.35");
+    assert_eq!(body["total_net_book_value"], "108765.39");
 }
 
 #[tokio::test]
@@ -357,14 +365,14 @@ async fn depreciation_totals_the_register_as_decimals() {
     // (1234567.89 - 1234.56) / 7 = 176190.4757..., to the cent
     assert_eq!(
         body["asset_depreciation"][1]["annual_depreciation"],
-        176190.48
+        "176190.48"
     );
     // 1800 + 176190.4757 = 177990.4757: the register total is exact before rounding
-    assert_eq!(body["total_depreciation"], 177990.48);
+    assert_eq!(body["total_depreciation"], "177990.48");
     // the forecast is what the register charges in each year, not the shipped total * 0.9: both assets are still
     // inside their lives in year one, so year one charges what the whole register charges
-    assert_eq!(body["schedule"][0]["depreciation"], 177990.48);
-    assert_eq!(body["schedule"][4]["depreciation"], 177990.48);
+    assert_eq!(body["schedule"][0]["depreciation"], "177990.48");
+    assert_eq!(body["schedule"][4]["depreciation"], "177990.48");
     assert_eq!(body["schedule"].as_array().unwrap().len(), 5);
 }
 
@@ -379,10 +387,10 @@ async fn depreciation_method_walks_the_carrying_amount_down() {
     )
     .await;
     assert_eq!(status, StatusCode::OK);
-    assert_eq!(body["annual_depreciation"], 352733.68);
+    assert_eq!(body["annual_depreciation"], "352733.68");
     // the schedule keeps the name the endpoint has always published
-    assert_eq!(body["depreciation_schedule"][1]["accumulated"], 705467.37);
-    assert_eq!(body["depreciation_schedule"][1]["book_value"], 529100.52);
+    assert_eq!(body["depreciation_schedule"][1]["accumulated"], "604686.31");
+    assert_eq!(body["depreciation_schedule"][1]["book_value"], "629881.58");
     assert_eq!(body["depreciation_schedule"].as_array().unwrap().len(), 7);
 }
 
@@ -410,22 +418,22 @@ async fn fixed_assets_reports_a_register_in_decimals() {
     .await;
     assert_eq!(status, StatusCode::OK);
     // 60000.00 + 1234567.89 summed as a decimal, not folded in a double
-    assert_eq!(body["asset_summary"]["total_cost"], 1294567.89);
-    assert_eq!(body["asset_summary"]["net_book_value"], 800444.44);
+    assert_eq!(body["asset_summary"]["total_cost"], "1294567.89");
+    assert_eq!(body["asset_summary"]["net_book_value"], "800444.44");
     // (1234567.89 - 12345.67) / 10 = 122222.222, to the cent
     assert_eq!(
         body["depreciation_schedule"][1]["annual_depreciation"],
-        122222.22
+        "122222.22"
     );
-    assert_eq!(body["asset_category_analysis"][1]["net_value"], 776444.44);
+    assert_eq!(body["asset_category_analysis"][1]["net_value"], "776444.44");
     // replacement needs are a tenth of cost, expansion a third of the budget
     assert_eq!(
         body["capital_expenditure_plan"]["replacement_needs"],
-        129456.79
+        "129456.79"
     );
     assert_eq!(
         body["capital_expenditure_plan"]["expansion_allocations"],
-        60000.0
+        "60000.00"
     );
 }
 
@@ -441,11 +449,11 @@ async fn goodwill_impairment_caps_the_loss_at_goodwill_first() {
     )
     .await;
     assert_eq!(status, StatusCode::OK);
-    assert_eq!(body["recoverable_amount"], 750.0);
-    assert_eq!(body["impairment_loss"], 250.0);
-    assert_eq!(body["goodwill_impaired"], 200.0);
-    assert_eq!(body["other_assets_impaired"], 50.0);
-    assert_eq!(body["post_impairment_carrying"], 750.0);
+    assert_eq!(body["recoverable_amount"], "750.00");
+    assert_eq!(body["impairment_loss"], "250.00");
+    assert_eq!(body["goodwill_impaired"], "200.00");
+    assert_eq!(body["other_assets_impaired"], "50.00");
+    assert_eq!(body["post_impairment_carrying"], "750.00");
     assert_eq!(body["is_impaired"], true);
 
     // a one-cent shortfall is a real impairment, and it hits goodwill only
@@ -458,9 +466,9 @@ async fn goodwill_impairment_caps_the_loss_at_goodwill_first() {
         })),
     )
     .await;
-    assert_eq!(cent["impairment_loss"], 0.01);
-    assert_eq!(cent["other_assets_impaired"], 0.0);
-    assert_eq!(cent["post_impairment_carrying"], 1234567.88);
+    assert_eq!(cent["impairment_loss"], "0.01");
+    assert_eq!(cent["other_assets_impaired"], "0.00");
+    assert_eq!(cent["post_impairment_carrying"], "1234567.88");
 }
 
 #[tokio::test]
@@ -477,9 +485,9 @@ async fn inventory_valuation_costs_the_same_register_the_same_way() {
     let (status, body) = call("/calc/inventory-valuation", Some(register)).await;
     assert_eq!(status, StatusCode::OK);
     // opening stock goes first: 50 @ 100 plus 70 of the January layer
-    assert_eq!(body["cost_of_goods_sold"], 12000.0);
-    assert_eq!(body["ending_inventory"], 14000.0);
-    assert_eq!(body["gross_margin"], 50.0);
+    assert_eq!(body["cost_of_goods_sold"], "12000.00");
+    assert_eq!(body["ending_inventory"], "14000.00");
+    assert_eq!(body["gross_margin"], "50.00");
 }
 
 #[tokio::test]
@@ -501,9 +509,9 @@ async fn inventory_lifo_book_value_is_exact_even_on_a_cent_tie() {
     )
     .await;
     assert_eq!(status, StatusCode::OK);
-    assert_eq!(body["total_goods_available"], 10142.49);
-    assert_eq!(body["cost_of_goods_sold"], 9041.95);
-    assert_eq!(body["ending_inventory"], 1100.54);
+    assert_eq!(body["total_goods_available"], "10142.49");
+    assert_eq!(body["cost_of_goods_sold"], "9041.95");
+    assert_eq!(body["ending_inventory"], "1100.54");
 }
 
 #[tokio::test]
@@ -516,8 +524,8 @@ async fn net_realizable_value_subtracts_at_cost() {
     )
     .await;
     assert_eq!(status, StatusCode::OK);
-    assert_eq!(body["net_realizable_value"], 350.0);
-    assert_eq!(body["formula"], "500.0 - 120.0 - 30.0 = 350.0");
+    assert_eq!(body["net_realizable_value"], "350.00");
+    assert_eq!(body["formula"], "500.00 - 120.00 - 30.00 = 350.00");
 
     // two subtractions that land on a round figure, exactly
     let (_, drift) = call(
@@ -525,7 +533,7 @@ async fn net_realizable_value_subtracts_at_cost() {
         Some(json!({"selling_price": 100.10, "completion_cost": 15.05, "selling_cost": 5.02})),
     )
     .await;
-    assert_eq!(drift["net_realizable_value"], 80.03);
+    assert_eq!(drift["net_realizable_value"], "80.03");
 
     // where a double runs out of room: 0.3 - 0.1 - 0.1 is 0.09999999999999998
     // in Python, and a tenth of a unit here
@@ -534,7 +542,7 @@ async fn net_realizable_value_subtracts_at_cost() {
         Some(json!({"selling_price": 0.3, "completion_cost": 0.1, "selling_cost": 0.1})),
     )
     .await;
-    assert_eq!(tenth["net_realizable_value"], 0.1);
+    assert_eq!(tenth["net_realizable_value"], "0.10");
 }
 
 #[tokio::test]
@@ -547,17 +555,17 @@ async fn nrv_scrap_residual_and_write_down_paths_answer() {
         })),
     )
     .await;
-    assert_eq!(scrap["net_book_value"], 40000.0);
-    assert_eq!(scrap["scrap_value"], 28000.0);
-    assert_eq!(scrap["gain_loss_on_disposal"], -12000.0);
+    assert_eq!(scrap["net_book_value"], "40000.00");
+    assert_eq!(scrap["scrap_value"], "28000.00");
+    assert_eq!(scrap["gain_loss_on_disposal"], "-12000.00");
 
     let (_, residual) = call(
         "/calc/nrv-residual-value",
         Some(json!({"original_cost": 100000, "depreciation_rate": 0.25, "useful_life_years": 5})),
     )
     .await;
-    assert_eq!(residual["total_depreciation"], 125000.0);
-    assert_eq!(residual["residual_value"], 0.0);
+    assert_eq!(residual["total_depreciation"], "125000.00");
+    assert_eq!(residual["residual_value"], "0.00");
 
     let (_, inventory) = call(
         "/calc/nrv-inventory",
@@ -567,17 +575,17 @@ async fn nrv_scrap_residual_and_write_down_paths_answer() {
         })),
     )
     .await;
-    assert_eq!(inventory["net_realizable_value"], 200.0);
+    assert_eq!(inventory["net_realizable_value"], "200.00");
 
     let (_, compared) = call(
         "/calc/nrv-compare-cost",
         Some(json!({"cost": 100, "selling_price": 100, "completion_cost": 10, "selling_cost": 5})),
     )
     .await;
-    assert_eq!(compared["net_realizable_value"], 85.0);
-    assert_eq!(compared["lower_of_cost_or_nrv"], 85.0);
+    assert_eq!(compared["net_realizable_value"], "85.00");
+    assert_eq!(compared["lower_of_cost_or_nrv"], "85.00");
     assert_eq!(compared["write_down_required"], true);
-    assert_eq!(compared["write_down_amount"], 15.0);
+    assert_eq!(compared["write_down_amount"], "15.00");
 
     // a non-positive NRV leaves the cost in place rather than valuing stock at nil
     let (_, nil) = call(
@@ -585,8 +593,8 @@ async fn nrv_scrap_residual_and_write_down_paths_answer() {
         Some(json!({"cost": 100, "selling_price": 50, "completion_cost": 60, "selling_cost": 5})),
     )
     .await;
-    assert_eq!(nil["lower_of_cost_or_nrv"], 100.0);
-    assert_eq!(nil["write_down_amount"], 115.0);
+    assert_eq!(nil["lower_of_cost_or_nrv"], "100.00");
+    assert_eq!(nil["write_down_amount"], "115.00");
 }
 
 #[tokio::test]
@@ -596,6 +604,8 @@ async fn consolidation_answers_in_the_shape_the_service_published() {
         Some(json!({
             "parent_company_id": "parent-seam",
             "period": "2026",
+            "parent_financial_data": {"revenue": 10000000, "profit": 1500000, "assets": 50000000, "liabilities": 30000000},
+            "goodwill_amortization": 50000,
             "subsidiaries": [
                 {"subsidiary_id": "s1", "subsidiary_name": "Trading sub", "ownership_percentage": 80,
                  "non_controlling_interests_percentage": 20,
@@ -614,38 +624,28 @@ async fn consolidation_answers_in_the_shape_the_service_published() {
     assert_eq!(status, StatusCode::OK);
     assert_eq!(
         body["consolidated_profit"]["subsidiary_profits"]["s1"],
-        240000.0
+        "240000.00"
     );
     assert_eq!(
         body["consolidated_profit"]["subsidiary_profits"]["s2"],
-        -150000.0
+        "-150000.00"
     );
     assert_eq!(
         body["consolidated_profit"]["goodwill_amortization"],
-        50000.0
+        "50000.00"
     );
     // only sales come out of revenue; the dividend does not
     assert_eq!(
         body["consolidated_revenue"]["intercompany_sales_elimination"],
-        200000.0
+        "200000.00"
     );
     assert_eq!(body["elimination_count"], 2);
-    // the balance sheet is split 60/40 as the endpoint always split it
-    let assets = body["consolidated_balance_sheet"]["total_assets"]
-        .as_f64()
-        .unwrap();
-    assert!(
-        (body["consolidated_balance_sheet"]["non_current_assets"]
-            .as_f64()
-            .unwrap()
-            - assets * 0.6)
-            .abs()
-            < 0.011
-    );
-    assert_eq!(
-        body["consolidated_cash_flow"]["net_increase_in_cash"],
-        710000.0
-    );
+    let sheet = &body["consolidated_balance_sheet"];
+    assert_eq!(sheet["total_assets"], "58000000.00");
+    // nobody sent the split into long and short term or a cash flow, so there is none
+    assert!(sheet.get("non_current_assets").is_none());
+    assert!(body.get("consolidated_cash_flow").is_none());
+    assert_eq!(body["missing_figures"], json!([]));
 }
 
 #[tokio::test]
@@ -666,10 +666,8 @@ async fn options_pricing_answers_in_the_shape_the_service_published() {
     .await;
     assert_eq!(status, StatusCode::OK);
     let valuation = &body["option_valuations"][0];
-    assert_eq!(valuation["premium"], 10.4506);
-    // the residual carries four places, not the fifteenth digit of a normal CDF
-    let time_value = valuation["time_value"].as_f64().unwrap();
-    assert_eq!(time_value, (time_value * 10_000.0).round() / 10_000.0);
+    assert_eq!(valuation["premium"], "10.4506");
+    assert_eq!(valuation["time_value"], "10.4506");
     assert_eq!(body["portfolio_summary"]["option_count"], 2);
     assert_eq!(body["option_valuations"][1]["moneyness"], "ITM");
     assert!(body["recommendations"].is_array());
@@ -785,8 +783,7 @@ async fn the_cost_accounting_endpoints_all_answer() {
             "budgeted-cost-create",
             json!({
                 "department": "Assembly", "period": "2026-Q1",
-                "items": [{"item": "material", "amount": 12000}, {"item": "labour", "amount": 4500},
-                          {"item": "overhead", "amount": 1500}]
+                "direct_material": 12000, "direct_labour": 4500, "overhead": 1500
             }),
         ),
         (
@@ -806,8 +803,7 @@ async fn the_cost_accounting_endpoints_all_answer() {
         (
             "budgeted-cost-compare-output",
             json!({
-                "budgeted_output": 4000, "actual_output": 4800,
-                "budgeted_cost": 96000.0, "actual_cost": 108000.0
+                "budgeted_units": 4000, "actual_units": 4800, "budgeted_cost_per_unit": 24
             }),
         ),
         (
@@ -924,8 +920,8 @@ async fn the_cost_accounting_endpoints_all_answer() {
     )
     .await;
     assert_eq!(status, StatusCode::OK);
-    assert_eq!(body["activity_rates"][0]["rate_per_driver"], 10.0);
-    assert_eq!(body["product_costs"][0]["unit_level_cost"], 1200.0);
+    assert_eq!(body["activity_rates"][0]["rate_per_driver"], "10.0000");
+    assert_eq!(body["product_costs"][0]["unit_level_cost"], "1200.00");
 }
 
 #[tokio::test]
@@ -963,7 +959,7 @@ async fn the_cost_of_capital_endpoints_answer() {
     )
     .await;
     assert_eq!(status, StatusCode::OK);
-    assert_eq!(body["total_cost_of_capital"], 0.11);
+    assert_eq!(body["total_cost_of_capital"], "0.11");
 
     let (status, body) = call(
         "/calc/cost-of-capital-wacc",
@@ -972,9 +968,9 @@ async fn the_cost_of_capital_endpoints_answer() {
     )
     .await;
     assert_eq!(status, StatusCode::OK);
-    assert_eq!(body["total_capital"], 1000000.0);
-    assert_eq!(body["after_tax_cost_debt"], 0.06);
-    assert_eq!(body["wacc"], 0.096);
+    assert_eq!(body["total_capital"], "1000000.00");
+    assert_eq!(body["after_tax_cost_debt"], "0.06");
+    assert_eq!(body["wacc"], "0.096000");
     assert_eq!(body["wacc_percent"], "9.60%");
 
     // no capital is answered, not refused: the service returned a 200 with an error
@@ -986,13 +982,22 @@ async fn the_cost_of_capital_endpoints_answer() {
     assert_eq!(status, StatusCode::OK);
     assert_eq!(body["error"], "Total capital cannot be zero");
 
+    // a deposit of 10000 at 5% for 90 days, at a bank that counts 360
+    let (status, body) = call(
+        "/calc/interest-between-dates",
+        Some(json!({"principal": "10000", "rate_percent": "5", "from": "2026-01-01", "to": "2026-04-01", "day_count": "actual/360"})),
+    )
+    .await;
+    assert_eq!(status, StatusCode::OK);
+    assert_eq!(body["interest"], "125.00");
+
     let (status, body) = call(
         "/calc/cost-of-capital-compound-rate",
         Some(json!({"present_value": 1000.0, "future_value": 1610.51, "years": 5})),
     )
     .await;
     assert_eq!(status, StatusCode::OK);
-    assert_eq!(body["compound_rate"], 0.1);
+    assert_eq!(body["compound_rate"], "0.100000");
     assert_eq!(body["rate_percent"], "10.00%");
 
     let (status, body) = call(
@@ -1001,7 +1006,7 @@ async fn the_cost_of_capital_endpoints_answer() {
     )
     .await;
     assert_eq!(status, StatusCode::OK);
-    assert_eq!(body["total_rate_decimal"], 0.11);
+    assert_eq!(body["total_rate_decimal"], "0.11");
 
     let (status, body) = call("/calc/cost-of-capital-list", Some(json!({}))).await;
     assert_eq!(status, StatusCode::OK);
@@ -1013,5 +1018,5 @@ async fn the_cost_of_capital_endpoints_answer() {
     )
     .await;
     assert_eq!(status, StatusCode::OK);
-    assert_eq!(body["simple_rate"], 0.05);
+    assert_eq!(body["simple_rate"], "0.050000");
 }

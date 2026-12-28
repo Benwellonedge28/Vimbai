@@ -1,5 +1,8 @@
 <!-- Interfaces / audit; planned design only, no implementation claimed. -->
 
+> **Not a separate Rust target.** The [master](../../MONETIZATION-DESIGN.md) declares only `src/integration/audit.rs`; its authoritative specification is
+> [`src/integration/audit.rs`](../integration/audit.rs.md). Do not create `src/interfaces/audit.rs`. The text below is retained as supporting boundary notes only.
+
 # Ownership
 
 This file owns the audit contract for Monetization `interfaces`. The planned target `src/interfaces/audit.rs` appears in the [pinned master](../../MONETIZATION-DESIGN.md) at source line 2097.

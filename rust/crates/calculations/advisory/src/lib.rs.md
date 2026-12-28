@@ -1,5 +1,13 @@
 # Advisory facade and compatibility
 
+## As built, 2026-12-26
+
+This section describes the current code. Everything below it is the earlier design; where it says no Rust file exists, it is out of date.
+
+The parts of this crate. Every part works in exact decimals; amounts are answered as text with two places and ratios with four. Names are used through
+their own file, such as `advisory::studies`. The small helpers they share are in [figures.rs](../../../common/src/figures.rs.md). Every calculator has an
+address under `/calc/`, named in the page of its file.
+
 Pinned source: [rust/crates/calculations/advisory/src/lib.rs](https://github.com/Benwellonedge28/Vimbai/blob/ddae2b599eecf9032955ce2d6fa2698e358ccd1d/rust/crates/calculations/advisory/src/lib.rs). Git blob `6192ece76391ebc782a0b61367f5e98a0a8517bd`.
 
 **Observed at the pin.** Exports six modules and analyzers, Common helpers and JSON adapter functions including num, money_of, rows, flag_on, r2 and div.

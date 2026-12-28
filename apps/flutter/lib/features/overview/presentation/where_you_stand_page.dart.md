@@ -1,5 +1,15 @@
 # File companion: where_you_stand_page.dart
 
+## As built, 2026-12-27
+
+This section describes the current code. Everything below it is the earlier design; where it says no Rust file exists, it is out of date.
+
+The profit card says from which day it is counted.
+
+| Rule | Where it is tested |
+| --- | --- |
+| The profit card says from which day it is counted | `apps/flutter/test/features/overview/where_you_stand_test.dart` |
+
 **Exact source:** [apps/flutter/lib/features/overview/presentation/where_you_stand_page.dart](https://github.com/Benwellonedge28/Vimbai/blob/ddae2b599eecf9032955ce2d6fa2698e358ccd1d/apps/flutter/lib/features/overview/presentation/where_you_stand_page.dart)
 
 **Git blob:** `8c30a0becabaeb727360bda15d4f41c8356d6fa1` · 8542 bytes · mode `100644`

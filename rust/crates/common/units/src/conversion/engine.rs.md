@@ -1,3 +1,17 @@
+# conversion/engine.rs
+
+## As built, 2026-12-27
+
+This section describes the current code. Everything below it is the earlier design; where it says no Rust file exists, it is out of date.
+
+Turns one unit into another of the same dimensions, exactly.
+
+| Rule | Where it is tested |
+| --- | --- |
+| Known sizes are exact | `known_conversions_are_exact` in `conversion/engine.rs` |
+| What measures something else is refused | `what_measures_something_else_is_refused` |
+| There and back is the same figure, for every pair on record | `every_unit_of_a_kind_goes_to_every_other_and_back` |
+
 <!-- Units engine contract; planned design only, no implementation claimed. -->
 
 # Ownership

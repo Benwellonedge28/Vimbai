@@ -356,3 +356,21 @@ Use approved existing typed metadata primitives, not new active formats. Preserv
 # Testing
 
 Proposed EXT143-FLAT-recovery (NotRun). Fixture: existing recovery.rs is retained byte-identical, all canonical children documented, no competing recovery/mod.rs. Expected: the exact module-root ownership remains consistent with master and prior contracts; actual source/module compilation and feature testing remain NotRun. Synthetic recovery case response absent after request acknowledgement. Original case status stays unknown and no restored account or current credential eligibility inferred.
+
+---
+
+## Reconciled contract: recovery.rs implementation contract
+
+> Merged unchanged from the former design overlay. The source it describes has not changed since. Its requirements add to those above. If the two disagree, a binding ADR decides; without one, record the conflict before implementing.
+
+## recovery.rs implementation contract
+Source: rust/crates/platform/identity/src/recovery.rs; blob 309f0dcef6d4d75f7feaa65508ce998b8d9f0629.
+Evidence: Full source inspected (9,240 characters).
+
+Status: D2 candidate; target D4. Pinned commit 0801fdb6807c99f985a6a8ace878cf9de42345c6. Proposed interfaces, not existing APIs. Safe Rust; no arbitrary business ceilings. Operational budgets are validated deployment policy. Identity authority is deployment-scoped; Book access is separately authorized. Database transaction capability and consumers must be verified before freeze. No secrets in logs, debug, telemetry or public DTOs. Fail closed on unavailable authority; independent deployments remain operational.
+### Ownership and interfaces
+Own recovery code generation, normalization and verification; MFA transaction owns consumption. Proposed issue(principal, policy, entropy, key_handle) -> Result<RecoverySet, RecoveryFault>; verify(principal, generation, code, verifier_snapshot) -> Result<MatchedCode, RecoveryFault>. MatchedCode is not authentication authority. RecoverySet separates one-time display from durable verifiers; no Debug or general serialization for plaintext. Version code alphabet, length and count; legacy ten-character format retained only for compatibility. New entropy strength selected by approved policy, with rate limits and protected keyed verifiers. 256 is divisible by 32; existing modulo mapping is unbiased.
+### Algorithm and persistence
+Generate using fallible entropy; stop immediately on entropy error, bound collision retries by operational budget. Validate ASCII before folding aliases; reject malformed code before hashing (never hash empty fallback). Bind verifier to canonical principal, deployment, generation and code identifier with unambiguous encoding and domain separation. Use constant-time comparison and protected key handle; no raw code persistence. Atomically replace generation after recent strong proof; old generation revoked. Consume matching code by revision CAS in same transaction as challenge and audit; one winner under concurrency. Recovery requires primary authentication or explicitly governed account recovery, not a universal bypass. Restore reconciles generation and consumption watermark or revokes affected set. Offline use only against local authoritative state. No external delivery required.
+### Acceptance
+R1 entropy failure terminates with typed error. R2 duplicate draws bounded. R3 invalid Unicode and malformed input rejected. R4 code for different principal fails. R5 old generation fails after replacement. R6 concurrent use has one winner. R7 crash before commit preserves code; after commit cannot reuse. R8 no plaintext in persistent state. R9 lost device recovery does not bypass primary proof. R10 backup restore cannot resurrect spent code.

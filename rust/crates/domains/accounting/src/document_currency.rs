@@ -12,7 +12,7 @@ use serde_json::{json, Value};
 
 use vimbai_common::Money;
 use vimbai_store::amounts::wire;
-use vimbai_store::read::{money, money_or_nothing, refused, text};
+use vimbai_store::read::{money, money_or_nothing, refused};
 use vimbai_store::{BookScope, Graph, StoreError};
 
 /// What a foreign document said, kept so the register can show it as the customer saw it.
@@ -31,8 +31,28 @@ pub struct DocumentMoney {
 }
 
 /// The money this Book keeps its own books in.
-pub fn book_currency(graph: &(impl Graph + ?Sized), scope: &BookScope) -> String {
+pub fn book_currency(
+    graph: &(impl Graph + ?Sized),
+    scope: &BookScope,
+) -> Result<String, StoreError> {
     crate::standards::reporting_currency(graph, scope)
+}
+
+/// The decimal places of the money this Book keeps its books in.
+pub fn book_places(graph: &(impl Graph + ?Sized), scope: &BookScope) -> Result<i64, StoreError> {
+    vimbai_books::configuration::settings::places(graph, scope, &book_currency(graph, scope)?)
+}
+
+/// The money a record says it is in, or the Book's own when it does not say.
+pub fn stated_or_book(
+    graph: &(impl Graph + ?Sized),
+    scope: &BookScope,
+    payload: &Value,
+) -> Result<String, StoreError> {
+    match vimbai_common::document_money::named_currency(payload.get("currency")) {
+        stated if stated.is_empty() => book_currency(graph, scope),
+        stated => Ok(stated),
+    }
 }
 
 /// Rewrites a document's figures into the Book's money, and says what it carried.
@@ -50,7 +70,7 @@ pub fn in_book_money(
     if stated_currency.is_empty() && payload.get("exchange_rate").is_none() {
         return Ok((payload.clone(), None));
     }
-    let book = book_currency(graph, scope);
+    let book = book_currency(graph, scope)?;
     let currency = if stated_currency.is_empty() {
         book.clone()
     } else {
@@ -86,8 +106,18 @@ pub fn in_book_money(
     let discount = money_or_nothing(payload, "discount_amount")?;
     let tax = money_or_nothing(payload, "tax_amount")?;
 
-    // one rounding per figure, in the Book's money, so the lines still add up to the total that is posted
-    let in_book = |amount: &Money| amount.times(&rate).round(2);
+    let places = vimbai_books::configuration::settings::places(graph, scope, &currency)?;
+    for (what, amount) in [
+        ("The total", &total),
+        ("The discount", &discount),
+        ("The tax", &tax),
+    ] {
+        vimbai_books::configuration::settings::payable(&currency, places, amount, what)?;
+    }
+    // one rounding per figure, to the places the Book's own money has, so the lines still add up to the total that is posted.
+    // Until 2026-12-27 this was always two places, which made cents of yen and lost the third place of a dinar
+    let book_places = vimbai_books::configuration::settings::places(graph, scope, &book)?;
+    let in_book = |amount: &Money| amount.times(&rate).round(book_places);
     let (book_total, book_discount, book_tax) =
         (in_book(&total), in_book(&discount), in_book(&tax));
 
@@ -112,8 +142,6 @@ pub fn in_book_money(
             object.insert("document_tax".into(), json!(wire(&tax)));
         }
     }
-    let said = text(payload, "invoice_number");
-    let _ = said;
 
     Ok((
         carried,
@@ -132,6 +160,7 @@ mod tests {
     use super::*;
     use serde_json::json;
     use vimbai_store::fake::MemoryGraph;
+    use vimbai_store::read::text;
 
     fn book_in(currency: &str) -> (MemoryGraph, BookScope) {
         let graph = MemoryGraph::new();
@@ -228,5 +257,51 @@ mod tests {
             format!("{refused_one}").contains("must be 1"),
             "{refused_one}"
         );
+    }
+
+    #[test]
+    fn a_book_in_yen_gets_no_cents_and_a_book_in_dinars_keeps_the_third_place() {
+        let sale = json!({"currency": "USD", "total_amount": "10.01", "exchange_rate": "157.35"});
+        let (graph, scope) = book_in("JPY");
+        let (carried, _) = in_book_money(&graph, &scope, &sale).expect("a stated rate");
+        // 10.01 x 157.35 is 1575.0735
+        assert_eq!(text(&carried, "total_amount"), "1575.000000");
+
+        let sale = json!({"currency": "USD", "total_amount": "10.01", "exchange_rate": "0.3067"});
+        let (graph, scope) = book_in("KWD");
+        let (carried, _) = in_book_money(&graph, &scope, &sale).expect("a stated rate");
+        // 10.01 x 0.3067 is 3.070067
+        assert_eq!(text(&carried, "total_amount"), "3.070000");
+        let dinars = json!({"currency": "KWD", "total_amount": "1.234", "exchange_rate": "3.26"});
+        let (graph, scope) = book_in("USD");
+        let (carried, said) = in_book_money(&graph, &scope, &dinars).expect("a stated rate");
+        assert_eq!(text(&carried, "total_amount"), "4.020000");
+        assert_eq!(said.expect("foreign").total.to_every_place(), "1.234");
+    }
+
+    #[test]
+    fn a_document_with_a_part_its_money_does_not_have_is_refused() {
+        let (graph, scope) = book_in("USD");
+        let half_a_yen =
+            json!({"currency": "JPY", "total_amount": "100.5", "exchange_rate": "0.0064"});
+        let why = in_book_money(&graph, &scope, &half_a_yen).expect_err("no half yen");
+        assert!(
+            why.to_string().contains("JPY has no decimal places"),
+            "{why}"
+        );
+        let unknown = json!({"currency": "QQQ", "total_amount": "100", "exchange_rate": "2"});
+        let why = in_book_money(&graph, &scope, &unknown).expect_err("nobody knows it");
+        assert!(
+            why.to_string().contains("QQQ is not a currency known here"),
+            "{why}"
+        );
+    }
+
+    #[test]
+    fn a_record_that_names_no_money_is_in_the_books_own() {
+        let (graph, scope) = book_in("KWD");
+        let named = |payload: Value| stated_or_book(&graph, &scope, &payload).expect("a money");
+        assert_eq!(named(json!({})), "KWD");
+        assert_eq!(named(json!({"currency": " jpy "})), "JPY");
     }
 }

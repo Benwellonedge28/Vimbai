@@ -1,3 +1,15 @@
+# fiscal/resolution/comparative_period.rs
+
+## As built, 2026-12-27
+
+This section describes the current code. Everything below it is the earlier design; where it says no Rust file exists, it is out of date.
+
+The same period a year earlier, or nothing when either year is short or long.
+
+| Rule | Where it is tested |
+| --- | --- |
+| A short year is compared with nothing | `a_short_year_is_compared_with_nothing` |
+
 <!-- Calendar comparative period contract; planned design only, no implementation claimed. -->
 
 # Ownership

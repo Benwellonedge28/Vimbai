@@ -1,5 +1,19 @@
 # amortization.rs design contract
 
+## As built, 2026-12-27
+
+This section describes the current code. Everything below it is the earlier design; where it says no Rust file exists, it is out of date.
+
+How the cost of a licence or a patent is spread over the years it is used.
+
+| Rule | Where it is tested |
+| --- | --- |
+| The same amount every year, and the years that are left | `the_same_amount_every_year` |
+| A part of what is left on the books, by a rate from 0 to 1 | `a_part_of_what_is_left` |
+| Nothing is taken below the residual value | `nothing_is_taken_below_the_residual_value` |
+| A life of 0 has no end and takes nothing | `a_life_without_an_end_takes_nothing` |
+| The life or the rate the method needs has to be sent; an unknown method is refused | `what_the_method_needs_has_to_be_sent` |
+
 **Contract:** TRUST8-034 · **Owner lane:** Assets · **Status:** Proposed · **Acceptance:** NotRun
 
 **Source:** [Pinned Rust file](https://github.com/Benwellonedge28/Vimbai/blob/ddae2b599eecf9032955ce2d6fa2698e358ccd1d/rust/crates/domains/assets/src/amortization.rs). Pinned path verified. Not a full source, call-site, profile, or runtime review.

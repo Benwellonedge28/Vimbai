@@ -1,3 +1,16 @@
+# numeric/approximation/finite.rs
+
+## As built, 2026-12-26
+
+This section describes the current code. Everything below it is the earlier design; where it says no Rust file exists, it is out of date.
+
+A decimal here is always finite, so this file has no float in it. It reads what other programs printed.
+
+| Rule | Where it is tested |
+| --- | --- |
+| A printed number is read exactly as printed, with its exponent | `a_printed_number_is_read_exactly_as_printed` |
+| "Not a number" and infinity are an error of their own, and never zero | `a_failed_calculation_is_not_zero_and_not_mere_bad_writing` |
+
 <!-- Common finite contract; planned design only, no implementation claimed. -->
 
 # Ownership

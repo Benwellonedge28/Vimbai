@@ -1,3 +1,13 @@
+# monetary/arithmetic/division.rs
+
+## As built, 2026-12-26
+
+This section describes the current code. Everything below it is the earlier design; where it says no Rust file exists, it is out of date.
+
+| Rule | Where it is tested |
+| --- | --- |
+| An answer whose digits never end is an error unless a rounding is named, and then what was left out is kept | `ten_over_four_is_exact_and_ten_over_three_needs_a_rounding` |
+
 <!-- Common division contract; planned design only, no implementation claimed. -->
 
 # Ownership

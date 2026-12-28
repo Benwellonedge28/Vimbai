@@ -1,5 +1,11 @@
 # Cost JSON compatibility facade
 
+## As built, 2026-12-26
+
+This section describes the current code. Everything below it is the earlier design; where it says no Rust file exists, it is out of date.
+
+Taken apart on 2026-12-27. Each file reads its own question and writes its own answer, at the same addresses as before. Adding a cost to a job is in `rust/crates/domains/costing/src/job_costing.rs`.
+
 Pinned source: [rust/crates/calculations/cost_accounting/src/wire.rs](https://github.com/Benwellonedge28/Vimbai/blob/ddae2b599eecf9032955ce2d6fa2698e358ccd1d/rust/crates/calculations/cost_accounting/src/wire.rs). Git blob `d7deb29b2f1f6cc6d43857dd127e7b8a9814d86a`.
 
 **Observed at the pin.** Named adapters deserialize request fields/defaults and delegate ABC, throughput, production, standard, actual, prime and other modules.

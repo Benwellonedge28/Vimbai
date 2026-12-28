@@ -1,5 +1,24 @@
 # Legacy lease estimate and placeholders
 
+## As built, 2026-12-26
+
+This section describes the current code. Everything below it is the earlier design; where it says no Rust file exists, it is out of date.
+
+What is owed on leases, and what one payment does to it. Addresses `lease-management-calculate` and `lease-management-payment`. The rate is for a
+year, and each payment falls at the end of its month, quarter, half year or year (`payment_frequency`, yearly when it was not sent).
+
+| Rule | Where it is tested |
+| --- | --- |
+| A payment pays the interest since the last one, then the debt. It was 30% and 70% before, and every lease had 100000 left | `a_payment_pays_the_interest_first` |
+| One below the interest adds to the debt | `a_payment_below_the_interest_adds_to_the_debt` |
+| It needs `lease_liability`, `discount_rate` and `payment_frequency`; without them the answer is null and names them | `without_what_is_owed_a_payment_is_not_split` |
+| More than is owed is refused | `more_than_is_owed_is_refused` |
+| Each year repays its own part. It was a fifth for each of five years before | `each_year_repays_its_own_part` |
+| A monthly payment is discounted by the month | `a_monthly_payment_is_discounted_by_the_month` |
+| The asset has the costs and what was paid before, less the incentives | `the_asset_has_the_costs_and_not_the_incentives` |
+| Payments that do not fit the term, and an unreadable one, are refused with the name of the lease | `a_lease_that_cannot_be_right_is_refused_by_name` |
+| Every digit is kept | `a_large_lease_keeps_every_digit_and_an_empty_one_owes_nothing` |
+
 Pinned source: [rust/crates/calculations/ifrs/src/lease_management.rs](https://github.com/Benwellonedge28/Vimbai/blob/ddae2b599eecf9032955ce2d6fa2698e358ccd1d/rust/crates/calculations/ifrs/src/lease_management.rs). Git blob `78deda27cdf28e680d18e591bdd06f357d2246e3`.
 
 **Observed at the pin.** calculate discounts inputs, equalizes liability and ROU and splits five buckets evenly; process_payment models 70/30 principal/interest and fixed remaining100000.

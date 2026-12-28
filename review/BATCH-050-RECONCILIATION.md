@@ -4,7 +4,7 @@ Prior content and past clarifications retained in full. These notes specify safe
 
 | Master candidate | Area | Clarification |
 |---|---|---|
-| [.github/workflows/WORKFLOWS-DESIGN.md](../docs/trust-ci/workflows/WORKFLOWS-DESIGN.md) | Acceptance, recovery and CI | Release qualification requires independent exact cut, stock, cost and Ledger evidence where applicable. Skip or absent database is not a pass. |
+| [.github/workflows/WORKFLOWS-DESIGN.md](../.github/workflows/WORKFLOWS-DESIGN.md) | Acceptance, recovery and CI | Release qualification requires independent exact cut, stock, cost and Ledger evidence where applicable. Skip or absent database is not a pass. |
 | [apps/flutter/FLUTTER-DESIGN.md](../apps/flutter/FLUTTER-DESIGN.md) | UI, API and offline observation | Keep captured observations blind under least privilege across UI, caching, analytics and export. Hide neither approved partials nor unknown states from authorized reviewers. |
 | [apps/flutter/android/ANDROID-DESIGN.md](../apps/flutter/android/ANDROID-DESIGN.md) | Acceptance, recovery and CI | Resume blind count intents across process death without exposing prior totals or replaying committed adjustments. |
 | [rust/apps/api-server/API-SERVER-DESIGN.md](../rust/apps/api-server/API-SERVER-DESIGN.md) | UI, API and offline observation | Separate scopes for observation, independent recount, review and adjustment. Redact expected/prior counts to blind actors regardless of transport projection. |

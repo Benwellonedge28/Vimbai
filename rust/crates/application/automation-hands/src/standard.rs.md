@@ -1,5 +1,14 @@
 # standard.rs design contract
 
+## As built, 2026-12-27
+
+This section describes the current code. Everything below it is the earlier design; where it says no Rust file exists, it is out of date.
+
+| Rule | Where it is tested |
+| --- | --- |
+| The rules are due by the clock of the Book | `a_month_ends_when_it_ends_where_the_business_is` in `rust/apps/worker/tests/month_end.rs` |
+| The first repeating entry gives the Book a daily rule that posts them, once | `rent_is_posted_every_month_before_the_month_is_closed` in `rust/apps/worker/tests/month_end.rs` |
+
 **Contract:** TRUST9-035 · **Owner lane:** Consumer-facing adapters and domains · **Status:** Proposed · **Acceptance:** NotRun
 
 **Source:** [Pinned Rust file](https://github.com/Benwellonedge28/Vimbai/blob/ddae2b599eecf9032955ce2d6fa2698e358ccd1d/rust/crates/application/automation-hands/src/standard.rs). Pinned path verified. Not a full source, call-site, profile, or runtime review.

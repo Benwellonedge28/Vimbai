@@ -1,3 +1,13 @@
+# numeric/fractions/ratio.rs
+
+## As built, 2026-12-26
+
+This section describes the current code. Everything below it is the earlier design; where it says no Rust file exists, it is out of date.
+
+| Rule | Where it is tested |
+| --- | --- |
+| A ratio stays a fraction, and there is none against nothing | `a_ratio_stays_a_fraction_and_needs_a_whole` |
+
 <!-- Common ratio contract; planned design only, no implementation claimed. -->
 
 # Ownership

@@ -14,6 +14,7 @@ import 'package:vimbai_mobile_client/core/widgets/could_not_read.dart';
 import 'package:vimbai_mobile_client/features/assets/data/fixed_asset_register.dart';
 import 'package:vimbai_mobile_client/features/assets/data/fixed_assets_service.dart';
 import 'package:vimbai_mobile_client/features/assets/presentation/fixed_asset_page.dart';
+import 'package:vimbai_mobile_client/core/widgets/whole_amount.dart';
 
 class FixedAssetsPage extends StatefulWidget {
   const FixedAssetsPage({super.key, this.service, this.today});
@@ -265,19 +266,21 @@ class _FixedAssetsPageState extends State<FixedAssetsPage> {
             if (gone) 'sold or scrapped',
           ].join(' · '),
         ),
-        trailing: Column(
-          mainAxisAlignment: MainAxisAlignment.center,
-          crossAxisAlignment: CrossAxisAlignment.end,
-          children: [
-            Text(
-              asset.netBookValue.toDecimalString(),
-              style: theme.textTheme.titleMedium,
-            ),
-            Text(
-              'of ${asset.cost.toDecimalString()}',
-              style: theme.textTheme.bodySmall,
-            ),
-          ],
+        trailing: WholeAmount(
+          child: Column(
+            mainAxisAlignment: MainAxisAlignment.center,
+            crossAxisAlignment: CrossAxisAlignment.end,
+            children: [
+              Text(
+                asset.netBookValue.toDecimalString(),
+                style: theme.textTheme.titleMedium,
+              ),
+              Text(
+                'of ${asset.cost.toDecimalString()}',
+                style: theme.textTheme.bodySmall,
+              ),
+            ],
+          ),
         ),
       ),
     );
@@ -295,9 +298,11 @@ class _FixedAssetsPageState extends State<FixedAssetsPage> {
               style: theme.textTheme.bodyMedium,
             ),
           ),
-          Text(
-            total.worth.toDecimalString(),
-            style: theme.textTheme.bodyMedium,
+          WholeAmount(
+            child: Text(
+              total.worth.toDecimalString(),
+              style: theme.textTheme.bodyMedium,
+            ),
           ),
         ],
       ),

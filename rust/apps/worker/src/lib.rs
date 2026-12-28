@@ -29,7 +29,7 @@
 //! alone; with it the worker advances the instant by whole periods until it is in the future.
 
 use automation::automations::{walk_steps, EXECUTION, RULE};
-use automation_hands::EngineActions;
+use automation_hands::{on_the_clock, EngineActions};
 use serde_json::{json, Value};
 use store::read::{flag, text};
 use store::{BookScope, Graph, Records, StoreError};
@@ -72,7 +72,7 @@ pub fn due_at_of(rule: &Value) -> Option<f64> {
         .as_f64()
 }
 
-/// How the rule repeats by the calendar, when it does: "month" is the only one the clock's own work needs.
+/// How the rule repeats by the calendar, when it does: "month" or "day". Such a rule is due by the clock of its Book.
 ///
 /// A month-end rule written as 2,592,000 seconds drifts: after a year of thirty-day "months" it charges November's
 /// depreciation in December. So a calendar repeat is a word, and the worker advances by the calendar.
@@ -169,7 +169,19 @@ fn run_one(
         .unwrap_or_default();
     // the run is handed the engine's hands: a step that names depreciation writes it off, a step that names a closed
     // month finds it closed, and a step nothing can do stops the run in words rather than passing for done
-    let hands = EngineActions::new(graph, scope, now);
+    //
+    // a run made late is about the month it was due for. A rule counted in seconds is not made up, so it is about now
+    let meant = if every_of(rule).is_some() {
+        due_at
+    } else {
+        let moment = if repeat_of(rule).is_some() {
+            now
+        } else {
+            due_at
+        };
+        on_the_clock(graph, scope, moment)?
+    };
+    let hands = EngineActions::late(graph, scope, now, meant);
     let outcome = walk_steps(&steps, &hands, &id);
     let failed = outcome.error.is_some();
     let status = if failed { "failed" } else { "completed" };
@@ -185,7 +197,14 @@ fn run_one(
         }),
     )?;
 
-    // a run a person asked for is a run a person should hear about: it lands in the owner's inbox
+    // a run a person asked for is a run a person should hear about: it lands in the owner's inbox. A daily run that found nothing
+    // to do is no news, and would hide the ones that are
+    let nothing_happened = !failed
+        && !outcome.steps.is_empty()
+        && outcome
+            .steps
+            .iter()
+            .all(|step| step["result"]["nothing_happened"] == json!(true));
     let name = {
         let held = text(rule, "name");
         if held.is_empty() {
@@ -194,24 +213,26 @@ fn run_one(
             held
         }
     };
-    notifications::notifications::create_notification(
-        graph,
-        scope,
-        &json!({
-            "type": if failed { "workflow_failed" } else { "workflow_completed" },
-            "title": if failed { "Automation failed" } else { "Automation completed" },
-            "message": if failed {
-                format!("{name} stopped: {}", outcome.error.clone().unwrap_or_default())
-            } else {
-                format!("{name} ran and completed")
-            },
-            "priority": "normal",
-            "channels": ["in_app"],
-            "recipients": [scope.user_id.clone()],
-            "metadata": { "rule_id": rule_id, "execution_id": id, "scheduled_for": due_at },
-            "created_at": now,
-        }),
-    )?;
+    if !nothing_happened {
+        notifications::notifications::create_notification(
+            graph,
+            scope,
+            &json!({
+                "type": if failed { "workflow_failed" } else { "workflow_completed" },
+                "title": if failed { "Automation failed" } else { "Automation completed" },
+                "message": if failed {
+                    format!("{name} stopped: {}", outcome.error.clone().unwrap_or_default())
+                } else {
+                    format!("{name} ran and completed")
+                },
+                "priority": "normal",
+                "channels": ["in_app"],
+                "recipients": [scope.user_id.clone()],
+                "metadata": { "rule_id": rule_id, "execution_id": id, "scheduled_for": due_at },
+                "created_at": now,
+            }),
+        )?;
+    }
 
     advance(graph, scope, rule, due_at, now)?;
 
@@ -228,7 +249,12 @@ fn run_one(
     }))
 }
 
-/// Move the rule's next due instant past `now`, so one due cannot fire twice.
+const DAY: f64 = 86_400.0;
+
+/// Move the rule to its next due instant, so one due cannot fire twice.
+///
+/// A monthly rule moves one month at a time, because each month is its own work: a worker that was off for a quarter
+/// owes three months' depreciation, not one. A rule counted in seconds moves past `now` in one go.
 fn advance(
     graph: &(impl Graph + ?Sized),
     scope: &BookScope,
@@ -237,18 +263,15 @@ fn advance(
     now: f64,
 ) -> Result<(), StoreError> {
     let next = match every_of(rule).as_deref() {
-        Some("month") => {
-            // step a calendar month at a time until the due instant is in the future, so a worker that was down for a
-            // quarter comes back to the next month rather than to a month that has already passed
-            let mut next = common::dates::first_of_next_month(due_at);
-            while next <= now {
-                next = common::dates::first_of_next_month(next);
-            }
-            next
+        Some("month") => common::dates::first_of_next_month(due_at),
+        // days that were missed are not made up one by one: the work of a day looks back by itself
+        Some("day") => {
+            let days = ((on_the_clock(graph, scope, now)? - due_at) / DAY).floor();
+            due_at + (days.max(0.0) + 1.0) * DAY
         }
         Some(other) => {
             return Err(StoreError::BadRequest(format!(
-                "A rule repeats every month, or after a number of seconds; \"{other}\" is neither."
+                "A rule repeats every month, every day, or after a number of seconds; \"{other}\" is none of these."
             )))
         }
         None => {
@@ -271,26 +294,70 @@ fn advance(
     Ok(())
 }
 
+/// Whether a rule closes a month, which is the last thing to happen to one.
+fn closes_a_month(rule: &Value) -> bool {
+    rule["steps"].as_array().is_some_and(|steps| {
+        steps
+            .iter()
+            .any(|step| text(step, "action") == "close_period")
+    })
+}
+
 /// One tick over one Book: every scheduled rule that is due, run once.
+///
+/// The earliest due runs first. Of two due at the same instant the one that closes a month runs last, so the month's own
+/// entries are in before it is locked. The order only saves a wasted run: closing checks for itself that they are.
 pub fn tick_book(
     graph: &(impl Graph + ?Sized),
     scope: &BookScope,
     now: f64,
 ) -> Result<Vec<Value>, StoreError> {
     let mut answered = Vec::new();
-    for rule in Records::new(graph, RULE).list(scope, 500)? {
-        if !is_scheduled(&rule) {
-            continue;
-        }
-        let Some(due_at) = due_at_of(&rule) else {
-            continue;
+    // (rule, due instant) worked in this tick. A rule that does not repeat stays due for ever, and is worked once
+    let mut worked: Vec<(String, f64)> = Vec::new();
+    // each round is the oldest due instant left, so one month is charged and closed before the next is begun
+    loop {
+        let mut due = due_rules(graph, scope, now)?;
+        due.retain(|(due_at, rule)| {
+            let id = text(rule, "id");
+            !worked.contains(&(id.clone(), *due_at))
+                && worked.iter().filter(|(one, _)| *one == id).count() < DUES_PER_TICK
+        });
+        let Some(oldest) = due.first().map(|(due_at, _)| *due_at) else {
+            return Ok(answered);
         };
-        if due_at > now {
-            continue;
+        for (due_at, rule) in due.iter().take_while(|(due_at, _)| *due_at == oldest) {
+            worked.push((text(rule, "id"), *due_at));
+            answered.push(run_one(graph, scope, rule, *due_at, now)?);
         }
-        answered.push(run_one(graph, scope, &rule, due_at, now)?);
     }
-    Ok(answered)
+}
+
+/// How many due instants of one rule a tick works through. The rest wait for the next tick, so a Book that is years behind
+/// does not hold up the others.
+const DUES_PER_TICK: usize = 24;
+
+/// The rules due by now, oldest first, and a rule that closes a month after the others due with it.
+fn due_rules(
+    graph: &(impl Graph + ?Sized),
+    scope: &BookScope,
+    now: f64,
+) -> Result<Vec<(f64, Value)>, StoreError> {
+    let clock = on_the_clock(graph, scope, now)?;
+    let mut due: Vec<(f64, Value)> = Records::new(graph, RULE)
+        .list(scope, 500)?
+        .into_iter()
+        .filter(is_scheduled)
+        .filter_map(|rule| due_at_of(&rule).map(|due_at| (due_at, rule)))
+        .filter(|(due_at, rule)| *due_at <= if every_of(rule).is_some() { clock } else { now })
+        .collect();
+    due.sort_by(|(one_at, one), (other_at, other)| {
+        one_at
+            .total_cmp(other_at)
+            .then_with(|| closes_a_month(one).cmp(&closes_a_month(other)))
+    });
+
+    Ok(due)
 }
 
 /// How long a request claim keeps its promise, in seconds. The api-server defines the same lifetime for the claim it
@@ -624,7 +691,7 @@ mod tests {
         let due = 1_763_212_800.0;
         rule_with(&graph, due, None);
         // a rule starts on, so one toggle is what turns it off
-        let flipped = automation::automations::toggle_automation(&graph, &talked(), "rule-1")
+        let flipped = automation::automations::toggle_automation(&graph, &talked(), "rule-1", due)
             .expect("a toggle");
         assert_eq!(flipped["enabled"], json!(false), "{flipped}");
         assert!(tick_book(&graph, &talked(), due)

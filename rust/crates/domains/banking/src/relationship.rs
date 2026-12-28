@@ -17,6 +17,7 @@
 
 use serde_json::{json, Value};
 
+use vimbai_common::figures::{ratio, text_or_null};
 use vimbai_common::Money;
 use vimbai_store::read::{field, label, refused, text, whole};
 use vimbai_store::{BookScope, Graph, Records, StoreError, BANK_QUALITY_METRIC, BANK_RELATIONSHIP};
@@ -247,24 +248,13 @@ pub fn get_quality_metrics(
         .collect();
     mine.sort_by(|left, right| field(left, "recorded_at").cmp(field(right, "recorded_at")));
     let total: i64 = mine.iter().map(|held| whole(held, "score") as i64).sum();
-    // a relationship with no metrics averages nil rather than dividing by nothing
-    let average = if mine.is_empty() {
-        Money::zero()
-    } else {
-        Money::from_i64(total)
-            .over(&Money::from_i64(mine.len() as i64))
-            .round(4)
-    };
+    // a relationship with no metrics has no average
+    let average = ratio(&Money::from_i64(total), &Money::from_i64(mine.len() as i64));
     Ok(json!({
         "relationship_id": relationship_id,
-        "avg_score": wire_number(&average),
+        "avg_score": text_or_null(average.as_ref(), 2),
         "metrics": mine,
     }))
-}
-
-/// The average as a number rather than a decimal string, because it is a score and not an amount.
-fn wire_number(value: &Money) -> Value {
-    Value::from(value.to_f64_lossy())
 }
 
 // ---------------------------------------------------------------------------
@@ -300,11 +290,7 @@ pub fn relationship_summary(
         }
         ratings = ratings.plus(&Money::from_i64(whole(held, "rating") as i64));
     }
-    let average = if mine.is_empty() {
-        Money::zero()
-    } else {
-        ratings.over(&Money::from_i64(mine.len() as i64)).round(4)
-    };
+    let average = ratio(&ratings, &Money::from_i64(mine.len() as i64));
     Ok(json!({
         "company_id": company_id,
         "total_relationships": mine.len(),
@@ -312,7 +298,7 @@ pub fn relationship_summary(
         "unique_banks": banks.len(),
         "total_services": services.len(),
         "services": services,
-        "avg_rating": wire_number(&average),
+        "avg_rating": text_or_null(average.as_ref(), 2),
     }))
 }
 
@@ -350,7 +336,7 @@ mod tests {
         // payments, loans and fx
         assert_eq!(summary["total_services"], json!(3));
         // 3, 3 and 4 average to 3
-        assert_eq!(summary["avg_rating"], json!(3.0));
+        assert_eq!(summary["avg_rating"], json!("3.00"));
     }
 
     #[test]
@@ -358,7 +344,7 @@ mod tests {
         let graph = FakeGraph::queue(vec![vec![]]);
         let summary = relationship_summary(&graph, &scope(), "co-1").expect("a summary");
         assert_eq!(summary["total_relationships"], json!(0));
-        assert_eq!(summary["avg_rating"], json!(0.0));
+        assert_eq!(summary["avg_rating"], Value::Null);
         assert_eq!(summary["services"], json!([]));
     }
 
@@ -369,7 +355,7 @@ mod tests {
             vec![],
         ]);
         let held = get_quality_metrics(&graph, &scope(), "r-1").expect("metrics");
-        assert_eq!(held["avg_score"], json!(0.0));
+        assert_eq!(held["avg_score"], Value::Null);
         assert_eq!(held["metrics"], json!([]));
     }
 
@@ -385,7 +371,7 @@ mod tests {
         ]);
         let held = get_quality_metrics(&graph, &scope(), "r-1").expect("metrics");
         // two metrics, 2 and 5, average 3.5 - the metric on another relationship is not counted
-        assert_eq!(held["avg_score"], json!(3.5));
+        assert_eq!(held["avg_score"], json!("3.50"));
         assert_eq!(
             held["metrics"].as_array().expect("a list")[0]["id"],
             json!("m-1")

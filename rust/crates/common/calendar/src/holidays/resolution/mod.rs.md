@@ -1,3 +1,11 @@
+# holidays/resolution/mod.rs
+
+## As built, 2026-12-27
+
+This section describes the current code. Everything below it is the earlier design; where it says no Rust file exists, it is out of date.
+
+There is no Rust file for this page: it would hold nothing of its own. Which holiday is kept on which day is worked out in one place, `business_days/business_calendar.rs`. Two holidays on one day are both kept there.
+
 # Ownership
 
 This file owns the holidays / resolution module surface contract in Calendar `holidays/resolution`. Planned Rust target: `src/holidays/resolution/mod.rs`. See pinned [Calendar design](../../../CALENDAR-DESIGN.md) at source line 609. This target is not implemented at the pin.

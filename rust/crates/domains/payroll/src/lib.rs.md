@@ -1,5 +1,10 @@
 # lib.rs design contract
 
+## As built, 2026-12-26
+
+Two modules run today: `benefits` (plans, enrolment and leave) and `payroll_runs`, specified by [its folder page](payroll_runs/mod.rs.md). Everything
+below is the earlier design.
+
 **Contract:** TRUST8-082 · **Owner lane:** Payroll · **Status:** Proposed · **Acceptance:** NotRun
 
 **Source:** [Pinned Rust file](https://github.com/Benwellonedge28/Vimbai/blob/ddae2b599eecf9032955ce2d6fa2698e358ccd1d/rust/crates/domains/payroll/src/lib.rs). Pinned path verified. Not a full source, call-site, profile, or runtime review.

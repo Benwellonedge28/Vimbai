@@ -1,3 +1,15 @@
+# dimensions/dimension.rs
+
+## As built, 2026-12-27
+
+This section describes the current code. Everything below it is the earlier design; where it says no Rust file exists, it is out of date.
+
+The seven dimensions of the international system, and `Distinct` for everything else that must not be mixed.
+
+| Rule | Where it is tested |
+| --- | --- |
+| Counts of different things are different | `counts_of_different_things_are_different` in `dimensions/dimension_vector.rs` |
+
 <!-- Units dimension contract; planned design only, no implementation claimed. -->
 
 # Ownership

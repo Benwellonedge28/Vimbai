@@ -17,6 +17,7 @@
 
 use serde_json::{json, Value};
 
+use vimbai_common::figures::percent_of_count;
 use vimbai_store::read::{field, refused, text, whole, whole_signed};
 use vimbai_store::{BookScope, Graph, RecordKind, Records, StoreError};
 
@@ -237,14 +238,8 @@ pub fn cache_totals(
         .iter()
         .filter(|entry| remaining(entry, now) > 0)
         .count();
-    let hits = whole(&counts, "hits") as f64;
-    let misses = whole(&counts, "misses") as f64;
-    let reads = hits + misses;
-    let hit_rate = if reads > 0.0 {
-        (hits / reads * 100.0 * 100.0).round() / 100.0
-    } else {
-        0.0
-    };
+    let hits = whole(&counts, "hits") as usize;
+    let reads = hits + whole(&counts, "misses") as usize;
     Ok(json!({
         "cache_size": live,
         "max_size": match whole(payload, "max_size") { 0 => MAX_SIZE, given => given },
@@ -254,7 +249,7 @@ pub fn cache_totals(
             "evictions": whole(&counts, "evictions"),
             "sets": whole(&counts, "sets"),
         },
-        "hit_rate_pct": hit_rate,
+        "hit_rate_pct": percent_of_count(hits, reads),
         "oldest_touched": oldest_touched(&held, now),
     }))
 }
@@ -388,12 +383,12 @@ mod tests {
         assert_eq!(totals["stats"]["hits"], json!(2));
         assert_eq!(totals["stats"]["misses"], json!(1));
         // two hits of three reads
-        assert_eq!(totals["hit_rate_pct"], json!(66.67));
+        assert_eq!(totals["hit_rate_pct"], json!("66.67"));
         assert_eq!(totals["cache_size"], json!(1));
 
         // a cache nobody has used has no hit rate rather than a made-up one
         let empty = MemoryGraph::new();
         let none = cache_totals(&empty, &mine(), &json!({"now": 0})).expect("a count");
-        assert_eq!(none["hit_rate_pct"], json!(0.0));
+        assert_eq!(none["hit_rate_pct"], Value::Null);
     }
 }

@@ -1,6 +1,6 @@
 # Ownership
 
-This file owns the integration / security module surface contract in Departmental `integration/security`. Planned Rust target: `src/integration/security/mod.rs`; repository [design](../../../DEPARTMENTAL-DESIGN.md) at pinned line 2275. This is a design, not an implemented target.
+This file owns the integration / security module surface contract in Departmental `integration/security`. Planned Rust target: `src/integration/security/mod.rs`; repository [design](../../../DEPARTMENTAL-DESIGN.md) at pinned line 2653. This is a design, not an implemented target.
 
 Exact owning design pin: [rust/crates/domains/departmental/DEPARTMENTAL-DESIGN.md:2653](https://github.com/Benwellonedge28/Vimbai/blob/3ddb6ac2eac1acbdfc8dfb341b224284709b6a76/rust/crates/domains/departmental/DEPARTMENTAL-DESIGN.md#L2653).
 

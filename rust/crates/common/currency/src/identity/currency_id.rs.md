@@ -1,3 +1,15 @@
+# identity/currency_id.rs
+
+## As built, 2026-12-27
+
+This section describes the current code. Everything below it is the earlier design; where it says no Rust file exists, it is out of date.
+
+The permanent identity: a namespace and a key, written `iso4217/USD`. A code used twice gives two identities, `historical/ZWL.2009` and `historical/ZWL.2019`.
+
+| Rule | Where it is tested |
+| --- | --- |
+| The same key in another namespace is another currency | `the_same_key_elsewhere_is_another_currency` |
+
 <!-- Currency currency id contract; planned design only, no implementation claimed. -->
 
 # Ownership

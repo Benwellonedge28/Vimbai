@@ -9,6 +9,7 @@ import 'package:vimbai_mobile_client/core/widgets/could_not_read.dart';
 import 'package:vimbai_mobile_client/features/invoicing/data/invoicing_service.dart';
 import 'package:vimbai_mobile_client/features/invoicing/presentation/ageing_page.dart';
 import 'package:vimbai_mobile_client/features/invoicing/presentation/customer_statement_page.dart';
+import 'package:vimbai_mobile_client/core/widgets/whole_amount.dart';
 
 class WhoOwesWhatPage extends StatefulWidget {
   const WhoOwesWhatPage({super.key, this.service});
@@ -122,9 +123,11 @@ class _WhoOwesWhatPageState extends State<WhoOwesWhatPage> {
                 ? '1 invoice${row.earliestDue.isEmpty ? '' : ', due ${row.earliestDue}'}'
                 : '${row.invoices} invoices${row.earliestDue.isEmpty ? '' : ', earliest due ${row.earliestDue}'}',
           ),
-          trailing: Text(
-            row.owed.toDecimalString(),
-            style: const TextStyle(fontWeight: FontWeight.bold),
+          trailing: WholeAmount(
+            child: Text(
+              row.owed.toDecimalString(),
+              style: const TextStyle(fontWeight: FontWeight.bold),
+            ),
           ),
         );
       },

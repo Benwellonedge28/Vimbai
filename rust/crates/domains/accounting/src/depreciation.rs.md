@@ -1,5 +1,18 @@
 # depreciation.rs design contract
 
+## As built, 2026-12-27
+
+This section describes the current code for the points listed. Everything below it is the earlier design and review history.
+
+| Rule | Where it is tested |
+| --- | --- |
+| A charge of nothing, such as land, is passed over and does not stop the others | `a_charge_of_nothing_is_passed_over_and_the_rest_are_posted` |
+| A Book without the two depreciation accounts has them opened by the first posting that needs them, marked provisional | `a_book_without_the_accounts_has_them_opened_once` |
+| An account the caller names and the Book does not hold is refused | `a_named_account_the_book_does_not_hold_is_refused` |
+| A month worked out before the Book changed its money is posted in the money it was worked out in. Lists and totals are in the present money | `an_asset_goes_on_in_the_new_money_and_an_old_month_is_posted_in_the_old` in `rust/apps/api-server/tests/money_of_the_book_http.rs` |
+
+`rows_for` and `is_waiting` are public so that Automation Hands can ask what still has to be posted.
+
 **Contract:** TRUST7-041 · **Owner lane:** Accounting · **Status:** Proposed · **Acceptance:** NotRun
 
 **Source:** [Pinned Rust file](https://github.com/Benwellonedge28/Vimbai/blob/ddae2b599eecf9032955ce2d6fa2698e358ccd1d/rust/crates/domains/accounting/src/depreciation.rs). Pinned path verified. Not a full source, call-site, profile, or runtime review.

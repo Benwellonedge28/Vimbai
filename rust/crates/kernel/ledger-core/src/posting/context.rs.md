@@ -1,3 +1,6 @@
+> **Do not create this Rust file.** `src/validation/context.rs` does this job ([specification](../validation/context.rs.md)). Every requirement below applies there. Reason:
+> [LEDGER-DESIGN.md](../../LEDGER-DESIGN.md), "How the two halves fit together".
+
 # Ownership
 
 This file owns the Ledger Core `posting/context` contract for Ledger Services and durable adapter. Its source destination, `rust/crates/kernel/ledger-core/src/posting/context.rs`, is planned in the [pinned crate design](https://github.com/Benwellonedge28/Vimbai/blob/2187ba166dcc30a77bdfd54f24547caff9a3f0cb/rust/crates/kernel/ledger-core/LEDGER-DESIGN.md) and is not implemented at this commit.

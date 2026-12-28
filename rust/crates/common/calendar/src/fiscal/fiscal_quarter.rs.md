@@ -1,3 +1,16 @@
+# fiscal/fiscal_quarter.rs
+
+## As built, 2026-12-27
+
+This section describes the current code. Everything below it is the earlier design; where it says no Rust file exists, it is out of date.
+
+Three periods each. A year of thirteen periods has no quarters, because thirteen cannot be shared by four.
+
+| Rule | Where it is tested |
+| --- | --- |
+| A year from July has its own quarters | `a_year_from_july_has_its_own_quarters` |
+| Thirteen periods have none | `thirteen_periods_have_no_quarters` |
+
 <!-- Calendar fiscal quarter contract; planned design only, no implementation claimed. -->
 
 # Ownership

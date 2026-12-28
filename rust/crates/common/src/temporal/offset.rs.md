@@ -1,3 +1,17 @@
+# temporal/offset.rs
+
+## As built, 2026-12-26
+
+This section describes the current code. Everything below it is the earlier design; where it says no Rust file exists, it is out of date.
+
+The distance of a local clock from UTC, and the local time it belongs to. An offset is not a time zone. Finding the offset from a time zone, and
+saying what to do when the clocks change, belong to the calendar crate.
+
+| Rule | Where it is tested |
+| --- | --- |
+| A place ahead of UTC reaches the same clock time earlier | `a_place_ahead_of_utc_reaches_the_same_clock_time_earlier` |
+| 24:00, a leap second and an offset of a day or more are refused | `impossible_times_and_offsets_are_refused` |
+
 <!-- Common offset contract; planned design only, no implementation claimed. -->
 
 # Ownership

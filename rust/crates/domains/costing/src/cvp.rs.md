@@ -1,5 +1,11 @@
 # cvp.rs design contract
 
+## As built, 2026-12-27
+
+This section describes the current code. Everything below it is the earlier design; where it says no Rust file exists, it is out of date.
+
+A desired return on sales may be sent as text, as every amount is. Until 2026-12-27 one sent as text was passed over in silence.
+
 **Contract:** TRUST8-061 · **Owner lane:** Costing · **Status:** Proposed · **Acceptance:** NotRun
 
 **Source:** [Pinned Rust file](https://github.com/Benwellonedge28/Vimbai/blob/ddae2b599eecf9032955ce2d6fa2698e358ccd1d/rust/crates/domains/costing/src/cvp.rs). Pinned path verified. Not a full source, call-site, profile, or runtime review.

@@ -72,11 +72,19 @@ async fn the_ratios_the_budget_screen_works_out_are_answered_at_the_calculator_d
     assert_eq!(status, StatusCode::OK, "{body}");
     // a current ratio of 2 from 240000 over 120000, and a quick ratio of 1.5 once the 60000 of stock is taken out
     let liquidity = &body["liquidity_ratios"];
-    assert_eq!(liquidity["current_ratio"], 2.0, "{body}");
-    assert_eq!(liquidity["quick_ratio"], 1.5, "{body}");
+    assert_eq!(liquidity["current_ratio"], "2.0000", "{body}");
+    assert_eq!(liquidity["quick_ratio"], "1.5000", "{body}");
     // the shape the screen reads: a section per reading rather than a flat list of numbers
-    assert_eq!(body["profitability_ratios"]["net_margin"], 10.0, "{body}");
-    assert_eq!(body["leverage_ratios"]["debt_to_equity"], 0.5, "{body}");
+    assert_eq!(
+        body["profitability_ratios"]["net_margin"], "10.00",
+        "{body}"
+    );
+    assert_eq!(
+        body["leverage_ratios"]["debt_to_equity"], "0.5000",
+        "{body}"
+    );
+    // the app knows no market value, so there is no price to compare with the profit
+    assert!(body["valuation_ratios"]["pe_ratio"].is_null(), "{body}");
 }
 
 #[tokio::test]

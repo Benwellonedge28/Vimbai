@@ -1,5 +1,13 @@
 # regulation.rs design contract
 
+## As built, 2026-12-27
+
+This section describes the current code. Everything below it is the earlier design; where it says no Rust file exists, it is out of date.
+
+| Rule | Where it is tested |
+| --- | --- |
+| The rate is hundredths with two places as text. A company with nothing recorded has no rate; it used to be 100 | `a_company_with_nothing_recorded_has_no_rate` |
+
 **Contract:** TRUST10-031 · **Owner lane:** Consumer-facing adapters and domains · **Status:** Proposed · **Acceptance:** NotRun
 
 **Source:** [Pinned Rust file](https://github.com/Benwellonedge28/Vimbai/blob/ddae2b599eecf9032955ce2d6fa2698e358ccd1d/rust/crates/domains/compliance/src/regulation.rs). Pinned path verified. Not a full source, call-site, profile, or runtime review.

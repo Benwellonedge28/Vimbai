@@ -49,13 +49,15 @@
     "max_loss": 12000.0,
     "loss_count": 2,
     "var_99_9": 30000.0,
-    "regulatory_capital": 375000.0,
+    "regulatory_capital": 30000.0,
     "kri_status": {
       "Failed trades": "GREEN",
       "Downtime": "RED"
     },
-    "risk_rating": "MEDIUM"
+    "risk_rating": "MEDIUM",
+    "risk_weighted_assets": 375000.0
   },
   "route": "operational-risk-assess",
-  "ignore": []
+  "ignore": [],
+  "corrected": "Decided by the owner on 2026-12-26: the capital covers the loss. The Python service called 12.5 times as much capital; those are the risk-weighted assets."
 }

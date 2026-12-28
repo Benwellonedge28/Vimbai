@@ -1,6 +1,6 @@
 # Ownership
 
-This file owns the promotions module surface contract for Monetization `promotions`. The planned target `src/promotions/mod.rs` appears in the [pinned master](../../MONETIZATION-DESIGN.md) at source line 1560.
+This file owns the promotions module surface contract for Monetization `promotions`. The planned target `src/promotions/mod.rs` appears in the [pinned master](../../MONETIZATION-DESIGN.md) at source line 1536.
 
 # Does not own
 

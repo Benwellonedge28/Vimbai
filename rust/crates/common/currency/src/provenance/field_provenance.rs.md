@@ -1,3 +1,11 @@
+# provenance/field_provenance.rs
+
+## As built, 2026-12-27
+
+This section describes the current code. Everything below it is the earlier design; where it says no Rust file exists, it is out of date.
+
+There is no Rust file for this page: it would hold nothing of its own. Each list of the register has a source on every row, so notes, issuers and uses may each come from another source than the definition.
+
 <!-- Currency field provenance contract; planned design only, no implementation claimed. -->
 
 # Ownership

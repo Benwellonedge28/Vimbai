@@ -1,5 +1,26 @@
 # master_budget.rs design contract
 
+## As built, 2026-12-27
+
+This section describes the current code. Everything below it is the earlier design; where it says no Rust file exists, it is out of date.
+
+Budgets against what was spent, and forecasts.
+
+| Rule | Where it is tested |
+| --- | --- |
+| A budget is on track while it is less than 5 percent out | `a_budget_inside_five_percent_is_on_track` |
+| An account without an actual has no variance. It was 95 percent of the budget until 2026-12-27 | `an_account_without_an_actual_has_no_variance` |
+| Spending without a budget has no percentage and needs attention | `spending_without_a_budget_has_no_percentage_and_needs_attention` |
+| Less cost than planned is favourable, and so is more income, by `budget_type` or else the category | `an_underspend_is_favourable_and_the_net_reports_it_as_negative`, `more_income_than_planned_is_favourable` |
+| The causes of a variance are the caller's own. They were the same two sentences for everybody | `more_income_than_planned_is_favourable` |
+| A forecast grows from the latest period, not from all of them together | `a_forecast_grows_from_the_latest_period` |
+| It needs a history and a rate | `a_forecast_without_a_history_or_a_rate_is_refused` |
+| Each quarter has its own factor | `a_seasonal_factor_lands_on_the_quarter_its_period_falls_in` |
+| A rolling forecast starts from the sales and costs that were sent | `a_rolling_forecast_starts_from_what_was_sent` |
+| How far better and worse are is sent too, or there are none | `a_rolling_forecast_guesses_nothing` |
+| In the comparison, a line without an actual is named and there are no totals. It counted as nothing spent until 2026-12-27 | `a_line_nobody_read_is_named_and_takes_the_totals_with_it` |
+| Each line says whether it went the right way | `less_income_than_planned_is_unfavourable_line_by_line` |
+
 **Contract:** TRUST8-053 · **Owner lane:** Budgeting · **Status:** Proposed · **Acceptance:** NotRun
 
 **Source:** [Pinned Rust file](https://github.com/Benwellonedge28/Vimbai/blob/ddae2b599eecf9032955ce2d6fa2698e358ccd1d/rust/crates/domains/budgeting/src/master_budget.rs). Pinned path verified. Not a full source, call-site, profile, or runtime review.

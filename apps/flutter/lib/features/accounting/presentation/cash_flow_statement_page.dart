@@ -11,6 +11,7 @@ import 'package:vimbai_mobile_client/core/api/amount.dart';
 import 'package:vimbai_mobile_client/core/widgets/could_not_read.dart';
 import 'package:vimbai_mobile_client/features/accounting/data/accounting_api_service.dart';
 import 'package:vimbai_mobile_client/features/accounting/data/cash_movement.dart';
+import 'package:vimbai_mobile_client/core/widgets/whole_amount.dart';
 
 class CashFlowStatementPage extends StatefulWidget {
   const CashFlowStatementPage({super.key, this.start, this.end, this.service});
@@ -201,9 +202,11 @@ class _CashFlowStatementPageState extends State<CashFlowStatementPage> {
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
               Text(section.title, style: theme.textTheme.titleSmall),
-              Text(
-                section.net.toDecimalString(),
-                style: theme.textTheme.titleSmall,
+              WholeAmount(
+                child: Text(
+                  section.net.toDecimalString(),
+                  style: theme.textTheme.titleSmall,
+                ),
               ),
             ],
           ),
@@ -228,9 +231,11 @@ class _CashFlowStatementPageState extends State<CashFlowStatementPage> {
                         style: theme.textTheme.bodyMedium,
                       ),
                     ),
-                    Text(
-                      source.amount.toDecimalString(),
-                      style: theme.textTheme.bodyMedium,
+                    WholeAmount(
+                      child: Text(
+                        source.amount.toDecimalString(),
+                        style: theme.textTheme.bodyMedium,
+                      ),
                     ),
                   ],
                 ),
@@ -264,11 +269,13 @@ class _CashFlowStatementPageState extends State<CashFlowStatementPage> {
                     ? theme.textTheme.titleSmall
                     : theme.textTheme.bodyMedium,
               ),
-              Text(
-                amount.toDecimalString(),
-                style: strong
-                    ? theme.textTheme.titleSmall
-                    : theme.textTheme.bodyMedium,
+              WholeAmount(
+                child: Text(
+                  amount.toDecimalString(),
+                  style: strong
+                      ? theme.textTheme.titleSmall
+                      : theme.textTheme.bodyMedium,
+                ),
               ),
             ],
           ),

@@ -4,7 +4,7 @@ Prior content and past clarifications retained in full. These notes specify safe
 
 | Master candidate | Area | Clarification |
 |---|---|---|
-| [.github/workflows/WORKFLOWS-DESIGN.md](../docs/trust-ci/workflows/WORKFLOWS-DESIGN.md) | Release and independent owner qualification | Release gate uses same-build independent owner observations including restart, exact amount/quantity and zero transfer requests. Skips are unqualified. |
+| [.github/workflows/WORKFLOWS-DESIGN.md](../.github/workflows/WORKFLOWS-DESIGN.md) | Release and independent owner qualification | Release gate uses same-build independent owner observations including restart, exact amount/quantity and zero transfer requests. Skips are unqualified. |
 | [apps/flutter/FLUTTER-DESIGN.md](../apps/flutter/FLUTTER-DESIGN.md) | POS, API and offline return UX | Show exact monetary and physical evidence without conflating pending, unknown, accepted, issued, observed or posted stages. |
 | [apps/flutter/android/ANDROID-DESIGN.md](../apps/flutter/android/ANDROID-DESIGN.md) | Release and independent owner qualification | Kill/relaunch recovers enrolled pending intent without repeating accepted work, creating Books offline, or assuming receipt. |
 | [rust/apps/api-server/API-SERVER-DESIGN.md](../rust/apps/api-server/API-SERVER-DESIGN.md) | POS, API and offline return UX | Original duplicate status is not a durable equivalence proof. Expose separate exact owner and stage outcomes in the proposed profile. |

@@ -11,8 +11,10 @@
 // never pays anybody or collects anything.
 import 'package:flutter/material.dart';
 
+import 'package:vimbai_mobile_client/core/api/amount.dart';
 import 'package:vimbai_mobile_client/core/widgets/could_not_read.dart';
 import 'package:vimbai_mobile_client/features/stock_adjustments/data/stock_adjustments_posting.dart';
+import 'package:vimbai_mobile_client/core/widgets/whole_amount.dart';
 
 class StockCountPage extends StatefulWidget {
   const StockCountPage({super.key, this.posting});
@@ -97,11 +99,11 @@ class _StockCountPageState extends State<StockCountPage> {
     if (typed.isEmpty) {
       return 'Say what the difference comes to in money, as 180.00.';
     }
-    final figure = double.tryParse(typed);
+    final figure = ExactAmount.tryParse(typed);
     if (figure == null) {
       return 'That is not a figure the books can carry. Say it as 180.00.';
     }
-    if (figure <= 0) {
+    if (figure <= ExactAmount.zero) {
       return 'A difference has to be more than nothing: say what it comes to.';
     }
     return null;
@@ -270,7 +272,7 @@ class _StockCountPageState extends State<StockCountPage> {
                       '${one.entryDate} · ${one.way}'
                       '${one.reason.trim().isEmpty ? '' : ' · ${one.reason}'}',
                     ),
-                    trailing: Text(one.amount),
+                    trailing: WholeAmount(child: Text(one.amount)),
                   ),
               ],
             ),

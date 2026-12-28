@@ -1,3 +1,17 @@
+# errors/representation.rs
+
+## As built, 2026-12-26
+
+This section describes the current code. Everything below it is the earlier design; where it says no Rust file exists, it is out of date.
+
+| Failure | Meaning |
+| --- | --- |
+| `Malformed` | Not written correctly |
+| `NonCanonical` | Readable, but not in the one accepted form |
+| `UnsupportedEncoding` | The encoding is not offered |
+
+An absent value is `ValidationError::Missing`, not one of these. Its codes are tested with all other families in [mod.rs](mod.rs.md).
+
 # Ownership
 
 This file owns the planned `src/errors/representation.rs` responsibility in the [Common design](../../COMMON-DESIGN.md). Report noncanonical shape independently of malformed input and numeric range, with bounded sanitized context.

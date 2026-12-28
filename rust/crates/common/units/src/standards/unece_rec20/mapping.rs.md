@@ -1,3 +1,18 @@
+# standards/unece_rec20/mapping.rs
+
+## As built, 2026-12-27
+
+This section describes the current code. Everything below it is the earlier design; where it says no Rust file exists, it is out of date.
+
+About 110 codes of UN/ECE Recommendation 20, both ways. Electronic invoices use them.
+
+| Rule | Where it is tested |
+| --- | --- |
+| Every code is a unit and is there once | `every_code_is_a_unit_and_is_there_once` |
+| A unit has one code to be written with | `a_unit_has_one_code_to_be_written_with` |
+
+The names, sizes and withdrawn codes were compared with an open copy of the list on 2026-12-27. `HAR` and `ARE` are withdrawn: they are read, and `H18` and `H16` are written.
+
 # Ownership
 
 This file owns **mapping** for `units/standards/unece_rec20`. Planned target `src/standards/unece_rec20/mapping.rs` appears in the [pinned design](../../../UNITS-DESIGN.md) at source line 773; no existing source is replaced.

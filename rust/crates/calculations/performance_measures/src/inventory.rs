@@ -2,6 +2,8 @@
 
 use serde::{Deserialize, Serialize};
 
+use crate::realizable::{amount_in, whole_in};
+use vimbai_common::money::two_places;
 use vimbai_common::Money;
 
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
@@ -108,15 +110,21 @@ impl ValuationRequest {
 pub struct ValuationResult {
     pub company_id: String,
     pub method: String,
-    pub total_goods_available: f64,
+    #[serde(serialize_with = "two_places")]
+    pub total_goods_available: Money,
     pub total_units_available: i64,
     pub total_units_sold: i64,
-    pub cost_of_goods_sold: f64,
-    pub ending_inventory: f64,
+    #[serde(serialize_with = "two_places")]
+    pub cost_of_goods_sold: Money,
+    #[serde(serialize_with = "two_places")]
+    pub ending_inventory: Money,
     pub ending_qty: i64,
-    pub total_sales_revenue: f64,
-    pub gross_profit: f64,
-    pub gross_margin: f64,
+    #[serde(serialize_with = "two_places")]
+    pub total_sales_revenue: Money,
+    #[serde(serialize_with = "two_places")]
+    pub gross_profit: Money,
+    #[serde(serialize_with = "two_places")]
+    pub gross_margin: Money,
 }
 
 /// Value the inventory.
@@ -186,8 +194,8 @@ pub fn calculate(request: &ValuationRequest) -> ValuationResult {
                 cogs = cogs.plus(
                     &request
                         .opening_inventory
-                        .over(&Money::from_i64(request.opening_qty))
-                        .times(&Money::from_i64(taken)),
+                        .times(&Money::from_i64(taken))
+                        .over(&Money::from_i64(request.opening_qty)),
                 );
             }
             cogs
@@ -221,15 +229,15 @@ pub fn calculate(request: &ValuationRequest) -> ValuationResult {
     ValuationResult {
         company_id: request.company_id.clone(),
         method: request.method.value().to_string(),
-        total_goods_available: total_cost.round(2).to_f64_lossy(),
+        total_goods_available: total_cost,
         total_units_available: total_units,
         total_units_sold: units_sold,
-        cost_of_goods_sold: cogs.round(2).to_f64_lossy(),
-        ending_inventory: ending_inventory.round(2).to_f64_lossy(),
+        cost_of_goods_sold: cogs,
+        ending_inventory,
         ending_qty,
-        total_sales_revenue: sales_revenue.round(2).to_f64_lossy(),
-        gross_profit: gross_profit.round(2).to_f64_lossy(),
-        gross_margin: gross_margin.round(2).to_f64_lossy(),
+        total_sales_revenue: sales_revenue,
+        gross_profit,
+        gross_margin,
     }
 }
 
@@ -247,44 +255,35 @@ pub fn calculate_from_json(payload: &serde_json::Value) -> Result<serde_json::Va
                 .unwrap_or("weighted_average"),
         ),
     );
-    let money = |value: &serde_json::Value| {
-        Money::parse(&value.to_string()).unwrap_or_else(|_| Money::zero())
+    let day = |row: &serde_json::Value| {
+        let given = row.get("date").and_then(|v| v.as_str());
+        given.unwrap_or_default().to_string()
     };
-    if let Some(list) = payload.get("purchases").and_then(|v| v.as_array()) {
-        request.purchases = list
-            .iter()
-            .map(|p| PurchaseRecord {
-                date: p
-                    .get("date")
-                    .and_then(|v| v.as_str())
-                    .unwrap_or_default()
-                    .to_string(),
-                quantity: p.get("quantity").and_then(|v| v.as_i64()).unwrap_or(0),
-                unit_cost: p.get("unit_cost").map(money).unwrap_or_else(Money::zero),
-            })
-            .collect();
+    for row in payload
+        .get("purchases")
+        .and_then(|v| v.as_array())
+        .into_iter()
+        .flatten()
+    {
+        request.purchases.push(PurchaseRecord {
+            date: day(row),
+            quantity: whole_in(row, "quantity")?,
+            unit_cost: amount_in(row, "unit_cost")?,
+        });
     }
-    if let Some(list) = payload.get("sales").and_then(|v| v.as_array()) {
-        request.sales = list
-            .iter()
-            .map(|s| SaleRecord {
-                date: s
-                    .get("date")
-                    .and_then(|v| v.as_str())
-                    .unwrap_or_default()
-                    .to_string(),
-                quantity: s.get("quantity").and_then(|v| v.as_i64()).unwrap_or(0),
-                unit_price: s.get("unit_price").map(money).unwrap_or_else(Money::zero),
-            })
-            .collect();
+    for row in payload
+        .get("sales")
+        .and_then(|v| v.as_array())
+        .into_iter()
+        .flatten()
+    {
+        request.sales.push(SaleRecord {
+            date: day(row),
+            quantity: whole_in(row, "quantity")?,
+            unit_price: amount_in(row, "unit_price")?,
+        });
     }
-    request.opening_inventory = payload
-        .get("opening_inventory")
-        .map(money)
-        .unwrap_or_else(Money::zero);
-    request.opening_qty = payload
-        .get("opening_qty")
-        .and_then(|v| v.as_i64())
-        .unwrap_or(0);
+    request.opening_inventory = amount_in(payload, "opening_inventory")?;
+    request.opening_qty = whole_in(payload, "opening_qty")?;
     serde_json::to_value(calculate(&request)).map_err(|e| e.to_string())
 }

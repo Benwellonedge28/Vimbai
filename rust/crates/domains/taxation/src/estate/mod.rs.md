@@ -8,7 +8,7 @@ This file does not own tax laws, binding legal interpretation, government accept
 
 # Invariants
 
-Do not suggest avoidance, change legal classifications or infer personal eligibility from labels. Record explicitly qualified inputs and separate tax type, period, source, extension and uncertainty. Relief/credit cannot be assumed when evidence is missing. Expose mapped local interfaces: `beneficiary_tax_position.rs`, `cumulative_gifts.rs`, `estate_deduction.rs`, `estate_exemption.rs`, `estate_reference.rs`, `estate_tax_assessment.rs`, `estate_tax_base.rs`, `estate_tax_context.rs`, `gift_event.rs`, `gift_exemption.rs`, `gift_tax_assessment.rs`, `gift_tax_context.rs`, `gift_valuation_binding.rs`, `inheritance_tax.rs`, `lifetime_allowance.rs`. Importing them does not activate policy or perform an external action.
+Do not suggest avoidance, change legal classifications or infer personal eligibility from labels. Record explicitly qualified inputs and separate tax type, period, source, extension and uncertainty. Relief/credit cannot be assumed when evidence is missing. Expose mapped local interfaces: `beneficiary_tax_position.rs`, `estate_deduction.rs`, `estate_exemption.rs`, `estate_reference.rs`, `estate_tax_assessment.rs`, `estate_tax_base.rs`, `estate_tax_context.rs`, `inheritance_tax.rs`. Importing them does not activate policy or perform an external action.
 
 # Integration
 

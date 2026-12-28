@@ -52,13 +52,13 @@ Proposed synthetic case `ID140-7897` — NotRun: Mock reconciliation X1 names bo
 
 This appendix proposes narrow reference-description extensions for owner adoption. Existing contracts and limits of authority remain authoritative; no implementation, active policy, authorization, actual data processing, or live operation is introduced. All examples are invented metadata. Preserve predecessor bytes and existing test statuses. Reference-field names are illustrative only; no wire schema or storage mechanism is defined.
 
-**Legacy capability:** `rust/crates/domains/identity/src/recovery/recovery_plan.rs` (source: `rust/crates/domains/identity/IDENTITY-DESIGN.md:1548`).
+**Legacy capability:** `rust/crates/domains/identity/src/recovery/recovery_plan.rs` (source: `rust/crates/domains/identity/DOMAINS-IDENTITY-DESIGN.md:4682`).
 
 Allow an owner-attributed reconciliation-plan reference, original operation reference, expected evidence description, predecessor edition and proposed unresolved-result classification to accompany reconciliation result metadata. These fields describe a proposed review record only; Runtime/Database own actual recovery orchestration and Security retains authority over actual protected action.
 
 Fixture A146-R11: plan reference K11 cites predecessor edition 2 while observed record is edition 3 and result evidence absent. Expected: metadata marked stale or unresolved; no replay, plan execution or verified completion claimed. **NotRun**; documentary oracle, not runtime evidence.
 
-**Legacy capability:** `rust/crates/domains/identity/src/recovery/recovery_verification.rs` (source: `rust/crates/domains/identity/IDENTITY-DESIGN.md:1550`).
+**Legacy capability:** `rust/crates/domains/identity/src/recovery/recovery_verification.rs` (source: `rust/crates/domains/identity/DOMAINS-IDENTITY-DESIGN.md:4684`).
 
 Distinguish reconciliation-result reference from an independently owner-reported outcome verification reference. Require matching original operation, scope, compared editions and referenced owner outcome for documentary qualification; mismatched references remain visible and unresolved rather than converting ordinary verification receipt into completed recovery.
 

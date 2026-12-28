@@ -1,3 +1,15 @@
+# localisation/alternative_name.rs
+
+## As built, 2026-12-27
+
+This section describes the current code. Everything below it is the earlier design; where it says no Rust file exists, it is out of date.
+
+Other names people use, such as "Renminbi". They help to find a currency and are never its name of record.
+
+| Rule | Where it is tested |
+| --- | --- |
+| A currency is found by them | `a_search_gives_all_that_fit_and_chooses_none` in `discovery/search.rs` |
+
 <!-- Currency alternative name contract; planned design only, no implementation claimed. -->
 
 # Ownership

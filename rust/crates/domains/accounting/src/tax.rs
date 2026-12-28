@@ -62,7 +62,7 @@ pub fn tax_due<G: Graph + ?Sized>(
             "Say the period to report on: from and to, as dates like 2026-10-01 and 2026-10-31.",
         ));
     }
-    if from > until {
+    if !vimbai_common::dates::on_or_before(&from, &until) {
         return Err(refused(&format!(
             "The period runs backwards: from {from} is after to {until}."
         )));
@@ -77,12 +77,17 @@ pub fn tax_due<G: Graph + ?Sized>(
     let mut credits: std::collections::BTreeMap<String, Money> = Default::default();
 
     // the lines are read once and placed against the account they moved, so the figure is the ledger's own
-    for entry in Records::new(graph, JOURNAL_ENTRY).list_with_children(scope, 4000, JOURNAL_LINE)? {
+    let journal = Records::new(graph, JOURNAL_ENTRY).every_with_children(scope, JOURNAL_LINE)?;
+    for entry in
+        crate::foreign_currency::functional_currency::in_present_money(graph, scope, journal)?
+    {
         if field(&entry, "status") != "posted" {
             continue;
         }
         let date = field(&entry, "entry_date");
-        if date < from.as_str() || date > until.as_str() {
+        if !vimbai_common::dates::on_or_after(date, &from)
+            || !vimbai_common::dates::on_or_before(date, &until)
+        {
             continue;
         }
         for line in entry
@@ -135,13 +140,15 @@ pub fn tax_due<G: Graph + ?Sized>(
             "purchase_date",
         ),
     ] {
-        for document in Records::new(graph, kind_of_record).list(scope, 4000)? {
+        for document in Records::new(graph, kind_of_record).every_newest_first(scope)? {
             let tax = money_or_nothing(&document, "tax_amount")?;
             if tax.is_zero() {
                 continue;
             }
             let date = field(&document, date_key);
-            if date < from.as_str() || date > until.as_str() {
+            if !vimbai_common::dates::on_or_after(date, &from)
+                || !vimbai_common::dates::on_or_before(date, &until)
+            {
                 continue;
             }
             documents.push(json!({

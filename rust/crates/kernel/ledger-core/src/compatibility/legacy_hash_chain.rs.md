@@ -1,3 +1,6 @@
+> **Do not create this Rust file.** `src/integrity/hash_chains/legacy.rs` does this job ([specification](../integrity/mod.rs.md)). Every requirement below applies there. Reason:
+> [LEDGER-DESIGN.md](../../LEDGER-DESIGN.md), "How the two halves fit together".
+
 # Ownership
 
 This file owns the Ledger Core `compatibility/legacy_hash_chain` contract for existing adapter caller. Its implementation or test destination, `rust/crates/kernel/ledger-core/src/compatibility/legacy_hash_chain.rs`, is planned in the [pinned crate design](https://github.com/Benwellonedge28/Vimbai/blob/2187ba166dcc30a77bdfd54f24547caff9a3f0cb/rust/crates/kernel/ledger-core/LEDGER-DESIGN.md) and is not implemented at this commit.

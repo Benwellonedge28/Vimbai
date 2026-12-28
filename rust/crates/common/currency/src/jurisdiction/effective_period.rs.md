@@ -1,3 +1,11 @@
+# jurisdiction/effective_period.rs
+
+## As built, 2026-12-27
+
+This section describes the current code. Everything below it is the earlier design; where it says no Rust file exists, it is out of date.
+
+There is no Rust file for this page: it would hold nothing of its own. The one period is `definition/effective_period.rs`.
+
 # Ownership
 
 This file owns the effective period contract for Currency `jurisdiction`. The planned target `src/jurisdiction/effective_period.rs` appears in the [pinned master](../../CURRENCY-DESIGN.md) at pinned source line 431.

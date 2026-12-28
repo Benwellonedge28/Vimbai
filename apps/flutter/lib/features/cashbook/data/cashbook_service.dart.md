@@ -1,5 +1,11 @@
 # File companion: cashbook_service.dart
 
+## As built, 2026-12-27
+
+This section describes the current code. Everything below it is the earlier design; where it says no Rust file exists, it is out of date.
+
+Reads and writes the cash book. Once the Book has changed its money, the balances are in the present one, and an account shows the currency the engine names for its balance (`balance_currency`). That has no test of its own yet.
+
 **Exact source:** [apps/flutter/lib/features/cashbook/data/cashbook_service.dart](https://github.com/Benwellonedge28/Vimbai/blob/ddae2b599eecf9032955ce2d6fa2698e358ccd1d/apps/flutter/lib/features/cashbook/data/cashbook_service.dart)
 
 **Git blob:** `4f83f939aaf66b99bd6eef046535feb6cf1e2277` · 13409 bytes · mode `100644`

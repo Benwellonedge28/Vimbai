@@ -1,5 +1,18 @@
 # Duration-banded capital gains fixture
 
+## As built, 2026-12-26
+
+This section describes the current code. Everything below it is the earlier design; where it says no Rust file exists, it is out of date.
+
+The tax on selling something for more than it cost. Exact decimals; amounts are answered as text with two decimal places.
+
+| Rule | Where it is tested |
+| --- | --- |
+| Held for more than 365 days it is 20%, otherwise 35% | `long_term_twenty_percent`, `exactly_365_days_is_short_term` |
+| A loss gives no tax | `loss_produces_zero_gain_and_zero_tax` |
+
+The rates are fixed. Nothing outside this crate uses it yet.
+
 Pinned source: [rust/crates/calculations/tax/src/capital_gains.rs](https://github.com/Benwellonedge28/Vimbai/blob/ddae2b599eecf9032955ce2d6fa2698e358ccd1d/rust/crates/calculations/tax/src/capital_gains.rs). Git blob `56d4d9d10161ffc913f2d9cad97a57e171a10941`.
 
 **Observed at the pin.** capital_gains_tax floors losses at zero and applies its legacy 20 percent only above365 days, otherwise35 percent.

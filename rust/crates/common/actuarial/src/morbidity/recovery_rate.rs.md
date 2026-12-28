@@ -1,6 +1,6 @@
 # Ownership
 
-This file owns the recovery rate contract in Actuarial `morbidity`. Planned Rust target: `src/morbidity/recovery_rate.rs`. See pinned [Actuarial design](../../ACTUARIAL-DESIGN.md) at source line 530. This is not an implemented target at the pin.
+This file owns the recovery rate contract in Actuarial `morbidity`. Planned Rust target: `src/morbidity/recovery_rate.rs`. See pinned [Actuarial design](../../ACTUARIAL-DESIGN.md) at source line 542. This is not an implemented target at the pin.
 
 Exact planned placement: [pinned master](../../ACTUARIAL-DESIGN.md) at source line 542; design contract only, not source implementation or execution assertion.
 

@@ -42,7 +42,9 @@ class MonthFigure {
 
   bool get wasRead => profit != null && income != null && expenses != null;
 
-  String get name => monthNames[month.month - 1];
+  /// "July", or "15 July" for a month of the Book's own that starts then.
+  String get name =>
+      '${month.day == 1 ? '' : '${month.day} '}${monthNames[month.month - 1]}';
 
   /// Nothing came in and nothing went out: a real answer, and different from an unread month.
   bool get wasQuiet => wasRead && income!.isZero && expenses!.isZero;
@@ -63,12 +65,16 @@ class MonthFigure {
       items.fold(ExactAmount.zero, (running, item) => running + item.amount);
 }
 
-/// The months of the year so far, January to the month that holds [today].
+/// The months of the year so far, from the month that holds [first] to the one that holds [today].
 ///
 /// Whole months, because a part month read against whole ones would look like a collapse in trade on the first of the month.
-List<DateTime> monthsSoFar(DateTime today) => [
-  for (var month = 1; month <= today.month; month++)
-    DateTime(today.year, month),
+List<DateTime> monthsSoFar(DateTime first, DateTime today) => [
+  for (
+    var month = DateTime(first.year, first.month);
+    !month.isAfter(today);
+    month = DateTime(month.year, month.month + 1)
+  )
+    month,
 ];
 
 /// The last day of [start]'s month, which is what the engine reads as the end of a period.

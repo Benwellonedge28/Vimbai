@@ -1,3 +1,11 @@
+# cryptography/digest/mod.rs
+
+## As built, 2026-12-26
+
+This section describes the current code. Everything below it is the earlier design; where it says no Rust file exists, it is out of date.
+
+Declares `algorithm`, `representation` and `validation`. A digest shows whether bytes changed, not who made them.
+
 # Ownership
 
 This file owns the planned `src/cryptography/digest/mod.rs` responsibility in the [Common design](../../../COMMON-DESIGN.md). Expose typed digests as integrity evidence only; do not imply authenticity or authority.

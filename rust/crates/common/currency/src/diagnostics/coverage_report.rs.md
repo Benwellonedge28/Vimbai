@@ -1,3 +1,17 @@
+# diagnostics/coverage_report.rs
+
+## As built, 2026-12-27
+
+This section describes the current code. Everything below it is the earlier design; where it says no Rust file exists, it is out of date.
+
+For the ordinary money in use on a day: how many there are, and which have no place, issuer, sign or notes on record.
+
+| Rule | Where it is tested |
+| --- | --- |
+| What is missing is named, and money that ended is not missed | `what_is_missing_is_named` |
+
+Answered at `GET /currencies/register`.
+
 <!-- Currency coverage report contract; planned design only, no implementation claimed. -->
 
 # Ownership

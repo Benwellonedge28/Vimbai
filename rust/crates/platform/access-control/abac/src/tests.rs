@@ -59,7 +59,7 @@ fn store() -> AbacStore {
     store
 }
 
-fn context(amount: f64) -> EvaluationContext {
+fn context(amount: i64) -> EvaluationContext {
     EvaluationContext::new("org-1", "invoice")
         .with_attribute("amount", json!(amount))
         .with_attribute("currency", json!("EUR"))
@@ -121,7 +121,7 @@ fn a_missing_attribute_never_triggers() {
         .unwrap();
     // the rule's field is `amount`, which is present; nothing else in the
     // context is consulted
-    let decision = store.decide(&context(5.0));
+    let decision = store.decide(&context(5));
     assert!(decision
         .evaluations
         .iter()
@@ -141,7 +141,7 @@ fn a_missing_attribute_never_triggers() {
 
 #[test]
 fn a_deny_blocks_and_the_decision_shape_matches_the_service() {
-    let decision = store().decide(&context(20.0).with_attribute("currency", json!("ZWL")));
+    let decision = store().decide(&context(20).with_attribute("currency", json!("ZWL")));
     assert!(decision.blocked);
     assert!(!decision.allowed);
     assert_eq!(
@@ -164,13 +164,13 @@ fn a_deny_blocks_and_the_decision_shape_matches_the_service() {
 
 #[test]
 fn warnings_and_approvals_do_not_block() {
-    let decision = store().decide(&context(50_000.0));
+    let decision = store().decide(&context(50_000));
     assert!(!decision.blocked);
     assert!(decision.allowed);
     assert_eq!(decision.effect, Effect::RequireApproval);
     assert_eq!(decision.obligations, vec!["require_approval".to_string()]);
 
-    let small = store().decide(&context(10.0));
+    let small = store().decide(&context(10));
     assert!(small.allowed);
     assert_eq!(small.effect, Effect::Warn);
     assert_eq!(small.obligations, vec!["warn".to_string()]);
@@ -184,12 +184,12 @@ fn warnings_and_approvals_do_not_block() {
 #[test]
 fn with_nothing_triggered_the_default_applies() {
     let store = AbacStore::new();
-    let decision = store.decide(&context(100.0));
+    let decision = store.decide(&context(100));
     assert!(decision.blocked, "deny by default");
     assert_eq!(decision.effect, Effect::Deny);
 
     let permissive = AbacStore::new().with_default_effect(Effect::Allow);
-    let decision = permissive.decide(&context(100.0));
+    let decision = permissive.decide(&context(100));
     assert!(decision.allowed);
     assert_eq!(decision.effect, Effect::Allow);
 }
@@ -220,7 +220,7 @@ fn rules_are_scoped_to_organisation_resource_type_and_action() {
             .for_action("approve"),
         )
         .unwrap();
-    let read = store.decide(&context(100.0));
+    let read = store.decide(&context(100));
     assert!(
         !read
             .evaluations
@@ -228,7 +228,7 @@ fn rules_are_scoped_to_organisation_resource_type_and_action() {
             .any(|e| e.rule_name == "Approval only on approve" && e.triggered),
         "action scope excludes a read"
     );
-    let approve = store.decide(&context(100.0).with_action("approve"));
+    let approve = store.decide(&context(100).with_action("approve"));
     assert!(approve
         .evaluations
         .iter()
@@ -253,7 +253,7 @@ fn a_disabled_rule_is_listed_and_explained_but_never_fires() {
             .disabled(),
         )
         .unwrap();
-    let decision = store.decide(&context(100.0));
+    let decision = store.decide(&context(100));
     assert!(!decision.blocked);
     assert_eq!(
         decision.evaluations.len(),
@@ -263,7 +263,7 @@ fn a_disabled_rule_is_listed_and_explained_but_never_fires() {
 
     assert!(store.rules.get("rule-off").is_some());
     assert!(store.set_enabled("rule-off", true).is_ok());
-    assert!(store.decide(&context(100.0)).blocked);
+    assert!(store.decide(&context(100)).blocked);
 }
 
 #[test]
@@ -320,7 +320,7 @@ fn list_operators_are_validated_against_their_shape() {
         ))
         .unwrap();
     // bounds are normalised, so a reversed range still works
-    assert!(store.decide(&context(50.0)).allowed);
+    assert!(store.decide(&context(50)).allowed);
 }
 
 #[test]
@@ -390,7 +390,7 @@ fn priorities_order_the_explanation_not_the_outcome() {
                 .with_priority(10),
         )
         .unwrap();
-    let decision = store.decide(&context(500.0));
+    let decision = store.decide(&context(500));
     assert!(decision.blocked, "deny wins even though allow also fired");
     assert_eq!(decision.evaluations[0].rule_id, "high");
     assert_eq!(decision.evaluations[1].rule_id, "low");
@@ -400,7 +400,7 @@ fn priorities_order_the_explanation_not_the_outcome() {
 #[test]
 fn attributes_that_arrive_as_strings_still_order() {
     // a CSV or form post sends "15000", and that must still trip a 10000 rule
-    let decision = store().decide(&context(0.0).with_attribute("amount", json!("15000")));
+    let decision = store().decide(&context(0).with_attribute("amount", json!("15000")));
     assert!(decision
         .evaluations
         .iter()
@@ -410,7 +410,7 @@ fn attributes_that_arrive_as_strings_still_order() {
 #[test]
 fn a_type_mismatch_is_reported_rather_than_silently_ignored() {
     let decision =
-        store().decide(&context(0.0).with_attribute("amount", json!({"unexpected": "object"})));
+        store().decide(&context(0).with_attribute("amount", json!({"unexpected": "object"})));
     let outcome = decision
         .evaluations
         .iter()
@@ -441,8 +441,8 @@ fn exists_rules_catch_an_attribute_that_should_have_been_there() {
             .with_message("VAT number is required"),
         )
         .unwrap();
-    assert!(store.decide(&context(100.0)).blocked);
-    let present = store.decide(&context(100.0).with_attribute("vat_number", json!("VAT-123")));
+    assert!(store.decide(&context(100)).blocked);
+    let present = store.decide(&context(100).with_attribute("vat_number", json!("VAT-123")));
     assert!(present.allowed);
 }
 
@@ -464,7 +464,7 @@ fn multi_valued_attributes_match_any_element() {
             .with_message("Departmental approval needed"),
         )
         .unwrap();
-    let context = context(100.0).with_attribute("department", json!(["finance", "treasury"]));
+    let context = context(100).with_attribute("department", json!(["finance", "treasury"]));
     let decision = store.decide(&context);
     assert_eq!(decision.effect, Effect::RequireApproval);
     assert_eq!(decision.obligations, vec!["require_approval".to_string()]);
@@ -577,7 +577,7 @@ fn in_and_not_in_are_mirrors() {
 
 #[test]
 fn every_rule_carries_a_reason_into_the_response() {
-    let decision = store().decide(&context(20.0));
+    let decision = store().decide(&context(20));
     let body = decision.to_json();
     let reasons: Vec<&str> = body["evaluations"]
         .as_array()
@@ -615,7 +615,7 @@ fn organisation_scoping_and_health() {
 #[test]
 fn the_sequence_of_a_real_decision_is_auditable() {
     // large amount, restricted currency, in one request
-    let decision = store().decide(&context(50_000.0).with_attribute("currency", json!("USD")));
+    let decision = store().decide(&context(50_000).with_attribute("currency", json!("USD")));
     assert!(decision.blocked);
     assert_eq!(decision.obligations, vec!["require_approval".to_string()]);
     let names: Vec<&str> = decision

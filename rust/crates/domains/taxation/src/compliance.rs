@@ -13,7 +13,7 @@
 //!   rather than zero - a filing that names no figure settles what was due;
 //! * filing an obligation that belongs to another company answers exactly as a nonexistent one does, so the
 //!   register cannot be used to discover another tenant's obligations;
-//! * a company with no obligations scores 100, because nothing is late;
+//! * a company with no obligations recorded has no score, because nothing was checked;
 //! * a deadline counts as upcoming when it falls due within thirty days of the day asked about, and an already
 //!   overdue one is included with a negative count, since it is the most urgent thing on the list;
 //! * a due date that cannot be read is left out of the upcoming list rather than counted as zero days away.
@@ -21,6 +21,7 @@
 use serde_json::{json, Value};
 
 use vimbai_common::dates::days_between;
+use vimbai_common::figures::percent_of_count;
 use vimbai_store::amounts::{stored_amount, wire};
 use vimbai_store::read::{field, money_or_nothing, text};
 use vimbai_store::write::remember;
@@ -153,11 +154,8 @@ pub fn summary<G: Graph + ?Sized>(
     let overdue = counted(OVERDUE);
     let filed = counted(FILED);
     let total = items.len();
-    let score = if total == 0 {
-        100.0
-    } else {
-        (compliant + filed) as f64 / total as f64 * 100.0
-    };
+    // with no obligations recorded there is no score: nothing was checked
+    let score = percent_of_count(compliant + filed, total);
 
     let mut upcoming: Vec<Value> = Vec::new();
     for row in &items {
@@ -324,7 +322,7 @@ mod tests {
     }
 
     #[test]
-    fn a_company_with_nothing_due_scores_a_hundred() {
+    fn a_company_with_nothing_recorded_has_no_score() {
         let graph = FakeGraph::returning(vec![]);
         let answer = summary(
             &graph,
@@ -332,7 +330,7 @@ mod tests {
             &json!({"company_id": "co-1", "today": "2026-03-01"}),
         )
         .expect("summarised");
-        assert_eq!(answer["compliance_score"], json!(100.0));
+        assert_eq!(answer["compliance_score"], Value::Null);
         assert_eq!(answer["total_obligations"], json!(0));
     }
 
@@ -355,7 +353,7 @@ mod tests {
         let ids: Vec<&str> = upcoming.iter().map(|e| field(e, "obligation_id")).collect();
         assert_eq!(ids, vec!["ob-2", "ob-1"]);
         assert_eq!(upcoming[0]["days_until"], json!(-4));
-        assert_eq!(answer["compliance_score"], json!(20.0));
+        assert_eq!(answer["compliance_score"], json!("20.00"));
         assert_eq!(answer["pending"], json!(3));
         assert_eq!(answer["overdue"], json!(1));
     }

@@ -1,3 +1,18 @@
+# encoding/canonical/ordering.rs
+
+## As built, 2026-12-26
+
+This section describes the current code. Everything below it is the earlier design; where it says no Rust file exists, it is out of date.
+
+Also writes the bytes of a whole record, for making a digest.
+
+| Rule | Where it is tested |
+| --- | --- |
+| The order the fields came in does not matter | `the_order_the_fields_came_in_does_not_matter` |
+| A field given twice is refused, even with the same value | `a_field_given_twice_is_refused_even_with_the_same_value` |
+| Absent, null, empty and not listed give different bytes | `absent_null_empty_and_not_there_at_all_give_different_bytes` |
+| A record too large for the budget is refused | `a_record_too_large_for_the_budget_is_refused` |
+
 <!-- Common ordering contract; planned design only, no implementation claimed. -->
 
 # Ownership

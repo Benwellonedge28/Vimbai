@@ -1,5 +1,11 @@
 # File companion: currencies_test.dart
 
+## As built, 2026-12-27
+
+This section describes the current code. Everything below it is the earlier design; where it says no Rust file exists, it is out of date.
+
+Also tests currencies that have ended, places the engine did not send, and an added currency that the Book does not show when it is read again.
+
 **Exact source:** [apps/flutter/test/features/banking/currencies_test.dart](https://github.com/Benwellonedge28/Vimbai/blob/ddae2b599eecf9032955ce2d6fa2698e358ccd1d/apps/flutter/test/features/banking/currencies_test.dart)
 
 **Git blob:** `19360c638132192005a85b1f359c0927b04dcbfb` · 4462 bytes · mode `100644`

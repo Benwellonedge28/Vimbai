@@ -11,6 +11,7 @@ import 'package:vimbai_mobile_client/core/api/amount.dart';
 import 'package:vimbai_mobile_client/core/widgets/could_not_read.dart';
 import 'package:vimbai_mobile_client/features/payables/data/due_plan.dart';
 import 'package:vimbai_mobile_client/features/payables/presentation/supplier_account_page.dart';
+import 'package:vimbai_mobile_client/core/widgets/whole_amount.dart';
 
 class DuePlanPage extends StatefulWidget {
   const DuePlanPage({super.key, this.service, this.today});
@@ -152,9 +153,11 @@ class _DuePlanPageState extends State<DuePlanPage> {
             child: ListTile(
               title: Text(supplier.name),
               subtitle: Text(supplier.timing),
-              trailing: Text(
-                supplier.owed.toDecimalString(),
-                style: Theme.of(context).textTheme.titleMedium,
+              trailing: WholeAmount(
+                child: Text(
+                  supplier.owed.toDecimalString(),
+                  style: Theme.of(context).textTheme.titleMedium,
+                ),
               ),
               onTap: () => _openAccount(supplier),
             ),
@@ -175,9 +178,11 @@ class _DuePlanPageState extends State<DuePlanPage> {
           : null,
       child: ListTile(
         title: Text(label),
-        trailing: Text(
-          amount.toDecimalString(),
-          style: Theme.of(context).textTheme.titleMedium,
+        trailing: WholeAmount(
+          child: Text(
+            amount.toDecimalString(),
+            style: Theme.of(context).textTheme.titleMedium,
+          ),
         ),
       ),
     );

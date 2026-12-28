@@ -24,7 +24,7 @@ clippy.toml default policy
 workspace lint findings and CI gate
 ```
 
-Existing owner contracts: [docs/trust-ci/workflows/ci-main.yml.md](https://github.com/Benwellonedge28/Vimbai/blob/fc88623db09c68119755afe82a2b80bc395a4493/docs/trust-ci/workflows/ci-main.yml.md); [rust/Cargo.toml.md](https://github.com/Benwellonedge28/Vimbai/blob/fc88623db09c68119755afe82a2b80bc395a4493/rust/Cargo.toml.md).
+Existing owner contracts: [.github/workflows/ci-main.yml.md](https://github.com/Benwellonedge28/Vimbai/blob/fc88623db09c68119755afe82a2b80bc395a4493/.github/workflows/ci-main.yml.md); [rust/Cargo.toml.md](https://github.com/Benwellonedge28/Vimbai/blob/fc88623db09c68119755afe82a2b80bc395a4493/rust/Cargo.toml.md).
 
 # Scalability
 

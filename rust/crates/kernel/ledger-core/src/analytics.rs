@@ -1,903 +1,929 @@
-//! Ledger study endpoints: the analysis half of accounts payable, accounts
-//! receivable, general ledger, journal entries and the financial analytics
-//! dashboard. Ported from accounts-payable-service, accounts-receivable-service,
-//! general-ledger-service, journal-entries-service and analytics-service.
+//! Reading reports over ledger figures the caller already has: what is owed and what is due, the trial balance, a batch of
+//! journal entries, and the usual ratios.
 //!
-//! None of the five held a record anywhere: each was a single `/analyze` over
-//! numbers the caller already had, so they fold into this kernel module instead
-//! of running a container apiece.
+//! Nothing here is stored, posted or proved. A report that says the figures agree is not evidence that an entry balances;
+//! [`crate::double_entry`] decides that.
 //!
-//! Bodies are taken as `serde_json::Value` and answers built the same way,
-//! because the originals returned loose `Dict[str, Any]` shapes with numbers
-//! where booleans belonged.
+//! * An amount, a percentage or a ratio leaves as text with two places, worked out exactly.
+//! * A figure that needs something nobody sent is null, and what was needed is named in `missing_figures`.
+//! * An amount that cannot be read is an error that names it. It is never taken as nothing.
 //!
-//! Kept as shipped, including the quirks:
-//!
-//! * Accounts payable ages cumulatively — `0-30` is everything inside 30 days,
-//!   `31-60` is everything inside 60, and so on — then books the difference
-//!   against total payable *including tax*, so "Over 90 days" goes negative
-//!   whenever the earlier buckets overlap. Buckets count invoice amount only.
-//! * Accounts receivable reports a hardcoded 45-day DSO and a hardcoded 30 days
-//!   overdue on every collection action; both ignore the real invoice dates.
-//! * Journal entries compare total debits with total credits computed from the
-//!   same column, so the validation can never fail.
-//! * Analytics reports gross margin as the net margin, and its benchmark flags
-//!   arrive as 1.0/0.0 rather than true/false.
+//! Until 2026-12-27 several answers were made up: receivables always took 45 days to collect, every debt was 30 days
+//! overdue, provisions had fixed rates, debits and credits of journal entries were the same sum, the gross margin was the net
+//! margin, and interest was taken to be 5% of what was owed. The ageing of payables counted one invoice in several bands.
 
 use serde_json::{json, Map, Value};
+use vimbai_common::dates::days_between;
+use vimbai_common::figures::{hundredths, percent, percent_of_count, ratio, text, text_or_null};
+use vimbai_common::money::amount_of;
+use vimbai_common::Money;
 
-/// Python's `round()`: half to even, at `scale` decimal places.
-pub fn py_round(value: f64, scale: i32) -> f64 {
-    // One rounding rule for the whole workspace: vimbai_common's, which matches
-    // Python's round() by letting the float formatter round the exact binary
-    // value. This crate used to carry its own hand-rolled banker's rounding with
-    // a 1e-9 tolerance, which disagreed with the other one at odd scales.
-    if scale < 0 {
-        return vimbai_common::py_round(value, 0);
-    }
-    vimbai_common::py_round(value, scale as usize)
+/// How many rows a list of things to act on holds.
+const LISTED: usize = 10;
+
+/// The bands of an ageing, and the most days overdue each holds.
+const BANDS: [(&str, i64); 4] = [
+    ("Not yet due", 0),
+    ("1-30 days", 30),
+    ("31-60 days", 60),
+    ("61-90 days", 90),
+];
+const OLDEST: &str = "Over 90 days";
+const UNDATED: &str = "Date not known";
+
+/// A share of the total above which a report speaks up, in hundredths.
+const OLD_PAYABLES: i64 = 10;
+const OLD_RECEIVABLES: i64 = 15;
+const HIGH_PROVISION: i64 = 10;
+const REJECTED_ENTRIES: usize = 5;
+/// How far collection may run past its target, in hundredths of the target.
+const SLOW_COLLECTION: i64 = 120;
+/// How many entries may wait to be posted.
+const WAITING_ENTRIES: usize = 20;
+/// Collection slower than this many days is worth a remark.
+const LONG_COLLECTION: i64 = 60;
+
+fn word<'a>(row: &'a Value, key: &str) -> &'a str {
+    row.get(key).and_then(Value::as_str).unwrap_or_default()
 }
 
-fn r2(value: f64) -> f64 {
-    py_round(value, 2)
-}
-
-fn num(v: &Value, key: &str) -> f64 {
-    v.get(key).and_then(Value::as_f64).unwrap_or(0.0)
-}
-
-fn text(v: &Value, key: &str) -> String {
-    v.get(key)
-        .and_then(Value::as_str)
-        .unwrap_or_default()
-        .to_string()
-}
-
-fn rows<'a>(v: &'a Value, key: &str) -> &'a [Value] {
-    v.get(key)
-        .and_then(Value::as_array)
-        .map(Vec::as_slice)
-        .unwrap_or(&[])
-}
-
-/// Python's `str(float)`: whole numbers keep one decimal (`73.0`).
-fn py_float_str(value: f64) -> String {
-    if value.fract() == 0.0 && value.abs() < 1e15 {
-        format!("{value:.1}")
-    } else {
-        format!("{value}")
+fn rows<'a>(request: &'a Value, key: &str) -> Result<&'a [Value], String> {
+    match request.get(key) {
+        None | Some(Value::Null) => Ok(&[]),
+        Some(Value::Array(rows)) => Ok(rows),
+        Some(_) => Err(format!("{key} must be a list")),
     }
 }
 
-fn div(num: f64, den: f64) -> f64 {
-    if den == 0.0 {
-        0.0
-    } else {
-        num / den
+/// An amount if it was sent.
+fn sent(row: &Value, key: &str) -> Result<Option<Money>, String> {
+    match row.get(key) {
+        None | Some(Value::Null) => Ok(None),
+        given => amount_of(given)
+            .map(Some)
+            .map_err(|why| format!("{key}: {why}")),
     }
 }
 
-fn pct(part: f64, whole: f64) -> f64 {
-    if whole == 0.0 {
-        0.0
-    } else {
-        r2(part / whole * 100.0)
+/// The amount of one row, which has to be there; `id` says which row is at fault.
+fn needed(row: &Value, key: &str, id: &str) -> Result<Money, String> {
+    match sent(row, key) {
+        Ok(Some(amount)) => Ok(amount),
+        Ok(None) => Err(format!("{}: {key} is missing", word(row, id))),
+        Err(why) => Err(format!("{}: {why}", word(row, id))),
     }
 }
 
-/// Days from `date` to `today`, as a civil-date difference. Anything that does
-/// not parse as `YYYY-MM-DD` returns `None`, matching the original's bare
-/// `except: return False`.
-pub fn days_between(date: &str, today: &str) -> Option<i64> {
-    vimbai_common::dates::days_between(today, date)
-}
-
-fn value_map(pairs: Vec<(&str, Value)>) -> Value {
-    let mut map = Map::new();
-    for (key, v) in pairs {
-        map.insert(key.to_string(), v);
+/// The same for a figure of the whole question, noted when it is not there.
+fn figure(request: &Value, key: &str, missing: &mut Vec<String>) -> Result<Option<Money>, String> {
+    let amount = sent(request, key)?;
+    if amount.is_none() {
+        missing.push(key.to_owned());
     }
-    Value::Object(map)
+    Ok(amount)
 }
 
-// ------------------------------------------------------- accounts payable
+fn total<'a>(amounts: impl Iterator<Item = &'a Money>) -> Money {
+    amounts.fold(Money::zero(), |sum, amount| sum.plus(amount))
+}
 
-/// `POST /analyze`. `today` is the ageing reference date (`YYYY-MM-DD`).
-pub fn analyze_accounts_payable(request: &Value, today: &str) -> Value {
-    let invoices = rows(request, "invoices");
+fn part_above(part: &Money, whole: &Money, limit: i64) -> bool {
+    *part > whole.times(&hundredths(limit))
+}
 
-    let total_outstanding: f64 = invoices
-        .iter()
-        .map(|i| num(i, "amount") + num(i, "tax_amount"))
-        .sum();
-    let current_count = invoices
-        .iter()
-        .filter(|i| text(i, "status") == "Current")
-        .count();
-    let overdue_count = invoices
-        .iter()
-        .filter(|i| text(i, "status") == "Overdue")
-        .count();
+/// One bill or debt: its row, what is still open on it, and how many days it is overdue when its date can be read.
+struct Open<'a> {
+    row: &'a Value,
+    amount: Money,
+    overdue: Option<i64>,
+}
 
-    let within = |days: i64| -> f64 {
-        invoices
+impl Open<'_> {
+    fn band(&self) -> &'static str {
+        self.overdue.map_or(UNDATED, |days| {
+            BANDS
+                .iter()
+                .find(|(_, most)| days <= *most)
+                .map_or(OLDEST, |(name, _)| name)
+        })
+    }
+}
+
+/// The open amounts by age. Each counts in one band, so the bands add up to the total.
+fn ageing(open: &[Open], all: &Money) -> Vec<(&'static str, Money, Value)> {
+    let mut names: Vec<&'static str> = BANDS.iter().map(|(name, _)| *name).collect();
+    names.push(OLDEST);
+    if open.iter().any(|item| item.overdue.is_none()) {
+        names.push(UNDATED);
+    }
+    names
+        .into_iter()
+        .map(|name| {
+            let held = total(
+                open.iter()
+                    .filter(|item| item.band() == name)
+                    .map(|item| &item.amount),
+            );
+            let line = json!({
+                "bucket": name,
+                "amount": text(&held, 2),
+                "percentage": text_or_null(percent(&held, all).as_ref(), 2),
+            });
+            (name, held, line)
+        })
+        .collect()
+}
+
+fn undated(open: &[Open]) -> Vec<String> {
+    open.iter()
+        .filter(|item| item.overdue.is_none())
+        .map(|item| format!("{}: due_date", word(item.row, "invoice_id")))
+        .collect()
+}
+
+fn banded(bands: &[(&'static str, Money, Value)], name: &str) -> Money {
+    total(
+        bands
             .iter()
-            .filter(|i| match days_between(&text(i, "due_date"), today) {
-                Some(elapsed) => elapsed <= days,
-                None => false,
-            })
-            .map(|i| num(i, "amount"))
-            .sum()
-    };
-    let aging_0_30 = within(30);
-    let aging_31_60 = within(60);
-    let aging_61_90 = within(90);
-    let aging_over_90 = total_outstanding - aging_0_30 - aging_31_60 - aging_61_90;
+            .filter(|(band, _, _)| *band == name)
+            .map(|(_, held, _)| held),
+    )
+}
 
-    let bucket = |name: &str, amount: f64| json!({"bucket": name, "amount": r2(amount), "percentage": pct(amount, total_outstanding)});
-    let aging_analysis = vec![
-        bucket("0-30 days", aging_0_30),
-        bucket("31-60 days", aging_31_60),
-        bucket("61-90 days", aging_61_90),
-        bucket("Over 90 days", aging_over_90),
-    ];
+/// What is owed to suppliers. `today` is the day the ages are counted to (`YYYY-MM-DD`).
+pub fn analyze_accounts_payable(request: &Value, today: &str) -> Result<Value, String> {
+    let invoices = rows(request, "invoices")?;
+    let mut open = Vec::new();
+    for row in invoices {
+        // the supplier is paid the amount and the tax on it
+        let tax = sent(row, "tax_amount")?.unwrap_or_else(Money::zero);
+        open.push(Open {
+            row,
+            amount: needed(row, "amount", "invoice_id")?.plus(&tax),
+            overdue: days_between(today, word(row, "due_date")),
+        });
+    }
+    let owed = total(open.iter().map(|item| &item.amount));
+    let mut missing = undated(&open);
+    let bands = ageing(&open, &owed);
 
-    // Python sorted() on the ISO date string, stable on ties.
-    let mut order: Vec<usize> = (0..invoices.len()).collect();
-    order.sort_by(|&a, &b| text(&invoices[a], "due_date").cmp(&text(&invoices[b], "due_date")));
-
-    let mut remaining_cash = num(request, "available_cash");
-    let mut payment_schedule = Vec::new();
-    for index in order {
-        let invoice = &invoices[index];
-        let amount = num(invoice, "amount");
-        let paid = remaining_cash >= amount;
-        if paid {
-            remaining_cash -= amount;
+    let cash = figure(request, "available_cash", &mut missing)?;
+    // the oldest bill first; a bill whose date cannot be read comes last
+    open.sort_by_key(|item| (item.overdue.is_none(), std::cmp::Reverse(item.overdue)));
+    let mut left = cash.clone();
+    let mut schedule = Vec::new();
+    for item in &open {
+        let (status, priority) = match &left {
+            None => ("Cash Not Known", "Normal"),
+            Some(cash) if *cash >= item.amount => ("Scheduled for Payment", "Normal"),
+            Some(_) => ("Pending Cash", "High"),
+        };
+        if status == "Scheduled for Payment" {
+            left = left.map(|cash| cash.minus(&item.amount));
         }
-        payment_schedule.push(json!({
-            "invoice_id": text(invoice, "invoice_id"),
-            "vendor_name": text(invoice, "vendor_name"),
-            "amount": amount,
-            "due_date": text(invoice, "due_date"),
-            "status": if paid { "Scheduled for Payment" } else { "Pending Cash" },
-            "priority": if paid { "Normal" } else { "High" },
+        schedule.push(json!({
+            "invoice_id": word(item.row, "invoice_id"),
+            "vendor_name": word(item.row, "vendor_name"),
+            "amount": text(&item.amount, 2),
+            "due_date": word(item.row, "due_date"),
+            "status": status,
+            "priority": priority,
         }));
     }
 
-    let credit_limit = num(request, "credit_limit");
-    let shortfall = (total_outstanding - num(request, "available_cash")).max(0.0);
-    let cash_requirements = json!({
-        "total_payables": r2(total_outstanding),
-        "available_cash": num(request, "available_cash"),
-        "cash_shortfall": r2(shortfall),
-        "credit_utilization": if credit_limit == 0.0 { 0.0 } else { r2(total_outstanding / credit_limit * 100.0) },
-    });
+    let shortfall = cash.as_ref().map(|cash| owed.minus(cash).max_zero());
+    let limit = figure(request, "credit_limit", &mut missing)?;
+    let used = limit.as_ref().and_then(|limit| percent(&owed, limit));
+    let overdue = open
+        .iter()
+        .filter(|item| item.overdue.is_some_and(|days| days > 0))
+        .count();
 
-    let mut recommendations = Vec::new();
-    if overdue_count > 0 {
-        recommendations.push(format!(
-            "{overdue_count} overdue invoices require immediate attention"
+    let mut advice = Vec::new();
+    if overdue > 0 {
+        advice.push(format!(
+            "{overdue} overdue invoices require immediate attention"
         ));
     }
-    if shortfall > 0.0 {
-        recommendations.push("Consider using credit facility to cover cash shortfall".to_string());
+    if shortfall.as_ref().is_some_and(|short| !short.is_zero()) {
+        advice.push("Consider using credit facility to cover cash shortfall".to_owned());
     }
-    if aging_over_90 > total_outstanding * 0.1 {
-        recommendations.push("High overdue amounts - review collection process".to_string());
+    if part_above(&banded(&bands, OLDEST), &owed, OLD_PAYABLES) {
+        advice.push("Many old bills - review the payment process".to_owned());
     }
 
-    json!({
-        "company_id": text(request, "company_id"),
+    Ok(json!({
+        "company_id": word(request, "company_id"),
         "invoice_summary": {
-            "total_invoices": invoices.len(),
-            "total_outstanding": r2(total_outstanding),
-            "current_invoices": current_count,
-            "overdue_invoices": overdue_count,
+            "total_invoices": open.len(),
+            "total_outstanding": text(&owed, 2),
+            "current_invoices": open.len() - overdue - undated(&open).len(),
+            "overdue_invoices": overdue,
         },
-        "aging_analysis": aging_analysis,
-        "payment_schedule": payment_schedule,
-        "cash_requirements": cash_requirements,
-        "recommendations": recommendations,
-    })
+        "aging_analysis": bands.into_iter().map(|(_, _, line)| line).collect::<Vec<_>>(),
+        "payment_schedule": schedule,
+        "cash_requirements": {
+            "total_payables": text(&owed, 2),
+            "available_cash": text_or_null(cash.as_ref(), 2),
+            "cash_shortfall": text_or_null(shortfall.as_ref(), 2),
+            "credit_utilization": text_or_null(used.as_ref(), 2),
+        },
+        "recommendations": advice,
+        "missing_figures": missing,
+    }))
 }
 
-// ---------------------------------------------------- accounts receivable
+/// What customers owe. The days to collect come from `credit_sales` over `period_days`, and the provision from
+/// `provision_rates`: hundredths to set aside, by the name of the band.
+pub fn analyze_accounts_receivable(request: &Value, today: &str) -> Result<Value, String> {
+    let mut open = Vec::new();
+    for row in rows(request, "invoices")? {
+        let paid = sent(row, "amount_paid")?.unwrap_or_else(Money::zero);
+        open.push(Open {
+            row,
+            amount: needed(row, "amount", "invoice_id")?.minus(&paid),
+            overdue: days_between(today, word(row, "due_date")),
+        });
+    }
+    let owed = total(open.iter().map(|item| &item.amount));
+    let mut missing = undated(&open);
+    let bands = ageing(&open, &owed);
 
-pub fn analyze_accounts_receivable(request: &Value) -> Value {
-    let invoices = rows(request, "invoices");
-    let outstanding = |i: &Value| num(i, "amount") - num(i, "amount_paid");
+    let sales = figure(request, "credit_sales", &mut missing)?;
+    let days = figure(request, "period_days", &mut missing)?;
+    let target = figure(request, "target_dso", &mut missing)?;
+    let actual = sales
+        .zip(days)
+        .and_then(|(sales, days)| ratio(&owed.times(&days), &sales));
+    let over = actual
+        .as_ref()
+        .zip(target.as_ref())
+        .map(|(actual, target)| actual.minus(target));
+    let efficiency = over
+        .as_ref()
+        .zip(target.as_ref())
+        .and_then(|(over, target)| percent(&over.negate(), target));
 
-    let total_ar: f64 = invoices.iter().map(outstanding).sum();
-    let by_status = |status: &str| -> f64 {
-        invoices
-            .iter()
-            .filter(|i| text(i, "status") == status)
-            .map(outstanding)
-            .sum()
-    };
-    let current_ar = by_status("Current");
-    let overdue_30 = by_status("Overdue 30");
-    let overdue_60 = by_status("Overdue 60");
-    let overdue_90 = by_status("Overdue 90");
+    let none = json!({});
+    let rates = request.get("provision_rates").unwrap_or(&none);
+    let mut provision = Some(Money::zero());
+    for (name, held, _) in &bands {
+        // what is not due yet needs no rate, though it may have one
+        if held.is_zero() || (*name == BANDS[0].0 && rates.get(name).is_none()) {
+            continue;
+        }
+        let set_aside = figure(rates, name, &mut missing)
+            .map_err(|why| format!("provision_rates: {why}"))?
+            .map(|rate| held.times(&rate).over(&Money::from_i64(100)));
+        provision = provision.zip(set_aside).map(|(sum, more)| sum.plus(&more));
+    }
 
-    let bucket = |name: &str, amount: f64| json!({"bucket": name, "amount": r2(amount), "percentage": pct(amount, total_ar)});
-    let aging_schedule = vec![
-        bucket("Current", current_ar),
-        bucket("1-30 Days Overdue", overdue_30),
-        bucket("31-60 Days Overdue", overdue_60),
-        bucket("61-90 Days Overdue", overdue_90),
-    ];
-
-    // HARDCODED: the collection period never looks at the invoice dates.
-    let avg_collection_period = 45.0;
-    let target_dso = num(request, "target_dso");
-    let dso_analysis = json!({
-        "actual_dso": avg_collection_period,
-        "target_dso": target_dso,
-        "dso_variance": avg_collection_period - target_dso,
-        "collection_efficiency": if target_dso == 0.0 {
-            0.0
-        } else {
-            r2((1.0 - avg_collection_period / target_dso) * 100.0)
-        },
-    });
-
-    let collection_plan: Vec<Value> = invoices
+    let mut late: Vec<&Open> = open
         .iter()
-        .filter(|i| matches!(text(i, "status").as_str(), "Overdue 60" | "Overdue 90"))
-        .take(10)
-        .map(|i| {
+        .filter(|item| item.amount > Money::zero() && item.overdue.is_some_and(|days| days > 30))
+        .collect();
+    late.sort_by_key(|item| std::cmp::Reverse(item.overdue));
+    let plan: Vec<Value> = late
+        .iter()
+        .take(LISTED)
+        .map(|item| {
             json!({
-                "customer_id": text(i, "customer_id"),
-                "customer_name": text(i, "customer_name"),
-                "outstanding_amount": r2(outstanding(i)),
-                "days_overdue": 30,
+                "customer_id": word(item.row, "customer_id"),
+                "customer_name": word(item.row, "customer_name"),
+                "outstanding_amount": text(&item.amount, 2),
+                "days_overdue": item.overdue,
                 "priority": "High",
                 "recommended_action": "Escalate to legal",
             })
         })
         .collect();
 
-    let current_arrears = overdue_30 * 0.05 + overdue_60 * 0.25 + overdue_90 * 0.75;
-    let bad_debt_provision = json!({
-        "current_arrears": current_arrears,
-        "provision_percentage": if total_ar == 0.0 {
-            0.0
-        } else {
-            r2((overdue_30 * 5.0 + overdue_60 * 25.0 + overdue_90 * 75.0) / total_ar * 100.0)
+    let mut advice = Vec::new();
+    if actual
+        .as_ref()
+        .zip(target.as_ref())
+        .is_some_and(|(actual, target)| part_above(actual, target, SLOW_COLLECTION))
+    {
+        advice.push("DSO significantly above target - improve collection efforts");
+    }
+    if part_above(&banded(&bands, OLDEST), &owed, OLD_RECEIVABLES) {
+        advice.push("High 90+ day receivables - escalate collection");
+    }
+    if provision
+        .as_ref()
+        .is_some_and(|sum| part_above(sum, &owed, HIGH_PROVISION))
+    {
+        advice.push("High bad debt risk - increase provisions");
+    }
+
+    let share = provision.as_ref().and_then(|sum| percent(sum, &owed));
+    Ok(json!({
+        "company_id": word(request, "company_id"),
+        "ar_summary": {"total_ar": text(&owed, 2), "invoice_count": open.len()},
+        "aging_schedule": bands.into_iter().map(|(_, _, line)| line).collect::<Vec<_>>(),
+        "dso_analysis": {
+            "actual_dso": text_or_null(actual.as_ref(), 2),
+            "target_dso": text_or_null(target.as_ref(), 2),
+            "dso_variance": text_or_null(over.as_ref(), 2),
+            "collection_efficiency": text_or_null(efficiency.as_ref(), 2),
         },
-    });
-
-    let mut recommendations = Vec::new();
-    if avg_collection_period > target_dso * 1.2 {
-        recommendations
-            .push("DSO significantly above target - improve collection efforts".to_string());
-    }
-    if overdue_90 > total_ar * 0.15 {
-        recommendations.push("High 90+ day receivables - escalate collection".to_string());
-    }
-    if current_arrears > total_ar * 0.1 {
-        recommendations.push("High bad debt risk - increase provisions".to_string());
-    }
-
-    json!({
-        "company_id": text(request, "company_id"),
-        "ar_summary": {"total_ar": r2(total_ar), "invoice_count": invoices.len()},
-        "aging_schedule": aging_schedule,
-        "dso_analysis": dso_analysis,
-        "collection_plan": collection_plan,
-        "bad_debt_provision": bad_debt_provision,
-        "recommendations": recommendations,
-    })
+        "collection_plan": plan,
+        "bad_debt_provision": {
+            "provision_amount": text_or_null(provision.as_ref(), 2),
+            "provision_percentage": text_or_null(share.as_ref(), 2),
+        },
+        "recommendations": advice,
+        "missing_figures": missing,
+    }))
 }
 
-// ---------------------------------------------------------- general ledger
-
-pub fn analyze_general_ledger(request: &Value) -> Value {
-    let accounts = rows(request, "accounts");
-    let side = |wanted: &str| -> f64 {
-        accounts
-            .iter()
-            .filter(|a| text(a, "debit_credit") == wanted)
-            .map(|a| num(a, "balance"))
-            .sum()
-    };
-    let total_debits = side("Debit");
-    let total_credits = side("Credit");
-
-    let by_type = |wanted: &str| -> f64 {
-        accounts
-            .iter()
-            .filter(|a| text(a, "account_type") == wanted)
-            .map(|a| num(a, "balance"))
-            .sum()
-    };
-    let total_assets = by_type("Asset");
-    let total_liabilities = by_type("Liability");
-    let total_equity = by_type("Equity");
-    let total_revenue = by_type("Revenue");
-    let total_expenses = by_type("Expense");
-
-    let variance = (total_debits - total_credits).abs();
-    let trial_balance = json!({
-        "total_debits": r2(total_debits),
-        "total_credits": r2(total_credits),
-        "balanced": variance < 0.01,
-        "variance": r2(variance),
-    });
-
-    let account_analysis: Vec<Value> = accounts
-        .iter()
-        .map(|a| {
-            json!({
-                "account_id": text(a, "account_id"),
-                "name": text(a, "account_name"),
-                "type": text(a, "account_type"),
-                "balance": r2(num(a, "balance")),
-            })
-        })
-        .collect();
-
-    let mut recommendations = Vec::new();
-    if variance >= 0.01 {
-        recommendations.push("Trial balance is not balanced - review entries".to_string());
+/// The trial balance and the totals of each type of account.
+pub fn analyze_general_ledger(request: &Value) -> Result<Value, String> {
+    let accounts = rows(request, "accounts")?;
+    let (mut debits, mut credits) = (Money::zero(), Money::zero());
+    let mut by_type: Map<String, Value> = Map::new();
+    let mut totals = [
+        ("Asset", true),
+        ("Liability", false),
+        ("Equity", false),
+        ("Revenue", false),
+        ("Expense", true),
+    ]
+    .map(|(name, debit)| (name, debit, Money::zero()));
+    let mut lines = Vec::new();
+    for row in accounts {
+        let balance = needed(row, "balance", "account_id")?;
+        let on_debit = match word(row, "debit_credit") {
+            "Debit" => true,
+            "Credit" => false,
+            _ => {
+                return Err(format!(
+                    "{}: debit_credit must be Debit or Credit",
+                    word(row, "account_id")
+                ))
+            }
+        };
+        let side = if on_debit { &mut debits } else { &mut credits };
+        *side = side.plus(&balance);
+        let kind = word(row, "account_type");
+        for (name, debit, sum) in &mut totals {
+            if *name == kind {
+                // an account that stands on the other side, such as depreciation, takes away from its type
+                *sum = if *debit == on_debit {
+                    sum.plus(&balance)
+                } else {
+                    sum.minus(&balance)
+                };
+            }
+        }
+        lines.push(json!({
+            "account_id": word(row, "account_id"),
+            "name": word(row, "account_name"),
+            "type": kind,
+            "balance": text(&balance, 2),
+        }));
     }
-    if total_revenue < total_expenses {
-        recommendations.push("Net loss detected - review expense controls".to_string());
+    for (name, _, sum) in &totals {
+        by_type.insert((*name).to_owned(), text(sum, 2));
     }
 
-    json!({
-        "company_id": text(request, "company_id"),
-        "trial_balance": trial_balance,
-        "account_analysis": account_analysis,
+    let variance = debits.minus(&credits).abs();
+    let mut advice = Vec::new();
+    if !variance.is_zero() {
+        advice.push("Trial balance is not balanced - review entries");
+    }
+    if totals[3].2 < totals[4].2 {
+        advice.push("Net loss detected - review expense controls");
+    }
+
+    Ok(json!({
+        "company_id": word(request, "company_id"),
+        "trial_balance": {
+            "total_debits": text(&debits, 2),
+            "total_credits": text(&credits, 2),
+            "balanced": variance.is_zero(),
+            // every digit, so that a difference below a cent is not shown as none
+            "variance": variance.to_every_place(),
+        },
+        "account_analysis": lines,
         "balance_sheet_totals": {
-            "total_assets": r2(total_assets),
-            "total_liabilities": r2(total_liabilities),
-            "total_equity": r2(total_equity),
+            "total_assets": by_type["Asset"],
+            "total_liabilities": by_type["Liability"],
+            "total_equity": by_type["Equity"],
         },
         "income_statement_totals": {
-            "total_revenue": r2(total_revenue),
-            "total_expenses": r2(total_expenses),
+            "total_revenue": by_type["Revenue"],
+            "total_expenses": by_type["Expense"],
         },
-        "recommendations": recommendations,
-    })
+        "recommendations": advice,
+    }))
 }
 
-// --------------------------------------------------------- journal entries
-
-pub fn analyze_journal_entries(request: &Value) -> Value {
-    let entries = rows(request, "entries");
-    let total_entries = entries.len();
-    let posted = entries
-        .iter()
-        .filter(|e| text(e, "status") == "Posted")
-        .count();
-    let rejected = entries
-        .iter()
-        .filter(|e| text(e, "status") == "Rejected")
-        .count();
-
-    let pending: Vec<&Value> = entries
-        .iter()
-        .filter(|e| text(e, "status") == "Pending")
-        .collect();
-
-    // QUIRK: both sides sum the same column, so this can never disagree.
-    let total_debits: f64 = entries.iter().map(|e| num(e, "amount")).sum();
-    let total_credits = total_debits;
-
-    let count_with = |needle: &str| {
+/// A batch of journal entries. An entry counts as a debit when it names the account to debit, and as a credit when it names
+/// the one to credit, so an entry with one side shows as a difference.
+pub fn analyze_journal_entries(request: &Value) -> Result<Value, String> {
+    let entries = rows(request, "entries")?;
+    let (mut debits, mut credits) = (Money::zero(), Money::zero());
+    let mut one_sided = Vec::new();
+    let mut waiting = Vec::new();
+    for row in entries {
+        let amount = needed(row, "amount", "entry_id")?;
+        let named = |key: &str| !word(row, key).trim().is_empty();
+        let sides = (named("debit_account"), named("credit_account"));
+        if sides.0 {
+            debits = debits.plus(&amount);
+        }
+        if sides.1 {
+            credits = credits.plus(&amount);
+        }
+        if sides != (true, true) {
+            one_sided.push(word(row, "entry_id"));
+        }
+        if word(row, "status") == "Pending" {
+            waiting.push(json!({
+                "entry_id": word(row, "entry_id"),
+                "description": word(row, "description"),
+                "amount": text(&amount, 2),
+                "date": word(row, "entry_date"),
+            }));
+        }
+    }
+    let status = |wanted: &str| {
         entries
             .iter()
-            .filter(|e| text(e, "description").contains(needle))
+            .filter(|row| word(row, "status") == wanted)
             .count()
     };
+    let described = |wanted: &str| {
+        entries
+            .iter()
+            .filter(|row| word(row, "description").contains(wanted))
+            .count()
+    };
+    let (posted, rejected, pending) = (status("Posted"), status("Rejected"), waiting.len());
+    let variance = debits.minus(&credits).abs();
 
-    let pending_entries: Vec<Value> = pending
-        .iter()
-        .take(10)
-        .map(|e| {
-            json!({
-                "entry_id": text(e, "entry_id"),
-                "description": text(e, "description"),
-                "amount": num(e, "amount"),
-                "date": text(e, "entry_date"),
-            })
-        })
-        .collect();
-
-    let mut recommendations = Vec::new();
-    if pending.len() > 20 {
-        recommendations.push(format!(
-            "{} pending entries - expedite posting",
-            pending.len()
+    let mut advice = Vec::new();
+    if pending > WAITING_ENTRIES {
+        advice.push(format!("{pending} pending entries - expedite posting"));
+    }
+    if rejected * 100 > entries.len() * REJECTED_ENTRIES {
+        advice.push("High rejection rate - review entry procedures".to_owned());
+    }
+    if !one_sided.is_empty() {
+        advice.push(format!(
+            "{} entries name only one side or none - complete them",
+            one_sided.len()
         ));
     }
-    if (rejected as f64) > total_entries as f64 * 0.05 {
-        recommendations.push("High rejection rate - review entry procedures".to_string());
-    }
+    waiting.truncate(LISTED);
 
-    let variance = (total_debits - total_credits).abs();
-
-    json!({
-        "company_id": text(request, "company_id"),
+    Ok(json!({
+        "company_id": word(request, "company_id"),
         "entries_summary": {
-            "total_entries": total_entries,
+            "total_entries": entries.len(),
             "posted": posted,
-            "pending": pending.len(),
+            "pending": pending,
             "rejected": rejected,
-            "posting_rate": if total_entries == 0 { 0.0 } else { r2(posted as f64 / total_entries as f64 * 100.0) },
+            "posting_rate": percent_of_count(posted, entries.len()),
         },
         "entries_by_type": {
-            "standard_entries": count_with("Standard"),
-            "adjusting_entries": count_with("Adjusting"),
-            "closing_entries": count_with("Closing"),
-            "reversing_entries": count_with("Reversing"),
+            "standard_entries": described("Standard"),
+            "adjusting_entries": described("Adjusting"),
+            "closing_entries": described("Closing"),
+            "reversing_entries": described("Reversing"),
         },
-        "pending_entries": pending_entries,
+        "pending_entries": waiting,
         "validation_results": {
-            "debits_equals_credits": variance < 0.01,
-            "total_debits": r2(total_debits),
-            "total_credits": r2(total_credits),
-            "variance": r2(variance),
+            "debits_equals_credits": variance.is_zero() && one_sided.is_empty(),
+            "total_debits": text(&debits, 2),
+            "total_credits": text(&credits, 2),
+            "variance": variance.to_every_place(),
+            "one_sided_entries": one_sided,
         },
-        "recommendations": recommendations,
-    })
+        "recommendations": advice,
+    }))
 }
 
-// --------------------------------------------------------------- analytics
+/// The usual ratios, and how they stand against the averages of the industry, which are sent as parts of one.
+pub fn analyze_financials(request: &Value) -> Result<Value, String> {
+    let none = json!({});
+    let sheet = request.get("financials").unwrap_or(&none);
+    let mut missing = Vec::new();
+    let mut need = |key: &str| figure(sheet, key, &mut missing);
+    let revenue = need("revenue")?;
+    let cogs = need("cogs")?;
+    let net_income = need("net_income")?;
+    let total_assets = need("total_assets")?;
+    let total_equity = need("total_equity")?;
+    let total_liabilities = need("total_liabilities")?;
+    let current_assets = need("current_assets")?;
+    let current_liabilities = need("current_liabilities")?;
+    let inventory = need("inventory")?;
+    let receivables = need("accounts_receivable")?;
+    let cash = need("cash")?;
+    let operating_cash = need("operating_cash_flow")?;
+    let before_interest = need("profit_before_interest")?;
+    let interest = need("interest_expense")?;
 
-pub fn analyze_financials(request: &Value) -> Value {
-    let f = request
-        .get("financials")
-        .cloned()
-        .unwrap_or_else(|| json!({}));
-    let benchmark_in = request
-        .get("benchmark")
-        .cloned()
-        .unwrap_or_else(|| json!({}));
-
-    let revenue = num(&f, "revenue");
-    let net_income = num(&f, "net_income");
-    let total_assets = num(&f, "total_assets");
-    let total_equity = num(&f, "total_equity");
-    let total_liabilities = num(&f, "total_liabilities");
-    let current_assets = num(&f, "current_assets");
-    let current_liabilities = num(&f, "current_liabilities");
-    let inventory = num(&f, "inventory");
-    let receivables = num(&f, "accounts_receivable");
-    let cogs = num(&f, "cogs");
-    let operating_cash_flow = num(&f, "operating_cash_flow");
-
-    let gross_margin = r2(div(net_income, revenue) * 100.0);
-    let net_margin = r2(div(net_income, revenue) * 100.0);
-    let roe = r2(div(net_income, total_equity) * 100.0);
-    let roa = r2(div(net_income, total_assets) * 100.0);
-
-    let current_ratio = r2(div(current_assets, current_liabilities));
-    let quick_ratio = r2(div(current_assets - inventory, current_liabilities));
-    let cash_ratio = r2(div(operating_cash_flow, current_liabilities));
-
-    let debt_to_equity = r2(div(total_liabilities, total_equity));
-    let debt_to_assets = r2(div(total_liabilities, total_assets) * 100.0);
-    let interest_coverage = if total_liabilities == 0.0 {
-        0.0
-    } else {
-        r2(net_income / (total_liabilities * 0.05).max(1.0))
+    let of = |part: &Option<Money>, whole: &Option<Money>| {
+        part.as_ref()
+            .zip(whole.as_ref())
+            .and_then(|(part, whole)| percent(part, whole))
     };
-
-    let asset_turnover = r2(div(revenue, total_assets));
-    let inventory_turnover = r2(div(cogs, inventory));
-    let receivables_turnover = r2(div(revenue, receivables));
-    let dso = if revenue == 0.0 {
-        0.0
-    } else {
-        py_round(receivables / revenue * 365.0, 1)
+    let times = |part: &Option<Money>, whole: &Option<Money>| {
+        part.as_ref()
+            .zip(whole.as_ref())
+            .and_then(|(part, whole)| ratio(part, whole))
     };
+    let less = |from: &Option<Money>, take: &Option<Money>| {
+        from.as_ref()
+            .zip(take.as_ref())
+            .map(|(from, take)| from.minus(take))
+    };
+    let shown = |figure: &Option<Money>| text_or_null(figure.as_ref(), 2);
 
-    let industry_roe = num(&benchmark_in, "industry_avg_roe") * 100.0;
-    let industry_current = num(&benchmark_in, "industry_avg_current_ratio");
-    let industry_de = num(&benchmark_in, "industry_avg_debt_to_equity");
-    let industry_margin = num(&benchmark_in, "industry_avg_net_margin") * 100.0;
+    let net_margin = of(&net_income, &revenue);
+    let roe = of(&net_income, &total_equity);
+    let current_ratio = times(&current_assets, &current_liabilities);
+    let debt_to_equity = times(&total_liabilities, &total_equity);
+    let year = receivables
+        .as_ref()
+        .map(|amount| amount.times(&Money::from_i64(365)));
+    let dso = times(&year, &revenue);
 
-    // QUIRK: the flags are floats, not booleans, exactly as the service
-    // serialised its Dict[str, Any].
-    let flag = |ok: bool| if ok { 1.0 } else { 0.0 };
-    let roe_flag = roe > industry_roe;
-    let current_flag = current_ratio > industry_current;
-    let de_flag = debt_to_equity < industry_de;
-    let margin_flag = net_margin > industry_margin;
-
-    let benchmark = value_map(vec![
-        (
-            "roe",
-            json!({"company": roe, "industry": industry_roe, "above_industry": flag(roe_flag)}),
-        ),
+    let averages = request.get("benchmark").unwrap_or(&none);
+    let mut average = |key: &str, scale: i64| {
+        figure(averages, key, &mut missing)
+            .map(|figure| figure.map(|part| part.times(&Money::from_i64(scale))))
+    };
+    let compared = [
+        ("roe", &roe, average("industry_avg_roe", 100)?, true),
         (
             "current_ratio",
-            json!({"company": current_ratio, "industry": industry_current, "above_industry": flag(current_flag)}),
+            &current_ratio,
+            average("industry_avg_current_ratio", 1)?,
+            true,
         ),
+        // the less that is owed, the better
         (
             "debt_to_equity",
-            json!({"company": debt_to_equity, "industry": industry_de, "above_industry": flag(de_flag)}),
+            &debt_to_equity,
+            average("industry_avg_debt_to_equity", 1)?,
+            false,
         ),
         (
             "net_margin",
-            json!({"company": net_margin, "industry": industry_margin, "above_industry": flag(margin_flag)}),
+            &net_margin,
+            average("industry_avg_net_margin", 100)?,
+            true,
         ),
-    ]);
-
-    let hits = [roe_flag, current_flag, de_flag, margin_flag]
-        .iter()
-        .filter(|ok| **ok)
-        .count();
-    let overall_score = py_round((hits * 25) as f64, 1);
-
-    let mut insights = Vec::new();
-    if roe < industry_roe {
-        insights.push(
-            "ROE below industry average - consider equity efficiency improvements".to_string(),
+    ];
+    let mut comparison = Map::new();
+    let (mut better, mut judged) = (0, 0);
+    for (name, company, industry, more_is_better) in &compared {
+        let ahead = company
+            .as_ref()
+            .zip(industry.as_ref())
+            .map(|(company, industry)| {
+                if *more_is_better {
+                    company > industry
+                } else {
+                    company < industry
+                }
+            });
+        judged += usize::from(ahead.is_some());
+        better += usize::from(ahead == Some(true));
+        comparison.insert(
+            (*name).to_owned(),
+            json!({
+                "company": shown(company),
+                "industry": shown(industry),
+                "better_than_industry": ahead,
+            }),
         );
     }
-    if current_ratio < 1.0 {
-        insights.push("Current ratio below 1.0 - potential short-term liquidity risk".to_string());
+
+    let one = Money::from_i64(1);
+    let mut insights = Vec::new();
+    if roe
+        .as_ref()
+        .zip(compared[0].2.as_ref())
+        .is_some_and(|(roe, industry)| roe < industry)
+    {
+        insights.push(
+            "ROE below industry average - consider equity efficiency improvements".to_owned(),
+        );
     }
-    if debt_to_equity > 1.0 {
-        insights.push("High leverage - debt-to-equity ratio above 1.0".to_string());
+    if current_ratio.as_ref().is_some_and(|ratio| *ratio < one) {
+        insights.push("Current ratio below 1.0 - potential short-term liquidity risk".to_owned());
     }
-    if dso > 60.0 {
+    if debt_to_equity.as_ref().is_some_and(|ratio| *ratio > one) {
+        insights.push("High leverage - debt-to-equity ratio above 1.0".to_owned());
+    }
+    if let Some(days) = dso
+        .as_ref()
+        .filter(|days| **days > Money::from_i64(LONG_COLLECTION))
+    {
         insights.push(format!(
             "DSO of {} days suggests collection process needs improvement",
-            py_float_str(dso)
+            days.to_fixed(1)
         ));
     }
-    if insights.is_empty() {
-        insights.push("All key metrics within healthy ranges".to_string());
+    if insights.is_empty() && missing.is_empty() {
+        insights.push("All key metrics within healthy ranges".to_owned());
     }
 
-    json!({
-        "company_id": text(request, "company_id"),
-        "period": text(request, "period"),
+    Ok(json!({
+        "company_id": word(request, "company_id"),
+        "period": word(request, "period"),
         "profitability": {
-            "gross_margin": gross_margin,
-            "net_margin": net_margin,
-            "roe": roe,
-            "roa": roa,
+            "gross_margin": shown(&of(&less(&revenue, &cogs), &revenue)),
+            "net_margin": shown(&net_margin),
+            "roe": shown(&roe),
+            "roa": shown(&of(&net_income, &total_assets)),
         },
         "liquidity": {
-            "current_ratio": current_ratio,
-            "quick_ratio": quick_ratio,
-            "cash_ratio": cash_ratio,
+            "current_ratio": shown(&current_ratio),
+            "quick_ratio": shown(&times(&less(&current_assets, &inventory), &current_liabilities)),
+            "cash_ratio": shown(&times(&cash, &current_liabilities)),
+            "operating_cash_flow_ratio": shown(&times(&operating_cash, &current_liabilities)),
         },
         "solvency": {
-            "debt_to_equity": debt_to_equity,
-            "debt_to_assets": debt_to_assets,
-            "interest_coverage": interest_coverage,
+            "debt_to_equity": shown(&debt_to_equity),
+            "debt_to_assets": shown(&of(&total_liabilities, &total_assets)),
+            "interest_coverage": shown(&times(&before_interest, &interest)),
         },
         "efficiency": {
-            "asset_turnover": asset_turnover,
-            "inventory_turnover": inventory_turnover,
-            "receivables_turnover": receivables_turnover,
-            "dso": dso,
+            "asset_turnover": shown(&times(&revenue, &total_assets)),
+            "inventory_turnover": shown(&times(&cogs, &inventory)),
+            "receivables_turnover": shown(&times(&revenue, &receivables)),
+            "dso": shown(&dso),
         },
-        "benchmark_comparison": benchmark,
-        "overall_score": overall_score,
+        "benchmark_comparison": comparison,
+        "overall_score": percent_of_count(better, judged),
         "insights": insights,
-    })
-}
-
-/// The Python services stamped a uuid on their answers. Kept out of the maths so
-/// the caller can supply its own, but provided here for wire compatibility.
-pub fn with_id(answer: Value, id: &str) -> Value {
-    // Defined once, in vimbai_common; stamped ids belong in one place.
-    vimbai_common::with_id(answer, id)
+        "missing_figures": missing,
+    }))
 }
 
 #[cfg(test)]
 mod tests {
     use super::*;
 
-    /// Python and Rust agree on arithmetic, not on float widening: 0 and 0.0
-    /// must compare equal, so numbers are normalised before comparing.
-    fn normalise(value: &Value) -> Value {
-        match value {
-            Value::Number(n) => json!(n.as_f64().unwrap_or(0.0)),
-            Value::Array(items) => Value::Array(items.iter().map(normalise).collect()),
-            Value::Object(map) => {
-                Value::Object(map.iter().map(|(k, v)| (k.clone(), normalise(v))).collect())
-            }
-            other => other.clone(),
-        }
+    const TODAY: &str = "2026-11-03";
+
+    /// Due 10, 45, 75 and 150 days before the day the ages are counted to.
+    fn payables() -> Value {
+        let bill = |id: &str, due: &str, amount: &str, tax: &str| json!({"invoice_id": id, "vendor_name": id, "due_date": due, "amount": amount, "tax_amount": tax});
+        json!({
+            "company_id": "C1", "available_cash": "250", "credit_limit": "2000",
+            "invoices": [
+                bill("I1", "2026-10-24", "100", "15"),
+                bill("I2", "2026-09-19", "200", "0"),
+                bill("I3", "2026-08-20", "50", "5"),
+                bill("I4", "2026-06-06", "80", "0"),
+            ]
+        })
     }
 
-    fn assert_parity(actual: Value, expected: &str) {
-        let expected: Value = serde_json::from_str(expected).expect("expected json");
+    fn amounts(answer: &Value) -> Vec<&str> {
+        answer
+            .as_array()
+            .expect("bands")
+            .iter()
+            .map(|band| band["amount"].as_str().expect("an amount"))
+            .collect()
+    }
+
+    #[test]
+    fn each_bill_is_in_one_band_with_its_tax_and_the_bands_add_up() {
+        let out = analyze_accounts_payable(&payables(), TODAY).expect("a report");
         assert_eq!(
-            serde_json::to_string(&normalise(&actual)).unwrap(),
-            serde_json::to_string(&normalise(&expected)).unwrap()
+            amounts(&out["aging_analysis"]),
+            ["0.00", "115.00", "200.00", "55.00", "80.00"]
+        );
+        assert_eq!(out["invoice_summary"]["total_outstanding"], "450.00");
+        assert_eq!(out["invoice_summary"]["overdue_invoices"], 4);
+        assert_eq!(out["cash_requirements"]["cash_shortfall"], "200.00");
+        assert_eq!(out["cash_requirements"]["credit_utilization"], "22.50");
+        assert_eq!(out["missing_figures"], json!([]));
+    }
+
+    #[test]
+    fn bills_are_paid_oldest_first_with_their_tax_while_the_cash_lasts() {
+        let out = analyze_accounts_payable(&payables(), TODAY).expect("a report");
+        let paid: Vec<(&str, &str, &str)> = out["payment_schedule"]
+            .as_array()
+            .expect("a schedule")
+            .iter()
+            .map(|row| {
+                (
+                    word(row, "invoice_id"),
+                    word(row, "amount"),
+                    word(row, "status"),
+                )
+            })
+            .collect();
+        // 250 pays 80 and 55, not the next 200, and then the 115 fits exactly
+        assert_eq!(
+            paid,
+            [
+                ("I4", "80.00", "Scheduled for Payment"),
+                ("I3", "55.00", "Scheduled for Payment"),
+                ("I2", "200.00", "Pending Cash"),
+                ("I1", "115.00", "Scheduled for Payment"),
+            ]
         );
     }
 
-    /// 2026-11-03, with due dates placed at 10, 45, 75 and 150 days ago.
-    fn payable_request() -> Value {
+    #[test]
+    fn a_bill_without_a_date_is_named_and_one_without_an_amount_is_refused() {
+        let mut asked = payables();
+        asked["invoices"][0]["due_date"] = json!("not-a-date");
+        asked["available_cash"] = Value::Null;
+        let out = analyze_accounts_payable(&asked, TODAY).expect("a report");
+        assert_eq!(
+            amounts(&out["aging_analysis"]),
+            ["0.00", "0.00", "200.00", "55.00", "80.00", "115.00"]
+        );
+        assert_eq!(
+            out["missing_figures"],
+            json!(["I1: due_date", "available_cash"])
+        );
+        assert_eq!(out["cash_requirements"]["cash_shortfall"], Value::Null);
+
+        asked["invoices"][1]["amount"] = json!("some");
+        let refused = analyze_accounts_payable(&asked, TODAY).expect_err("refused");
+        assert!(refused.starts_with("I2: amount"), "{refused}");
+    }
+
+    fn receivables() -> Value {
+        let debt = |id: &str, due: &str, amount: &str, paid: &str| {
+            json!({"invoice_id": id, "customer_id": id, "customer_name": id, "due_date": due,
+                   "amount": amount, "amount_paid": paid})
+        };
         json!({
-            "company_id": "C1",
-            "payment_batch_size": 10,
-            "early_payment_discount_rate": 0.02,
-            "available_cash": 250,
-            "credit_limit": 2000,
+            "company_id": "C1", "target_dso": "30", "credit_sales": "3650", "period_days": "365",
+            "provision_rates": {"1-30 days": "5", "31-60 days": "10", "61-90 days": "25", "Over 90 days": "75"},
             "invoices": [
-                {"invoice_id": "I1", "vendor_id": "V1", "vendor_name": "Alpha", "invoice_number": "N1",
-                 "invoice_date": "2026-09-24", "due_date": "2026-10-24", "amount": 100, "tax_amount": 15,
-                 "status": "Current", "payment_terms": "30d", "line_items": []},
-                {"invoice_id": "I2", "vendor_id": "V2", "vendor_name": "Beta", "invoice_number": "N2",
-                 "invoice_date": "2026-08-05", "due_date": "2026-09-19", "amount": 200, "tax_amount": 0,
-                 "status": "Overdue", "payment_terms": "30d", "line_items": []},
-                {"invoice_id": "I3", "vendor_id": "V3", "vendor_name": "Gamma", "invoice_number": "N3",
-                 "invoice_date": "2026-07-06", "due_date": "2026-08-20", "amount": 50, "tax_amount": 5,
-                 "status": "Overdue", "payment_terms": "60d", "line_items": []},
-                {"invoice_id": "I4", "vendor_id": "V4", "vendor_name": "Delta", "invoice_number": "N4",
-                 "invoice_date": "2026-04-17", "due_date": "2026-06-06", "amount": 80, "tax_amount": 0,
-                 "status": "Overdue", "payment_terms": "30d", "line_items": []}
+                debt("R1", "2026-11-23", "300", "100"),
+                debt("R2", "2026-10-24", "200", "0"),
+                debt("R3", "2026-08-25", "150", "50"),
+                debt("R4", "2026-07-06", "100", "0"),
             ]
         })
     }
 
     #[test]
-    fn accounts_payable_matches_the_service() {
-        // Captured from accounts-payable-service on 2026-11-03. The negative
-        // "Over 90 days" figure is the original's cumulative ageing.
-        let expected = r#"{
-            "company_id": "C1",
-            "invoice_summary": {"total_invoices": 4, "total_outstanding": 450.0,
-                                "current_invoices": 1, "overdue_invoices": 3},
-            "aging_analysis": [
-                {"bucket": "0-30 days", "amount": 100.0, "percentage": 22.22},
-                {"bucket": "31-60 days", "amount": 300.0, "percentage": 66.67},
-                {"bucket": "61-90 days", "amount": 350.0, "percentage": 77.78},
-                {"bucket": "Over 90 days", "amount": -300.0, "percentage": -66.67}
-            ],
-            "payment_schedule": [
-                {"invoice_id": "I4", "vendor_name": "Delta", "amount": 80.0, "due_date": "2026-06-06",
-                 "status": "Scheduled for Payment", "priority": "Normal"},
-                {"invoice_id": "I3", "vendor_name": "Gamma", "amount": 50.0, "due_date": "2026-08-20",
-                 "status": "Scheduled for Payment", "priority": "Normal"},
-                {"invoice_id": "I2", "vendor_name": "Beta", "amount": 200.0, "due_date": "2026-09-19",
-                 "status": "Pending Cash", "priority": "High"},
-                {"invoice_id": "I1", "vendor_name": "Alpha", "amount": 100.0, "due_date": "2026-10-24",
-                 "status": "Scheduled for Payment", "priority": "Normal"}
-            ],
-            "cash_requirements": {"total_payables": 450.0, "available_cash": 250.0,
-                                  "cash_shortfall": 200.0, "credit_utilization": 22.5},
-            "recommendations": [
-                "3 overdue invoices require immediate attention",
-                "Consider using credit facility to cover cash shortfall"
-            ]
-        }"#;
-        assert_parity(
-            analyze_accounts_payable(&payable_request(), "2026-11-03"),
-            expected,
+    fn the_days_to_collect_and_the_provision_come_from_what_was_sent() {
+        let out = analyze_accounts_receivable(&receivables(), TODAY).expect("a report");
+        assert_eq!(out["ar_summary"]["total_ar"], "600.00");
+        assert_eq!(
+            amounts(&out["aging_schedule"]),
+            ["200.00", "200.00", "0.00", "100.00", "100.00"]
         );
+        // 600 owed of 3650 sold in 365 days
+        assert_eq!(
+            out["dso_analysis"],
+            json!({"actual_dso": "60.00", "target_dso": "30.00", "dso_variance": "30.00",
+                   "collection_efficiency": "-100.00"})
+        );
+        // 200 at 5%, 100 at 25% and 100 at 75%
+        assert_eq!(
+            out["bad_debt_provision"],
+            json!({"provision_amount": "110.00", "provision_percentage": "18.33"})
+        );
+        let plan = out["collection_plan"].as_array().expect("a plan");
+        assert_eq!(plan.len(), 2);
+        assert_eq!(plan[0]["customer_id"], "R4");
+        assert_eq!(plan[0]["days_overdue"], 120);
+        assert_eq!(plan[1]["days_overdue"], 70);
     }
 
     #[test]
-    fn unparseable_due_dates_fall_outside_every_bucket() {
-        let mut request = payable_request();
-        request["invoices"][0]["due_date"] = json!("not-a-date");
-        let out = analyze_accounts_payable(&request, "2026-11-03");
-        // The 100 falls out of "0-30" and lands in the residual instead.
-        assert_eq!(out["aging_analysis"][0]["amount"], json!(0.0));
-        assert_eq!(out["aging_analysis"][1]["amount"], json!(200.0));
-        assert_eq!(out["aging_analysis"][2]["amount"], json!(250.0));
-        assert_eq!(out["aging_analysis"][3]["amount"], json!(0.0));
+    fn days_and_provisions_nobody_gave_the_figures_for_are_not_made_up() {
+        let mut asked = receivables();
+        asked["credit_sales"] = Value::Null;
+        asked["provision_rates"] = json!({"1-30 days": "5", "Over 90 days": "75"});
+        let out = analyze_accounts_receivable(&asked, TODAY).expect("a report");
+        assert_eq!(out["dso_analysis"]["actual_dso"], Value::Null);
+        assert_eq!(out["bad_debt_provision"]["provision_amount"], Value::Null);
+        assert_eq!(
+            out["missing_figures"],
+            json!(["credit_sales", "61-90 days"])
+        );
     }
 
-    fn receivable_request() -> Value {
+    fn ledger() -> Value {
+        let account = |id: &str, kind: &str, balance: &str, side: &str| {
+            json!({"account_id": id, "account_name": id, "account_type": kind, "balance": balance,
+                   "debit_credit": side})
+        };
         json!({
             "company_id": "C1",
-            "target_dso": 30,
-            "collection_budget": 500,
-            "invoices": [
-                {"invoice_id": "R1", "customer_id": "U1", "customer_name": "Ann", "invoice_date": "2026-10-24",
-                 "due_date": "2026-11-23", "amount": 300, "amount_paid": 100, "status": "Current", "credit_limit": 1000},
-                {"invoice_id": "R2", "customer_id": "U2", "customer_name": "Bob", "invoice_date": "2026-09-04",
-                 "due_date": "2026-09-24", "amount": 200, "amount_paid": 0, "status": "Overdue 30", "credit_limit": 500},
-                {"invoice_id": "R3", "customer_id": "U3", "customer_name": "Cid", "invoice_date": "2026-08-05",
-                 "due_date": "2026-08-25", "amount": 150, "amount_paid": 50, "status": "Overdue 60", "credit_limit": 500},
-                {"invoice_id": "R4", "customer_id": "U4", "customer_name": "Dee", "invoice_date": "2026-06-16",
-                 "due_date": "2026-07-06", "amount": 100, "amount_paid": 0, "status": "Overdue 90", "credit_limit": 500}
+            "accounts": [
+                account("Cash", "Asset", "500", "Debit"),
+                account("Van", "Asset", "200.5", "Debit"),
+                account("Van worn", "Asset", "50.5", "Credit"),
+                account("Loan", "Liability", "300", "Credit"),
+                account("Capital", "Equity", "360", "Credit"),
+                account("Sales", "Revenue", "250", "Credit"),
+                account("Rent", "Expense", "260", "Debit"),
             ]
         })
     }
 
     #[test]
-    fn accounts_receivable_matches_the_service() {
-        let expected = r#"{
-            "company_id": "C1",
-            "ar_summary": {"total_ar": 600.0, "invoice_count": 4},
-            "aging_schedule": [
-                {"bucket": "Current", "amount": 200.0, "percentage": 33.33},
-                {"bucket": "1-30 Days Overdue", "amount": 200.0, "percentage": 33.33},
-                {"bucket": "31-60 Days Overdue", "amount": 100.0, "percentage": 16.67},
-                {"bucket": "61-90 Days Overdue", "amount": 100.0, "percentage": 16.67}
-            ],
-            "dso_analysis": {"actual_dso": 45.0, "target_dso": 30.0, "dso_variance": 15.0,
-                             "collection_efficiency": -50.0},
-            "collection_plan": [
-                {"customer_id": "U3", "customer_name": "Cid", "outstanding_amount": 100.0,
-                 "days_overdue": 30, "priority": "High", "recommended_action": "Escalate to legal"},
-                {"customer_id": "U4", "customer_name": "Dee", "outstanding_amount": 100.0,
-                 "days_overdue": 30, "priority": "High", "recommended_action": "Escalate to legal"}
-            ],
-            "bad_debt_provision": {"current_arrears": 110.0, "provision_percentage": 1833.33},
-            "recommendations": [
-                "DSO significantly above target - improve collection efforts",
-                "High 90+ day receivables - escalate collection",
-                "High bad debt risk - increase provisions"
-            ]
-        }"#;
-        assert_parity(analyze_accounts_receivable(&receivable_request()), expected);
-    }
-
-    #[test]
-    fn empty_receivables_divide_by_nothing() {
-        let out = analyze_accounts_receivable(
-            &json!({"company_id": "C1", "target_dso": 0, "invoices": []}),
-        );
-        assert_eq!(out["ar_summary"]["total_ar"], json!(0.0));
-        assert_eq!(out["aging_schedule"][0]["percentage"], json!(0.0));
-        assert_eq!(out["dso_analysis"]["collection_efficiency"], json!(0.0));
+    fn a_trial_balance_agrees_to_the_last_digit_or_not_at_all() {
+        let out = analyze_general_ledger(&ledger()).expect("a report");
         assert_eq!(
-            out["bad_debt_provision"]["provision_percentage"],
-            json!(0.0)
+            out["trial_balance"],
+            json!({"total_debits": "960.50", "total_credits": "960.50", "balanced": true, "variance": "0.00"})
         );
-        // 45 > 0 * 1.2, so the DSO warning still fires on an empty book.
+        // what stands on the other side is taken off
+        assert_eq!(out["balance_sheet_totals"]["total_assets"], "650.00");
         assert_eq!(
             out["recommendations"],
-            json!(["DSO significantly above target - improve collection efforts"])
+            json!(["Net loss detected - review expense controls"])
         );
+
+        let mut off = ledger();
+        off["accounts"][0]["balance"] = json!("500.004");
+        let out = analyze_general_ledger(&off).expect("a report");
+        assert_eq!(out["trial_balance"]["balanced"], false);
+        assert_eq!(out["trial_balance"]["variance"], "0.004");
+        off["accounts"][0]["debit_credit"] = json!("Left");
+        assert!(analyze_general_ledger(&off).is_err());
     }
 
-    fn ledger_request() -> Value {
-        json!({
-            "company_id": "C1",
-            "reporting_date": "2026-10-31",
-            "accounts": [
-                {"account_id": "A1", "account_name": "Cash", "account_type": "Asset", "balance": 500,
-                 "debit_credit": "Debit", "parent_account": ""},
-                {"account_id": "A2", "account_name": "Stock", "account_type": "Asset", "balance": 200.5,
-                 "debit_credit": "Debit", "parent_account": ""},
-                {"account_id": "L1", "account_name": "Loan", "account_type": "Liability", "balance": 300,
-                 "debit_credit": "Credit", "parent_account": ""},
-                {"account_id": "E1", "account_name": "Capital", "account_type": "Equity", "balance": 400,
-                 "debit_credit": "Credit", "parent_account": ""},
-                {"account_id": "R1", "account_name": "Sales", "account_type": "Revenue", "balance": 250,
-                 "debit_credit": "Credit", "parent_account": ""},
-                {"account_id": "X1", "account_name": "Rent", "account_type": "Expense", "balance": 260,
-                 "debit_credit": "Debit", "parent_account": ""}
-            ]
-        })
+    fn entry(id: &str, about: &str, amount: &str, status: &str) -> Value {
+        json!({"entry_id": id, "description": about, "amount": amount, "entry_date": "2026-10-05",
+               "status": status, "debit_account": "Cash", "credit_account": "Sales"})
     }
 
     #[test]
-    fn general_ledger_matches_the_service() {
-        let expected = r#"{
-            "company_id": "C1",
-            "trial_balance": {"total_debits": 960.5, "total_credits": 950.0, "balanced": false, "variance": 10.5},
-            "account_analysis": [
-                {"account_id": "A1", "name": "Cash", "type": "Asset", "balance": 500.0},
-                {"account_id": "A2", "name": "Stock", "type": "Asset", "balance": 200.5},
-                {"account_id": "L1", "name": "Loan", "type": "Liability", "balance": 300.0},
-                {"account_id": "E1", "name": "Capital", "type": "Equity", "balance": 400.0},
-                {"account_id": "R1", "name": "Sales", "type": "Revenue", "balance": 250.0},
-                {"account_id": "X1", "name": "Rent", "type": "Expense", "balance": 260.0}
-            ],
-            "balance_sheet_totals": {"total_assets": 700.5, "total_liabilities": 300.0, "total_equity": 400.0},
-            "income_statement_totals": {"total_revenue": 250.0, "total_expenses": 260.0},
-            "recommendations": [
-                "Trial balance is not balanced - review entries",
-                "Net loss detected - review expense controls"
-            ]
-        }"#;
-        assert_parity(analyze_general_ledger(&ledger_request()), expected);
-    }
-
-    fn journal_request() -> Value {
-        json!({
-            "company_id": "C1",
-            "period_start": "2026-10-01",
-            "period_end": "2026-10-31",
-            "entries": [
-                {"entry_id": "J1", "description": "Standard sale", "amount": 100, "entry_date": "2026-10-01",
-                 "status": "Posted", "debit_account": "Cash", "credit_account": "Sales",
-                 "source_document": "DOC", "posted_by": "sam"},
-                {"entry_id": "J2", "description": "Adjusting accrual", "amount": 50, "entry_date": "2026-10-05",
-                 "status": "Pending", "debit_account": "Rent", "credit_account": "Accruals",
-                 "source_document": "DOC", "posted_by": "sam"},
-                {"entry_id": "J3", "description": "Closing entry", "amount": 30, "entry_date": "2026-10-31",
-                 "status": "Rejected", "debit_account": "Revenue", "credit_account": "Capital",
-                 "source_document": "DOC", "posted_by": "sam"},
-                {"entry_id": "J4", "description": "Reversing entry", "amount": 20, "entry_date": "2026-10-31",
-                 "status": "Posted", "debit_account": "Accruals", "credit_account": "Rent",
-                 "source_document": "DOC", "posted_by": "sam"}
-            ]
-        })
-    }
-
-    #[test]
-    fn journal_entries_match_the_service() {
-        let expected = r#"{
-            "company_id": "C1",
-            "entries_summary": {"total_entries": 4, "posted": 2, "pending": 1, "rejected": 1, "posting_rate": 50.0},
-            "entries_by_type": {"standard_entries": 1, "adjusting_entries": 1, "closing_entries": 1,
-                                "reversing_entries": 1},
-            "pending_entries": [
-                {"entry_id": "J2", "description": "Adjusting accrual", "amount": 50.0, "date": "2026-10-05"}
-            ],
-            "validation_results": {"debits_equals_credits": true, "total_debits": 200.0,
-                                   "total_credits": 200.0, "variance": 0.0},
-            "recommendations": ["High rejection rate - review entry procedures"]
-        }"#;
-        assert_parity(analyze_journal_entries(&journal_request()), expected);
-    }
-
-    #[test]
-    fn journal_validation_can_never_disagree() {
-        // Both sides sum the amount column, so an unbalanced book still passes.
-        let request = json!({"company_id": "C1", "entries": [
-            {"description": "Standard one-sided", "amount": 90, "status": "Posted"}
+    fn a_batch_of_entries_is_counted_by_its_two_sides() {
+        let mut asked = json!({"company_id": "C1", "entries": [
+            entry("J1", "Standard sale", "100", "Posted"),
+            entry("J2", "Adjusting accrual", "50", "Pending"),
+            entry("J3", "Closing entry", "30", "Rejected"),
+            entry("J4", "Reversing entry", "20", "Posted"),
         ]});
-        let out = analyze_journal_entries(&request);
+        let out = analyze_journal_entries(&asked).expect("a report");
+        assert_eq!(out["entries_summary"]["posting_rate"], "50.00");
+        assert_eq!(out["pending_entries"][0]["amount"], "50.00");
+        assert_eq!(out["validation_results"]["debits_equals_credits"], true);
+
+        // an entry that names no account to credit
+        asked["entries"][0]["credit_account"] = json!("");
+        let out = analyze_journal_entries(&asked).expect("a report");
         assert_eq!(
-            out["validation_results"]["debits_equals_credits"],
-            json!(true)
+            out["validation_results"],
+            json!({"debits_equals_credits": false, "total_debits": "200.00", "total_credits": "100.00",
+                   "variance": "100.00", "one_sided_entries": ["J1"]})
         );
-        assert_eq!(out["validation_results"]["variance"], json!(0.0));
     }
 
-    fn analytics_request() -> Value {
+    fn financials() -> Value {
         json!({
-            "company_id": "C1",
-            "period": "2026-10",
-            "financials": {"revenue": 1000, "cogs": 600, "net_income": 120, "total_assets": 2000,
-                           "total_equity": 800, "total_liabilities": 1200, "current_assets": 600,
-                           "current_liabilities": 400, "inventory": 150, "accounts_receivable": 200,
-                           "operating_cash_flow": 250},
-            "benchmark": {"industry_avg_roe": 0.12, "industry_avg_current_ratio": 1.5,
-                          "industry_avg_debt_to_equity": 1.0, "industry_avg_net_margin": 0.1}
+            "company_id": "C1", "period": "2026-10",
+            "financials": {"revenue": "1000", "cogs": "600", "net_income": "120", "total_assets": "2000",
+                           "total_equity": "800", "total_liabilities": "1200", "current_assets": "600",
+                           "current_liabilities": "400", "inventory": "150", "accounts_receivable": "200",
+                           "cash": "100", "operating_cash_flow": "250", "profit_before_interest": "180",
+                           "interest_expense": "60"},
+            "benchmark": {"industry_avg_roe": "0.12", "industry_avg_current_ratio": "1.5",
+                          "industry_avg_debt_to_equity": "1.0", "industry_avg_net_margin": "0.1"}
         })
     }
 
     #[test]
-    fn analytics_matches_the_service() {
-        let out = analyze_financials(&analytics_request());
+    fn the_ratios_are_the_textbook_ones() {
+        let out = analyze_financials(&financials()).expect("a report");
         assert_eq!(
             out["profitability"],
-            json!({"gross_margin": 12.0, "net_margin": 12.0, "roe": 15.0, "roa": 6.0})
+            json!({"gross_margin": "40.00", "net_margin": "12.00", "roe": "15.00", "roa": "6.00"})
         );
         assert_eq!(
             out["liquidity"],
-            json!({"current_ratio": 1.5, "quick_ratio": 1.12, "cash_ratio": 0.62})
+            json!({"current_ratio": "1.50", "quick_ratio": "1.12", "cash_ratio": "0.25",
+                   "operating_cash_flow_ratio": "0.62"})
         );
         assert_eq!(
             out["solvency"],
-            json!({"debt_to_equity": 1.5, "debt_to_assets": 60.0, "interest_coverage": 2.0})
+            json!({"debt_to_equity": "1.50", "debt_to_assets": "60.00", "interest_coverage": "3.00"})
         );
         assert_eq!(
             out["efficiency"],
-            json!({"asset_turnover": 0.5, "inventory_turnover": 4.0,
-                   "receivables_turnover": 5.0, "dso": 73.0})
+            json!({"asset_turnover": "0.50", "inventory_turnover": "4.00", "receivables_turnover": "5.00",
+                   "dso": "73.00"})
         );
-        // Two of four benchmarks cleared, and the flags stay numeric.
-        assert_eq!(out["overall_score"], json!(50.0));
+        // better in return on equity and in margin, level in the current ratio, worse in what is owed
+        assert_eq!(out["overall_score"], "50.00");
         assert_eq!(
-            out["benchmark_comparison"]["roe"]["above_industry"],
-            json!(1.0)
-        );
-        assert_eq!(
-            out["benchmark_comparison"]["current_ratio"]["above_industry"],
-            json!(0.0)
+            out["benchmark_comparison"]["current_ratio"]["better_than_industry"],
+            false
         );
         assert_eq!(
             out["insights"],
@@ -909,26 +935,18 @@ mod tests {
     }
 
     #[test]
-    fn empty_financials_report_zeroes_without_division() {
-        let out =
-            analyze_financials(&json!({"company_id": "C1", "financials": {}, "benchmark": {}}));
-        assert_eq!(out["profitability"]["roe"], json!(0.0));
-        assert_eq!(out["liquidity"]["current_ratio"], json!(0.0));
-        assert_eq!(out["solvency"]["interest_coverage"], json!(0.0));
-        assert_eq!(out["efficiency"]["dso"], json!(0.0));
-        assert_eq!(out["overall_score"], json!(0.0));
-        assert_eq!(
-            out["insights"],
-            json!(["Current ratio below 1.0 - potential short-term liquidity risk"])
-        );
-    }
+    fn a_ratio_without_its_figures_is_null_and_nothing_is_called_healthy() {
+        let out = analyze_financials(&json!({"company_id": "C1"})).expect("a report");
+        assert_eq!(out["profitability"]["roe"], Value::Null);
+        assert_eq!(out["solvency"]["interest_coverage"], Value::Null);
+        assert_eq!(out["overall_score"], Value::Null);
+        assert_eq!(out["insights"], json!([]));
+        assert_eq!(out["missing_figures"].as_array().map(Vec::len), Some(18));
 
-    #[test]
-    fn civil_date_arithmetic_crosses_months_and_years() {
-        assert_eq!(days_between("2026-10-24", "2026-11-03"), Some(10));
-        assert_eq!(days_between("2026-06-06", "2026-11-03"), Some(150));
-        assert_eq!(days_between("2025-11-03", "2026-11-03"), Some(365));
-        assert_eq!(days_between("2026-13-01", "2026-11-03"), None);
-        assert_eq!(days_between("", "2026-11-03"), None);
+        // the score is over the averages that were sent
+        let mut asked = financials();
+        asked["benchmark"] = json!({"industry_avg_roe": "0.12"});
+        let out = analyze_financials(&asked).expect("a report");
+        assert_eq!(out["overall_score"], "100.00");
     }
 }

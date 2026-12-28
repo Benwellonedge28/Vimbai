@@ -1,3 +1,14 @@
+# compatibility/legacy_decimal.rs
+
+## As built, 2026-12-26
+
+This section describes the current code. Everything below it is the earlier design; where it says no Rust file exists, it is out of date.
+
+| Rule | Where it is tested |
+| --- | --- |
+| Null is zero only where the caller says that these records meant it so | `null_is_zero_only_where_the_caller_says_so` |
+| Whole numbers keep every digit, and a number printed from a float is marked | `whole_numbers_keep_every_digit_and_a_float_is_marked` |
+
 <!-- Common legacy decimal contract; planned design only, no implementation claimed. -->
 
 # Ownership

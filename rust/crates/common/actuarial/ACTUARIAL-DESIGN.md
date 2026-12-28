@@ -1,4 +1,4 @@
-Worked for 1m 2s
+**Status:** design specification. It is not evidence that anything described here is implemented. **Start with "How the two halves fit together", the last section.**
 
 ### VIMBAI — Universal Actuarial Mathematics Infrastructure
 
@@ -93,7 +93,7 @@ rust/crates/common/
 
 * Actuarial must be coordinated with Financial Mathematics, Statistics, Valuation and Calendar to prevent competing implementations of the same mathematical operations.
 
-[Verified repository directory at the pinned commit](https://github.com/Benwellonedge28/Vimbai/tree/ec730a4c8d21ddf31b37d5c4dc56fb8381c213f3/rust/crates/common?utm_source=chatgpt.com).
+[Verified repository directory at the pinned commit](https://github.com/Benwellonedge28/Vimbai/tree/ec730a4c8d21ddf31b37d5c4dc56fb8381c213f3/rust/crates/common).
 
 ### 1.2 Existing actuarial-related implementations
 
@@ -168,21 +168,21 @@ The inspected pension implementations perform accounting roll-forward calculatio
 
 The following source files were inspected at the pinned commit:
 
-* [Equity Payroll pension calculations](https://github.com/Benwellonedge28/Vimbai/blob/ec730a4c8d21ddf31b37d5c4dc56fb8381c213f3/rust/crates/calculations/equity_payroll/src/pension.rs?utm_source=chatgpt.com)
+* [Equity Payroll pension calculations](https://github.com/Benwellonedge28/Vimbai/blob/ec730a4c8d21ddf31b37d5c4dc56fb8381c213f3/rust/crates/calculations/equity_payroll/src/pension.rs)
 
-* [Group Accounting pension calculations](https://github.com/Benwellonedge28/Vimbai/blob/ec730a4c8d21ddf31b37d5c4dc56fb8381c213f3/rust/crates/calculations/group_accounting/src/pension.rs?utm_source=chatgpt.com)
+* [Group Accounting pension calculations](https://github.com/Benwellonedge28/Vimbai/blob/ec730a4c8d21ddf31b37d5c4dc56fb8381c213f3/rust/crates/calculations/group_accounting/src/pension.rs)
 
-* [Payroll benefits administration](https://github.com/Benwellonedge28/Vimbai/blob/ec730a4c8d21ddf31b37d5c4dc56fb8381c213f3/rust/crates/domains/payroll/src/benefits.rs?utm_source=chatgpt.com)
+* [Payroll benefits administration](https://github.com/Benwellonedge28/Vimbai/blob/ec730a4c8d21ddf31b37d5c4dc56fb8381c213f3/rust/crates/domains/payroll/src/benefits.rs)
 
-* [Insurance claims processing](https://github.com/Benwellonedge28/Vimbai/blob/ec730a4c8d21ddf31b37d5c4dc56fb8381c213f3/rust/crates/domains/finance/src/insurance_claims.rs?utm_source=chatgpt.com)
+* [Insurance claims processing](https://github.com/Benwellonedge28/Vimbai/blob/ec730a4c8d21ddf31b37d5c4dc56fb8381c213f3/rust/crates/domains/finance/src/insurance_claims.rs)
 
-* [Shared normal-distribution mathematics](https://github.com/Benwellonedge28/Vimbai/blob/ec730a4c8d21ddf31b37d5c4dc56fb8381c213f3/rust/crates/common/src/normal.rs?utm_source=chatgpt.com)
+* [Shared normal-distribution mathematics](https://github.com/Benwellonedge28/Vimbai/blob/ec730a4c8d21ddf31b37d5c4dc56fb8381c213f3/rust/crates/common/src/normal.rs)
 
-* [IFRS provisions](https://github.com/Benwellonedge28/Vimbai/blob/ec730a4c8d21ddf31b37d5c4dc56fb8381c213f3/rust/crates/calculations/ifrs/src/provisions.rs?utm_source=chatgpt.com)
+* [IFRS provisions](https://github.com/Benwellonedge28/Vimbai/blob/ec730a4c8d21ddf31b37d5c4dc56fb8381c213f3/rust/crates/calculations/ifrs/src/provisions.rs)
 
-* [Ledger Core public interface](https://github.com/Benwellonedge28/Vimbai/blob/ec730a4c8d21ddf31b37d5c4dc56fb8381c213f3/rust/crates/kernel/ledger-core/src/lib.rs?utm_source=chatgpt.com)
+* [Ledger Core public interface](https://github.com/Benwellonedge28/Vimbai/blob/ec730a4c8d21ddf31b37d5c4dc56fb8381c213f3/rust/crates/kernel/ledger-core/src/lib.rs)
 
-* [Repository engineering constitution](https://github.com/Benwellonedge28/Vimbai/blob/ec730a4c8d21ddf31b37d5c4dc56fb8381c213f3/AGENTS.md?utm_source=chatgpt.com)
+* [Repository engineering constitution](https://github.com/Benwellonedge28/Vimbai/blob/ec730a4c8d21ddf31b37d5c4dc56fb8381c213f3/AGENTS.md)
 
 ### 2\. Institutional purpose
 
@@ -3273,3 +3273,49 @@ Archived requirements retained below as proposed design, not runtime or coverage
 ### Rev144: Actuarial file-level contracts
 
 [Acceptance and implementation gates](ACTUARIAL-ACCEPTANCE-144.md): all 733 mapped Rust targets have colocated companion designs. Existing Common and Calculations behavior is preserved; runtime acceptance is NotRun.
+
+---
+
+## Reconciled requirements
+
+This design has a second half: [RECONCILED-REQUIREMENTS.md](RECONCILED-REQUIREMENTS.md). Read both before implementing. This file governs scope, file paths and module layout; the second half adds requirements, interfaces and acceptance cases. A binding ADR outranks both. Where the two halves disagree and no ADR settles it, record the conflict and stop.
+
+
+---
+
+## How the two halves fit together
+
+Compared on 2026-12-26. This section settles where this design and [RECONCILED-REQUIREMENTS.md](RECONCILED-REQUIREMENTS.md) differ. Read it
+first: where it speaks, it governs both. The rules shared by all sixteen specialists are in
+[COMMON-DESIGN.md](../COMMON-DESIGN.md), under "Rules for the sixteen specialists".
+
+### Where each requirement goes
+
+This design's file layout stands. The other half names some files that are not in it. Each such requirement (FC) goes to the files on the
+right, under `src/`, and is not a file to create. The first file listed holds the function; the others hold the types and checks it uses.
+
+| Requirement | Named in the other half as | Belongs to |
+| --- | --- | --- |
+| FC-346 | `annuities/life_contingent.rs` | `annuities/annuity_factor.rs`, `annuities/contingent_annuity_due.rs`, `annuities/contingent_annuity_immediate.rs` |
+| FC-348 | `assumptions/editions.rs` | `assumptions/assumption_set.rs`, `assumptions/assumption_versioning.rs`, `assumptions/assumption_snapshot.rs` |
+| FC-350 | `cash_flows/contingencies.rs` | `cash_flows/expected_cash_flow.rs`, `cash_flows/contingent_cash_flow_series.rs`, `life_contingencies/contingent_cash_flow.rs` |
+| FC-352 | `experience/assumption_changes.rs` | `experience/actual_expected.rs`, `experience/experience_variance.rs`, `assumptions/assumption_comparison.rs` |
+| FC-355 | `life_tables/validation.rs` | `life_tables/table_validation.rs`, `validation/life_table.rs` |
+| FC-358 | `models/projection.rs` | `transitions/transition_projection.rs`, `transitions/state_occupancy.rs` |
+| FC-359 | `results/assurance.rs` | `provenance/reproducibility_manifest.rs`, `provenance/verification_evidence.rs`, `results/result_validation.rs` |
+| FC-362 | `survival/transitions.rs` | `survival/survival_probability.rs`, `survival/conditional_survival.rs`, `transitions/transition_probability.rs`, `transitions/transition_validation.rs` |
+
+### Decisions
+
+| Question | Decision |
+| --- | --- |
+| Projections | `execution/` describes the steps. The Worker app runs them |
+| Several ways to leave a group | Death, leaving and retiring in one year share one starting group: chances of 0.2 and 0.3 leave 0.5, not 0.56 |
+| Mortality table missing | "Unavailable". No table is ever assumed |
+| Discounting and probability | From Financial Mathematics and Statistics |
+
+### Still open
+
+- Mortality tables and their licences are not chosen.
+
+No test named in this design has been run.

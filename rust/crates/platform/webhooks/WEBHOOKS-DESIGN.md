@@ -1,4 +1,4 @@
-Worked for 35s
+**Status:** design specification. It is not evidence that anything described here is implemented.
 
 ### VIMBAI — COMPREHENSIVE WEBHOOKS DESIGN
 
@@ -20,7 +20,7 @@ Verified commit:
 8076d64935d0922443d74b5d23f324967b82d177
 ```
 
-[Actual Vimbai webhooks crate](https://github.com/Benwellonedge28/Vimbai/tree/8076d64935d0922443d74b5d23f324967b82d177/rust/crates/platform/webhooks?utm_source=chatgpt.com)
+[Actual Vimbai webhooks crate](https://github.com/Benwellonedge28/Vimbai/tree/8076d64935d0922443d74b5d23f324967b82d177/rust/crates/platform/webhooks)
 
 ### 1.1 Existing structure
 
@@ -82,7 +82,7 @@ The existing network-independent `Sender` abstraction shall be retained and stre
 
 The neighbouring `platform/events/` crate was also inspected at the same commit.
 
-[Actual platform events crate](https://github.com/Benwellonedge28/Vimbai/tree/8076d64935d0922443d74b5d23f324967b82d177/rust/crates/platform/events?utm_source=chatgpt.com)
+[Actual platform events crate](https://github.com/Benwellonedge28/Vimbai/tree/8076d64935d0922443d74b5d23f324967b82d177/rust/crates/platform/events)
 
 Its existing structure is:
 

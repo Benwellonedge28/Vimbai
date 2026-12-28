@@ -1,515 +1,466 @@
-//! Ratio analysis: financial ratios, peer percentiles and trend readings.
-//!
-//! Several defaults carry meaning and are kept: `market_cap` falls back to three times book equity
-//! when the balance sheet has none, `ebit` falls back to net income, and interest expense falls back
-//! to 1 so coverage never divides by zero.
-//!
-//! The `overall_score` is a blunt composite - current ratio halved, net margin plus fifty, hundred
-//! minus twenty times debt-to-equity, asset turnover times fifty, each capped at 100, then averaged.
-//! It is a presentation number, not a rating, and a ratio of 2.0 contributes exactly as much as 5.0.
-//!
-//! One small divergence: when total assets equal current liabilities, ROCE divides by zero. Python
-//! raised and returned a 500; this returns 0.0 for that line rather than failing the request.
+//! What a balance sheet and an income statement say about a company, how it stands beside others, and where it is going.
 
-use serde_json::{Map, Value};
+use serde::Deserialize;
+use serde_json::{json, Map, Value};
+use vimbai_common::figures::{as_sent, hundredths, read, text, Lines};
+use vimbai_common::Money;
 
-fn round2(value: f64) -> f64 {
-    vimbai_common::numbers::round_dp(value, 2)
+use crate::{days, days_in_year, mean, minus, moved, over, plus, share, shown};
+
+#[derive(Debug, Clone, Deserialize)]
+struct RatiosRequest {
+    #[serde(default)]
+    company_id: Value,
+    #[serde(default)]
+    period: Value,
+    #[serde(default)]
+    balance_sheet: Map<String, Value>,
+    #[serde(default)]
+    income_statement: Map<String, Value>,
+    #[serde(default)]
+    days_in_year: Option<Money>,
 }
 
-fn round4(value: f64) -> f64 {
-    vimbai_common::numbers::round_dp(value, 4)
-}
+/// The ratios, with a score made of four of them.
+///
+/// - a line that was not sent is in `missing_figures`, and every ratio that needs it is null;
+/// - nothing is divided by zero or by less: without interest there is no cover of it, without a profit no price for it, and
+///   without equity no return on it;
+/// - the market value is the one the caller sends. It is never made from the equity.
+///
+/// The score is the mean of half the current ratio, the net margin and fifty, a hundred less twenty times the debt to equity,
+/// and fifty times the asset turnover, each no more than a hundred. It is something to look at, not a rating.
+///
+/// Until 2026-12-26 a company without a market value was worth three times its equity, one without interest paid one dollar of
+/// it, and profit before interest was the net profit when it was not sent.
+pub fn ratios_from_json(payload: &Value) -> Result<Value, String> {
+    let request: RatiosRequest = read(payload)?;
+    let year = days_in_year(request.days_in_year)?;
+    let mut sheet = Lines::of(&request.balance_sheet);
+    let current = sheet.need("current_assets")?;
+    let soon = sheet.need("current_liabilities")?;
+    let assets = sheet.need("total_assets")?;
+    let debt = sheet.need("total_debt")?;
+    let equity = sheet.need("total_equity")?;
+    let stock = sheet.need("inventory")?;
+    let owed_to_us = sheet.need("accounts_receivable")?;
+    let owed_by_us = sheet.need("accounts_payable")?;
+    let cash = plus(
+        sheet.need("cash")?.as_ref(),
+        sheet.need("marketable_securities")?.as_ref(),
+    );
+    let market = sheet.need("market_cap")?;
+    let mut income = Lines::of(&request.income_statement);
+    let revenue = income.need("revenue")?;
+    let profit = income.need("net_income")?;
+    let before_interest = income.need("ebit")?;
+    let cogs = income.need("cogs")?;
+    let interest = income.need("interest_expense")?;
+    let mut missing = sheet.missing;
+    missing.extend(income.missing);
 
-fn get(map: Option<&Value>, key: &str, fallback: f64) -> f64 {
-    map.and_then(|m| m.get(key))
-        .and_then(Value::as_f64)
-        .unwrap_or(fallback)
-}
+    let [current, soon, assets, debt, equity, stock, cash, market] = [
+        &current, &soon, &assets, &debt, &equity, &stock, &cash, &market,
+    ]
+    .map(Option::as_ref);
+    let [revenue, profit, before_interest, cogs] =
+        [&revenue, &profit, &before_interest, &cogs].map(Option::as_ref);
+    let owed_to_us = owed_to_us.as_ref();
 
-fn divide(top: f64, bottom: f64, when_zero: f64) -> f64 {
-    if bottom == 0.0 {
-        when_zero
-    } else {
-        top / bottom
-    }
-}
+    let liquid = over(current, soon);
+    let net_margin = share(profit, revenue);
+    let geared = over(debt, equity);
+    let turned = over(revenue, assets);
 
-fn entry(map: &mut Map<String, Value>, key: &str, value: f64) {
-    map.insert(key.to_string(), Value::from(value));
-}
-
-/// `POST /ratios`.
-pub fn ratios(payload: &Value) -> Result<Value, String> {
-    let bs = payload.get("balance_sheet");
-    let is = payload.get("income_statement");
-
-    let current_assets = get(bs, "current_assets", 0.0);
-    let current_liabilities = get(bs, "current_liabilities", 0.0);
-    let total_assets = get(bs, "total_assets", 1.0);
-    let total_debt = get(bs, "total_debt", 0.0);
-    let equity = get(bs, "total_equity", 0.0);
-    let inventory = get(bs, "inventory", 0.0);
-    let receivables = get(bs, "accounts_receivable", 0.0);
-    let payables = get(bs, "accounts_payable", 0.0);
-    let cash_and_securities = get(bs, "cash", 0.0) + get(bs, "marketable_securities", 0.0);
-    let market_cap = get(bs, "market_cap", equity * 3.0);
-
-    let revenue = get(is, "revenue", 0.0);
-    let net_income = get(is, "net_income", 0.0);
-    let ebit = get(is, "ebit", net_income);
-    let cogs = get(is, "cogs", 0.0);
-    let interest = {
-        let declared = get(is, "interest_expense", 1.0);
-        if declared == 0.0 {
-            1.0
-        } else {
-            declared
-        }
-    };
-
-    let mut liquidity = Map::new();
-    entry(
-        &mut liquidity,
-        "current_ratio",
-        round4(divide(current_assets, current_liabilities, 0.0)),
-    );
-    entry(
-        &mut liquidity,
-        "quick_ratio",
-        round4(divide(current_assets - inventory, current_liabilities, 0.0)),
-    );
-    entry(
-        &mut liquidity,
-        "cash_ratio",
-        round4(divide(cash_and_securities, current_liabilities, 0.0)),
-    );
-    // Working capital is the one amount in this report, so it is counted as money and sent as its own digits: a
-    // business whose current assets run past a double's reach still gets its own figure back, not a rounded one.
-    let working_capital = vimbai_common::Money::from_json(
-        bs.and_then(|sheet| sheet.get("current_assets"))
-            .unwrap_or(&Value::Null),
-    )
-    .and_then(|assets| {
-        vimbai_common::Money::from_json(
-            bs.and_then(|sheet| sheet.get("current_liabilities"))
-                .unwrap_or(&Value::Null),
-        )
-        .map(|liabilities| assets.minus(&liabilities))
-    })
-    .map(|amount| amount.to_string())
-    .unwrap_or_else(|_| round2(current_assets - current_liabilities).to_string());
-    liquidity.insert(
-        "working_capital".to_string(),
-        Value::String(working_capital),
-    );
-
-    let mut profitability = Map::new();
-    entry(
-        &mut profitability,
-        "gross_margin",
-        round2(divide(revenue - cogs, revenue, 0.0) * 100.0),
-    );
-    entry(
-        &mut profitability,
-        "operating_margin",
-        round2(divide(ebit, revenue, 0.0) * 100.0),
-    );
-    entry(
-        &mut profitability,
-        "net_margin",
-        round2(divide(net_income, revenue, 0.0) * 100.0),
-    );
-    entry(
-        &mut profitability,
-        "roe",
-        round2(divide(net_income, equity, 0.0) * 100.0),
-    );
-    entry(
-        &mut profitability,
-        "roa",
-        round2(divide(net_income, total_assets, 0.0) * 100.0),
-    );
-    entry(
-        &mut profitability,
-        "roce",
-        round2(divide(ebit, total_assets - current_liabilities, 0.0) * 100.0),
-    );
-
-    let mut leverage = Map::new();
-    entry(
-        &mut leverage,
-        "debt_to_equity",
-        round4(divide(total_debt, equity, 0.0)),
-    );
-    entry(
-        &mut leverage,
-        "debt_to_assets",
-        round4(divide(total_debt, total_assets, 0.0)),
-    );
-    entry(&mut leverage, "interest_coverage", round2(ebit / interest));
-    entry(
-        &mut leverage,
-        "equity_multiplier",
-        round4(divide(total_assets, equity, 0.0)),
-    );
-
-    let mut efficiency = Map::new();
-    entry(
-        &mut efficiency,
-        "asset_turnover",
-        round4(divide(revenue, total_assets, 0.0)),
-    );
-    entry(
-        &mut efficiency,
-        "inventory_turnover",
-        round4(divide(cogs, inventory, 0.0)),
-    );
-    entry(
-        &mut efficiency,
-        "ar_turnover",
-        round4(divide(revenue, receivables, 0.0)),
-    );
-    entry(
-        &mut efficiency,
-        "ap_turnover",
-        round4(divide(cogs, payables, 0.0)),
-    );
-    entry(
-        &mut efficiency,
-        "days_sales_outstanding",
-        round2(divide(receivables, revenue, 0.0) * 365.0),
-    );
-
-    let mut valuation = Map::new();
-    entry(
-        &mut valuation,
-        "pe_ratio",
-        round2(divide(market_cap, net_income, 0.0)),
-    );
-    entry(
-        &mut valuation,
-        "pb_ratio",
-        round2(divide(market_cap, equity, 0.0)),
-    );
-    entry(
-        &mut valuation,
-        "ps_ratio",
-        round2(divide(market_cap, revenue, 0.0)),
-    );
-
-    let number = |map: &Map<String, Value>, key: &str| -> f64 {
-        map.get(key).and_then(Value::as_f64).unwrap_or(0.0)
-    };
-    let score = (number(&liquidity, "current_ratio") / 2.0).min(100.0)
-        + (number(&profitability, "net_margin") + 50.0).min(100.0)
-        + (100.0 - number(&leverage, "debt_to_equity") * 20.0).min(100.0)
-        + (number(&efficiency, "asset_turnover") * 50.0).min(100.0);
-    let overall = score / 4.0;
+    let hundred = Money::from_i64(100);
+    let capped = |part: Money| part.min(hundred.clone());
+    let score = mean([
+        liquid.as_ref().map(|r| capped(r.times(&hundredths(50)))),
+        net_margin
+            .as_ref()
+            .map(|r| capped(r.plus(&Money::from_i64(50)))),
+        geared
+            .as_ref()
+            .map(|r| capped(hundred.minus(&r.times(&Money::from_i64(20))))),
+        turned
+            .as_ref()
+            .map(|r| capped(r.times(&Money::from_i64(50)))),
+    ]);
 
     let mut recommendations = Vec::new();
-    if number(&liquidity, "current_ratio") < 1.5 {
-        recommendations.push(Value::String("Improve liquidity position".into()));
+    if liquid.as_ref().is_some_and(|r| *r < hundredths(150)) {
+        recommendations.push("Improve liquidity position");
     }
-    if number(&profitability, "net_margin") < 10.0 {
-        recommendations.push(Value::String("Focus on cost reduction".into()));
+    if net_margin
+        .as_ref()
+        .is_some_and(|r| *r < Money::from_i64(10))
+    {
+        recommendations.push("Focus on cost reduction");
     }
-    if number(&leverage, "debt_to_equity") > 2.0 {
-        recommendations.push(Value::String("Consider debt reduction".into()));
+    if geared.as_ref().is_some_and(|r| *r > Money::from_i64(2)) {
+        recommendations.push("Consider debt reduction");
     }
 
-    let mut out = Map::new();
-    out.insert(
-        "company_id".into(),
-        payload.get("company_id").cloned().unwrap_or(Value::Null),
-    );
-    out.insert(
-        "period".into(),
-        payload.get("period").cloned().unwrap_or(Value::Null),
-    );
-    out.insert("liquidity_ratios".into(), Value::Object(liquidity));
-    out.insert("profitability_ratios".into(), Value::Object(profitability));
-    out.insert("leverage_ratios".into(), Value::Object(leverage));
-    out.insert("efficiency_ratios".into(), Value::Object(efficiency));
-    out.insert("valuation_ratios".into(), Value::Object(valuation));
-    out.insert("overall_score".into(), Value::from(round2(overall)));
-    out.insert("recommendations".into(), Value::Array(recommendations));
-    Ok(Value::Object(out))
+    Ok(json!({
+        "company_id": request.company_id,
+        "period": request.period,
+        "liquidity_ratios": {
+            "current_ratio": shown(liquid, 4),
+            "quick_ratio": shown(over(minus(current, stock).as_ref(), soon), 4),
+            "cash_ratio": shown(over(cash, soon), 4),
+            "working_capital": minus(current, soon).as_ref().map(as_sent),
+        },
+        "profitability_ratios": {
+            "gross_margin": shown(share(minus(revenue, cogs).as_ref(), revenue), 2),
+            "operating_margin": shown(share(before_interest, revenue), 2),
+            "net_margin": shown(net_margin, 2),
+            "roe": shown(share(profit, equity), 2),
+            "roa": shown(share(profit, assets), 2),
+            "roce": shown(share(before_interest, minus(assets, soon).as_ref()), 2),
+        },
+        "leverage_ratios": {
+            "debt_to_equity": shown(geared, 4),
+            "debt_to_assets": shown(over(debt, assets), 4),
+            "interest_coverage": shown(over(before_interest, interest.as_ref()), 2),
+            "equity_multiplier": shown(over(assets, equity), 4),
+        },
+        "efficiency_ratios": {
+            "asset_turnover": shown(turned, 4),
+            "inventory_turnover": shown(over(cogs, stock), 4),
+            "ar_turnover": shown(over(revenue, owed_to_us), 4),
+            "ap_turnover": shown(over(cogs, owed_by_us.as_ref()), 4),
+            "days_sales_outstanding": shown(days(owed_to_us, revenue, &year), 2),
+        },
+        "valuation_ratios": {
+            "pe_ratio": shown(over(market, profit), 2),
+            "pb_ratio": shown(over(market, equity), 2),
+            "ps_ratio": shown(over(market, revenue), 2),
+        },
+        "overall_score": shown(score, 2),
+        "missing_figures": missing,
+        "recommendations": recommendations,
+    }))
 }
 
-/// `POST /peer-comparison`.
-///
-/// The percentile is the position of the company's value among peers plus itself, so a company that
-/// beats every peer lands at `n / (n+1)` of the range and never reports 100. Ties take the first
-/// matching position, which flatters a company that merely matches its best peer.
-pub fn peer_comparison(payload: &Value) -> Result<Value, String> {
-    let company = payload
-        .get("company_ratios")
-        .and_then(Value::as_object)
-        .cloned()
-        .unwrap_or_default();
-    let peers = payload
-        .get("peer_ratios")
-        .and_then(Value::as_array)
-        .cloned()
-        .unwrap_or_default();
+/// The ratios that are better when they are smaller. A caller can name more of them in `lower_is_better`.
+const SMALLER_IS_BETTER: [&str; 7] = [
+    "debt_to_equity",
+    "debt_to_assets",
+    "debt_ratio",
+    "equity_multiplier",
+    "days_sales_outstanding",
+    "days_inventory_outstanding",
+    "cash_conversion_cycle",
+];
 
+fn smaller_is_better(ratio: &str, named: &[String]) -> bool {
+    SMALLER_IS_BETTER.contains(&ratio) || named.iter().any(|name| name == ratio)
+}
+
+#[derive(Debug, Clone, Deserialize)]
+struct PeersRequest {
+    #[serde(default)]
+    company_id: Value,
+    #[serde(default)]
+    industry: Value,
+    company_ratios: Map<String, Value>,
+    #[serde(default)]
+    peer_ratios: Vec<Map<String, Value>>,
+    #[serde(default)]
+    lower_is_better: Vec<String>,
+}
+
+/// Where the company stands among others.
+///
+/// The percentile is the part of them all, itself included, whose figure is below its own, so it never reaches 100, and one that
+/// only equals the best is not above it. A company that does better than 70% of them is strong there, and below 30% it is weak;
+/// for a debt or a number of days, better is lower. One that did not send a figure is left out of that comparison, and with
+/// nobody to compare with the place is null.
+///
+/// Until 2026-12-26 a figure nobody had sent counted as zero, the company with the most debt was the strongest, and the average
+/// of the industry was always 50.
+pub fn peer_comparison_from_json(payload: &Value) -> Result<Value, String> {
+    let request: PeersRequest = read(payload)?;
+    let own = Lines::of(&request.company_ratios);
     let mut rankings = Map::new();
-    let mut strengths = Vec::new();
-    let mut weaknesses = Vec::new();
-    let mut improvement = Vec::new();
-
-    for (ratio, value) in &company {
-        let value = value.as_f64().unwrap_or(0.0);
-        let mut values: Vec<f64> = peers
-            .iter()
-            .map(|peer| peer.get(ratio).and_then(Value::as_f64).unwrap_or(0.0))
-            .collect();
-        values.push(value);
-        values.sort_by(|a, b| a.partial_cmp(b).unwrap_or(std::cmp::Ordering::Equal));
-        let position = values.iter().position(|v| *v == value).unwrap_or(0);
-        let percentile = position as f64 / values.len() as f64 * 100.0;
-        rankings.insert(ratio.clone(), Value::from(round2(percentile)));
-        if percentile >= 70.0 {
-            strengths.push(Value::String(ratio.clone()));
+    let (mut strengths, mut weaknesses, mut improvement) = (Vec::new(), Vec::new(), Vec::new());
+    for name in request.company_ratios.keys() {
+        let mut others = Vec::new();
+        for peer in &request.peer_ratios {
+            others.extend(Lines::of(peer).read(name)?);
         }
-        if percentile < 30.0 {
-            weaknesses.push(Value::String(ratio.clone()));
-            improvement.push(serde_json::json!({"ratio": ratio, "industry_avg": 50}));
+        let value = own.read(name)?.filter(|_| !others.is_empty());
+        let Some(value) = value else {
+            rankings.insert(name.clone(), Value::Null);
+            continue;
+        };
+        let all = Money::from_u64(others.len() as u64 + 1);
+        let place = |count: usize| {
+            Money::from_u64(count as u64)
+                .times(&Money::from_i64(100))
+                .over(&all)
+        };
+        let below = place(others.iter().filter(|other| **other < value).count());
+        let better = if smaller_is_better(name, &request.lower_is_better) {
+            place(others.iter().filter(|other| **other > value).count())
+        } else {
+            below.clone()
+        };
+        rankings.insert(name.clone(), text(&below, 2));
+        if better >= Money::from_i64(70) {
+            strengths.push(name);
+        }
+        if better < Money::from_i64(30) {
+            weaknesses.push(name);
+            let average = mean(others.into_iter().map(Some));
+            improvement.push(json!({ "ratio": name, "industry_avg": shown(average, 4) }));
         }
     }
-
-    let mut out = Map::new();
-    out.insert(
-        "company_id".into(),
-        payload.get("company_id").cloned().unwrap_or(Value::Null),
-    );
-    out.insert(
-        "industry".into(),
-        payload.get("industry").cloned().unwrap_or(Value::Null),
-    );
-    out.insert("percentile_rankings".into(), Value::Object(rankings));
-    out.insert("strengths".into(), Value::Array(strengths));
-    out.insert("weaknesses".into(), Value::Array(weaknesses));
-    out.insert("improvement_areas".into(), Value::Array(improvement));
-    Ok(Value::Object(out))
+    Ok(json!({
+        "company_id": request.company_id,
+        "industry": request.industry,
+        "percentile_rankings": rankings,
+        "strengths": strengths,
+        "weaknesses": weaknesses,
+        "improvement_areas": improvement,
+    }))
 }
 
-/// `POST /trend`.
+#[derive(Debug, Clone, Deserialize)]
+struct TrendRequest {
+    #[serde(default)]
+    company_id: Value,
+    #[serde(default)]
+    ratio_history: Map<String, Value>,
+    #[serde(default)]
+    lower_is_better: Vec<String>,
+}
+
+/// How each ratio moved from its first figure to its last, and where it would be after one more step of the same size.
 ///
-/// A series needs two points to earn a change, a momentum word and a prediction; a single point
-/// reports its current value and "stable" and gets no forecast. The forecast is the last value plus
-/// two percent, so a falling series is still predicted to rise. `alerts` is always empty.
-pub fn trend(payload: &Value) -> Result<Value, String> {
-    let history = payload
-        .get("ratio_history")
-        .and_then(Value::as_object)
-        .cloned()
-        .unwrap_or_default();
-
-    let mut summary = Map::new();
-    let mut momentum = Map::new();
-    let mut predictions = Map::new();
-
-    for (ratio, series) in &history {
-        let values: Vec<f64> = series
-            .as_array()
-            .map(|rows| rows.iter().filter_map(Value::as_f64).collect())
-            .unwrap_or_default();
-        if values.len() >= 2 {
-            let first = values[0];
-            let last = values[values.len() - 1];
-            let change = last - first;
-            let pct_change = if first == 0.0 {
-                0.0
-            } else {
-                change / first * 100.0
-            };
-            let average = values.iter().sum::<f64>() / values.len() as f64;
-            summary.insert(
-                ratio.clone(),
-                serde_json::json!({
-                    "change": round4(change),
-                    "pct_change": round2(pct_change),
-                    "current": last,
-                    "average": round4(average),
-                }),
-            );
-            momentum.insert(
-                ratio.clone(),
-                Value::String(
-                    if change > 0.0 {
-                        "improving"
-                    } else {
-                        "declining"
-                    }
-                    .into(),
-                ),
-            );
-            predictions.insert(ratio.clone(), Value::from(round4(last * 1.02)));
+/// A series needs two figures for that; one alone is `stable` and has no forecast. A period without a figure is null and is
+/// passed over. A debt or a number of days improves when it falls.
+///
+/// Until 2026-12-26 the forecast was the last figure and 2%, so a falling margin was always said to rise, and a ratio that did
+/// not move was declining.
+pub fn trend_from_json(payload: &Value) -> Result<Value, String> {
+    let request: TrendRequest = read(payload)?;
+    let (mut summary, mut momentum, mut predictions) = (Map::new(), Map::new(), Map::new());
+    for (name, series) in &request.ratio_history {
+        let sent: Vec<Option<Money>> =
+            read(series).map_err(|why| format!("ratio_history.{name}: {why}"))?;
+        let figures: Vec<Money> = sent.into_iter().flatten().collect();
+        let (first, last) = match figures.as_slice() {
+            [first, .., last] => (first, last),
+            few => {
+                summary.insert(name.clone(), json!({ "current": few.first().map(as_sent) }));
+                momentum.insert(name.clone(), json!("stable"));
+                continue;
+            }
+        };
+        let change = last.minus(first);
+        let steps = Money::from_u64(figures.len() as u64 - 1);
+        let next = last.plus(&change.over(&steps));
+        let direction = if change.is_zero() {
+            "stable"
+        } else if change.is_negative() == smaller_is_better(name, &request.lower_is_better) {
+            "improving"
         } else {
-            summary.insert(
-                ratio.clone(),
-                serde_json::json!({"current": values.first().copied().unwrap_or(0.0)}),
-            );
-            momentum.insert(ratio.clone(), Value::String("stable".into()));
-        }
+            "declining"
+        };
+        summary.insert(
+            name.clone(),
+            json!({
+                "change": text(&change, 4),
+                "pct_change": shown(moved(last, first), 2),
+                "current": as_sent(last),
+                "average": shown(mean(figures.iter().cloned().map(Some)), 4),
+            }),
+        );
+        momentum.insert(name.clone(), json!(direction));
+        predictions.insert(name.clone(), text(&next, 4));
     }
-
-    let mut out = Map::new();
-    out.insert(
-        "company_id".into(),
-        payload.get("company_id").cloned().unwrap_or(Value::Null),
-    );
-    out.insert("trend_summary".into(), Value::Object(summary));
-    out.insert("momentum".into(), Value::Object(momentum));
-    out.insert("predictions".into(), Value::Object(predictions));
-    out.insert("alerts".into(), serde_json::json!([]));
-    Ok(Value::Object(out))
+    Ok(json!({
+        "company_id": request.company_id,
+        "trend_summary": summary,
+        "momentum": momentum,
+        "predictions": predictions,
+        "alerts": [],
+    }))
 }
 
 #[cfg(test)]
 mod tests {
     use super::*;
-    use serde_json::json;
 
-    fn payload() -> Value {
+    fn company() -> Value {
         json!({
             "company_id": "c-1", "period": "FY2026",
             "balance_sheet": {
-                "current_assets": 3_000_000.0, "current_liabilities": 2_000_000.0,
-                "total_assets": 9_000_000.0, "total_debt": 5_000_000.0,
-                "total_equity": 4_000_000.0, "inventory": 600_000.0,
-                "accounts_receivable": 1_100_000.0, "accounts_payable": 450_000.0,
-                "cash": 500_000.0, "marketable_securities": 250_000.0, "market_cap": 14_000_000.0
+                "current_assets": 3_000_000, "current_liabilities": 2_000_000, "total_assets": 9_000_000,
+                "total_debt": 5_000_000, "total_equity": 4_000_000, "inventory": 600_000,
+                "accounts_receivable": 1_100_000, "accounts_payable": 450_000, "cash": 500_000,
+                "marketable_securities": 250_000, "market_cap": 14_000_000
             },
             "income_statement": {
-                "revenue": 10_000_000.0, "net_income": 800_000.0, "ebit": 1_200_000.0,
-                "cogs": 6_000_000.0, "interest_expense": 300_000.0
-            },
-            "cash_flow": {"operating": 900_000.0}
+                "revenue": 10_000_000, "net_income": 800_000, "ebit": 1_200_000, "cogs": 6_000_000,
+                "interest_expense": 300_000
+            }
         })
     }
 
     #[test]
-    fn the_core_ratios_come_out_as_the_service_had_them() {
-        let out = ratios(&payload()).unwrap();
-        assert_eq!(out["liquidity_ratios"]["current_ratio"], json!(1.5));
-        assert_eq!(out["liquidity_ratios"]["quick_ratio"], json!(1.2));
-        assert_eq!(out["liquidity_ratios"]["cash_ratio"], json!(0.375));
-        assert_eq!(out["profitability_ratios"]["roce"], json!(17.14));
+    fn every_ratio_of_a_whole_company() {
+        let out = ratios_from_json(&company()).unwrap();
         assert_eq!(
-            out["efficiency_ratios"]["days_sales_outstanding"],
-            json!(40.15)
+            out["liquidity_ratios"],
+            json!({ "current_ratio": "1.5000", "quick_ratio": "1.2000", "cash_ratio": "0.3750",
+                    "working_capital": "1000000.00" })
         );
+        assert_eq!(
+            out["profitability_ratios"],
+            json!({ "gross_margin": "40.00", "operating_margin": "12.00", "net_margin": "8.00",
+                    "roe": "20.00", "roa": "8.89", "roce": "17.14" })
+        );
+        assert_eq!(
+            out["leverage_ratios"],
+            json!({ "debt_to_equity": "1.2500", "debt_to_assets": "0.5556", "interest_coverage": "4.00",
+                    "equity_multiplier": "2.2500" })
+        );
+        assert_eq!(
+            out["efficiency_ratios"],
+            json!({ "asset_turnover": "1.1111", "inventory_turnover": "10.0000", "ar_turnover": "9.0909",
+                    "ap_turnover": "13.3333", "days_sales_outstanding": "40.15" })
+        );
+        assert_eq!(
+            out["valuation_ratios"],
+            json!({ "pe_ratio": "17.50", "pb_ratio": "3.50", "ps_ratio": "1.40" })
+        );
+        // 0.75, 58, 75 and 55.5556, over four
+        assert_eq!(out["overall_score"], "47.33");
+        assert_eq!(out["recommendations"], json!(["Focus on cost reduction"]));
+        assert_eq!(out["missing_figures"], json!([]));
     }
 
     #[test]
-    fn working_capital_is_counted_as_money_and_sent_as_digits() {
-        // A business whose current assets run past a double's reach still gets its own figure back, digit for digit.
-        let mut huge = payload();
-        huge["balance_sheet"]["current_assets"] = json!("123456789012345678901234567890.000001");
-        huge["balance_sheet"]["current_liabilities"] = json!("0.000001");
-        let out = ratios(&huge).unwrap();
+    fn nothing_stands_in_for_a_market_value_or_a_profit_that_was_not_sent() {
+        let mut asked = company();
+        asked["balance_sheet"]["market_cap"] = Value::Null;
+        asked["income_statement"]["ebit"] = Value::Null;
+        let out = ratios_from_json(&asked).unwrap();
+        assert_eq!(out["missing_figures"], json!(["market_cap", "ebit"]));
+        assert_eq!(
+            out["valuation_ratios"],
+            json!({ "pe_ratio": null, "pb_ratio": null, "ps_ratio": null })
+        );
+        assert!(out["profitability_ratios"]["operating_margin"].is_null());
+        assert!(out["leverage_ratios"]["interest_coverage"].is_null());
+        assert_eq!(out["profitability_ratios"]["net_margin"], "8.00");
+    }
+
+    #[test]
+    fn a_company_without_interest_profit_or_equity_has_no_ratio_to_them() {
+        let mut asked = company();
+        asked["income_statement"]["interest_expense"] = json!(0);
+        asked["income_statement"]["net_income"] = json!(-5);
+        asked["balance_sheet"]["total_equity"] = json!(-1);
+        let out = ratios_from_json(&asked).unwrap();
+        assert!(out["leverage_ratios"]["interest_coverage"].is_null());
+        assert!(out["valuation_ratios"]["pe_ratio"].is_null());
+        assert!(out["profitability_ratios"]["roe"].is_null());
+        assert!(out["overall_score"].is_null());
+        assert_eq!(out["missing_figures"], json!([]));
+    }
+
+    #[test]
+    fn a_long_amount_keeps_its_digits_and_an_unreadable_one_is_refused() {
+        let mut asked = company();
+        asked["balance_sheet"]["current_assets"] = json!("123456789012345678901234567890.000002");
+        asked["balance_sheet"]["current_liabilities"] = json!("0.000001");
+        let out = ratios_from_json(&asked).unwrap();
         assert_eq!(
             out["liquidity_ratios"]["working_capital"],
-            json!("123456789012345678901234567890.000000")
+            "123456789012345678901234567890.000001"
         );
-
-        // An ordinary case keeps the shape it was given: whole figures stay whole, so a reader trims nothing.
-        let out = ratios(&payload()).unwrap();
-        assert_eq!(out["liquidity_ratios"]["working_capital"], json!("1000000"));
+        asked["balance_sheet"]["cash"] = json!("plenty");
+        assert!(ratios_from_json(&asked).unwrap_err().contains("cash"));
     }
 
     #[test]
-    fn interest_coverage_survives_a_zero_interest_line() {
-        let mut payload = payload();
-        payload["income_statement"]["interest_expense"] = json!(0.0);
-        let out = ratios(&payload).unwrap();
+    fn the_limits_are_met_by_the_figure_and_not_by_what_is_shown() {
+        let mut asked = company();
+        asked["balance_sheet"]["current_assets"] = json!("2999999.99");
+        let out = ratios_from_json(&asked).unwrap();
+        assert_eq!(out["liquidity_ratios"]["current_ratio"], "1.5000");
+        assert_eq!(out["recommendations"][0], "Improve liquidity position");
+    }
+
+    #[test]
+    fn a_year_can_have_360_days() {
+        let asked = json!({
+            "balance_sheet": { "accounts_receivable": 100 }, "income_statement": { "revenue": 3600 }, "days_in_year": 360
+        });
+        let out = ratios_from_json(&asked).unwrap();
+        assert_eq!(out["efficiency_ratios"]["days_sales_outstanding"], "10.00");
+    }
+
+    #[test]
+    fn a_place_among_others() {
+        let out = peer_comparison_from_json(&json!({
+            "company_id": "c-1", "industry": "Retail",
+            "company_ratios": { "current_ratio": 1.5, "debt_to_equity": 1.9, "net_margin": 12, "roe": 5 },
+            "peer_ratios": [
+                { "current_ratio": 2, "debt_to_equity": 0.8, "net_margin": 12 },
+                { "current_ratio": 1.1, "debt_to_equity": 1, "net_margin": 5 },
+                { "current_ratio": 1.7, "debt_to_equity": 1.2 }
+            ]
+        }))
+        .unwrap();
+        // the most debt of the four is the weakest place, and the peer without a margin is not counted with zero
         assert_eq!(
-            out["leverage_ratios"]["interest_coverage"],
-            json!(1200000.0)
+            out["percentile_rankings"],
+            json!({ "current_ratio": "25.00", "debt_to_equity": "75.00", "net_margin": "33.33", "roe": null })
+        );
+        assert_eq!(
+            out["weaknesses"],
+            json!(["current_ratio", "debt_to_equity"])
+        );
+        assert_eq!(out["strengths"], json!([]));
+        assert_eq!(
+            out["improvement_areas"],
+            json!([{ "ratio": "current_ratio", "industry_avg": "1.6000" },
+                   { "ratio": "debt_to_equity", "industry_avg": "1.0000" }])
         );
     }
 
     #[test]
-    fn market_cap_falls_back_to_three_times_book_equity() {
-        let mut payload = payload();
-        payload["balance_sheet"]
-            .as_object_mut()
-            .unwrap()
-            .remove("market_cap");
-        let out = ratios(&payload).unwrap();
-        // 4.0m * 3 / 0.8m
-        assert_eq!(out["valuation_ratios"]["pe_ratio"], json!(15.0));
-    }
-
-    #[test]
-    fn the_composite_score_is_capped_per_component() {
-        let out = ratios(&payload()).unwrap();
-        // 0.75 + 58 + 75 + 55.56 = 189.31, over four
-        assert_eq!(out["overall_score"], json!(47.33));
-    }
-
-    #[test]
-    fn recommendations_follow_the_three_thresholds() {
-        let out = ratios(&payload()).unwrap();
-        // current ratio is exactly 1.5 and the test is strictly less than, so liquidity passes
-        assert_eq!(out["recommendations"], json!(["Focus on cost reduction"]));
-    }
-
-    #[test]
-    fn an_empty_balance_sheet_reports_zeroes_rather_than_failing() {
-        let out = ratios(&json!({"company_id": "c-2", "period": "FY2026"})).unwrap();
-        assert_eq!(out["liquidity_ratios"]["current_ratio"], json!(0.0));
-        assert_eq!(out["leverage_ratios"]["debt_to_assets"], json!(0.0));
-    }
-
-    #[test]
-    fn a_percentile_never_reaches_one_hundred() {
-        let out = peer_comparison(&json!({
-            "company_id": "c-1", "industry": "Retail",
-            "company_ratios": {"current_ratio": 1.5},
-            "peer_ratios": [{"current_ratio": 2.0}, {"current_ratio": 1.1}, {"current_ratio": 1.7}]
+    fn a_trend_goes_on_the_way_it_went() {
+        let out = trend_from_json(&json!({
+            "ratio_history": {
+                "net_margin": [12, 10, 8], "debt_to_equity": [2, null, 1], "roe": [5, 5], "quick_ratio": [0.9],
+                "roa": [-4, -2], "roce": []
+            }
         }))
         .unwrap();
-        // third of four positions: one peer below it
-        assert_eq!(out["percentile_rankings"]["current_ratio"], json!(25.0));
-        assert_eq!(out["weaknesses"], json!(["current_ratio"]));
-    }
-
-    #[test]
-    fn ties_take_the_first_position() {
-        let out = peer_comparison(&json!({
-            "company_id": "c-1", "industry": "Retail",
-            "company_ratios": {"net_margin": 12.0},
-            "peer_ratios": [{"net_margin": 12.0}, {"net_margin": 5.0}]
-        }))
-        .unwrap();
-        // tied with the best peer: still only one of three positions
-        assert_eq!(out["percentile_rankings"]["net_margin"], json!(33.33));
-    }
-
-    #[test]
-    fn a_single_point_series_gets_no_forecast() {
-        let out = trend(&json!({
-            "company_id": "c-1", "periods": ["FY2026"],
-            "ratio_history": {"quick_ratio": [0.9]}
-        }))
-        .unwrap();
-        assert_eq!(out["trend_summary"]["quick_ratio"], json!({"current": 0.9}));
-        assert_eq!(out["momentum"]["quick_ratio"], json!("stable"));
-        assert!(out["predictions"].get("quick_ratio").is_none());
-    }
-
-    #[test]
-    fn a_falling_series_is_still_predicted_upward() {
-        let out = trend(&json!({
-            "company_id": "c-1", "periods": ["FY2024", "FY2025", "FY2026"],
-            "ratio_history": {"net_margin": [12.0, 10.0, 8.0]}
-        }))
-        .unwrap();
-        assert_eq!(out["momentum"]["net_margin"], json!("declining"));
-        assert_eq!(out["predictions"]["net_margin"], json!(8.16));
+        assert_eq!(
+            out["momentum"],
+            json!({ "net_margin": "declining", "debt_to_equity": "improving", "roe": "stable",
+                    "quick_ratio": "stable", "roa": "improving", "roce": "stable" })
+        );
+        assert_eq!(
+            out["predictions"],
+            json!({ "net_margin": "6.0000", "debt_to_equity": "0.0000", "roe": "5.0000", "roa": "0.0000" })
+        );
+        assert_eq!(
+            out["trend_summary"]["net_margin"],
+            json!({ "change": "-4.0000", "pct_change": "-33.33", "current": "8.00", "average": "10.0000" })
+        );
+        assert_eq!(out["trend_summary"]["roa"]["pct_change"], "50.00");
+        assert_eq!(
+            out["trend_summary"]["quick_ratio"],
+            json!({ "current": "0.90" })
+        );
+        assert_eq!(out["trend_summary"]["roce"], json!({ "current": null }));
+        assert!(trend_from_json(&json!({ "ratio_history": { "roe": ["high"] } })).is_err());
     }
 }

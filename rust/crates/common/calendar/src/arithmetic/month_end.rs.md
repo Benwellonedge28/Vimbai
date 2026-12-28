@@ -1,3 +1,15 @@
+# arithmetic/month_end.rs
+
+## As built, 2026-12-27
+
+This section describes the current code. Everything below it is the earlier design; where it says no Rust file exists, it is out of date.
+
+What the caller wants when a month has no such day: its last day, the last day kept from month to month, or an error. There is no default.
+
+| Rule | Where it is tested |
+| --- | --- |
+| A month after the 31st is what the caller chose | `a_month_after_the_31st_is_what_the_caller_chose` in `arithmetic/months.rs` |
+
 <!-- Calendar month end contract; planned design only, no implementation claimed. -->
 
 # Ownership

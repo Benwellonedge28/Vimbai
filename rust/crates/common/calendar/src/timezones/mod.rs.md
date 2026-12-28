@@ -1,3 +1,11 @@
+# timezones/mod.rs
+
+## As built, 2026-12-27
+
+This section describes the current code. Everything below it is the earlier design; where it says no Rust file exists, it is out of date.
+
+What day and time it is in a place. The moment is always given, and nothing here reads a clock. The names of the database are answered by `names`, and its edition by `version`.
+
 # Ownership
 
 This file owns the timezones module surface contract in Calendar `timezones`. Planned Rust target: `src/timezones/mod.rs`. See pinned [Calendar design](../../CALENDAR-DESIGN.md) at source line 540. This target is not implemented at the pin.

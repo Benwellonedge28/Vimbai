@@ -1,3 +1,16 @@
+# conversion/contextual/context.rs
+
+## As built, 2026-12-27
+
+This section describes the current code. Everything below it is the earlier design; where it says no Rust file exists, it is out of date.
+
+`Relation`: how much one is of the other, who says so, and on which days. It serves density, packages, agreed working days and every other case where the unit alone is not enough. Vimbai supplies none.
+
+| Rule | Where it is tested |
+| --- | --- |
+| Litres become kilograms only with a density | `litres_become_kilograms_only_with_a_density` |
+| It holds only on its days | `it_holds_only_on_its_days` |
+
 <!-- Units context contract; planned design only, no implementation claimed. -->
 
 # Ownership

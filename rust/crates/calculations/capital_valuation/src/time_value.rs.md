@@ -1,5 +1,21 @@
 # Time-value compatibility helpers
 
+## As built, 2026-12-26
+
+This section describes the current code. Everything below it is the earlier design; where it says no Rust file exists, it is out of date.
+
+Addresses `time-value-` and `future-value`, `present-value`, `simple-interest`, `effective-rate`, `annuity`, `loan-repayment`, `cash-flows` or `perpetuity`, new on 2026-12-26. The other files of this crate discount with it.
+
+| Rule | Where it is tested |
+| --- | --- |
+| An amount grows and comes back; an unknown way to add interest is refused | `an_amount_grows_and_comes_back` |
+| Every digit over the years | `a_long_amount_keeps_its_cents_over_the_years` |
+| At most 1,200 whole periods, and a rate above -1 | `a_time_or_a_rate_that_cannot_be_counted_is_refused` |
+| A long rate over all of them ends | `a_long_rate_over_a_hundred_years_of_months_ends` |
+| Simple interest and the rate for a whole year | `interest_without_interest_and_a_rate_for_a_whole_year` |
+| The same amount every year, and a loan | `the_same_amount_every_year` |
+| Flows that differ, and flows without an end | `flows_that_differ_and_flows_without_an_end` |
+
 Pinned source: [rust/crates/calculations/capital_valuation/src/time_value.rs](https://github.com/Benwellonedge28/Vimbai/blob/ddae2b599eecf9032955ce2d6fa2698e358ccd1d/rust/crates/calculations/capital_valuation/src/time_value.rs). Git blob `45ad924c662634ea064c4b3102ac3a0a55bbdf7b`.
 
 **Observed at the pin.** Provides compounding PV/FV and annuity, loan and perpetuity; unknown compounding falls back annually; invalid perpetuities return bare error maps; residual appended in final year.

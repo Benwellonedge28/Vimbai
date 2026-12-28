@@ -1,5 +1,13 @@
 # File companion: close_report.dart
 
+## As built, 2026-12-27
+
+This section describes the current code. Everything below it is the earlier design; where it says no Rust file exists, it is out of date.
+
+| Rule | Where it is tested |
+| --- | --- |
+| A total that could not be read is "could not check", never "in order" and never a gap. Since 2026-12-27 | `a total nobody could read is not a ledger in order` in `apps/flutter/test/features/close/books_in_order_test.dart` |
+
 **Exact source:** [apps/flutter/lib/features/close/data/close_report.dart](https://github.com/Benwellonedge28/Vimbai/blob/ddae2b599eecf9032955ce2d6fa2698e358ccd1d/apps/flutter/lib/features/close/data/close_report.dart)
 
 **Git blob:** `b3d4fa6c077b1fdba127b9edd23c0c51a7f28a63` · 6908 bytes · mode `100644`

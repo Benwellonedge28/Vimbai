@@ -1,3 +1,11 @@
+# historical/historical_authority.rs
+
+## As built, 2026-12-27
+
+This section describes the current code. Everything below it is the earlier design; where it says no Rust file exists, it is out of date.
+
+There is no Rust file for this page: it would hold nothing of its own. An issuer of former money is in `issuing_authorities/central_bank.rs` like any other.
+
 <!-- Currency historical authority contract; planned design only, no implementation claimed. -->
 
 # Ownership

@@ -1,3 +1,18 @@
+# timezones/timezone.rs
+
+## As built, 2026-12-27
+
+This section describes the current code. Everything below it is the earlier design; where it says no Rust file exists, it is out of date.
+
+One zone by any of its names, in small or capital letters. It answers how many seconds its clocks are ahead at a moment, the day and the time there, and the first moment of a day.
+
+| Rule | Where it is tested |
+| --- | --- |
+| One moment is another day in another place | `one_moment_is_another_day_in_another_place` |
+| Summer time begins and ends when the rules say, and before there was standard time a town had its own | `summer_time_begins_and_ends_when_the_rules_say` |
+| A day starts at midnight, unless the clocks jump over it. A day that a place left out starts when the next one does | `a_day_starts_at_midnight_unless_the_clocks_jump_over_it` |
+| An old name still works, and the end of the year 9999 is the end | `a_zone_is_found_by_any_of_its_names` |
+
 <!-- Calendar timezone contract; planned design only, no implementation claimed. -->
 
 # Ownership

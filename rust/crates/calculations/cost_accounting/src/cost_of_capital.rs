@@ -1,14 +1,14 @@
 #![forbid(unsafe_code)]
 //! cost-of-capital-service.
 //!
-//! The arithmetic already lives in `vimbai_capital_valuation::capital_returns`,
+//! The arithmetic lives in `vimbai_capital_valuation::capital_returns`,
 //! ported with the capital-returns family. This module is the service's entry
 //! point to it rather than a second implementation, so the two cannot drift.
 //! Only the rate table, which belongs to this service, is defined here.
 
 pub use vimbai_capital_valuation::capital_returns::{
-    compound_rate, cost_of_capital, cost_of_capital_percent, simple_rate, wacc, CompoundRateOutput,
-    CostOfCapitalOutput, CostOfCapitalPercentOutput, RateOutput, WaccOutput,
+    compound_rate_from_json, cost_of_capital_from_json, cost_of_capital_percent_from_json,
+    simple_rate_from_json, wacc_from_json,
 };
 
 #[derive(Debug, Clone, serde::Serialize, serde::Deserialize)]
@@ -31,4 +31,9 @@ pub fn standard_rates() -> Vec<StandardRate> {
         description: description.to_string(),
     })
     .collect()
+}
+
+/// `/list` as JSON.
+pub fn list_from_json(_payload: &serde_json::Value) -> Result<serde_json::Value, String> {
+    Ok(serde_json::json!({ "standard_rates": standard_rates() }))
 }

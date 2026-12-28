@@ -1,3 +1,11 @@
+# monetary/conversion/mod.rs
+
+## As built, 2026-12-26
+
+This section describes the current code. Everything below it is the earlier design; where it says no Rust file exists, it is out of date.
+
+Declares `exact`, `loss_detection` and `quantized`. Their rules and tests are on their own pages. Exchange rates belong to Currency.
+
 # Ownership
 
 This file owns the planned `src/monetary/conversion/mod.rs` responsibility in the [Common design](../../../COMMON-DESIGN.md). Route exact and explicitly quantized conversions distinctly, with unit/date policy outside Common.

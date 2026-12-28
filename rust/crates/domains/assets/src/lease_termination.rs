@@ -17,14 +17,13 @@
 //!   reachable through a door. `rejected` is carried in the record and never set by one.
 
 use serde_json::{json, Value};
+use vimbai_books::configuration::figures::kept;
 use vimbai_common::Money;
 
 use vimbai_store::amounts::{amount, amount_or_zero, stored_amount, wire};
 use vimbai_store::read::required_text;
 use vimbai_store::read::text;
-use vimbai_store::{
-    BookScope, Graph, Records, StoreError, LEASE_TERMINATION, TERMINATION_SETTLEMENT,
-};
+use vimbai_store::{BookScope, Graph, StoreError, LEASE_TERMINATION, TERMINATION_SETTLEMENT};
 
 fn payments_remaining(payload: &Value) -> Result<i64, StoreError> {
     match payload.get("remaining_payments") {
@@ -53,7 +52,7 @@ pub fn create_termination<G: Graph + ?Sized>(
     // given back for the asset
     let settlement = payment.times(&Money::from_i64(remaining)).plus(&penalty);
 
-    Records::new(graph, LEASE_TERMINATION).create(
+    kept(graph, LEASE_TERMINATION).create(
         scope,
         &json!({
             "lease_id": required_text(payload, "lease_id")?,
@@ -76,7 +75,7 @@ pub fn list_terminations<G: Graph + ?Sized>(
     scope: &BookScope,
     status: Option<&str>,
 ) -> Result<Value, StoreError> {
-    let rows = Records::new(graph, LEASE_TERMINATION).list(scope, 1000)?;
+    let rows = kept(graph, LEASE_TERMINATION).list(scope, 1000)?;
     Ok(Value::Array(
         rows.into_iter()
             .filter(|row| match status {
@@ -92,7 +91,7 @@ pub fn get_termination<G: Graph + ?Sized>(
     scope: &BookScope,
     termination_id: &str,
 ) -> Result<Value, StoreError> {
-    Records::new(graph, LEASE_TERMINATION).get(scope, termination_id)
+    kept(graph, LEASE_TERMINATION).get(scope, termination_id)
 }
 
 /// `/terminations/{id}/settlement`: what ending the lease now actually costs.
@@ -122,7 +121,7 @@ pub fn calculate_settlement<G: Graph + ?Sized>(
         "asset_return_value": wire(&returned),
         "net_settlement": wire(&net),
     });
-    let saved = Records::new(graph, TERMINATION_SETTLEMENT).create(scope, &fields)?;
+    let saved = kept(graph, TERMINATION_SETTLEMENT).create(scope, &fields)?;
 
     let mut answer = fields.clone();
     if let Some(id) = saved.get("id") {
@@ -148,7 +147,7 @@ pub fn approve<G: Graph + ?Sized>(
     }
     let approved_by = text(payload, "approved_by");
 
-    Records::new(graph, LEASE_TERMINATION).update(
+    kept(graph, LEASE_TERMINATION).update(
         scope,
         termination_id,
         &json!({"status": "approved", "approved_by": approved_by}),
@@ -173,7 +172,7 @@ pub fn complete<G: Graph + ?Sized>(
         ));
     }
 
-    Records::new(graph, LEASE_TERMINATION).update(
+    kept(graph, LEASE_TERMINATION).update(
         scope,
         termination_id,
         &json!({"status": "completed", "completed_at": "now"}),

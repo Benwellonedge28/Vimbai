@@ -1,3 +1,17 @@
+# conventions/day_count/convention.rs
+
+## As built, 2026-12-27
+
+This section describes the current code. Everything below it is the earlier design; where it says no Rust file exists, it is out of date.
+
+Every way of counting that needs no list of working days, as the choices of `DayCount`. The contract names one; there is no usual one. The answer is an exact fraction of a year, and no money is worked out here.
+
+| Rule | Where it is tested |
+| --- | --- |
+| Days over 360, over 365, and without 29 February | `days_are_counted_over_360_or_365` |
+| When a year has 366 days depends on how often interest is paid | `a_year_of_366_depends_on_how_often_interest_is_paid` |
+| The five ways of 30-day months differ at the ends of months | `months_of_30_days_differ_at_their_ends` |
+
 <!-- Calendar convention contract; planned design only, no implementation claimed. -->
 
 # Ownership

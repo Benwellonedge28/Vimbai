@@ -8,7 +8,7 @@ This file does not own custody, payment initiation, funds transfers, financial i
 
 # Invariants
 
-Preserve original legacy states and IDs. No fake balances, unconfirmed completion, or inferred fraud may be promoted from a label. A signal remains non-executing; ambiguous migration is stopped. Expose declared child interfaces: `balance_alert_reference.rs`, `banking_health.rs`, `banking_notification_request.rs`, `connection_failure_alert.rs`, `connection_health.rs`, `consent_expiry_alert.rs`, `facility_breach_observation.rs`, `monitoring_snapshot.rs`, `notification_receipt_reference.rs`, `overdue_item_monitor.rs`, `reconciliation_alert.rs`, `reconciliation_health.rs`, `stale_balance.rs`, `statement_completeness.rs`, `statement_gap_alert.rs`, `transaction_alert_reference.rs`, `unexpected_charge_monitor.rs`, `unmatched_transaction_monitor.rs`. Import is inert and cannot approve or move money.
+Preserve original legacy states and IDs. No fake balances, unconfirmed completion, or inferred fraud may be promoted from a label. A signal remains non-executing; ambiguous migration is stopped. Expose declared child interfaces: `banking_health.rs`, `connection_health.rs`, `facility_breach_observation.rs`, `monitoring_snapshot.rs`, `overdue_item_monitor.rs`, `reconciliation_health.rs`, `stale_balance.rs`, `statement_completeness.rs`, `unexpected_charge_monitor.rs`, `unmatched_transaction_monitor.rs`. Import is inert and cannot approve or move money.
 
 # Integration
 

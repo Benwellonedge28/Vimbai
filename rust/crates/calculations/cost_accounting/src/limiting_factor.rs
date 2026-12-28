@@ -1,205 +1,201 @@
-#![forbid(unsafe_code)]
-//! Limiting-factor (scarce resource) analysis, ported from
-//! limiting-factor-service (`/analyze`, `/compare-products`).
+//! What to make when there is not enough of something: hours, material or room.
 
-use serde::{Deserialize, Serialize};
+use serde::Deserialize;
+use serde_json::{json, Map, Value};
+use vimbai_common::figures::{as_sent, not_below_zero, ratio, read, text, text_or_null};
+use vimbai_common::Money;
 
-#[derive(Debug, Clone, Serialize, Deserialize)]
-pub struct ProductWithFactor {
-    pub product_id: String,
-    pub product_name: String,
+#[derive(Debug, Clone, Deserialize)]
+struct Product {
+    product_id: String,
     #[serde(default)]
-    pub demand: f64,
-    pub contribution_per_unit: f64,
-    pub factor_per_unit: f64,
+    product_name: String,
     #[serde(default)]
-    pub contribution_per_factor_unit: f64,
-    #[serde(default)]
-    pub ranking: usize,
-    #[serde(default)]
-    pub units_to_produce: f64,
-    #[serde(default)]
-    pub total_contribution: f64,
+    demand: Option<Money>,
+    contribution_per_unit: Money,
+    factor_per_unit: Money,
 }
 
-#[derive(Debug, Clone, Serialize, Deserialize)]
-pub struct LimitingFactorAnalysis {
-    pub limiting_factor: String,
-    pub factor_type: String,
-    pub total_available: f64,
-    pub factor_used: f64,
-    pub factor_remaining: f64,
-    pub total_contribution: f64,
-    pub products: Vec<ProductWithFactor>,
-    pub optimal_production_plan: std::collections::BTreeMap<String, f64>,
+#[derive(Debug, Clone, Deserialize)]
+struct Request {
+    #[serde(default)]
+    limiting_factor: String,
+    #[serde(default)]
+    factor_type: String,
+    total_available: Money,
+    products: Vec<Product>,
 }
 
-/// Optimal production plan under a single limiting factor
-/// (limiting-factor-service `/analyze`). Products are ranked by
-/// contribution per factor unit (stable sort, highest first) and
-/// allocated greedily. A product with `factor_per_unit == 0` takes its
-/// full demand and uses no factor (Python parity).
-pub fn analyze_limiting_factor(
-    limiting_factor: &str,
-    factor_type: &str,
-    total_available: f64,
-    products: &[ProductWithFactor],
-) -> LimitingFactorAnalysis {
-    let mut ranked: Vec<ProductWithFactor> = products
-        .iter()
-        .map(|p| {
-            let mut q = p.clone();
-            if q.factor_per_unit > 0.0 {
-                q.contribution_per_factor_unit = q.contribution_per_unit / q.factor_per_unit;
-            }
-            q
-        })
-        .collect();
-    ranked.sort_by(|a, b| {
-        b.contribution_per_factor_unit
-            .partial_cmp(&a.contribution_per_factor_unit)
-            .unwrap_or(std::cmp::Ordering::Equal)
+/// The products by what they bring for one of what is short, before rounding. One that needs none of it comes first.
+fn ranked(products: Vec<Product>) -> Result<Vec<(Product, Option<Money>)>, String> {
+    let mut ranked = Vec::with_capacity(products.len());
+    for product in products {
+        not_below_zero(&product.factor_per_unit, "factor_per_unit")
+            .map_err(|why| format!("{}: {why}", product.product_id))?;
+        let brings = ratio(&product.contribution_per_unit, &product.factor_per_unit);
+        ranked.push((product, brings));
+    }
+    ranked.sort_by(|(_, one), (_, two)| match (one, two) {
+        (Some(one), Some(two)) => two.cmp(one),
+        (one, two) => one.is_some().cmp(&two.is_some()),
     });
+    Ok(ranked)
+}
 
-    let mut remaining = total_available;
-    let mut factor_used = 0.0;
-    let mut total_contribution = 0.0;
-    let mut plan = std::collections::BTreeMap::new();
-    for (i, p) in ranked.iter_mut().enumerate() {
-        p.ranking = i + 1;
-        if p.factor_per_unit > 0.0 {
-            let max_units = remaining / p.factor_per_unit;
-            p.units_to_produce = p.demand.min(max_units);
+/// As many as are wanted of the best product, then of the next, until what is short is used up.
+///
+/// A product that loses money on each one is not made. Until 2026-12-27 it was.
+pub fn analyse_from_json(payload: &Value) -> Result<Value, String> {
+    let request: Request = read(payload)?;
+    not_below_zero(&request.total_available, "total_available")?;
+    let mut left = request.total_available.clone();
+    let mut together = Money::zero();
+    let mut plan = Map::new();
+    let mut rows = Vec::with_capacity(request.products.len());
+    for (place, (product, brings)) in ranked(request.products)?.into_iter().enumerate() {
+        let named = |why: String| format!("{}: {why}", product.product_id);
+        let demand = product
+            .demand
+            .as_ref()
+            .ok_or_else(|| named("demand is needed".to_string()))?;
+        not_below_zero(demand, "demand").map_err(named)?;
+        let wanted = demand.times(&product.factor_per_unit);
+        let units = if product.contribution_per_unit <= Money::zero() {
+            Money::zero()
+        } else if wanted <= left {
+            demand.clone()
         } else {
-            p.units_to_produce = p.demand;
-        }
-        let used = p.units_to_produce * p.factor_per_unit;
-        remaining -= used;
-        factor_used += used;
-        p.total_contribution = p.units_to_produce * p.contribution_per_unit;
-        total_contribution += p.total_contribution;
-        plan.insert(p.product_id.clone(), p.units_to_produce);
+            four_places_down(&left.over(&product.factor_per_unit))
+        };
+        left = left.minus(&units.times(&product.factor_per_unit));
+        let contribution = units.times(&product.contribution_per_unit);
+        together = together.plus(&contribution);
+        plan.insert(product.product_id.clone(), as_sent(&units));
+        rows.push(json!({
+            "product_id": product.product_id,
+            "product_name": product.product_name,
+            "demand": as_sent(demand),
+            "contribution_per_unit": as_sent(&product.contribution_per_unit),
+            "factor_per_unit": as_sent(&product.factor_per_unit),
+            "contribution_per_factor_unit": text_or_null(brings.as_ref(), 4),
+            "ranking": place + 1,
+            "units_to_produce": as_sent(&units),
+            "total_contribution": text(&contribution, 2),
+        }));
     }
-
-    LimitingFactorAnalysis {
-        limiting_factor: limiting_factor.to_string(),
-        factor_type: factor_type.to_string(),
-        total_available,
-        factor_used,
-        factor_remaining: remaining,
-        total_contribution,
-        products: ranked,
-        optimal_production_plan: plan,
-    }
+    Ok(json!({
+        "limiting_factor": request.limiting_factor,
+        "factor_type": request.factor_type,
+        "total_available": as_sent(&request.total_available),
+        "factor_used": as_sent(&request.total_available.minus(&left)),
+        "factor_remaining": as_sent(&left),
+        "total_contribution": text(&together, 2),
+        "products": rows,
+        "optimal_production_plan": plan,
+    }))
 }
 
-#[derive(Debug, Clone, Serialize, Deserialize)]
-pub struct FactorComparison {
-    pub product_id: String,
-    pub product_name: String,
-    pub contribution_per_unit: f64,
-    pub factor_per_unit: f64,
-    pub contribution_per_factor_unit: f64,
-    pub ranking: usize,
+/// Never more than there is: a part of a unit is cut after four places, not rounded.
+fn four_places_down(units: &Money) -> Money {
+    let places = Money::from_i64(10_000);
+    units.times(&places).truncate().over(&places)
 }
 
-/// Rank products by contribution per factor unit
-/// (limiting-factor-service `/compare-products`).
-pub fn compare_products_for_factor(products: &[ProductWithFactor]) -> Vec<FactorComparison> {
-    let mut comparisons: Vec<FactorComparison> = products
+#[derive(Debug, Clone, Deserialize)]
+struct Comparison {
+    products: Vec<Product>,
+}
+
+pub fn compare_from_json(payload: &Value) -> Result<Value, String> {
+    let request: Comparison = read(payload)?;
+    let rows: Vec<Value> = ranked(request.products)?
         .iter()
-        .map(|p| {
-            let cpf = if p.factor_per_unit > 0.0 {
-                p.contribution_per_unit / p.factor_per_unit
-            } else {
-                0.0
-            };
-            FactorComparison {
-                product_id: p.product_id.clone(),
-                product_name: p.product_name.clone(),
-                contribution_per_unit: p.contribution_per_unit,
-                factor_per_unit: p.factor_per_unit,
-                contribution_per_factor_unit: cpf,
-                ranking: 0,
-            }
+        .enumerate()
+        .map(|(place, (product, brings))| {
+            json!({
+                "product_id": product.product_id,
+                "product_name": product.product_name,
+                "contribution_per_unit": as_sent(&product.contribution_per_unit),
+                "factor_per_unit": as_sent(&product.factor_per_unit),
+                "contribution_per_factor_unit": text_or_null(brings.as_ref(), 4),
+                "ranking": place + 1,
+            })
         })
         .collect();
-    comparisons.sort_by(|a, b| {
-        b.contribution_per_factor_unit
-            .partial_cmp(&a.contribution_per_factor_unit)
-            .unwrap_or(std::cmp::Ordering::Equal)
-    });
-    for (i, c) in comparisons.iter_mut().enumerate() {
-        c.ranking = i + 1;
-    }
-    comparisons
+    Ok(json!({ "ranked_products": rows }))
 }
 
 #[cfg(test)]
 mod tests {
     use super::*;
 
-    fn p(id: &str, demand: f64, cpu: f64, fpu: f64) -> ProductWithFactor {
-        ProductWithFactor {
-            product_id: id.into(),
-            product_name: format!("Product {id}"),
-            demand,
-            contribution_per_unit: cpu,
-            factor_per_unit: fpu,
-            contribution_per_factor_unit: 0.0,
-            ranking: 0,
-            units_to_produce: 0.0,
-            total_contribution: 0.0,
-        }
+    fn product(id: &str, demand: i64, brings: i64, needs: i64) -> Value {
+        json!({"product_id": id, "demand": demand, "contribution_per_unit": brings, "factor_per_unit": needs})
+    }
+
+    fn plan(available: i64, products: Vec<Value>) -> Value {
+        analyse_from_json(&json!({"total_available": available, "products": products})).unwrap()
     }
 
     #[test]
-    fn greedy_allocation() {
-        // A: 20/hr, B: 15/hr -> B ranks first (15/1 > 20/2 = 10)
-        let r = analyze_limiting_factor(
-            "labour hours",
-            "hours",
-            100.0,
-            &[p("A", 30.0, 20.0, 2.0), p("B", 50.0, 15.0, 1.0)],
+    fn the_best_for_each_hour_comes_first() {
+        // a brings 10 an hour and b 15
+        let answer = plan(
+            1000,
+            vec![product("a", 600, 20, 2), product("b", 400, 15, 1)],
         );
-        assert_eq!(r.products[0].product_id, "B");
-        assert_eq!(r.products[0].ranking, 1);
-        assert_eq!(r.products[0].units_to_produce, 50.0);
-        // A gets remaining 50 hours / 2 = 25 units of its 30 demand
-        assert_eq!(r.products[1].units_to_produce, 25.0);
-        assert_eq!(r.factor_used, 100.0);
-        assert_eq!(r.factor_remaining, 0.0);
-        assert_eq!(r.total_contribution, 50.0 * 15.0 + 25.0 * 20.0);
-        assert_eq!(r.optimal_production_plan["A"], 25.0);
-        assert_eq!(r.optimal_production_plan["B"], 50.0);
-    }
-
-    #[test]
-    fn idle_factor_remaining() {
-        let r = analyze_limiting_factor("hours", "hours", 500.0, &[p("A", 10.0, 20.0, 2.0)]);
-        assert_eq!(r.factor_remaining, 480.0);
-        assert_eq!(r.factor_used, 20.0);
-    }
-
-    #[test]
-    fn zero_factor_product_takes_full_demand() {
-        // Python parity: factor_per_unit == 0 -> produce full demand, use nothing
-        let r = analyze_limiting_factor("hours", "hours", 10.0, &[p("A", 40.0, 5.0, 0.0)]);
-        assert_eq!(r.products[0].units_to_produce, 40.0);
-        assert_eq!(r.factor_used, 0.0);
-        assert_eq!(r.total_contribution, 200.0);
-    }
-
-    #[test]
-    fn compare_ranks_by_cpf() {
-        let c = compare_products_for_factor(&[p("A", 0.0, 20.0, 2.0), p("B", 0.0, 15.0, 1.0)]);
-        assert_eq!(c[0].product_id, "B");
-        assert_eq!(c[0].contribution_per_factor_unit, 15.0);
-        assert_eq!(c[0].ranking, 1);
-        assert_eq!(c[1].ranking, 2);
+        assert_eq!(answer["products"][0]["product_id"], json!("b"));
         assert_eq!(
-            compare_products_for_factor(&[p("Z", 0.0, 5.0, 0.0)])[0].contribution_per_factor_unit,
-            0.0
+            answer["optimal_production_plan"],
+            json!({"a": "300.00", "b": "400.00"})
         );
+        assert_eq!(answer["total_contribution"], json!("12000.00"));
+        assert_eq!(answer["factor_remaining"], json!("0.00"));
+    }
+
+    #[test]
+    fn a_product_that_loses_money_is_not_made() {
+        let answer = plan(
+            1000,
+            vec![product("a", 100, 5, 1), product("b", 100, -5, 1)],
+        );
+        assert_eq!(
+            answer["optimal_production_plan"],
+            json!({"a": "100.00", "b": "0.00"})
+        );
+        assert_eq!(answer["total_contribution"], json!("500.00"));
+        assert_eq!(answer["factor_remaining"], json!("900.00"));
+    }
+
+    #[test]
+    fn no_more_is_made_than_there_is_material_for() {
+        let answer = plan(10, vec![product("a", 100, 5, 3)]);
+        assert_eq!(answer["optimal_production_plan"]["a"], json!("3.3333"));
+        assert_eq!(answer["factor_used"], json!("9.9999"));
+    }
+
+    #[test]
+    fn what_needs_none_of_it_is_made_as_wanted() {
+        let answer = plan(0, vec![product("a", 10, 5, 3), product("free", 7, 1, 0)]);
+        assert_eq!(
+            answer["optimal_production_plan"],
+            json!({"a": "0.00", "free": "7.00"})
+        );
+        assert_eq!(
+            answer["products"][0]["contribution_per_factor_unit"],
+            Value::Null
+        );
+    }
+
+    #[test]
+    fn a_comparison_needs_no_demand_and_a_plan_does() {
+        let products =
+            json!([{"product_id": "a", "contribution_per_unit": 20, "factor_per_unit": 3}]);
+        let ranked = compare_from_json(&json!({"products": products})).unwrap();
+        assert_eq!(
+            ranked["ranked_products"][0]["contribution_per_factor_unit"],
+            json!("6.6667")
+        );
+        assert!(analyse_from_json(&json!({"total_available": 1, "products": products})).is_err());
     }
 }

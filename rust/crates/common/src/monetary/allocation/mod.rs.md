@@ -1,3 +1,14 @@
+# monetary/allocation/mod.rs
+
+## As built, 2026-12-26
+
+This section describes the current code. Everything below it is the earlier design; where it says no Rust file exists, it is out of date.
+
+Shares an amount out so that the shares add back to it, to the last cent. Declares `weighted`, `proportional`, `remainder` and
+`reconciliation`. The way in is `allocate`, in `reconciliation.rs`.
+
+`Money::allocate` keeps its own older habits for its present users. `COMMON-DESIGN.md` lists how the two differ.
+
 # Ownership
 
 This file owns the planned `src/monetary/allocation/mod.rs` responsibility in the [Common design](../../../COMMON-DESIGN.md). Expose pure share arithmetic and typed reconciliation; consuming policy chooses eligible weights, unit, rounding and residual beneficiary.

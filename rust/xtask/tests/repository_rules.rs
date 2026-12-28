@@ -269,22 +269,19 @@ fn the_workflows_name_only_services_that_are_routed() {
 #[test]
 fn maths_with_no_door_is_written_down_rather_than_forgotten() {
     // Twenty-four modules once held arithmetic nothing could call: every one of them `pub` and re-exported, so every one
-    // of them looked wired. Three are left, each a decision to route or delete rather than a gap nobody noticed, and the
+    // of them looked wired. Two are left, each a decision to route or delete rather than a gap nobody noticed, and the
     // scan has to keep finding them - a scanner that reaches everything is as broken as one that reaches nothing.
     let dead = reachability::unreachable_modules(&root());
-    for module in [
-        "tax::corporate",
-        "cost_accounting::labour_variance",
-        "ratios_statements::comparative",
-    ] {
+    for module in ["tax::corporate", "variance::generic"] {
         assert!(
             dead.iter().any(|found| found == module),
             "{module} is no longer reported dead"
         );
     }
+    let reached = reachability::reachable(&root()).len();
     assert!(
-        dead.len() < 400,
-        "the scan reports {} dead modules, which is every module",
+        dead.len() < reached,
+        "the scan reports {} dead modules and reaches only {reached}",
         dead.len()
     );
 }
@@ -1036,6 +1033,51 @@ fn the_roadmap_status_table_states_figures_that_are_true() {
     // figure only a run can produce was removed rather than stated from memory.
     let problems = xtask::readme::roadmap_claims(&root());
     assert!(problems.is_empty(), "{problems:#?}");
+}
+
+#[test]
+fn the_roadmap_says_when_every_part_is_built() {
+    let problems = xtask::readme::roadmap_omissions(&root());
+    assert!(problems.is_empty(), "{problems:#?}");
+}
+
+#[test]
+fn a_part_the_roadmap_leaves_out_is_reported() {
+    let scratch = std::env::temp_dir().join(format!("vimbai-plan-{}", std::process::id()));
+    for folder in [
+        "docs",
+        "rust/crates/domains/sales",
+        "rust/crates/domains/trade",
+        "regulatory/licences",
+    ] {
+        std::fs::create_dir_all(scratch.join(folder)).expect("scratch folder");
+    }
+    let package = "[package]\nname = \"sales\"\n";
+    std::fs::write(
+        scratch.join("rust/crates/domains/sales/Cargo.toml"),
+        package,
+    )
+    .expect("scratch crate");
+    std::fs::write(
+        scratch.join("rust/crates/domains/trade/TRADE-DESIGN.md"),
+        "",
+    )
+    .expect("scratch design");
+    std::fs::write(scratch.join("regulatory/licences/LICENCES-DESIGN.md"), "")
+        .expect("scratch design");
+    // trade is named in part one only, which is the finished plan and says nothing about what comes next
+    std::fs::write(
+        scratch.join("docs/ROADMAP.md"),
+        "# Part two\n`domains/sales` and `regulatory`\n\n# Part one\n`domains/trade`\n",
+    )
+    .expect("scratch roadmap");
+    let problems = xtask::readme::roadmap_omissions(&scratch);
+    std::fs::remove_dir_all(&scratch).ok();
+    assert_eq!(problems.len(), 1, "{problems:#?}");
+    assert!(
+        problems[0].contains("rust/crates/domains/trade"),
+        "{problems:#?}"
+    );
 }
 
 #[test]

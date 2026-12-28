@@ -1,3 +1,19 @@
+# systems/calendar_system.rs
+
+## As built, 2026-12-27
+
+This section describes the current code. Everything below it is the earlier design; where it says no Rust file exists, it is out of date.
+
+The calendars by name, the first and last year each can answer for, and the conversions both ways.
+
+| Rule | Where it is tested |
+| --- | --- |
+| One day is written in every calendar | `one_day_is_written_in_every_calendar` |
+| New years that everybody knows fall on their day | `new_years_that_everybody_knows_fall_on_their_day` |
+| Every day comes back as itself | `every_day_comes_back_as_itself` |
+| A day the calendar does not have is refused, and so is a day outside its era | `a_day_the_calendar_does_not_have_is_refused` |
+| A day of the moon can come twice in a common year, or not at all | `a_day_of_the_moon_can_come_twice_in_a_year_or_not_at_all` |
+
 <!-- Calendar calendar system contract; planned design only, no implementation claimed. -->
 
 # Ownership

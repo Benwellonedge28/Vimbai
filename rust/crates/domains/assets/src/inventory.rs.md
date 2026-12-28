@@ -1,5 +1,13 @@
 # inventory.rs design contract
 
+## As built, 2026-12-27
+
+This section describes the current code. Everything below it is the earlier design; where it says no Rust file exists, it is out of date.
+
+**Moved on 2026-12-27 to `crates/calculations/performance_measures/src/inventory.rs`.** The file here was a second copy that nothing used. The address
+`inventory-valuation` has always been answered by the other one, with the same three ways to value stock: first in first out, last in first out and the weighted
+average. Stock on the shelves belongs to Inventory, not to Assets.
+
 **Contract:** TRUST8-044 · **Owner lane:** Assets · **Status:** Proposed · **Acceptance:** NotRun
 
 **Source:** [Pinned Rust file](https://github.com/Benwellonedge28/Vimbai/blob/ddae2b599eecf9032955ce2d6fa2698e358ccd1d/rust/crates/domains/assets/src/inventory.rs). Pinned path verified. Not a full source, call-site, profile, or runtime review.
@@ -112,7 +120,7 @@ This file does not own Inventory movements, biological processes, equipment cont
 
 ### Invariants
 
-Physical transfer, maintenance status, sale, verified proceeds and derecognition are independently evidenced. Inventory ownership remains separate. Expose the mapped local interfaces: `acquisition_cost.rs`, `conversion_cost.rs`, `cost_layers.rs`, `cost_of_goods_sold.rs`, `methods/`, `negative_stock_policy.rs`, `opening_inventory.rs`, `overhead_allocation.rs`, `realizable_value/`, `valuation_engine.rs`, `valuation_reconciliation.rs`. Importing the module commits nothing and changes no authority. Keep the [existing flat module](inventory.rs) as the only root until a compatibility-tested atomic move; preserve its public imports and legacy response semantics.
+Physical transfer, maintenance status, sale, verified proceeds and derecognition are independently evidenced. Inventory ownership remains separate. Expose the mapped local interfaces: `acquisition_cost.rs`, `conversion_cost.rs`, `cost_layers.rs`, `cost_of_goods_sold.rs`, `methods/`, `negative_stock_policy.rs`, `opening_inventory.rs`, `overhead_allocation.rs`, `realizable_value/`, `valuation_engine.rs`, `valuation_reconciliation.rs`. Importing the module commits nothing and changes no authority. Keep the [existing flat module](../../../calculations/performance_measures/src/inventory.rs) as the only root until a compatibility-tested atomic move; preserve its public imports and legacy response semantics.
 
 ### Integration
 

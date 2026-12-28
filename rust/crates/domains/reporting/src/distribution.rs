@@ -289,10 +289,10 @@ pub fn list_logs(
     if !wanted.is_empty() {
         mine.retain(|row| field(row, "subscription_id") == wanted);
     }
-    // the shipped listing kept the tail, which is the newest of the list as the store orders it
-    let first = mine.len().saturating_sub(kept);
-    let kept_rows: Vec<Value> = mine.split_off(first);
-    Ok(json!({ "logs": kept_rows }))
+    // the store lists newest first: the newest are kept, and answered oldest first
+    mine.truncate(kept);
+    mine.reverse();
+    Ok(json!({ "logs": mine }))
 }
 
 #[cfg(test)]

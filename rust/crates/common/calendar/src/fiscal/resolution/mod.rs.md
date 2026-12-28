@@ -1,3 +1,11 @@
+# fiscal/resolution/mod.rs
+
+## As built, 2026-12-27
+
+This section describes the current code. Everything below it is the earlier design; where it says no Rust file exists, it is out of date.
+
+Declares the files that exist here.
+
 # Ownership
 
 This file owns the fiscal / resolution module surface contract in Calendar `fiscal/resolution`. Planned Rust target: `src/fiscal/resolution/mod.rs`. See pinned [Calendar design](../../../CALENDAR-DESIGN.md) at source line 699. This target is not implemented at the pin.

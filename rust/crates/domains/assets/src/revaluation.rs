@@ -35,11 +35,11 @@ pub struct RevaluationAsset {
     pub asset_id: String,
     #[serde(default)]
     pub asset_name: String,
-    pub original_cost: f64,
+    pub original_cost: Money,
     #[serde(default)]
-    pub accumulated_depreciation: f64,
+    pub accumulated_depreciation: Money,
     #[serde(default)]
-    pub residual_value: f64,
+    pub residual_value: Money,
     #[serde(default = "default_life")]
     pub useful_life_years: i64,
 }
@@ -51,7 +51,7 @@ fn default_life() -> i64 {
 #[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct AssetBook {
     pub asset_id: String,
-    pub fair_value: f64,
+    pub fair_value: Money,
 }
 
 /// What one asset's revaluation came to, with the treatment it earns.
@@ -96,16 +96,12 @@ pub struct Revaluation {
     pub profit_or_loss_impact: Money,
 }
 
-fn money(value: f64) -> Money {
-    Money::from_f64_shortest(value).unwrap_or_else(|_| Money::zero())
-}
-
 /// A rate as a percentage of a base, nil when there is no base rather than a division.
 fn rate_of(part: &Money, base: &Money) -> Money {
     if base.is_zero() {
         return Money::zero();
     }
-    part.over(base).times(&money(100.0))
+    part.over(base).times(&Money::from_i64(100))
 }
 
 /// One pass over the assets: gains to the surplus, losses against it first, and the depreciation each revalued
@@ -122,9 +118,9 @@ pub fn revaluation(assets: &[RevaluationAsset], fair_values: &[AssetBook]) -> Re
         let fair = fair_values
             .iter()
             .find(|book| book.asset_id == asset.asset_id)
-            .map(|book| money(book.fair_value))
-            .unwrap_or_else(|| money(asset.original_cost));
-        let carrying = money(asset.original_cost).minus(&money(asset.accumulated_depreciation));
+            .map(|book| book.fair_value.clone())
+            .unwrap_or_else(|| asset.original_cost.clone());
+        let carrying = asset.original_cost.minus(&asset.accumulated_depreciation);
 
         let (gain, loss, absorbed, charged, treatment) = if fair.gt(&carrying) {
             let gain = fair.minus(&carrying);
@@ -168,12 +164,13 @@ pub fn revaluation(assets: &[RevaluationAsset], fair_values: &[AssetBook]) -> Re
         // the service adjusted depreciation only where the asset was written down
         let adjustment = if treatment != "to_revaluation_surplus" && treatment != "none" {
             let remaining = std::cmp::max(1, asset.useful_life_years - YEARS_HELD);
-            let annual = money(asset.original_cost)
-                .minus(&money(asset.residual_value))
-                .over(&money(asset.useful_life_years.max(1) as f64));
+            let annual = asset
+                .original_cost
+                .minus(&asset.residual_value)
+                .over(&Money::from_i64(asset.useful_life_years.max(1)));
             let new_annual = fair
-                .minus(&money(asset.residual_value))
-                .over(&money(remaining as f64));
+                .minus(&asset.residual_value)
+                .over(&Money::from_i64(remaining));
             Some(DepreciationAdjustment {
                 remaining_useful_life: remaining,
                 current_depreciation_rate: rate_of(&annual, &carrying),
@@ -210,6 +207,31 @@ pub fn revaluation(assets: &[RevaluationAsset], fair_values: &[AssetBook]) -> Re
     }
 }
 
+/// The fair values, as a list or as a map keyed by asset. One that cannot be read is refused: leaving it out would value the
+/// asset at its cost.
+fn fair_values(given: Option<&Value>) -> Result<Vec<AssetBook>, String> {
+    match given {
+        None | Some(Value::Null) => Ok(Vec::new()),
+        Some(Value::Object(fields)) => fields
+            .iter()
+            .map(|(asset_id, value)| {
+                if value.is_null() {
+                    return Err(format!("invalid fair value for {asset_id}: it is empty"));
+                }
+                let fair_value = Money::from_json(value)
+                    .map_err(|e| format!("invalid fair value for {asset_id}: {e}"))?;
+                Ok(AssetBook {
+                    asset_id: asset_id.clone(),
+                    fair_value,
+                })
+            })
+            .collect(),
+        Some(list) => {
+            serde_json::from_value(list.clone()).map_err(|e| format!("invalid fair value: {e}"))
+        }
+    }
+}
+
 /// `POST /revalue`.
 pub fn revalue_from_json(payload: &Value) -> Result<Value, String> {
     let assets: Vec<RevaluationAsset> = serde_json::from_value(
@@ -219,35 +241,7 @@ pub fn revalue_from_json(payload: &Value) -> Result<Value, String> {
             .ok_or_else(|| "assets is required".to_string())?,
     )
     .map_err(|e| format!("invalid asset: {e}"))?;
-    let fair_values: Vec<AssetBook> = serde_json::from_value(
-        payload
-            .get("fair_values")
-            .cloned()
-            .unwrap_or_else(|| json!({})),
-    )
-    .or_else(|_| {
-        // the service took the fair values as a map keyed by asset, so accept that shape as well
-        let map = payload
-            .get("fair_values")
-            .cloned()
-            .unwrap_or_else(|| json!({}));
-        let books: Vec<AssetBook> = map
-            .as_object()
-            .map(|fields| {
-                fields
-                    .iter()
-                    .filter_map(|(asset_id, value)| {
-                        value.as_f64().map(|fair_value| AssetBook {
-                            asset_id: asset_id.clone(),
-                            fair_value,
-                        })
-                    })
-                    .collect()
-            })
-            .unwrap_or_default();
-        Ok::<_, serde_json::Error>(books)
-    })
-    .map_err(|e| format!("invalid fair value: {e}"))?;
+    let fair_values = fair_values(payload.get("fair_values"))?;
 
     let answer = revaluation(&assets, &fair_values);
 
@@ -312,20 +306,20 @@ pub fn revalue_from_json(payload: &Value) -> Result<Value, String> {
     }))
 }
 
-fn figure(payload: &Value, key: &str) -> Money {
-    match payload.get(key) {
-        Some(Value::Number(number)) => number.as_f64().map(money).unwrap_or_else(Money::zero),
-        Some(Value::String(text)) => Money::parse(text).unwrap_or_else(|_| Money::zero()),
-        _ => Money::zero(),
-    }
+/// A figure the caller may leave out. One that is there but cannot be read is refused rather than taken as nothing.
+fn figure(payload: &Value, key: &str) -> Result<Money, String> {
+    payload.get(key).map_or_else(
+        || Ok(Money::zero()),
+        |value| Money::from_json(value).map_err(|e| format!("{key}: {e}")),
+    )
 }
 
 /// `POST /revaluation-surplus`: the surplus left after the deferred tax on it.
 pub fn surplus_from_json(payload: &Value) -> Result<Value, String> {
-    let gain = figure(payload, "revaluation_gain");
-    let tax_rate = figure(payload, "deferred_tax_rate");
-    let previous = figure(payload, "previous_surplus");
-    let absorbed = figure(payload, "losses_absorbed");
+    let gain = figure(payload, "revaluation_gain")?;
+    let tax_rate = figure(payload, "deferred_tax_rate")?;
+    let previous = figure(payload, "previous_surplus")?;
+    let absorbed = figure(payload, "losses_absorbed")?;
 
     let net = gain.minus(&absorbed);
     let deferred_tax = net.times(&tax_rate);
@@ -344,8 +338,8 @@ pub fn surplus_from_json(payload: &Value) -> Result<Value, String> {
 
 /// `POST /depreciation-after-revaluation`: the charge the revalued amount will now carry.
 pub fn depreciation_after_from_json(payload: &Value) -> Result<Value, String> {
-    let revalued = figure(payload, "revalued_amount");
-    let residual = figure(payload, "residual_value");
+    let revalued = figure(payload, "revalued_amount")?;
+    let residual = figure(payload, "residual_value")?;
     let remaining = payload
         .get("remaining_useful_life")
         .and_then(Value::as_i64)
@@ -358,7 +352,7 @@ pub fn depreciation_after_from_json(payload: &Value) -> Result<Value, String> {
     let depreciable = revalued.minus(&residual);
     // no life left means no charge rather than a division
     let annual = if remaining > 0 {
-        depreciable.over(&money(remaining as f64))
+        depreciable.over(&Money::from_i64(remaining))
     } else {
         Money::zero()
     };
@@ -370,9 +364,12 @@ pub fn depreciation_after_from_json(payload: &Value) -> Result<Value, String> {
         "remaining_useful_life": remaining,
         "annual_depreciation": wire(&annual),
         "depreciation_rate": wire(&rate_of(&annual, &depreciable)),
-        "monthly_depreciation": wire(&annual.over(&money(12.0))),
+        "monthly_depreciation": wire(&annual.over(&Money::from_i64(12))),
         "total_life_expired": wire(&if total_life > 0 {
-            money(((total_life - remaining) as f64 / total_life as f64) * 100.0)
+            rate_of(
+                &Money::from_i64(total_life - remaining),
+                &Money::from_i64(total_life),
+            )
         } else {
             Money::zero()
         }),
@@ -381,9 +378,9 @@ pub fn depreciation_after_from_json(payload: &Value) -> Result<Value, String> {
 
 /// `POST /impairment-after-revaluation`: an impairment, against any surplus standing first.
 pub fn impairment_after_from_json(payload: &Value) -> Result<Value, String> {
-    let carrying = figure(payload, "carrying_amount");
-    let recoverable = figure(payload, "recoverable_amount");
-    let surplus_available = figure(payload, "revaluation_surplus_available");
+    let carrying = figure(payload, "carrying_amount")?;
+    let recoverable = figure(payload, "recoverable_amount")?;
+    let surplus_available = figure(payload, "revaluation_surplus_available")?;
 
     let loss = carrying.minus(&recoverable);
     if !loss.gt(&Money::zero()) {
@@ -416,15 +413,15 @@ pub fn impairment_after_from_json(payload: &Value) -> Result<Value, String> {
 
 /// `POST /indexation-allowance`: the allowance a disposal earns for the rise in prices since acquisition.
 pub fn indexation_from_json(payload: &Value) -> Result<Value, String> {
-    let cost = figure(payload, "original_cost");
-    let at_acquisition = figure(payload, "cpi_at_acquisition");
-    let at_disposal = figure(payload, "cpi_at_disposal");
+    let cost = figure(payload, "original_cost")?;
+    let at_acquisition = figure(payload, "cpi_at_acquisition")?;
+    let at_disposal = figure(payload, "cpi_at_disposal")?;
 
     // no index to divide by leaves the allowance at nil
     let factor = if at_acquisition.gt(&Money::zero()) {
         at_disposal.over(&at_acquisition)
     } else {
-        money(1.0)
+        Money::from_i64(1)
     };
     let indexed = cost.times(&factor);
 
@@ -444,27 +441,27 @@ pub fn indexation_from_json(payload: &Value) -> Result<Value, String> {
 mod tests {
     use super::*;
 
-    fn asset(id: &str, cost: f64, accumulated: f64) -> RevaluationAsset {
+    fn asset(id: &str, cost: i64, accumulated: i64) -> RevaluationAsset {
         RevaluationAsset {
             asset_id: id.into(),
             asset_name: id.into(),
-            original_cost: cost,
-            accumulated_depreciation: accumulated,
-            residual_value: 0.0,
+            original_cost: Money::from_i64(cost),
+            accumulated_depreciation: Money::from_i64(accumulated),
+            residual_value: Money::zero(),
             useful_life_years: 6,
         }
     }
 
-    fn fair(id: &str, value: f64) -> AssetBook {
+    fn fair(id: &str, value: i64) -> AssetBook {
         AssetBook {
             asset_id: id.into(),
-            fair_value: value,
+            fair_value: Money::from_i64(value),
         }
     }
 
     #[test]
     fn a_gain_goes_to_the_surplus_in_other_comprehensive_income() {
-        let answer = revaluation(&[asset("a", 100_000.0, 20_000.0)], &[fair("a", 100_000.0)]);
+        let answer = revaluation(&[asset("a", 100_000, 20_000)], &[fair("a", 100_000)]);
         assert_eq!(answer.total_gain.to_fixed(2), "20000.00");
         assert_eq!(answer.surplus_oci.to_fixed(2), "20000.00");
         assert_eq!(answer.profit_or_loss_impact.to_fixed(0), "0");
@@ -474,8 +471,8 @@ mod tests {
     #[test]
     fn a_loss_uses_the_surplus_an_earlier_gain_in_the_same_list_created() {
         let answer = revaluation(
-            &[asset("a", 100_000.0, 20_000.0), asset("b", 50_000.0, 0.0)],
-            &[fair("a", 100_000.0), fair("b", 30_000.0)],
+            &[asset("a", 100_000, 20_000), asset("b", 50_000, 0)],
+            &[fair("a", 100_000), fair("b", 30_000)],
         );
         // the gain of 20,000 covers the loss of 20,000 exactly
         assert_eq!(answer.rows[1].absorbed_by_surplus.to_fixed(2), "20000.00");
@@ -487,7 +484,7 @@ mod tests {
 
     #[test]
     fn a_loss_with_no_surplus_standing_goes_wholly_to_profit_or_loss() {
-        let answer = revaluation(&[asset("b", 50_000.0, 0.0)], &[fair("b", 30_000.0)]);
+        let answer = revaluation(&[asset("b", 50_000, 0)], &[fair("b", 30_000)]);
         assert_eq!(answer.rows[0].treatment, "to_profit_or_loss");
         assert_eq!(answer.profit_or_loss_impact.to_fixed(2), "20000.00");
         assert_eq!(answer.surplus_oci.to_fixed(0), "0");
@@ -495,13 +492,13 @@ mod tests {
 
     #[test]
     fn an_asset_with_no_fair_value_is_measured_at_cost() {
-        let answer = revaluation(&[asset("a", 100_000.0, 30_000.0)], &[]);
+        let answer = revaluation(&[asset("a", 100_000, 30_000)], &[]);
         assert_eq!(answer.total_gain.to_fixed(2), "30000.00");
     }
 
     #[test]
     fn depreciation_is_adjusted_only_for_an_asset_written_down_and_counts_from_two_years_held() {
-        let down = revaluation(&[asset("b", 50_000.0, 0.0)], &[fair("b", 30_000.0)]);
+        let down = revaluation(&[asset("b", 50_000, 0)], &[fair("b", 30_000)]);
         let adjustment = down.rows[0]
             .depreciation_adjustment
             .as_ref()
@@ -510,13 +507,13 @@ mod tests {
         assert_eq!(adjustment.remaining_useful_life, 4);
         assert_eq!(adjustment.new_annual_depreciation.to_fixed(2), "7500.00");
 
-        let up = revaluation(&[asset("a", 100_000.0, 20_000.0)], &[fair("a", 120_000.0)]);
+        let up = revaluation(&[asset("a", 100_000, 20_000)], &[fair("a", 120_000)]);
         assert!(up.rows[0].depreciation_adjustment.is_none());
     }
 
     #[test]
     fn a_rate_over_nothing_is_nil_rather_than_a_failure() {
-        let answer = revaluation(&[asset("c", 0.0, 0.0)], &[fair("c", -1.0)]);
+        let answer = revaluation(&[asset("c", 0, 0)], &[fair("c", -1)]);
         let adjustment = answer.rows[0]
             .depreciation_adjustment
             .as_ref()
@@ -539,6 +536,26 @@ mod tests {
         assert_eq!(answer["total_revaluation_gain"], json!("55000.000000"));
         assert_eq!(answer["net_revaluation_effect"], json!("55000.000000"));
         assert_eq!(answer["new_carrying_amounts"]["a"], json!("135000.000000"));
+    }
+
+    #[test]
+    fn a_fair_value_sent_as_text_counts_to_the_last_digit_and_an_unreadable_one_is_refused() {
+        let ask = |fair: Value| {
+            revalue_from_json(&json!({
+                "assets": [{"asset_id": "a", "original_cost": "12345678901234567890.01"}],
+                "fair_values": {"a": fair}
+            }))
+        };
+        let answer = ask(json!("12345678901234567890.03")).expect("revalued");
+        assert_eq!(answer["total_revaluation_gain"], json!("0.020000"));
+        assert_eq!(
+            answer["new_carrying_amounts"]["a"],
+            json!("12345678901234567890.030000")
+        );
+        for unreadable in [json!("about 500"), json!(""), json!(true), Value::Null] {
+            assert!(ask(unreadable.clone()).is_err(), "{unreadable}");
+        }
+        assert!(surplus_from_json(&json!({"revaluation_gain": "lots"})).is_err());
     }
 
     #[test]

@@ -324,7 +324,7 @@ pub fn company_summary<G: Graph + ?Sized>(
     scope: &BookScope,
     company_id: &str,
 ) -> Result<Value, StoreError> {
-    let rows = Records::new(graph, CAPITAL_RECONSTRUCTION).list(scope, 1000)?;
+    let rows = Records::new(graph, CAPITAL_RECONSTRUCTION).every_newest_first(scope)?;
     let mine: Vec<Value> = rows
         .into_iter()
         .filter(|row| row.get("company_id").and_then(Value::as_str) == Some(company_id))

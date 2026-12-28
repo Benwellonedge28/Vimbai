@@ -1,3 +1,12 @@
+# foundation/mod.rs
+
+## As built, 2026-12-26
+
+This section describes the current code. Everything below it is the earlier design; where it says no Rust file exists, it is out of date.
+
+Declares and exports the four files beside it: [types](types.rs.md), [semantics](semantics.rs.md), [invariants](invariants.rs.md) and
+[capabilities](capabilities.rs.md). It depends only on `src/errors`.
+
 # Ownership
 
 This file owns the planned `src/foundation/mod.rs` responsibility in the [Common design](../../COMMON-DESIGN.md). Provide foundational type exports without dependencies on financial domains, runtime scheduling or storage providers.

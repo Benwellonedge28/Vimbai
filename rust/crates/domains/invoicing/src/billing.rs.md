@@ -1,5 +1,14 @@
 # billing.rs design contract
 
+## As built, 2026-12-27
+
+This section describes the current code. Everything below it is the earlier design; where it says no Rust file exists, it is out of date.
+
+| Rule | Where it is tested |
+| --- | --- |
+| A subscription runs a month, three months or a year, and any other cycle is refused | `a_subscription_takes_the_plans_tier_and_runs_its_cycle` |
+| An upgrade costs the part of the month that is left, by the days that month has | `an_upgrade_is_quoted_from_the_fixed_table_and_the_days_left` |
+
 **Contract:** TRUST6-040 · **Owner lane:** Consumer-facing adapters and domains · **Status:** Proposed · **Acceptance:** NotRun
 
 **Source:** [Pinned Rust file](https://github.com/Benwellonedge28/Vimbai/blob/ddae2b599eecf9032955ce2d6fa2698e358ccd1d/rust/crates/domains/invoicing/src/billing.rs). Pinned path verified. Not a full source, call-site, profile, or runtime review.

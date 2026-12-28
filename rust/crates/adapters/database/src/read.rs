@@ -110,15 +110,29 @@ pub fn whole(record: &Value, key: &str) -> u32 {
     }
 }
 
-/// A number, given as a number or as digits in a string, and nothing when it is neither.
+/// A moment as seconds, given as a number or as digits in a string, and nothing when it is neither. For times only: an amount
+/// is read with [`money`].
 ///
 /// The digits-in-a-string case is not a nicety: a value that arrived in a query string is text, so `?since=12` and
 /// `{"since": 12}` have to read the same or a delta sync silently starts from the beginning every time.
-pub fn number(payload: &Value, key: &str) -> f64 {
+pub fn seconds(payload: &Value, key: &str) -> f64 {
     match payload.get(key) {
         Some(Value::Number(number)) => number.as_f64().unwrap_or(0.0),
         Some(Value::String(digits)) => digits.trim().parse().unwrap_or(0.0),
         _ => 0.0,
+    }
+}
+
+/// A count, given as a number or as digits in a string; a part of one is dropped, and nothing is none.
+pub fn count(payload: &Value, key: &str) -> i64 {
+    match payload.get(key) {
+        Some(Value::Number(number)) if number.is_i64() || number.is_u64() => {
+            number.as_i64().unwrap_or(i64::MAX)
+        }
+        given => vimbai_common::money::amount_of(given)
+            .ok()
+            .and_then(|amount| amount.truncate().to_fixed(0).parse().ok())
+            .unwrap_or(0),
     }
 }
 
@@ -174,9 +188,7 @@ pub fn amounts(payload: &Value, key: &str) -> Result<Vec<vimbai_common::Money>, 
         .iter()
         .map(|item| match item {
             Value::String(text) => vimbai_common::Money::parse(text),
-            Value::Number(number) => {
-                vimbai_common::Money::from_f64_shortest(number.as_f64().unwrap_or_default())
-            }
+            Value::Number(number) => vimbai_common::Money::from_number(number),
             _ => vimbai_common::Money::parse("0"),
         })
         .collect::<Result<Vec<_>, _>>()

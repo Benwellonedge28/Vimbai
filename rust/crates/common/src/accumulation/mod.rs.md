@@ -1,3 +1,11 @@
+# accumulation/mod.rs
+
+## As built, 2026-12-26
+
+This section describes the current code. Everything below it is the earlier design; where it says no Rust file exists, it is out of date.
+
+Adding many values up exactly, and keeping track of which ones were added. Nothing uses it yet; `src/ledger.rs` moves here in step 6.
+
 # Ownership
 
 This file owns the planned `src/accumulation/mod.rs` responsibility in the [Common design](../../COMMON-DESIGN.md). Expose pure exact folds and reconciliation of coverage; caller owns what is eligible and no fold posts a financial effect.

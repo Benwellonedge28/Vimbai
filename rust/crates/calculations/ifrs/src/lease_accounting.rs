@@ -1,723 +1,663 @@
-//! IFRS 16 leases: liability and right-of-use measurement, amortisation,
-//! renewal assessment, variable payments and sale-and-leaseback.
-use serde::{Deserialize, Serialize};
+//! IFRS 16 in full: what is owed, the asset, the cost of the year, extensions, changing payments, and selling an asset to
+//! rent it back.
+//!
+//! As in [`crate::lease_management`], the rate is for a year and each payment falls at the end of its time.
 
-/// Straight present value of an annuity, plus the discounted residual.
-fn pv_of_payments(payment: f64, n: u32, r: f64) -> f64 {
-    if r > 0.0 {
-        payment * ((1.0 - (1.0 + r).powi(-(n as i32))) / r)
-    } else {
-        payment * n as f64
+use serde::Deserialize;
+use serde_json::{json, Value};
+use vimbai_common::figures::{
+    above_zero, as_sent, not_below_zero, ratio, read, text, text_or_null,
+};
+use vimbai_common::Money;
+
+use crate::lease_management::{balances, payments_per_year, rate_between};
+
+/// No lease is longer.
+const MOST_YEARS: i64 = 1000;
+
+fn yes() -> bool {
+    true
+}
+
+fn monthly() -> String {
+    "monthly".to_string()
+}
+
+/// Equal payments, and what may have to be paid at the end when the asset is worth less than was promised.
+struct Payments {
+    per_year: usize,
+    owed: Vec<Money>,
+    paid: Vec<Money>,
+}
+
+impl Payments {
+    fn new(
+        amounts: Vec<Money>,
+        at_the_end: &Money,
+        yearly_rate: &Money,
+        frequency: &str,
+    ) -> Result<Self, String> {
+        not_below_zero(yearly_rate, "discount_rate")?;
+        not_below_zero(at_the_end, "guaranteed_residual_value")?;
+        let per_year = payments_per_year(frequency)?;
+        let mut paid = amounts;
+        let last = paid.last_mut().ok_or("a lease needs a payment")?;
+        *last = last.plus(at_the_end);
+        let rate = rate_between(yearly_rate, per_year);
+        let owed = balances(&paid, &rate)
+            .iter()
+            .map(|one| one.round(2))
+            .collect();
+        Ok(Self {
+            per_year,
+            owed,
+            paid,
+        })
+    }
+
+    fn first_owed(&self) -> &Money {
+        &self.owed[0]
+    }
+
+    fn owed_after_a_year(&self) -> &Money {
+        &self.owed[self.per_year.min(self.paid.len())]
+    }
+
+    /// Of the first year, and of the whole time.
+    fn interest(&self) -> (Money, Money) {
+        let first = Money::sum(self.paid.iter().take(self.per_year));
+        let repaid = self.first_owed().minus(self.owed_after_a_year());
+        let all = Money::sum(self.paid.iter()).minus(self.first_owed());
+        (first.minus(&repaid), all)
     }
 }
 
-fn pv_of_residual(residual: f64, n: u32, r: f64) -> f64 {
-    if r > 0.0 {
-        residual / (1.0 + r).powi(n as i32)
-    } else {
-        residual
+/// How many payments there are in so many years.
+fn number_of(years: i64, frequency: &str) -> Result<usize, String> {
+    if !(1..=MOST_YEARS).contains(&years) {
+        return Err(format!("a lease lasts from 1 to {MOST_YEARS} years"));
+    }
+    Ok(years as usize * payments_per_year(frequency)?)
+}
+
+#[derive(Debug, Clone, Deserialize)]
+struct Lease {
+    lease_id: String,
+    /// `short_term` and `low_value` can stay out of the books; any other is measured.
+    #[serde(default)]
+    lease_type: String,
+    #[serde(default)]
+    lease_commencement_date: String,
+    lease_term_years: i64,
+    #[serde(default = "monthly")]
+    payment_frequency: String,
+    payment_amount: Money,
+    /// Checked against the term when it is sent.
+    #[serde(default)]
+    number_of_payments: Option<usize>,
+    /// Without it, the rate at which the company itself could borrow is used.
+    #[serde(default)]
+    discount_rate: Option<Money>,
+    #[serde(default)]
+    initial_direct_costs: Money,
+    #[serde(default)]
+    lease_incentive_received: Money,
+    #[serde(default)]
+    prepaid_lease_payments: Money,
+    /// Of the year, and not in the liability.
+    #[serde(default)]
+    variable_lease_payments: Money,
+    #[serde(default)]
+    renewal_options_probable: bool,
+    #[serde(default)]
+    renewal_term_years: Option<i64>,
+    /// Without it, the payments go on as they are.
+    #[serde(default)]
+    renewal_payment_amount: Option<Money>,
+    /// What is expected to be paid under it.
+    #[serde(default)]
+    guaranteed_residual_value: Money,
+}
+
+impl Lease {
+    /// The years and the payments, with those of an extension that is likely.
+    fn payments(&self, borrowing: Option<&Money>) -> Result<(i64, Money, Payments), String> {
+        let rate = self.discount_rate.as_ref().or(borrowing);
+        let rate = rate.ok_or("discount_rate or incremental_borrowing_rate is needed")?;
+        let mut years = self.lease_term_years;
+        let mut amounts = vec![self.payment_amount.clone(); self.count()?];
+        if self.renewal_options_probable {
+            let more = self
+                .renewal_term_years
+                .ok_or("renewal_term_years is needed when the extension is likely")?;
+            let amount = self.renewal_payment_amount.as_ref();
+            let amount = amount.unwrap_or(&self.payment_amount);
+            not_below_zero(amount, "renewal_payment_amount")?;
+            let further = number_of(more, &self.payment_frequency)?;
+            amounts.extend(vec![amount.clone(); further]);
+            years += more;
+        }
+        let at_the_end = &self.guaranteed_residual_value;
+        let payments = Payments::new(amounts, at_the_end, rate, &self.payment_frequency)?;
+        Ok((years, rate.clone(), payments))
+    }
+
+    fn count(&self) -> Result<usize, String> {
+        not_below_zero(&self.payment_amount, "payment_amount")?;
+        let count = number_of(self.lease_term_years, &self.payment_frequency)?;
+        match self.number_of_payments {
+            Some(sent) if sent != count => Err(format!(
+                "{} years are {count} payments, and {sent} were sent",
+                self.lease_term_years
+            )),
+            _ => Ok(count),
+        }
     }
 }
 
-#[derive(Debug, Clone, Default, Serialize, Deserialize)]
-pub struct LeaseDetails {
-    pub lease_id: String,
-    pub lessee_name: String,
-    /// "operating", "finance", "short_term" or "low_value". Only the last
-    /// two change the treatment; operating and finance are both
-    /// capitalised identically.
-    pub lease_type: String,
-    pub asset_class: String,
-    pub lease_commencement_date: String,
-    pub lease_term_years: i32,
-    pub payment_frequency: String,
-    pub payment_amount: f64,
-    pub number_of_payments: u32,
-    pub discount_rate: f64,
-    pub initial_direct_costs: f64,
-    pub lease_incentive_received: f64,
-    pub variable_lease_payments: f64,
-    pub renewal_options_probable: bool,
-    pub guaranteed_residual_value: f64,
-}
-
-#[derive(Debug, Clone, Default, Serialize, Deserialize)]
-pub struct Ifrs16Request {
-    pub company_id: String,
-    pub reporting_date: String,
-    pub leases: Vec<LeaseDetails>,
-    pub incremental_borrowing_rate: f64,
-    pub include_short_term_exemption: bool,
-    pub include_low_value_exemption: bool,
-}
-
-#[derive(Debug, Clone, Default, Serialize, Deserialize)]
-pub struct LeaseLiabilityMeasurement {
-    pub lease_id: String,
-    pub lease_commencement_date: String,
-    pub lease_term_years: i32,
-    pub payment_amount: f64,
-    pub number_of_payments: u32,
-    pub discount_rate: f64,
-    pub present_value_lease_payments: f64,
-    pub guaranteed_residual_value: f64,
-    pub initial_measurement: f64,
-}
-
-#[derive(Debug, Clone, Default, Serialize, Deserialize)]
-pub struct RouAssetMeasurement {
-    pub lease_id: String,
-    pub initial_lease_liability: f64,
-    pub initial_direct_costs: f64,
-    pub lease_incentive_received: f64,
-    pub prepaid_lease_payments: f64,
-    pub initial_recognition: f64,
-    pub depreciation_period: i32,
-    pub annual_depreciation: f64,
-}
-
-#[derive(Debug, Clone, Default, Serialize, Deserialize)]
-pub struct LeaseExpenseBreakdown {
-    pub lease_id: String,
-    pub interest_expense: f64,
-    pub depreciation_charge: f64,
-    pub variable_lease_payment: f64,
-    pub short_term_lease_expense: f64,
-    pub low_value_lease_expense: f64,
-    pub total_lease_expense: f64,
-}
-
-#[derive(Debug, Clone, Default, Serialize, Deserialize)]
-pub struct Ifrs16Response {
-    pub company_id: String,
-    pub reporting_date: String,
-    pub total_lease_liability: f64,
-    pub total_rou_assets: f64,
-    pub lease_liabilities: Vec<LeaseLiabilityMeasurement>,
-    pub rou_assets: Vec<RouAssetMeasurement>,
-    pub lease_expenses: Vec<LeaseExpenseBreakdown>,
-    pub interest_payable_current: f64,
-    pub interest_payable_non_current: f64,
-    pub total_interest_expense: f64,
-}
-
-/// `/calculate`.
+/// Every lease at its start, with the cost of its first year.
 ///
-/// PYTHON QUIRKS, all preserved:
-/// - an exempt short-term or low-value lease is expensed at
-///   `payment_amount * 12` regardless of payment frequency or number of
-///   payments, and its variable payments are recorded but left out of the
-///   total expense;
-/// - the discounted residual is added to the liability, which stands in
-///   for the probable residual guarantee;
-/// - a probable renewal extends the depreciation period by exactly two
-///   years rather than by the renewal term;
-/// - year-one interest is the initial liability times the rate, i.e. no
-///   repayment has been assumed within the year;
-/// - interest payable is split 30% current and 70% non-current by fixed
-///   ratio rather than by payment schedule.
-pub fn calculate_ifrs16(req: &Ifrs16Request) -> Ifrs16Response {
-    let mut lease_liabilities = Vec::new();
-    let mut rou_assets = Vec::new();
-    let mut lease_expenses = Vec::new();
-    let mut total_liability = 0.0;
-    let mut total_rou = 0.0;
-    let mut total_interest = 0.0;
-
-    for lease in &req.leases {
-        if req.include_short_term_exemption && lease.lease_type == "short_term" {
-            let annual_expense = lease.payment_amount * 12.0;
-            lease_expenses.push(LeaseExpenseBreakdown {
-                lease_id: lease.lease_id.clone(),
-                interest_expense: 0.0,
-                depreciation_charge: 0.0,
-                variable_lease_payment: lease.variable_lease_payments,
-                short_term_lease_expense: annual_expense,
-                low_value_lease_expense: 0.0,
-                total_lease_expense: annual_expense,
-            });
+/// Until 2026-12-26 a lease left out of the books always cost twelve payments, an extension was always two years and its
+/// payments were not owed, and the interest was 30% now and 70% later.
+pub fn measure_from_json(payload: &Value) -> Result<Value, String> {
+    #[derive(Deserialize)]
+    struct Request {
+        #[serde(default)]
+        company_id: String,
+        #[serde(default)]
+        reporting_date: String,
+        leases: Vec<Lease>,
+        #[serde(default)]
+        incremental_borrowing_rate: Option<Money>,
+        #[serde(default = "yes")]
+        include_short_term_exemption: bool,
+        #[serde(default = "yes")]
+        include_low_value_exemption: bool,
+    }
+    let request: Request = read(payload)?;
+    let (mut liabilities, mut assets, mut costs) = (Vec::new(), Vec::new(), Vec::new());
+    let zero = Money::zero;
+    let (mut owed, mut owed_soon, mut worth) = (zero(), zero(), zero());
+    let (mut interest_now, mut interest_all) = (zero(), zero());
+    for lease in &request.leases {
+        let named = |problem: String| format!("lease {}: {problem}", lease.lease_id);
+        let variable = &lease.variable_lease_payments;
+        let short = lease.lease_type == "short_term" && request.include_short_term_exemption;
+        let low = lease.lease_type == "low_value" && request.include_low_value_exemption;
+        if short && lease.lease_term_years > 1 {
+            return Err(named("a short_term lease is not longer than a year".into()));
+        }
+        if short || low {
+            let count = lease.count().map_err(named)?;
+            let per_year = payments_per_year(&lease.payment_frequency).map_err(named)?;
+            let in_year = Money::from_i64(count.min(per_year) as i64);
+            let cost = lease.payment_amount.times(&in_year);
+            let when = |is: bool| text(&if is { cost.clone() } else { zero() }, 2);
+            costs.push(json!({
+                "lease_id": lease.lease_id,
+                "interest_expense": "0.00",
+                "depreciation_charge": "0.00",
+                "variable_lease_payment": text(variable, 2),
+                "short_term_lease_expense": when(short),
+                "low_value_lease_expense": when(!short),
+                "total_lease_expense": text(&cost.plus(variable), 2),
+            }));
             continue;
         }
-        if req.include_low_value_exemption && lease.lease_type == "low_value" {
-            let annual_expense = lease.payment_amount * 12.0;
-            lease_expenses.push(LeaseExpenseBreakdown {
-                lease_id: lease.lease_id.clone(),
-                interest_expense: 0.0,
-                depreciation_charge: 0.0,
-                variable_lease_payment: lease.variable_lease_payments,
-                short_term_lease_expense: 0.0,
-                low_value_lease_expense: annual_expense,
-                total_lease_expense: annual_expense,
-            });
-            continue;
+        let borrowing = request.incremental_borrowing_rate.as_ref();
+        let (years, rate, payments) = lease.payments(borrowing).map_err(named)?;
+        let liability = payments.first_owed();
+        let soon = liability.minus(payments.owed_after_a_year());
+        let (interest, all) = payments.interest();
+        let asset = liability
+            .plus(&lease.initial_direct_costs)
+            .plus(&lease.prepaid_lease_payments)
+            .minus(&lease.lease_incentive_received);
+        let depreciation = asset.over(&Money::from_i64(years)).round(2);
+        liabilities.push(json!({
+            "lease_id": lease.lease_id,
+            "lease_commencement_date": lease.lease_commencement_date,
+            "lease_term_years": years,
+            "payment_amount": as_sent(&lease.payment_amount),
+            "number_of_payments": payments.paid.len(),
+            "discount_rate": rate,
+            "guaranteed_residual_value": as_sent(&lease.guaranteed_residual_value),
+            "initial_measurement": text(liability, 2),
+            "due_within_a_year": text(&soon, 2),
+            "due_later": text(payments.owed_after_a_year(), 2),
+        }));
+        assets.push(json!({
+            "lease_id": lease.lease_id,
+            "initial_lease_liability": text(liability, 2),
+            "initial_direct_costs": text(&lease.initial_direct_costs, 2),
+            "lease_incentive_received": text(&lease.lease_incentive_received, 2),
+            "prepaid_lease_payments": text(&lease.prepaid_lease_payments, 2),
+            "initial_recognition": text(&asset, 2),
+            "depreciation_period": years,
+            "annual_depreciation": text(&depreciation, 2),
+        }));
+        let cost = interest.plus(&depreciation).plus(variable);
+        costs.push(json!({
+            "lease_id": lease.lease_id,
+            "interest_expense": text(&interest, 2),
+            "depreciation_charge": text(&depreciation, 2),
+            "variable_lease_payment": text(variable, 2),
+            "short_term_lease_expense": "0.00",
+            "low_value_lease_expense": "0.00",
+            "total_lease_expense": text(&cost, 2),
+        }));
+        owed = owed.plus(liability);
+        owed_soon = owed_soon.plus(&soon);
+        worth = worth.plus(&asset);
+        interest_now = interest_now.plus(&interest);
+        interest_all = interest_all.plus(&all);
+    }
+    Ok(json!({
+        "company_id": request.company_id,
+        "reporting_date": request.reporting_date,
+        "total_lease_liability": text(&owed, 2),
+        "lease_liability_current": text(&owed_soon, 2),
+        "lease_liability_non_current": text(&owed.minus(&owed_soon), 2),
+        "total_rou_assets": text(&worth, 2),
+        "lease_liabilities": liabilities,
+        "rou_assets": assets,
+        "lease_expenses": costs,
+        // still to come: in the first year, and after it
+        "interest_payable_current": text(&interest_now, 2),
+        "interest_payable_non_current": text(&interest_all.minus(&interest_now), 2),
+        "total_interest_expense": text(&interest_now, 2),
+    }))
+}
+
+/// Every payment of one lease, with its interest. The last one has what is due at the end.
+pub fn schedule_from_json(payload: &Value) -> Result<Value, String> {
+    #[derive(Deserialize)]
+    struct Request {
+        payment_amount: Money,
+        number_of_payments: usize,
+        discount_rate: Money,
+        #[serde(default = "monthly")]
+        payment_frequency: String,
+        #[serde(default)]
+        guaranteed_residual: Money,
+    }
+    let request: Request = read(payload)?;
+    not_below_zero(&request.payment_amount, "payment_amount")?;
+    let most = number_of(MOST_YEARS, &request.payment_frequency)?;
+    if request.number_of_payments > most {
+        return Err(format!("number_of_payments: {most} is the most"));
+    }
+    let measured = |at_the_end: &Money| {
+        let amounts = vec![request.payment_amount.clone(); request.number_of_payments];
+        let frequency = &request.payment_frequency;
+        Payments::new(amounts, at_the_end, &request.discount_rate, frequency)
+    };
+    let without = measured(&Money::zero())?;
+    let payments = measured(&request.guaranteed_residual)?;
+    let rows: Vec<Value> = payments
+        .paid
+        .iter()
+        .zip(payments.owed.windows(2))
+        .enumerate()
+        .map(|(index, (paid, owed))| {
+            let repaid = owed[0].minus(&owed[1]);
+            json!({
+                "period": index + 1,
+                "payment": text(paid, 2),
+                "interest": text(&paid.minus(&repaid), 2),
+                "principal": text(&repaid, 2),
+                "remaining_balance": text(&owed[1], 2),
+            })
+        })
+        .collect();
+    let at_the_end = payments.first_owed().minus(without.first_owed());
+    Ok(json!({
+        "present_value_lease_payments": text(without.first_owed(), 2),
+        "present_value_residual": text(&at_the_end, 2),
+        "total_lease_liability": text(payments.first_owed(), 2),
+        "amortization_schedule": rows,
+        "total_interest": text(&payments.interest().1, 2),
+    }))
+}
+
+/// Whether a lease is likely to be extended: there is much to lose and the business goes on, or something to lose and the
+/// rent is more than a tenth below the market.
+pub fn extension_from_json(payload: &Value) -> Result<Value, String> {
+    #[derive(Deserialize)]
+    struct Request {
+        renewal_option_years: i64,
+        market_rent_annual: Money,
+        current_rent_annual: Money,
+        /// `significant` or `high`, `moderate`, `low` or `none`.
+        economic_incentives: String,
+        business_use_intent: String,
+    }
+    let request: Request = read(payload)?;
+    let gap = request
+        .market_rent_annual
+        .minus(&request.current_rent_annual);
+    let below = ratio(&gap, &request.market_rent_annual);
+    let tenth = Money::from_i64(1).over(&Money::from_i64(10));
+    let likely = match request.economic_incentives.as_str() {
+        "significant" | "high" => request.business_use_intent == "continue",
+        "moderate" => below.as_ref().is_some_and(|below| *below > tenth),
+        "low" | "none" => false,
+        other => {
+            let words = "use significant, moderate, low or none";
+            return Err(format!("economic_incentives {other:?}: {words}"));
         }
-
-        let n = lease.number_of_payments;
-        let r = lease.discount_rate;
-        let pv_payments = pv_of_payments(lease.payment_amount, n, r);
-        let pv_residual = pv_of_residual(lease.guaranteed_residual_value, n, r);
-        let pv_total = pv_payments + pv_residual;
-
-        lease_liabilities.push(LeaseLiabilityMeasurement {
-            lease_id: lease.lease_id.clone(),
-            lease_commencement_date: lease.lease_commencement_date.clone(),
-            lease_term_years: lease.lease_term_years,
-            payment_amount: lease.payment_amount,
-            number_of_payments: n,
-            discount_rate: r,
-            present_value_lease_payments: pv_payments,
-            guaranteed_residual_value: lease.guaranteed_residual_value,
-            initial_measurement: pv_total,
-        });
-        total_liability += pv_total;
-
-        let initial_rou = pv_total + lease.initial_direct_costs - lease.lease_incentive_received;
-        let depreciation_period = if lease.renewal_options_probable {
-            lease.lease_term_years + 2
-        } else {
-            lease.lease_term_years
-        };
-        let annual_dep = initial_rou / depreciation_period as f64;
-
-        rou_assets.push(RouAssetMeasurement {
-            lease_id: lease.lease_id.clone(),
-            initial_lease_liability: pv_total,
-            initial_direct_costs: lease.initial_direct_costs,
-            lease_incentive_received: lease.lease_incentive_received,
-            prepaid_lease_payments: 0.0,
-            initial_recognition: initial_rou,
-            depreciation_period,
-            annual_depreciation: annual_dep,
-        });
-        total_rou += initial_rou;
-
-        let year1_interest = pv_total * r;
-        total_interest += year1_interest;
-        lease_expenses.push(LeaseExpenseBreakdown {
-            lease_id: lease.lease_id.clone(),
-            interest_expense: year1_interest,
-            depreciation_charge: annual_dep,
-            variable_lease_payment: lease.variable_lease_payments,
-            short_term_lease_expense: 0.0,
-            low_value_lease_expense: 0.0,
-            total_lease_expense: year1_interest + annual_dep + lease.variable_lease_payments,
-        });
-    }
-
-    Ifrs16Response {
-        company_id: req.company_id.clone(),
-        reporting_date: req.reporting_date.clone(),
-        total_lease_liability: total_liability,
-        total_rou_assets: total_rou,
-        lease_liabilities,
-        rou_assets,
-        lease_expenses,
-        interest_payable_current: total_interest * 0.3,
-        interest_payable_non_current: total_interest * 0.7,
-        total_interest_expense: total_interest,
-    }
-}
-
-#[derive(Debug, Clone, Default, Serialize, Deserialize)]
-pub struct AmortizationRow {
-    pub period: u32,
-    pub payment: f64,
-    pub interest: f64,
-    pub principal: f64,
-    pub remaining_balance: f64,
-}
-
-#[derive(Debug, Clone, Default, Serialize, Deserialize)]
-pub struct LeaseLiabilitySchedule {
-    pub present_value_lease_payments: f64,
-    pub present_value_residual: f64,
-    pub total_lease_liability: f64,
-    pub amortization_schedule: Vec<AmortizationRow>,
-    pub total_interest: f64,
-}
-
-/// `/lease-liability`. The schedule carries the FULL payment each period,
-/// so once interest exceeds nothing the principal can exceed the balance;
-/// the remaining balance is floored at zero rather than going negative,
-/// which silently absorbs the excess.
-pub fn measure_lease_liability(
-    payment_amount: f64,
-    number_of_payments: u32,
-    discount_rate: f64,
-    guaranteed_residual: f64,
-) -> LeaseLiabilitySchedule {
-    let r = discount_rate;
-    let n = number_of_payments;
-    let pv_payments = pv_of_payments(payment_amount, n, r);
-    let pv_residual = pv_of_residual(guaranteed_residual, n, r);
-    let pv_total = pv_payments + pv_residual;
-
-    let mut schedule = Vec::new();
-    let mut remaining = pv_total;
-    for period in 1..=n {
-        let interest = remaining * r;
-        let principal = payment_amount - interest;
-        remaining = (remaining - principal).max(0.0);
-        schedule.push(AmortizationRow {
-            period,
-            payment: payment_amount,
-            interest,
-            principal,
-            remaining_balance: remaining,
-        });
-    }
-    let total_interest = schedule.iter().map(|s| s.interest).sum();
-
-    LeaseLiabilitySchedule {
-        present_value_lease_payments: pv_payments,
-        present_value_residual: pv_residual,
-        total_lease_liability: pv_total,
-        amortization_schedule: schedule,
-        total_interest,
-    }
-}
-
-#[derive(Debug, Clone, Default, Serialize, Deserialize)]
-pub struct RenewalAssessment {
-    pub renewal_option_years: i32,
-    pub market_rent_annual: f64,
-    pub current_rent_annual: f64,
-    pub economic_incentives: String,
-    pub business_use_intent: String,
-    pub renewal_probable: bool,
-    pub recommended_lease_term_extension: i32,
-    pub reasoning: String,
-}
-
-/// `/renewal-options`. Probable when incentives are significant and the
-/// intent is to continue, or when incentives are moderate and the current
-/// rent sits more than 10% below market. A "high" incentive level is not
-/// recognised at all, so it excludes the option.
-pub fn assess_renewal_options(
-    renewal_option_years: i32,
-    market_rent_annual: f64,
-    current_rent_annual: f64,
-    economic_incentives: &str,
-    business_use_intent: &str,
-) -> RenewalAssessment {
-    let market_advantage = if market_rent_annual > 0.0 {
-        (market_rent_annual - current_rent_annual) / market_rent_annual
-    } else {
-        0.0
     };
-    let probable = (economic_incentives == "significant" && business_use_intent == "continue")
-        || (economic_incentives == "moderate" && market_advantage > 0.1);
-
-    RenewalAssessment {
-        renewal_option_years,
-        market_rent_annual,
-        current_rent_annual,
-        economic_incentives: economic_incentives.to_string(),
-        business_use_intent: business_use_intent.to_string(),
-        renewal_probable: probable,
-        recommended_lease_term_extension: if probable { renewal_option_years } else { 0 },
-        reasoning: if probable {
-            "Renewal options included".to_string()
+    Ok(json!({
+        "renewal_option_years": request.renewal_option_years,
+        "market_rent_annual": text(&request.market_rent_annual, 2),
+        "current_rent_annual": text(&request.current_rent_annual, 2),
+        "below_market": text_or_null(below.as_ref(), 4),
+        "economic_incentives": request.economic_incentives,
+        "business_use_intent": request.business_use_intent,
+        "renewal_probable": likely,
+        "recommended_lease_term_extension": if likely { request.renewal_option_years } else { 0 },
+        "reasoning": if likely {
+            "Renewal options included"
         } else {
-            "Renewal options excluded from lease term".to_string()
+            "Renewal options excluded from lease term"
         },
-    }
+    }))
 }
 
-#[derive(Debug, Clone, Default, Serialize, Deserialize)]
-pub struct VariablePayment {
-    pub lease_id: String,
-    pub variable_payment_type: String,
-    pub base_amount: f64,
-    pub variable_rate: f64,
-    pub usage_measure: f64,
-    pub variable_lease_payment: f64,
-    pub recognition: String,
-}
-
-/// `/variable-lease-payments`.
+/// A payment that changes. One that follows an index is part of what is owed; one that follows the sales or the use is a
+/// cost when it comes. Until 2026-12-26 it was said the other way round.
 ///
-/// PYTHON QUIRK, preserved as-is but wrong under IFRS 16: the recognition
-/// text says a percentage-of-sales payment is "included in lease
-/// liability", which inverts the standard. Percentage-of-sales and
-/// usage-based payments are both excluded from the liability and expensed
-/// as incurred. The arithmetic is also odd: usage-based ignores the rate
-/// and multiplies base by the usage measure, and an unknown type returns
-/// a payment of zero.
-pub fn calculate_variable_payments(
-    lease_id: &str,
-    variable_payment_type: &str,
-    base_amount: f64,
-    variable_rate: f64,
-    usage_measure: f64,
-) -> VariablePayment {
-    let variable_payment = match variable_payment_type {
-        "percentage_of_sales" => base_amount * (variable_rate / 100.0),
-        "usage_based" => base_amount * usage_measure,
-        "index_rate" => base_amount * (1.0 + variable_rate),
-        _ => 0.0,
-    };
-    VariablePayment {
-        lease_id: lease_id.to_string(),
-        variable_payment_type: variable_payment_type.to_string(),
-        base_amount,
-        variable_rate,
-        usage_measure,
-        variable_lease_payment: variable_payment,
-        recognition: if variable_payment_type != "percentage_of_sales" {
-            "expensed as incurred".to_string()
-        } else {
-            "included in lease liability".to_string()
-        },
+/// `variable_rate` is a percentage of the sales, or the growth of the index, where 0.05 is 5%.
+pub fn variable_from_json(payload: &Value) -> Result<Value, String> {
+    #[derive(Deserialize)]
+    struct Request {
+        lease_id: String,
+        /// `percentage_of_sales`, `usage_based` or `index_rate`.
+        variable_payment_type: String,
+        /// The sales, the price of one use, or the payment before the index changed.
+        base_amount: Money,
+        #[serde(default)]
+        variable_rate: Option<Money>,
+        #[serde(default)]
+        usage_measure: Option<Money>,
     }
-}
-
-#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
-pub enum LeaseError {
-    /// The sale-and-leaseback PV divides by the monthly rate.
-    ZeroDiscountRate,
-}
-
-impl std::fmt::Display for LeaseError {
-    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
-        match self {
-            LeaseError::ZeroDiscountRate => {
-                write!(
-                    f,
-                    "discount_rate must be greater than zero for a sale and leaseback"
-                )
-            }
+    let request: Request = read(payload)?;
+    let rate = || {
+        request
+            .variable_rate
+            .as_ref()
+            .ok_or("variable_rate is needed")
+    };
+    let base = &request.base_amount;
+    let expensed = "expensed as incurred";
+    let (payment, recognition) = match request.variable_payment_type.as_str() {
+        "percentage_of_sales" => (base.times(rate()?).over(&Money::from_i64(100)), expensed),
+        "usage_based" => {
+            let used = request.usage_measure.as_ref();
+            (base.times(used.ok_or("usage_measure is needed")?), expensed)
         }
-    }
+        "index_rate" => (
+            base.times(&Money::from_i64(1).plus(rate()?)),
+            "included in lease liability",
+        ),
+        other => {
+            let words = "use percentage_of_sales, usage_based or index_rate";
+            return Err(format!("variable_payment_type {other:?}: {words}"));
+        }
+    };
+    Ok(json!({
+        "lease_id": request.lease_id,
+        "variable_payment_type": request.variable_payment_type,
+        "base_amount": as_sent(base),
+        "variable_rate": request.variable_rate,
+        "usage_measure": request.usage_measure,
+        "variable_lease_payment": text(&payment, 2),
+        "recognition": recognition,
+    }))
 }
 
-impl std::error::Error for LeaseError {}
-
-#[derive(Debug, Clone, Default, Serialize, Deserialize)]
-pub struct SaleLeaseback {
-    pub sale_price: f64,
-    pub carrying_amount: f64,
-    pub fair_value: f64,
-    pub profit_on_sale: f64,
-    pub sale_at_fair_value: f64,
-    pub sale_below_fair_value: f64,
-    pub sale_above_fair_value: f64,
-    pub right_of_use_asset_recognized: f64,
-    pub gain_deferred: f64,
-    pub gain_recognized_immediately: f64,
-    pub transfer_qualifies_as_sale: bool,
-}
-
-/// `/sale-leaseback`.
+/// Selling an asset and renting it back.
 ///
-/// PYTHON QUIRKS, all preserved:
-/// - the sale test is `pv_lease >= 90% of fair value`, a leaseback magnitude
-///   standing in for the IFRS 15 control test;
-/// - the right-of-use asset is the lease liability when the transfer
-///   qualifies and the full fair value when it does not;
-/// - the only immediate gain is recorded when the sale price equals fair
-///   value EXACTLY, so a sale above fair value recognises nothing;
-/// - the deferred gain is just the shortfall below fair value, not the
-///   unrecognised proportion of the total gain.
+/// When the buyer really gets it (`transfer_is_sale`), the seller keeps the part it rents at the value of the books, and
+/// has the gain, or the loss, only on the rest. A price above the value is a loan from the buyer, and one below it is rent paid before.
+/// When the buyer does not, the asset stays and the price is a loan.
 ///
-/// Python raises a division error when `discount_rate` is zero; this
-/// returns `LeaseError::ZeroDiscountRate` instead of an infinity.
-pub fn calculate_sale_leaseback(
-    sale_price: f64,
-    carrying_amount: f64,
-    fair_value: f64,
-    lease_payment: f64,
-    lease_term: i32,
-    discount_rate: f64,
-) -> Result<SaleLeaseback, LeaseError> {
-    let profit_on_sale = sale_price - carrying_amount;
-    let sale_at_fair_value = if sale_price == fair_value {
-        profit_on_sale
-    } else {
-        0.0
-    };
-    let sale_below_fair_value = if sale_price < fair_value {
-        fair_value - sale_price
-    } else {
-        0.0
-    };
-    let sale_above_fair_value = if sale_price > fair_value {
-        sale_price - fair_value
-    } else {
-        0.0
-    };
-
-    let n = lease_term * 12;
-    let r = discount_rate / 12.0;
-    if r == 0.0 {
-        return Err(LeaseError::ZeroDiscountRate);
+/// Until 2026-12-26 a high rent made it a sale, a gain was earned only at exactly the market price, and then all of it.
+pub fn sale_and_leaseback_from_json(payload: &Value) -> Result<Value, String> {
+    #[derive(Deserialize)]
+    struct Request {
+        sale_price: Money,
+        carrying_amount: Money,
+        fair_value: Money,
+        lease_payment: Money,
+        /// In years.
+        lease_term: i64,
+        discount_rate: Money,
+        #[serde(default = "monthly")]
+        payment_frequency: String,
+        transfer_is_sale: bool,
     }
-    let pv_lease = lease_payment * ((1.0 - (1.0 + r).powi(-n)) / r);
-    let transfer_qualified = pv_lease >= fair_value * 0.9;
-
-    Ok(SaleLeaseback {
-        sale_price,
-        carrying_amount,
-        fair_value,
-        profit_on_sale,
-        sale_at_fair_value,
-        sale_below_fair_value,
-        sale_above_fair_value,
-        right_of_use_asset_recognized: if transfer_qualified {
-            pv_lease
-        } else {
-            fair_value
-        },
-        gain_deferred: sale_below_fair_value,
-        gain_recognized_immediately: sale_at_fair_value,
-        transfer_qualifies_as_sale: transfer_qualified,
-    })
+    let request: Request = read(payload)?;
+    let (price, books, value) = (
+        &request.sale_price,
+        &request.carrying_amount,
+        &request.fair_value,
+    );
+    above_zero(price, "sale_price")?;
+    above_zero(value, "fair_value")?;
+    not_below_zero(books, "carrying_amount")?;
+    not_below_zero(&request.lease_payment, "lease_payment")?;
+    let above = price.minus(value).max_zero();
+    let below = value.minus(price).max_zero();
+    let count = number_of(request.lease_term, &request.payment_frequency)?;
+    let payments = Payments::new(
+        vec![request.lease_payment.clone(); count],
+        &Money::zero(),
+        &request.discount_rate,
+        &request.payment_frequency,
+    )?;
+    let rent = payments.first_owed();
+    // what is really paid for using it
+    let kept = rent.minus(&above).plus(&below);
+    let gain = value.minus(books);
+    let (asset, liability, earned, loan) = if request.transfer_is_sale {
+        if kept.is_negative() || kept > *value {
+            return Err(
+                "the rent does not fit the price: it has to be worth no more than the asset"
+                    .to_string(),
+            );
+        }
+        let sold = value.minus(&kept);
+        let earned = gain.times(&sold).over(value).round(2);
+        let asset = kept.times(books).over(value).round(2);
+        (asset, rent.minus(&above), earned, above.clone())
+    } else {
+        (books.clone(), Money::zero(), Money::zero(), price.clone())
+    };
+    Ok(json!({
+        "sale_price": text(price, 2),
+        "carrying_amount": text(books, 2),
+        "fair_value": text(value, 2),
+        "profit_on_sale": text(&price.minus(books), 2),
+        "sale_below_fair_value": text(&below, 2),
+        "sale_above_fair_value": text(&above, 2),
+        "lease_liability": text(&liability, 2),
+        "financial_liability": text(&loan, 2),
+        "right_of_use_asset_recognized": text(&asset, 2),
+        "gain_recognized_immediately": text(&earned, 2),
+        "gain_deferred": text(&if request.transfer_is_sale { gain.minus(&earned) } else { gain }, 2),
+        "transfer_qualifies_as_sale": request.transfer_is_sale,
+    }))
 }
 
 #[cfg(test)]
 mod tests {
     use super::*;
 
-    fn lease(id: &str, kind: &str) -> LeaseDetails {
-        LeaseDetails {
-            lease_id: id.into(),
-            lessee_name: "Vimbai Ltd".into(),
-            lease_type: kind.into(),
-            asset_class: "property".into(),
-            lease_commencement_date: "2026-01-01".into(),
-            lease_term_years: 5,
-            payment_frequency: "monthly".into(),
-            payment_amount: 1_000.0,
-            number_of_payments: 60,
-            discount_rate: 0.01,
-            initial_direct_costs: 2_000.0,
-            lease_incentive_received: 500.0,
-            variable_lease_payments: 200.0,
-            renewal_options_probable: false,
-            guaranteed_residual_value: 5_000.0,
-        }
+    fn lease() -> Value {
+        json!({"lease_id": "L1", "lease_term_years": 2, "payment_frequency": "annual",
+               "payment_amount": "1100", "discount_rate": "0.1"})
     }
 
-    fn request(leases: Vec<LeaseDetails>) -> Ifrs16Request {
-        Ifrs16Request {
-            company_id: "c1".into(),
-            reporting_date: "2026-12-31".into(),
-            leases,
-            incremental_borrowing_rate: 0.012,
-            include_short_term_exemption: true,
-            include_low_value_exemption: true,
-        }
+    fn measure(lease: Value) -> Result<Value, String> {
+        measure_from_json(&json!({"company_id": "c-1", "leases": [lease]}))
     }
 
     #[test]
-    fn liability_combines_annuity_and_discounted_residual() {
-        let r = calculate_ifrs16(&request(vec![lease("L1", "operating")]));
-        let liab = &r.lease_liabilities[0];
-        // 1,000 monthly for 60 months at 1% = 44,955.03
-        assert!((liab.present_value_lease_payments - 44_955.03).abs() < 0.02);
-        // 5,000 / 1.01^60 = 2,752.25
-        assert!(
-            (liab.initial_measurement - liab.present_value_lease_payments - 2_752.25).abs() < 0.02
-        );
-        assert_eq!(r.total_lease_liability, liab.initial_measurement);
+    fn a_lease_is_an_asset_and_a_debt() {
+        let mut one = lease();
+        one["initial_direct_costs"] = json!("100");
+        one["lease_incentive_received"] = json!("9.09");
+        one["variable_lease_payments"] = json!("50");
+        let out = measure(one).unwrap();
+        assert_eq!(out["total_lease_liability"], "1909.09");
+        assert_eq!(out["lease_liability_current"], "909.09");
+        assert_eq!(out["lease_liability_non_current"], "1000.00");
+        assert_eq!(out["total_rou_assets"], "2000.00");
+        assert_eq!(out["interest_payable_current"], "190.91");
+        assert_eq!(out["interest_payable_non_current"], "100.00");
+        let cost = &out["lease_expenses"][0];
+        assert_eq!(cost["depreciation_charge"], "1000.00");
+        assert_eq!(cost["total_lease_expense"], "1240.91");
     }
 
     #[test]
-    fn rou_asset_adds_costs_and_removes_incentives() {
-        let r = calculate_ifrs16(&request(vec![lease("L1", "operating")]));
-        let rou = &r.rou_assets[0];
+    fn a_likely_extension_is_owed_too() {
+        let mut one = lease();
+        one["renewal_options_probable"] = json!(true);
+        assert!(measure(one.clone())
+            .unwrap_err()
+            .contains("renewal_term_years"));
+        one["renewal_term_years"] = json!(1);
+        one["renewal_payment_amount"] = json!("1331");
+        let out = measure(one).unwrap();
+        assert_eq!(out["total_lease_liability"], "2909.09");
+        assert_eq!(out["rou_assets"][0]["depreciation_period"], 3);
+    }
+
+    #[test]
+    fn a_small_or_short_lease_costs_what_is_paid_in_the_year() {
+        let mut one = lease();
+        one["lease_type"] = json!("low_value");
+        one["variable_lease_payments"] = json!("50");
+        let out = measure(one.clone()).unwrap();
         assert_eq!(
-            rou.initial_recognition,
-            rou.initial_lease_liability + 2_000.0 - 500.0
+            out["lease_expenses"][0]["low_value_lease_expense"],
+            "1100.00"
         );
-        assert_eq!(rou.depreciation_period, 5);
-        assert_eq!(rou.annual_depreciation, rou.initial_recognition / 5.0);
-        assert_eq!(rou.prepaid_lease_payments, 0.0);
+        assert_eq!(out["lease_expenses"][0]["total_lease_expense"], "1150.00");
+        assert_eq!(out["total_lease_liability"], "0.00");
+        let asked = json!({"leases": [one], "include_low_value_exemption": false});
+        let out = measure_from_json(&asked).unwrap();
+        assert_eq!(out["total_lease_liability"], "1909.09");
+        let mut long = lease();
+        long["lease_type"] = json!("short_term");
+        assert!(measure(long).unwrap_err().contains("longer than a year"));
     }
 
     #[test]
-    fn probable_renewal_adds_exactly_two_years() {
-        let mut renewal = lease("L2", "operating");
-        renewal.renewal_options_probable = true;
-        let r = calculate_ifrs16(&request(vec![renewal]));
-        assert_eq!(r.rou_assets[0].depreciation_period, 7);
+    fn a_lease_without_a_rate_takes_that_of_the_company() {
+        let mut one = lease();
+        one["discount_rate"] = Value::Null;
+        assert!(measure(one.clone()).is_err());
+        let asked = json!({"leases": [one], "incremental_borrowing_rate": "0"});
+        let out = measure_from_json(&asked).unwrap();
+        assert_eq!(out["total_lease_liability"], "2200.00");
+        let mut one = lease();
+        one["number_of_payments"] = json!(24);
+        let error = measure(one).unwrap_err();
+        assert!(error.contains("2 years are 2 payments"), "{error}");
     }
 
     #[test]
-    fn expenses_and_fixed_interest_split() {
-        let r = calculate_ifrs16(&request(vec![lease("L1", "operating")]));
-        let exp = &r.lease_expenses[0];
-        assert_eq!(exp.interest_expense, r.total_interest_expense);
+    fn every_payment_is_interest_and_debt() {
+        let asked = json!({"payment_amount": "1100", "number_of_payments": 2, "discount_rate": "0.1",
+                           "payment_frequency": "annual", "guaranteed_residual": "121"});
+        let out = schedule_from_json(&asked).unwrap();
+        assert_eq!(out["present_value_lease_payments"], "1909.09");
+        assert_eq!(out["present_value_residual"], "100.00");
+        assert_eq!(out["total_lease_liability"], "2009.09");
+        let rows = &out["amortization_schedule"];
+        assert_eq!(rows[0]["interest"], "200.91");
+        assert_eq!(rows[0]["remaining_balance"], "1110.00");
+        assert_eq!(rows[1]["payment"], "1221.00");
+        assert_eq!(rows[1]["remaining_balance"], "0.00");
+        assert_eq!(out["total_interest"], "311.91");
+    }
+
+    #[test]
+    fn a_large_or_endless_lease() {
+        let mut asked = json!({"payment_amount": "123456789012345678901.55", "number_of_payments": 1,
+                               "discount_rate": "0"});
+        let out = schedule_from_json(&asked).unwrap();
+        assert_eq!(out["total_lease_liability"], "123456789012345678901.55");
+        asked["number_of_payments"] = json!(12001);
+        assert!(schedule_from_json(&asked).is_err());
+        asked["number_of_payments"] = json!(0);
+        assert!(schedule_from_json(&asked).is_err());
+    }
+
+    #[test]
+    fn an_extension_is_likely_when_there_is_something_to_lose() {
+        let likely = |incentive: &str, intent: &str, rent: &str| {
+            let asked = json!({"renewal_option_years": 3, "market_rent_annual": "1000",
+                "current_rent_annual": rent, "economic_incentives": incentive,
+                "business_use_intent": intent});
+            extension_from_json(&asked).map(|out| out["renewal_probable"] == true)
+        };
+        assert_eq!(likely("significant", "continue", "1000"), Ok(true));
+        assert_eq!(likely("high", "continue", "1000"), Ok(true));
+        assert_eq!(likely("significant", "leave", "1000"), Ok(false));
+        assert_eq!(likely("moderate", "leave", "899"), Ok(true));
+        assert_eq!(likely("moderate", "continue", "900"), Ok(false));
+        assert!(likely("much", "continue", "900").is_err());
+    }
+
+    #[test]
+    fn only_a_payment_that_follows_an_index_is_owed() {
+        let asked = |kind: &str| {
+            variable_from_json(&json!({"lease_id": "L1", "variable_payment_type": kind,
+                "base_amount": "1000", "variable_rate": "0.08", "usage_measure": "3"}))
+        };
+        let index = asked("index_rate").unwrap();
+        assert_eq!(index["variable_lease_payment"], "1080.00");
+        assert_eq!(index["recognition"], "included in lease liability");
+        let sales = asked("percentage_of_sales").unwrap();
+        assert_eq!(sales["variable_lease_payment"], "0.80");
+        assert_eq!(sales["recognition"], "expensed as incurred");
         assert_eq!(
-            exp.total_lease_expense,
-            exp.interest_expense + exp.depreciation_charge + 200.0
+            asked("usage_based").unwrap()["variable_lease_payment"],
+            "3000.00"
         );
-        assert_eq!(r.interest_payable_current, r.total_interest_expense * 0.3);
-        assert_eq!(
-            r.interest_payable_non_current,
-            r.total_interest_expense * 0.7
-        );
+        assert!(asked("other").is_err());
+    }
+
+    fn sale() -> Value {
+        // the example that comes with the standard
+        json!({"sale_price": "2000000", "carrying_amount": "1000000", "fair_value": "1800000",
+               "lease_payment": "120000", "lease_term": 18, "discount_rate": "0.045",
+               "payment_frequency": "annual", "transfer_is_sale": true})
     }
 
     #[test]
-    fn exempt_short_term_expense_is_twelve_payments_and_drops_variables() {
-        let r = calculate_ifrs16(&request(vec![lease("S1", "short_term")]));
-        assert!(r.lease_liabilities.is_empty());
-        assert!(r.rou_assets.is_empty());
-        let exp = &r.lease_expenses[0];
-        assert_eq!(exp.short_term_lease_expense, 12_000.0);
-        // the 200 variable payment is recorded but left out of the total
-        assert_eq!(exp.variable_lease_payment, 200.0);
-        assert_eq!(exp.total_lease_expense, 12_000.0);
-        assert_eq!(r.total_lease_liability, 0.0);
+    fn a_seller_who_rents_back_earns_on_what_it_gave_up() {
+        let out = sale_and_leaseback_from_json(&sale()).unwrap();
+        assert_eq!(out["financial_liability"], "200000.00");
+        assert_eq!(out["lease_liability"], "1259199.02");
+        assert_eq!(out["right_of_use_asset_recognized"], "699555.01");
+        assert_eq!(out["gain_recognized_immediately"], "240355.99");
+        assert_eq!(out["gain_deferred"], "559644.01");
     }
 
     #[test]
-    fn low_value_exemption_can_be_switched_off() {
-        let mut lv = lease("V1", "low_value");
-        lv.payment_amount = 400.0;
-        let exempt = calculate_ifrs16(&request(vec![lv.clone()]));
-        assert_eq!(exempt.lease_expenses[0].low_value_lease_expense, 4_800.0);
-        let capitalised = calculate_ifrs16(&Ifrs16Request {
-            include_low_value_exemption: false,
-            ..request(vec![lv])
-        });
-        assert_eq!(capitalised.lease_liabilities.len(), 1);
-        assert!(capitalised.total_lease_liability > 0.0);
-    }
-
-    #[test]
-    fn zero_rate_uses_simple_totals() {
-        let mut no_rate = lease("Z1", "operating");
-        no_rate.discount_rate = 0.0;
-        no_rate.guaranteed_residual_value = 1_000.0;
-        let r = calculate_ifrs16(&request(vec![no_rate]));
-        // 1,000 * 60 + 1,000 residual, undiscounted
-        assert_eq!(r.total_lease_liability, 61_000.0);
-        assert_eq!(r.total_interest_expense, 0.0);
-    }
-
-    #[test]
-    fn schedule_floors_the_balance_at_zero() {
-        let s = measure_lease_liability(1_000.0, 3, 0.0, 0.0);
-        assert_eq!(s.total_lease_liability, 3_000.0);
-        assert_eq!(s.amortization_schedule.len(), 3);
-        assert_eq!(s.amortization_schedule[2].remaining_balance, 0.0);
-        assert_eq!(s.total_interest, 0.0);
-    }
-
-    #[test]
-    fn schedule_carries_interest_across_periods() {
-        let s = measure_lease_liability(1_000.0, 2, 0.05, 0.0);
-        let pv = 1_000.0 * ((1.0 - 1.05f64.powi(-2)) / 0.05);
-        assert!((s.total_lease_liability - pv).abs() < 1e-9);
-        assert!((s.amortization_schedule[0].interest - pv * 0.05).abs() < 1e-9);
-        // second period interest on the reduced balance, then a residue of zero
-        assert!(s.amortization_schedule[1].remaining_balance < 0.01);
-    }
-
-    #[test]
-    fn renewal_scenarios() {
-        let significant =
-            assess_renewal_options(3, 120_000.0, 100_000.0, "significant", "continue");
-        assert!(significant.renewal_probable);
-        assert_eq!(significant.recommended_lease_term_extension, 3);
-        assert_eq!(significant.reasoning, "Renewal options included");
-
-        // significant incentives but no stated intent to continue
-        let leaving = assess_renewal_options(3, 120_000.0, 100_000.0, "significant", "exit");
-        assert!(!leaving.renewal_probable);
-        assert_eq!(leaving.recommended_lease_term_extension, 0);
-
-        // moderate incentives with rent 20% below market
-        let moderate = assess_renewal_options(2, 100_000.0, 80_000.0, "moderate", "continue");
-        assert!(moderate.renewal_probable);
-
-        // moderate incentives with only a 5% advantage
-        let thin = assess_renewal_options(2, 100_000.0, 95_000.0, "moderate", "continue");
-        assert!(!thin.renewal_probable);
-
-        // a "high" incentive level is never recognised
-        let high = assess_renewal_options(2, 100_000.0, 50_000.0, "high", "continue");
-        assert!(!high.renewal_probable);
-
-        // no market rent means no advantage and no division
-        let no_market = assess_renewal_options(2, 0.0, 10_000.0, "moderate", "continue");
-        assert!(!no_market.renewal_probable);
-    }
-
-    #[test]
-    fn variable_payment_types() {
-        let sales = calculate_variable_payments("L1", "percentage_of_sales", 200_000.0, 5.0, 0.0);
-        assert_eq!(sales.variable_lease_payment, 10_000.0);
-        // quirk: percentage of sales claims to sit inside the liability
-        assert_eq!(sales.recognition, "included in lease liability");
-
-        let usage = calculate_variable_payments("L1", "usage_based", 50.0, 999.0, 3.0);
-        assert_eq!(usage.variable_lease_payment, 150.0);
-        assert_eq!(usage.recognition, "expensed as incurred");
-
-        let index = calculate_variable_payments("L1", "index_rate", 1_000.0, 0.08, 0.0);
-        assert_eq!(index.variable_lease_payment, 1_080.0);
-
-        let unknown = calculate_variable_payments("L1", "revenue_share", 1_000.0, 0.08, 5.0);
-        assert_eq!(unknown.variable_lease_payment, 0.0);
-        assert_eq!(unknown.recognition, "expensed as incurred");
-    }
-
-    #[test]
-    fn sale_at_fair_value_recognises_the_gain() {
-        let r = calculate_sale_leaseback(1_000_000.0, 800_000.0, 1_000_000.0, 8_000.0, 5, 0.06)
-            .unwrap();
-        assert_eq!(r.profit_on_sale, 200_000.0);
-        assert_eq!(r.gain_recognized_immediately, 200_000.0);
-        assert_eq!(r.gain_deferred, 0.0);
-        assert_eq!(r.sale_below_fair_value, 0.0);
-    }
-
-    #[test]
-    fn sale_below_fair_value_defers_the_shortfall_only() {
-        let r =
-            calculate_sale_leaseback(900_000.0, 800_000.0, 1_000_000.0, 8_000.0, 5, 0.06).unwrap();
-        assert_eq!(r.profit_on_sale, 100_000.0);
-        // nothing recognised immediately even though a gain arose
-        assert_eq!(r.gain_recognized_immediately, 0.0);
-        assert_eq!(r.gain_deferred, 100_000.0);
-        assert_eq!(r.sale_below_fair_value, 100_000.0);
-    }
-
-    #[test]
-    fn sale_above_fair_value_reports_nothing_but_the_excess() {
-        let r = calculate_sale_leaseback(1_200_000.0, 800_000.0, 1_000_000.0, 8_000.0, 5, 0.06)
-            .unwrap();
-        assert_eq!(r.sale_above_fair_value, 200_000.0);
-        assert_eq!(r.gain_recognized_immediately, 0.0);
-        assert_eq!(r.gain_deferred, 0.0);
-    }
-
-    #[test]
-    fn sale_transfer_test_and_rou_asset() {
-        // large leaseback relative to fair value qualifies as a sale
-        let qualifies =
-            calculate_sale_leaseback(1_000_000.0, 800_000.0, 1_000_000.0, 20_000.0, 5, 0.06)
-                .unwrap();
-        assert!(qualifies.transfer_qualifies_as_sale);
-        assert_eq!(
-            qualifies.right_of_use_asset_recognized,
-            qualifies.right_of_use_asset_recognized.max(0.0)
-        );
-        // a token leaseback does not
-        let token =
-            calculate_sale_leaseback(1_000_000.0, 800_000.0, 1_000_000.0, 100.0, 5, 0.06).unwrap();
-        assert!(!token.transfer_qualifies_as_sale);
-        assert_eq!(token.right_of_use_asset_recognized, 1_000_000.0);
-    }
-
-    #[test]
-    fn zero_rate_is_a_typed_error_not_an_infinity() {
-        let err = calculate_sale_leaseback(1_000_000.0, 800_000.0, 1_000_000.0, 8_000.0, 5, 0.0)
-            .unwrap_err();
-        assert_eq!(err, LeaseError::ZeroDiscountRate);
-        assert!(err.to_string().contains("discount_rate"));
+    fn without_a_sale_the_price_is_a_loan() {
+        let mut asked = sale();
+        asked["transfer_is_sale"] = json!(false);
+        let out = sale_and_leaseback_from_json(&asked).unwrap();
+        assert_eq!(out["financial_liability"], "2000000.00");
+        assert_eq!(out["right_of_use_asset_recognized"], "1000000.00");
+        assert_eq!(out["gain_recognized_immediately"], "0.00");
+        asked["transfer_is_sale"] = Value::Null;
+        assert!(sale_and_leaseback_from_json(&asked).is_err());
     }
 }

@@ -15,7 +15,7 @@ use serde_json::{json, Value};
 
 use vimbai_common::ids::service_id;
 use vimbai_common::Money;
-use vimbai_store::amounts::{amount_or_zero, wire};
+use vimbai_store::amounts::{amount_on, amount_or_zero, wire};
 use vimbai_store::read::{refused, text};
 use vimbai_store::{BookScope, Graph, RecordKind, Records, StoreError};
 
@@ -63,20 +63,22 @@ struct Rule {
 }
 
 impl Rule {
-    fn from_record(record: &Value) -> Option<Rule> {
+    /// The rule a record holds, or nothing when it has no name. A figure that cannot be read is an error: a minimum taken for
+    /// zero would give the discount on every invoice.
+    fn from_record(record: &Value) -> Result<Option<Rule>, StoreError> {
         let name = text(record, "name");
         if name.is_empty() {
-            return None;
+            return Ok(None);
         }
         let kind = match text(record, "kind").as_str() {
             PERCENT => PERCENT,
             _ => AMOUNT,
         };
-        Some(Rule {
+        Ok(Some(Rule {
             id: text(record, "id"),
             name,
             kind: kind.to_string(),
-            value: amount_or_zero(record, "value").ok()?,
+            value: amount_on(record, "value")?,
             compulsory: record
                 .get("compulsory")
                 .and_then(Value::as_bool)
@@ -96,10 +98,10 @@ impl Rule {
                         .collect()
                 })
                 .unwrap_or_default(),
-            min_total: amount_or_zero(record, "min_total").unwrap_or_else(|_| Money::zero()),
+            min_total: amount_on(record, "min_total")?,
             from: text(record, "effective_from"),
             until: text(record, "effective_to"),
-        })
+        }))
     }
 
     /// Whether this rule is meant for this customer on this invoice.
@@ -120,12 +122,12 @@ impl Rule {
     }
 
     /// What this rule takes off the figure it is given.
-    fn takes_off(&self, running: &Money) -> Result<Money, StoreError> {
+    fn takes_off(&self, running: &Money, places: i64) -> Result<Money, StoreError> {
         let off = if self.kind == PERCENT {
             running
                 .times(&self.value)
                 .over(&Money::from_i64(100))
-                .round(2)
+                .round(places)
         } else {
             self.value.clone()
         };
@@ -139,8 +141,8 @@ impl Rule {
             return Err(refused(&format!(
                 "{} would take {} off an invoice of {}, leaving nothing to bill. A discount leaves something to pay.",
                 self.name,
-                off.to_fixed(2),
-                running.to_fixed(2)
+                off.to_fixed(places),
+                running.to_fixed(places)
             )));
         }
         Ok(off)
@@ -318,7 +320,14 @@ pub fn quote_discounts<G: Graph + ?Sized>(
     let customer_id = text(payload, "customer_id");
     let date = text(payload, "date");
     let asked = asked_rules(payload);
-    let applied = apply_for(graph, scope, &total, &customer_id, &date, &asked)?;
+    let money = match vimbai_common::document_money::named_currency(payload.get("currency")) {
+        stated if stated.is_empty() => {
+            vimbai_books::configuration::settings::book_currency(graph, scope)?
+        }
+        stated => stated,
+    };
+    let places = vimbai_books::configuration::settings::places(graph, scope, &money)?;
+    let applied = apply_for(graph, scope, &total, &customer_id, &date, &asked, places)?;
     Ok(json!({
         "total": wire(&total),
         "discount": wire(&applied.total),
@@ -328,7 +337,7 @@ pub fn quote_discounts<G: Graph + ?Sized>(
 }
 
 /// Everything that comes off this invoice: the compulsory rules that fit it, the offered ones the caller named, in the
-/// order the Book declared them.
+/// order the Book declared them. A percentage is rounded to [places], the decimal places of the money the invoice is in.
 pub fn apply_for<G: Graph + ?Sized>(
     graph: &G,
     scope: &BookScope,
@@ -336,6 +345,7 @@ pub fn apply_for<G: Graph + ?Sized>(
     customer_id: &str,
     date: &str,
     asked: &[String],
+    places: i64,
 ) -> Result<Applied, StoreError> {
     let mut applied = Applied::nothing();
     let mut running = total.clone();
@@ -345,7 +355,7 @@ pub fn apply_for<G: Graph + ?Sized>(
         if !fits || !taken {
             continue;
         }
-        let off = rule.takes_off(&running)?;
+        let off = rule.takes_off(&running, places)?;
         if off.is_zero() {
             continue;
         }
@@ -377,10 +387,14 @@ pub fn asked_rules(payload: &Value) -> Vec<String> {
         .unwrap_or_default()
 }
 
-/// Every discount the Book has defined, retired ones included, so a person can see their history.
+/// Every discount the Book has defined, in the order it was declared. That order is the one they come off in.
 fn all_rules<G: Graph + ?Sized>(graph: &G, scope: &BookScope) -> Result<Vec<Rule>, StoreError> {
-    let records = Records::new(graph, DISCOUNT_RULE).list(scope, 500)?;
-    Ok(records.iter().filter_map(Rule::from_record).collect())
+    let records = Records::new(graph, DISCOUNT_RULE).every(scope)?;
+    let mut rules = Vec::with_capacity(records.len());
+    for record in &records {
+        rules.extend(Rule::from_record(record)?);
+    }
+    Ok(rules)
 }
 
 fn until_or_forever(until: &str) -> String {
@@ -468,6 +482,7 @@ mod tests {
             "ACME-1",
             "2026-11-19",
             &[],
+            2,
         )
         .expect("applied");
         assert_eq!(applied.total.to_fixed(2), "100.00");
@@ -487,10 +502,10 @@ mod tests {
         );
         let total = Money::parse("1000.00").expect("total");
         let for_acme =
-            apply_for(&graph, &talked(), &total, "ACME-1", "2026-11-19", &[]).expect("applied");
+            apply_for(&graph, &talked(), &total, "ACME-1", "2026-11-19", &[], 2).expect("applied");
         assert_eq!(for_acme.total.to_fixed(2), "250.00");
         let for_other =
-            apply_for(&graph, &talked(), &total, "OTHER-2", "2026-11-19", &[]).expect("applied");
+            apply_for(&graph, &talked(), &total, "OTHER-2", "2026-11-19", &[], 2).expect("applied");
         assert_eq!(
             for_other.total.to_fixed(2),
             "0.00",
@@ -515,6 +530,7 @@ mod tests {
             "ACME-1",
             "2026-11-19",
             &[],
+            2,
         )
         .expect("applied");
         assert_eq!(small.total.to_fixed(2), "0.00");
@@ -525,6 +541,7 @@ mod tests {
             "ACME-1",
             "2026-11-19",
             &[],
+            2,
         )
         .expect("applied");
         assert_eq!(big.total.to_fixed(2), "250.00");
@@ -541,7 +558,7 @@ mod tests {
         );
         let total = Money::parse("1000.00").expect("total");
         let unbidden =
-            apply_for(&graph, &talked(), &total, "ACME-1", "2026-11-19", &[]).expect("applied");
+            apply_for(&graph, &talked(), &total, "ACME-1", "2026-11-19", &[], 2).expect("applied");
         assert_eq!(unbidden.total.to_fixed(2), "0.00");
         let named = apply_for(
             &graph,
@@ -550,6 +567,7 @@ mod tests {
             "ACME-1",
             "2026-11-19",
             &["Early settlement".to_string()],
+            2,
         )
         .expect("applied");
         assert_eq!(named.total.to_fixed(2), "20.00");
@@ -572,6 +590,7 @@ mod tests {
             "ACME-1",
             "2026-11-19",
             &[],
+            2,
         )
         .expect("applied");
         // 10% of 1,000 is 100, then a further 100 comes off, so 800 is left to pay
@@ -595,6 +614,7 @@ mod tests {
             "ACME-1",
             "2026-11-19",
             &[],
+            2,
         )
         .expect_err("nothing left to bill");
         assert!(
@@ -682,10 +702,10 @@ mod tests {
         );
         let total = Money::parse("1000.00").expect("total");
         let inside =
-            apply_for(&graph, &talked(), &total, "ACME-1", "2026-11-19", &[]).expect("applied");
+            apply_for(&graph, &talked(), &total, "ACME-1", "2026-11-19", &[], 2).expect("applied");
         assert_eq!(inside.total.to_fixed(2), "100.00");
         let after =
-            apply_for(&graph, &talked(), &total, "ACME-1", "2026-12-01", &[]).expect("applied");
+            apply_for(&graph, &talked(), &total, "ACME-1", "2026-12-01", &[], 2).expect("applied");
         assert_eq!(after.total.to_fixed(2), "0.00");
     }
 
@@ -728,5 +748,12 @@ mod tests {
         )
         .expect("a discount from a day to a day");
         assert_eq!(held["effective_to"], json!("2026-12-31"));
+    }
+
+    #[test]
+    fn a_minimum_that_cannot_be_read_does_not_give_the_discount_to_everyone() {
+        let wrong = json!({"id": "d-1", "name": "Big orders", "value": "10", "min_total": "1OOO"});
+        let refused = Rule::from_record(&wrong).expect_err("refused");
+        assert!(refused.to_string().contains("d-1"), "{refused}");
     }
 }

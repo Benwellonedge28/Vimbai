@@ -1,3 +1,15 @@
+# localisation/fallback.rs
+
+## As built, 2026-12-27
+
+This section describes the current code. Everything below it is the earlier design; where it says no Rust file exists, it is out of date.
+
+What is shown when a name or a sign is not on record: the name in the language without the country, then the name of record; the code instead of a sign.
+
+| Rule | Where it is tested |
+| --- | --- |
+| It is never empty | `a_missing_name_or_sign_falls_back_and_is_never_empty` |
+
 <!-- Currency fallback contract; planned design only, no implementation claimed. -->
 
 # Ownership

@@ -1,3 +1,11 @@
+# standards/mod.rs
+
+## As built, 2026-12-27
+
+This section describes the current code. Everything below it is the earlier design; where it says no Rust file exists, it is out of date.
+
+Not built. Which edition of a standard is followed belongs to the Standards crate, which follows. The edition of the time zones is in `timezones/iana/tzdb_version.rs`.
+
 # Ownership
 
 This file owns the standards module surface contract in Calendar `standards`. Planned Rust target: `src/standards/mod.rs`. See pinned [Calendar design](../../CALENDAR-DESIGN.md) at source line 832. This target is not implemented at the pin.

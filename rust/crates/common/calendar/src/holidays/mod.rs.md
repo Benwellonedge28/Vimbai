@@ -1,3 +1,11 @@
+# holidays/mod.rs
+
+## As built, 2026-12-27
+
+This section describes the current code. Everything below it is the earlier design; where it says no Rust file exists, it is out of date.
+
+Declares the files that exist here. No list of a country's holidays is in Vimbai: the business writes down its own.
+
 # Ownership
 
 This file owns the holidays module surface contract in Calendar `holidays`. Planned Rust target: `src/holidays/mod.rs`. See pinned [Calendar design](../../CALENDAR-DESIGN.md) at source line 586. This target is not implemented at the pin.

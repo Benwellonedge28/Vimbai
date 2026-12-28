@@ -1,3 +1,15 @@
+# monetary_unions/membership.rs
+
+## As built, 2026-12-27
+
+This section describes the current code. Everything below it is the earlier design; where it says no Rust file exists, it is out of date.
+
+A place and the days it was a member. A first day that is not recorded is not made up.
+
+| Rule | Where it is tested |
+| --- | --- |
+| Each member counts from its own day | `the_euro_area_grew_from_eleven_to_twenty_one` in `membership_history.rs` |
+
 <!-- Currency membership contract; planned design only, no implementation claimed. -->
 
 # Ownership

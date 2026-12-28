@@ -1,6 +1,6 @@
 # Ownership
 
-This file owns the signals module surface contract for Workflow `signals`. The planned target `src/signals/mod.rs` appears in the [pinned master](../../WORKFLOW-DESIGN.md) at source line 1482.
+This file owns the signals module surface contract for Workflow `signals`. The planned target `src/signals/mod.rs` appears in the [pinned master](../../WORKFLOW-DESIGN.md) at source line 1469.
 
 Exact owning design pin: [rust/crates/domains/workflow/WORKFLOW-DESIGN.md:1469](https://github.com/Benwellonedge28/Vimbai/blob/3ddb6ac2eac1acbdfc8dfb341b224284709b6a76/rust/crates/domains/workflow/WORKFLOW-DESIGN.md#L1469).
 

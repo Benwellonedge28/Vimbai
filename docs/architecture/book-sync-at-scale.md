@@ -713,7 +713,7 @@ Durable protected challenge and session transaction integration, qualified signe
 
 ## Batch 398 — Live key fence and provider order
 
-Use the shared [live key contract](../design/components/rust/crates/adapters/database/src/lib.rs.md) and the [SQLite](../design/components/rust/crates/adapters/database/src/sqlite.rs.md) and [PostgreSQL](../design/components/rust/crates/adapters/database/src/postgres.rs.md) execution rules. The key fence is acquired between the deployment policy and subject fences. Push, receipt recovery and bounded pull apply the same key checks.
+Use the shared [live key contract](../../rust/crates/adapters/database/src/lib.rs.md) and the [SQLite](../../rust/crates/adapters/database/src/sqlite.rs.md) and [PostgreSQL](../../rust/crates/adapters/database/src/postgres.rs.md) execution rules. The key fence is acquired between the deployment policy and subject fences. Push, receipt recovery and bounded pull apply the same key checks.
 
 ### Live key fence schema specimen
 
@@ -762,7 +762,7 @@ The fixture exercises key scope, receipt selection and sequence in the specimen.
 
 ## Batch 399 — Provider qualification, publication and recovery
 
-See [provider selection](../design/components/rust/crates/adapters/database/src/choose.rs.md), [publication and restore](../design/components/rust/crates/adapters/database/src/dump.rs.md) and [runtime activation](../design/components/rust/apps/api-server/src/lib.rs.md). A backend flag, a saved backup and a listener each represent different facts. Protected activation requires a qualified writer, known authority lineage and reviewed route composition.
+See [provider selection](../../rust/crates/adapters/database/src/choose.rs.md), [publication and restore](../../rust/crates/adapters/database/src/dump.rs.md) and [runtime activation](../../rust/apps/api-server/src/lib.rs.md). A backend flag, a saved backup and a listener each represent different facts. Protected activation requires a qualified writer, known authority lineage and reviewed route composition.
 
 ### Provider qualification reference evidence
 
@@ -793,7 +793,7 @@ Using Python SQLite 3.53.1, the backup specimen captured one WAL database on eit
 
 ## Batch 400 — Key publication and replay checkpoint
 
-The [identity representation](../design/components/rust/crates/platform/identity/src/lib.rs.md), [provider transaction](../design/components/rust/crates/adapters/database/src/lib.rs.md) and [cutover checkpoint](../design/components/rust/apps/store-move/src/lib.rs.md) specify separate owners for canonical intent, immutable commit outcome and verified recovery. Publication has its own scoped operation identity. A retry may recover an exact committed outcome under current authorization. Recovery requires the authority chain at its trusted checkpoint and complete Book replay evidence.
+The [identity representation](../../rust/crates/platform/identity/src/lib.rs.md), [provider transaction](../../rust/crates/adapters/database/src/lib.rs.md) and [cutover checkpoint](../../rust/apps/store-move/src/lib.rs.md) specify separate owners for canonical intent, immutable commit outcome and verified recovery. Publication has its own scoped operation identity. A retry may recover an exact committed outcome under current authorization. Recovery requires the authority chain at its trusted checkpoint and complete Book replay evidence.
 
 ### Publication reference evidence
 
@@ -816,7 +816,7 @@ A disposable SQLite receipt specimen verified rollback, commit, exact replay aft
 
 ## Batch 401 — Per-Book proof and protected replay
 
-The [receipt proof codec](../design/components/rust/crates/adapters/database/src/dump.rs.md) binds original batch receipt bytes to a declared Book view. [Cutover](../design/components/rust/apps/store-move/src/lib.rs.md) compares that evidence to the independent trusted checkpoint as one step toward promotion. [Offline sync](../design/components/rust/crates/platform/offline-sync/src/sync.rs.md) requires the qualified writer and current authorization before replay or definitive absence.
+The [receipt proof codec](../../rust/crates/adapters/database/src/dump.rs.md) binds original batch receipt bytes to a declared Book view. [Cutover](../../rust/apps/store-move/src/lib.rs.md) compares that evidence to the independent trusted checkpoint as one step toward promotion. [Offline sync](../../rust/crates/platform/offline-sync/src/sync.rs.md) requires the qualified writer and current authorization before replay or definitive absence.
 
 ### Book receipt proof reference evidence
 

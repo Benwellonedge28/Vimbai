@@ -1,3 +1,15 @@
+# temporal/parsing.rs
+
+## As built, 2026-12-26
+
+This section describes the current code. Everything below it is the earlier design; where it says no Rust file exists, it is out of date.
+
+| Rule | Where it is tested |
+| --- | --- |
+| A time without an offset is read, but it is not a moment. No zone is assumed | `a_time_without_an_offset_is_read_but_is_not_a_moment` |
+| How finely the seconds were stated is kept | `how_finely_it_was_stated_is_kept` |
+| Other ways of writing, such as `31/01/2026`, are refused and not guessed at | `other_ways_of_writing_are_refused_and_not_guessed_at` |
+
 <!-- Common parsing contract; planned design only, no implementation claimed. -->
 
 # Ownership

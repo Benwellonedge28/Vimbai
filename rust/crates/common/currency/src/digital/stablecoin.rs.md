@@ -1,3 +1,11 @@
+# digital/stablecoin.rs
+
+## As built, 2026-12-27
+
+This section describes the current code. Everything below it is the earlier design; where it says no Rust file exists, it is out of date.
+
+There is no Rust file for this page: it would hold nothing of its own. It is `DigitalKind::Stablecoin` in `digital/digital_currency.rs`, which names the money it follows. It is not worth the same by definition; a rate is needed.
+
 # Ownership
 
 This file owns the stablecoin contract for Currency `digital`. The planned target `src/digital/stablecoin.rs` appears in the [pinned master](../../CURRENCY-DESIGN.md) at source line 459.

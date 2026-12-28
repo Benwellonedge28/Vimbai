@@ -1,19 +1,21 @@
 //! Check currency identity against the currency captured by an authoritative caller.
 
-use vimbai_common::iso_currencies::{find, IsoCurrency};
+use vimbai_currency::definition::CurrencyDefinition;
+use vimbai_currency::updates::current;
 use vimbai_store::{read::refused, StoreError};
 
-/// Resolve the existing shared currency entry and enforce its canonical spelling.
+/// Find the currency in the register and enforce its canonical spelling.
 pub fn require_bound_currency(
     expected: &str,
     presented: &str,
-) -> Result<&'static IsoCurrency, StoreError> {
+) -> Result<&'static CurrencyDefinition, StoreError> {
     if expected.len() != 3 || !expected.bytes().all(|byte| byte.is_ascii_uppercase()) {
         return Err(refused("security.money.unknown_bound_currency"));
     }
-    let currency =
-        find(expected).ok_or_else(|| refused("security.money.unknown_bound_currency"))?;
-    if presented != currency.code {
+    let currency = current()
+        .money(expected)
+        .map_err(|_| refused("security.money.unknown_bound_currency"))?;
+    if presented != currency.code.as_str() {
         return Err(refused("security.money.currency_binding_mismatch"));
     }
     Ok(currency)

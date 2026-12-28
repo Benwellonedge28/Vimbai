@@ -1,5 +1,21 @@
 # File companion: currencies.dart
 
+## As built, 2026-12-27
+
+This section describes the current code. Everything below it is the earlier design; where it says no Rust file exists, it is out of date.
+
+Reads the currencies of the Book and the catalogue of all currencies, and adds one.
+
+| Rule | Where it is tested |
+| --- | --- |
+| A currency whose decimal places the engine did not send says "decimal places not known". Until 2026-12-27 it was taken to have two | `test/features/banking/currencies_test.dart` |
+| A currency that has ended says so, with the currency that came after it | same file |
+| It reads and changes the money the Book keeps. The rate is sent as it was typed | `apps/flutter/test/features/banking/change_book_money_test.dart` |
+| It reads where each currency is used | `apps/flutter/test/features/banking/currencies_test.dart` |
+| It reads the notes and coins, and says where money that ended can be handed in | `apps/flutter/test/features/banking/currencies_test.dart` |
+| A currency is found by its sign, another name or its digital form | `apps/flutter/test/features/banking/currencies_test.dart` |
+| It sends a money of one's own with everything that was asked | `apps/flutter/test/features/banking/currencies_test.dart` |
+
 **Exact source:** [apps/flutter/lib/features/banking/data/currencies.dart](https://github.com/Benwellonedge28/Vimbai/blob/ddae2b599eecf9032955ce2d6fa2698e358ccd1d/apps/flutter/lib/features/banking/data/currencies.dart)
 
 **Git blob:** `eae514a39b60f3480753573660399244974a6912` · 5666 bytes · mode `100644`

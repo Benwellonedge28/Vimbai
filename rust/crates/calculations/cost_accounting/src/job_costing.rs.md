@@ -1,5 +1,19 @@
 # Job cost and exact settlement arithmetic
 
+## As built, 2026-12-26
+
+This section describes the current code. Everything below it is the earlier design; where it says no Rust file exists, it is out of date.
+
+What a job leaves over. `vimbai_service_costing` uses it when a cost is added to a saved job.
+
+| Rule | Where it is tested |
+| --- | --- |
+| The contract less what it cost, and the part of the contract that is | `the_contract_less_what_it_cost` |
+| A contract below 1 has its own margin | `a_small_contract_has_its_own_margin` |
+| Without a contract value the margin is null | `without_a_contract_there_is_no_margin` |
+
+Adding a cost to a job that is not saved had no address, and is only in `rust/crates/domains/costing/src/job_costing.rs` now.
+
 Pinned source: [rust/crates/calculations/cost_accounting/src/job_costing.rs](https://github.com/Benwellonedge28/Vimbai/blob/ddae2b599eecf9032955ce2d6fa2698e358ccd1d/rust/crates/calculations/cost_accounting/src/job_costing.rs). Git blob `feacf11e009cc1b13e17f484e06e9bb10bd36eb0`.
 
 **Observed at the pin.** add_cost clones and updates selected component; rollup delegates to settle which derives exact Money profit and zero-contract margin fallback.

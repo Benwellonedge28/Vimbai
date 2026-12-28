@@ -1,3 +1,15 @@
+# denomination/catalogue.rs
+
+## As built, 2026-12-27
+
+This section describes the current code. Everything below it is the earlier design; where it says no Rust file exists, it is out of date.
+
+The notes and coins that are accepted on a day, the largest first.
+
+| Rule | Where it is tested |
+| --- | --- |
+| They are those of the day; two series of one value are both there while both are money; nothing on record is an empty list | `the_notes_and_coins_are_those_of_the_day` |
+
 <!-- Currency catalogue contract; planned design only, no implementation claimed. -->
 
 # Ownership

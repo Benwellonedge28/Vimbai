@@ -1,5 +1,24 @@
 # depreciation.rs design contract
 
+## As built, 2026-12-27
+
+This section describes the current code. Everything below it is the earlier design; where it says no Rust file exists, it is out of date.
+
+How the cost of an asset is spread over the years it is used. One set of rules answers for one asset (`depreciation-method`), for several (`depreciation`) and
+for the short question of the live calculator. The monthly charge in the books is the register's, in `fixed_assets_register.rs`.
+
+| Rule | Where it is tested |
+| --- | --- |
+| The same amount every year, down to what the asset will be sold for | `straight_line_ends_at_what_the_asset_will_be_sold_for` |
+| The lines are in whole cents and add up | `the_lines_add_up_to_the_cent` |
+| A declining charge is twice the straight share of what is left, so it gets smaller every year. Until 2026-12-27 the first year's charge was repeated, up to twice the cost | `a_declining_charge_gets_smaller_every_year`, `several_assets_never_take_more_than_they_cost` |
+| It stops at what the asset will be sold for | `a_declining_charge_stops_at_what_the_asset_will_be_sold_for` |
+| The sum of the years takes the most first | `the_sum_of_the_years_takes_the_most_first` |
+| A name that is not a method is refused | `a_name_that_is_not_a_method_is_refused` |
+| A life outside 1 to 1,200 years, an amount below zero or a salvage value above the cost is refused | `a_life_or_an_amount_that_cannot_be_is_refused` |
+| An asset whose life has ended takes nothing | `an_asset_whose_life_has_ended_takes_nothing` |
+| Every digit is kept | `a_long_amount_keeps_every_digit` |
+
 **Contract:** TRUST8-037 · **Owner lane:** Assets · **Status:** Proposed · **Acceptance:** NotRun
 
 **Source:** [Pinned Rust file](https://github.com/Benwellonedge28/Vimbai/blob/ddae2b599eecf9032955ce2d6fa2698e358ccd1d/rust/crates/domains/assets/src/depreciation.rs). Pinned path verified. Not a full source, call-site, profile, or runtime review.

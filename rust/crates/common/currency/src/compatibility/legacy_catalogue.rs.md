@@ -1,3 +1,11 @@
+# compatibility/legacy_catalogue.rs
+
+## As built, 2026-12-27
+
+This section describes the current code. Everything below it is the earlier design; where it says no Rust file exists, it is out of date.
+
+There is no Rust file for this page: it would hold nothing of its own. The answer of `GET /currencies/catalogue` still has `count` and `currencies` with `code`, `name` and `decimal_places`; more fields were added. It is made in `rust/crates/domains/banking/src/currency.rs`.
+
 <!-- Currency legacy catalogue contract; planned design only, no implementation claimed. -->
 
 # Ownership

@@ -1,3 +1,15 @@
+# holidays/rules/fixed_date.rs
+
+## As built, 2026-12-27
+
+This section describes the current code. Everything below it is the earlier design; where it says no Rust file exists, it is out of date.
+
+The same date every year. 29 February is only there in a leap year.
+
+| Rule | Where it is tested |
+| --- | --- |
+| A date comes back every year it exists | `a_date_comes_back_every_year_it_exists` |
+
 <!-- Calendar fixed date contract; planned design only, no implementation claimed. -->
 
 # Ownership

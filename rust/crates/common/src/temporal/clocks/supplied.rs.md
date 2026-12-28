@@ -1,3 +1,14 @@
+# temporal/clocks/supplied.rs
+
+## As built, 2026-12-26
+
+This section describes the current code. Everything below it is the earlier design; where it says no Rust file exists, it is out of date.
+
+| Rule | Where it is tested |
+| --- | --- |
+| A clock whose readings are used up does not go on with the real time | `a_used_up_clock_does_not_go_on_with_the_real_time` |
+| A fixed clock stands still | `a_fixed_clock_stands_still` |
+
 <!-- Common supplied contract; planned design only, no implementation claimed. -->
 
 # Ownership

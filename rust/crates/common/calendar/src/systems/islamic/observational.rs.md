@@ -1,3 +1,11 @@
+# systems/islamic/observational.rs
+
+## As built, 2026-12-27
+
+This section describes the current code. Everything below it is the earlier design; where it says no Rust file exists, it is out of date.
+
+There is no Rust file for this page: it would hold nothing of its own. A day that was announced is written down as a holiday of one day, and it takes the place of the expected one. See `holidays/holiday_definition.rs`.
+
 <!-- Calendar observational contract; planned design only, no implementation claimed. -->
 
 # Ownership

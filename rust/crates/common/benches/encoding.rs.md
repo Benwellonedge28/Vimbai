@@ -1,3 +1,14 @@
+# crates/common/benches/encoding.rs
+
+## As built, 2026-12-26
+
+This section describes the current code. Everything below it is the earlier design; where it says no Rust file exists, it is out of date.
+
+Times writing decimals of up to 10,000 digits and reading them back, and reading JSON of up to 10,000 rows.
+
+Run it with `cargo bench -p vimbai_common --bench encoding`. Every answer is checked before it is timed. It prints the size, the time for one and the
+memory the budget counted, on the computer it runs on. No limit is set, because none has been decided.
+
 # Ownership
 
 This file owns round-trip fidelity for exact typed data for the common/benches benchmark design. The exact planned path is identified at [`rust/crates/common/COMMON-DESIGN.md`](../COMMON-DESIGN.md#L464). It establishes a documentary contract and proposed qualification criterion, not current executable behavior.

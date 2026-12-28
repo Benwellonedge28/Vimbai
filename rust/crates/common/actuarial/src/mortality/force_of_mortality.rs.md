@@ -1,6 +1,6 @@
 # Ownership
 
-This file owns the force of mortality contract in Actuarial `mortality`. Planned Rust target: `src/mortality/force_of_mortality.rs`. See pinned [Actuarial design](../../ACTUARIAL-DESIGN.md) at source line 472. This is not an implemented target at the pin.
+This file owns the force of mortality contract in Actuarial `mortality`. Planned Rust target: `src/mortality/force_of_mortality.rs`. See pinned [Actuarial design](../../ACTUARIAL-DESIGN.md) at source line 484. This is not an implemented target at the pin.
 
 Exact planned placement: [pinned master](../../ACTUARIAL-DESIGN.md) at source line 484; design contract only, not source implementation or execution assertion.
 

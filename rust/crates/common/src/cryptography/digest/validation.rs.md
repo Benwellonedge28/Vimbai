@@ -1,3 +1,13 @@
+# cryptography/digest/validation.rs
+
+## As built, 2026-12-26
+
+This section describes the current code. Everything below it is the earlier design; where it says no Rust file exists, it is out of date.
+
+| Rule | Where it is tested |
+| --- | --- |
+| A digest is read only with its algorithm and its full length | `a_digest_is_read_only_with_its_algorithm_and_its_full_length` |
+
 # Ownership
 
 This file owns the planned `src/cryptography/digest/validation.rs` responsibility in the [Common design](../../../COMMON-DESIGN.md). Check supported identifier, byte length and canonical encoding before delegating verification to an approved established library.

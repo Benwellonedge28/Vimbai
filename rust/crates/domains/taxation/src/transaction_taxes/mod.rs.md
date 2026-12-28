@@ -1,6 +1,6 @@
 # Ownership
 
-This file owns the transaction taxes module surface contract for Taxation `transaction_taxes`. The planned target `src/transaction_taxes/mod.rs` appears in the [pinned master](../../TAXATION-DESIGN.md) at source line 1469.
+This file owns the transaction taxes module surface contract for Taxation `transaction_taxes`. The planned target `src/transaction_taxes/mod.rs` appears in the [pinned master](../../TAXATION-DESIGN.md) at source line 1447.
 
 Exact owning design pin: [rust/crates/domains/taxation/TAXATION-DESIGN.md:1447](https://github.com/Benwellonedge28/Vimbai/blob/3ddb6ac2eac1acbdfc8dfb341b224284709b6a76/rust/crates/domains/taxation/TAXATION-DESIGN.md#L1447).
 
@@ -10,7 +10,7 @@ This file does not own tax laws, binding legal interpretation, government accept
 
 # Invariants
 
-Do not suggest avoidance, change legal classifications or infer personal eligibility from labels. Record explicitly qualified inputs and separate tax type, period, source, extension and uncertainty. Relief/credit cannot be assumed when evidence is missing. Expose mapped local interfaces: `agricultural_tax.rs`, `banking_levy.rs`, `carbon_tax.rs`, `digital_services_tax.rs`, `emissions_tax.rs`, `energy_tax.rs`, `environmental_tax_assessment.rs`, `environmental_tax_context.rs`, `financial_transaction_tax.rs`, `fuel_levy.rs`, `insurance_premium_tax.rs`, `mining_royalty.rs`, `money_transfer_tax.rs`, `petroleum_tax.rs`, `resource_extraction_tax.rs`, `sectoral_assessment.rs`, `sectoral_definition.rs`, `securities_transaction_tax.rs`, `stamp_duty.rs`, `telecommunications_levy.rs`, `tourism_levy.rs`, `transaction_tax_assessment.rs`, `waste_tax.rs`. Importing them does not activate policy or perform an external action.
+Do not suggest avoidance, change legal classifications or infer personal eligibility from labels. Record explicitly qualified inputs and separate tax type, period, source, extension and uncertainty. Relief/credit cannot be assumed when evidence is missing. Expose mapped local interfaces: `digital_services_tax.rs`, `financial_transaction_tax.rs`, `insurance_premium_tax.rs`, `money_transfer_tax.rs`, `securities_transaction_tax.rs`, `stamp_duty.rs`, `tourism_levy.rs`, `transaction_tax_assessment.rs`. Importing them does not activate policy or perform an external action.
 
 **File-specific invariant:** Expose separately supplied ordinary shop hypothetical transaction-tax worksheet records, approved synthetic basis and independent evidence state without giving tax advice or changing classifications. Direct owner-local child contracts: `digital_services_tax.rs.md`, `financial_transaction_tax.rs.md`, `insurance_premium_tax.rs.md`, `money_transfer_tax.rs.md`, `securities_transaction_tax.rs.md`, `stamp_duty.rs.md`, `tourism_levy.rs.md`, `transaction_tax_assessment.rs.md`.
 

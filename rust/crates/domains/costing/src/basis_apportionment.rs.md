@@ -1,5 +1,15 @@
 # basis_apportionment.rs design contract
 
+## As built, 2026-12-26
+
+This section describes the current code. Everything below it is the earlier design; where it says no Rust file exists, it is out of date.
+
+One cost split over cost centres.
+
+| Rule | Where it is tested |
+| --- | --- |
+| A centre without a figure takes no cost. A figure that cannot be read is refused, because the other centres would bear its cost | `a_figure_that_cannot_be_read_is_refused_rather_than_moving_its_cost_to_others` |
+
 **Contract:** TRUST8-059 · **Owner lane:** Costing · **Status:** Proposed · **Acceptance:** NotRun
 
 **Source:** [Pinned Rust file](https://github.com/Benwellonedge28/Vimbai/blob/ddae2b599eecf9032955ce2d6fa2698e358ccd1d/rust/crates/domains/costing/src/basis_apportionment.rs). Pinned path verified. Not a full source, call-site, profile, or runtime review.

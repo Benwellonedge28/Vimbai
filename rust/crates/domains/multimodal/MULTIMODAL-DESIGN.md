@@ -1,10 +1,10 @@
-Worked for 40s
+**Status:** design specification. It is not evidence that anything described here is implemented.
 
 ### Vimbai Multimodal and OCR+
 
 ### Comprehensive system design specification
 
-Repository: [Benwellonedge28/Vimbai](https://github.com/Benwellonedge28/Vimbai?utm_source=chatgpt.com)
+Repository: [Benwellonedge28/Vimbai](https://github.com/Benwellonedge28/Vimbai)
 
 Inspected commit: `461947fda30397864fff08de38afe3f9a46d7907`
 
@@ -42,11 +42,11 @@ Therefore:
 
 * Adding a modality, book, recognition provider, language, device or migration source must not require rewriting the entire system.
 
-The [existing workspace manifest](https://github.com/Benwellonedge28/Vimbai/blob/461947fda30397864fff08de38afe3f9a46d7907/rust/Cargo.toml?utm_source=chatgpt.com) also registers accounting, security, workflow, automation, data, documents, integrations, events, offline synchronisation, access control and ledger components.
+The [existing workspace manifest](https://github.com/Benwellonedge28/Vimbai/blob/461947fda30397864fff08de38afe3f9a46d7907/rust/Cargo.toml) also registers accounting, security, workflow, automation, data, documents, integrations, events, offline synchronisation, access control and ledger components.
 
 Their registration establishes their architectural presence, but does not establish that every required capability is implemented.
 
-The [repository engineering constitution](https://github.com/Benwellonedge28/Vimbai/blob/461947fda30397864fff08de38afe3f9a46d7907/AGENTS.md?utm_source=chatgpt.com) explicitly requires repository discovery before normative specification writing, clear ownership boundaries, financial correctness, technological independence and evidence-based verification.
+The [repository engineering constitution](https://github.com/Benwellonedge28/Vimbai/blob/461947fda30397864fff08de38afe3f9a46d7907/AGENTS.md) explicitly requires repository discovery before normative specification writing, clear ownership boundaries, financial correctness, technological independence and evidence-based verification.
 
 ### 2\. Verified existing crate structure
 
@@ -89,7 +89,7 @@ vimbai_store = { path = "../../adapters/database" }
 
 The existing `lib.rs` forbids unsafe Rust and exposes the `capture` module.
 
-The inspected portions of [capture.rs](https://github.com/Benwellonedge28/Vimbai/blob/461947fda30397864fff08de38afe3f9a46d7907/rust/crates/domains/multimodal/src/capture.rs?utm_source=chatgpt.com) establish the following:
+The inspected portions of [capture.rs](https://github.com/Benwellonedge28/Vimbai/blob/461947fda30397864fff08de38afe3f9a46d7907/rust/crates/domains/multimodal/src/capture.rs) establish the following:
 
 | Capability                          | Current finding                                                      |
 | ----------------------------------- | -------------------------------------------------------------------- |

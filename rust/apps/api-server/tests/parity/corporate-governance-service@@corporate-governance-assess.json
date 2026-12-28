@@ -35,7 +35,7 @@
     "company_id": "c-1",
     "jurisdiction": "ZW",
     "governance_code": "King IV",
-    "overall_compliance_score": 75.0,
+    "overall_compliance_score": 66.67,
     "board_metrics": {
       "total_directors": 8,
       "independent_directors": 2,
@@ -73,8 +73,8 @@
       {
         "area": "Audit Committee",
         "requirement": "All independent members",
-        "compliant": true,
-        "gap": ""
+        "compliant": null,
+        "gap": "Not checked: the number of independent members was not sent"
       },
       {
         "area": "Risk Management",
@@ -91,7 +91,11 @@
       "Increase gender diversity on the board",
       "Ensure all committees meet minimum meeting requirements",
       "Review and update governance policies annually"
+    ],
+    "areas_not_checked": [
+      "Audit Committee"
     ]
   },
-  "ignore": []
+  "ignore": [],
+  "corrected": "Expected answer follows the rule agreed 2026-12-26: the audit committee passes only when its independent members were sent, and an area that was not checked does not count."
 }

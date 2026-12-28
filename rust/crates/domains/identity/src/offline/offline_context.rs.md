@@ -52,7 +52,7 @@ Proposed synthetic case ID144B-7960 — NotRun: Mock context C1 external availab
 
 This appendix proposes narrow reference-description extensions for owner adoption. Existing contracts and limits of authority remain authoritative; no implementation, active policy, authorization, actual data processing, or live operation is introduced. All examples are invented metadata. Preserve predecessor bytes and existing test statuses. Reference-field names are illustrative only; no wire schema or storage mechanism is defined.
 
-**Legacy capability:** `rust/crates/domains/identity/src/distributed/partition_context.rs` (source: `rust/crates/domains/identity/IDENTITY-DESIGN.md:1421`).
+**Legacy capability:** `rust/crates/domains/identity/src/distributed/partition_context.rs` (source: `rust/crates/domains/identity/DOMAINS-IDENTITY-DESIGN.md:4555`).
 
 Extend offline context description with partition-scope reference, observation edition, original operation reference, last-known remote status and separately reported current availability. The partition report is attributable to Runtime or transport; a cached observation is not evidence of a current remote consultation.
 

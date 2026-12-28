@@ -1,5 +1,19 @@
 # year_end_close.rs design contract
 
+## As built, 2026-12-27
+
+This section describes the current code. Everything below it is the earlier design; where it says no Rust file exists, it is out of date.
+
+Closing a year.
+
+| Rule | Where it is tested |
+| --- | --- |
+| A year already closed is found however many closings there are | Not tested in this file; the reading itself is tested in the database part |
+| The year is the financial year of the Book, all of its months have to be closed, and the closing entry is dated the day after it | `a_year_from_july_to_june_is_traded_closed_and_reported` in `rust/apps/api-server/tests/financial_year_http.rs` |
+| Closing a year changes nothing in the next year's profit | `closing_a_year_takes_nothing_off_the_next_years_sales` |
+| Neither does taking the closing back | `taking_back_the_closing_of_a_year_is_not_trading_either` |
+| A year that saw a change of money closes in the present money, to six places, and the profit takes the remainder | `a_year_that_saw_a_change_of_money_closes` in `rust/apps/api-server/tests/money_of_the_book_http.rs` |
+
 **Contract:** TRUST6-039 · **Owner lane:** Accounting · **Status:** Proposed · **Acceptance:** NotRun
 
 **Source:** [Pinned Rust file](https://github.com/Benwellonedge28/Vimbai/blob/ddae2b599eecf9032955ce2d6fa2698e358ccd1d/rust/crates/domains/accounting/src/year_end_close.rs). Pinned path verified. Not a full source, call-site, profile, or runtime review.

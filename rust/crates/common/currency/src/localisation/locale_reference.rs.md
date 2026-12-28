@@ -1,3 +1,15 @@
+# localisation/locale_reference.rs
+
+## As built, 2026-12-27
+
+This section describes the current code. Everything below it is the earlier design; where it says no Rust file exists, it is out of date.
+
+A language, such as `fr`, or the language of one country, such as `fr-CA`.
+
+| Rule | Where it is tested |
+| --- | --- |
+| It is read however it is written, and anything else is refused | `a_language_is_read_however_it_is_written` |
+
 <!-- Currency locale reference contract; planned design only, no implementation claimed. -->
 
 # Ownership

@@ -1,309 +1,281 @@
-#![forbid(unsafe_code)]
-//! Market value added and sustainable growth, ported from mva-service and
-//! sustainable-growth-service.
-//!
-//! Both were single-endpoint calculators with no storage. The Python guarded
-//! every division with `if denominator else 0`, so a zero denominator yields 0
-//! here as well rather than an infinity or NaN.
+//! What the market pays above what was put into a company, and how fast it can grow from its own profit.
 
-use serde::{Deserialize, Serialize};
-use vimbai_common::py_round;
+use serde::Deserialize;
+use serde_json::{json, Value};
+use vimbai_common::figures::{
+    as_sent, hundredths, not_below_zero, percent, ratio, read, text, text_or_null,
+};
+use vimbai_common::Money;
 
-fn r2(value: f64) -> f64 {
-    py_round(value, 2)
+#[derive(Debug, Clone, Deserialize)]
+struct MarketRequest {
+    #[serde(default)]
+    company_id: String,
+    #[serde(default)]
+    period: String,
+    share_price: Money,
+    shares_outstanding: Money,
+    total_assets: Money,
+    current_liabilities: Money,
+    equity: Money,
+    intangibles_book_value: Money,
 }
 
-fn r4(value: f64) -> f64 {
-    py_round(value, 4)
-}
-
-fn safe_div(numerator: f64, denominator: f64) -> f64 {
-    if denominator == 0.0 {
-        0.0
+/// The price of all the shares, less the capital in the company.
+///
+/// The signal is `buy` above one and a half times the capital, `hold` above once, and `sell` below. It compares two figures and
+/// is no advice. Without capital there is nothing to compare with, and it is null.
+pub fn market_value_added_from_json(payload: &Value) -> Result<Value, String> {
+    let request: MarketRequest = read(payload)?;
+    let market = request.share_price.times(&request.shares_outstanding);
+    let capital = request.total_assets.minus(&request.current_liabilities);
+    let added = market.minus(&capital);
+    let positive = |amount: &Money| *amount > Money::zero();
+    let times = ratio(&market, &capital).filter(|_| positive(&capital));
+    let signal = times.as_ref().map(|times| {
+        if *times > hundredths(150) {
+            "buy"
+        } else if *times > Money::from_i64(1) {
+            "hold"
+        } else {
+            "sell"
+        }
+    });
+    let premium = positive(&added);
+    let advice = if premium {
+        [
+            "Market values company at a premium - growth expectations high",
+            "Focus on sustaining intangible value creation",
+            "Communicate value drivers to market",
+        ]
     } else {
-        numerator / denominator
-    }
+        [
+            "Market perceives value destruction",
+            "Review strategic direction and operational efficiency",
+            "Consider restructuring to unlock shareholder value",
+        ]
+    };
+    let to_book = ratio(&market, &request.equity).filter(|_| positive(&request.equity));
+    let q = ratio(
+        &market.plus(&request.intangibles_book_value),
+        &request.total_assets,
+    )
+    .filter(|_| positive(&request.total_assets));
+    let part = percent(&added, &capital).filter(|_| positive(&capital));
+    Ok(json!({
+        "company_id": request.company_id,
+        "period": request.period,
+        "mva_metrics": {
+            "market_capitalization": text(&market, 2),
+            "invested_capital": as_sent(&capital),
+            "market_value_added": text(&added, 2),
+            "mva_ratio": text_or_null(times.as_ref(), 4),
+            "market_to_book_ratio": text_or_null(to_book.as_ref(), 4),
+            "q_ratio": text_or_null(q.as_ref(), 4),
+        },
+        "shareholder_value_analysis": {
+            "value_created_for_shareholders": text(&added, 2),
+            "return_on_market_value": text_or_null(part.as_ref(), 2),
+            "intangible_value_recognized": text(&market.minus(&request.equity), 2),
+        },
+        "premium_discount": if premium { "premium" } else { "discount" },
+        "investment_signal": signal,
+        "recommendations": advice,
+    }))
 }
 
-#[derive(Debug, Clone, Serialize, Deserialize, PartialEq)]
-pub struct MvaInput {
-    pub company_id: String,
-    pub period: String,
-    pub share_price: f64,
-    pub shares_outstanding: f64,
-    pub total_assets: f64,
-    pub current_liabilities: f64,
-    pub equity: f64,
-    pub intangibles_book_value: f64,
+#[derive(Debug, Clone, Deserialize)]
+struct GrowthRequest {
+    #[serde(default)]
+    company_id: String,
+    #[serde(default)]
+    period: String,
+    net_income: Money,
+    total_equity: Money,
+    dividends_paid: Money,
+    target_debt_to_equity: Money,
+    actual_debt_to_equity: Money,
 }
 
-#[derive(Debug, Clone, Serialize, Deserialize, PartialEq)]
-pub struct MvaMetrics {
-    pub market_capitalization: f64,
-    pub invested_capital: f64,
-    pub market_value_added: f64,
-    pub mva_ratio: f64,
-    pub market_to_book_ratio: f64,
-    pub q_ratio: f64,
-}
+/// How fast a company can grow without new money from its owners.
+///
+/// - the internal growth is the profit that was kept, over the equity;
+/// - the sustainable growth borrows along with it, so it is that much times one and the debt to equity the company aims at;
+/// - the achievable growth is the part of that which the debt it already has allows, and never more than all of it. A company that
+///   aims at no debt grows at the internal rate;
+/// - without equity there is no growth rate, and a loss has no part that was paid out or kept.
+pub fn sustainable_growth_from_json(payload: &Value) -> Result<Value, String> {
+    let request: GrowthRequest = read(payload)?;
+    not_below_zero(&request.target_debt_to_equity, "target_debt_to_equity")?;
+    not_below_zero(&request.actual_debt_to_equity, "actual_debt_to_equity")?;
+    let (income, equity) = (&request.net_income, &request.total_equity);
+    let kept = income.minus(&request.dividends_paid);
+    let of_equity = |part: &Money| ratio(part, equity).filter(|_| *equity > Money::zero());
+    let of_income = |part: &Money| ratio(part, income).filter(|_| *income > Money::zero());
 
-#[derive(Debug, Clone, Serialize, Deserialize, PartialEq)]
-pub struct ShareholderValueAnalysis {
-    pub value_created_for_shareholders: f64,
-    pub return_on_market_value: f64,
-    pub intangible_value_recognized: f64,
-}
-
-#[derive(Debug, Clone, Serialize, Deserialize, PartialEq)]
-pub struct MvaOutput {
-    pub company_id: String,
-    pub period: String,
-    pub mva_metrics: MvaMetrics,
-    pub shareholder_value_analysis: ShareholderValueAnalysis,
-    pub premium_discount: String,
-    pub investment_signal: String,
-    pub recommendations: Vec<String>,
-}
-
-/// Market capitalisation less invested capital, with the original signal bands.
-pub fn market_value_added(input: &MvaInput) -> MvaOutput {
-    let market_cap = input.share_price * input.shares_outstanding;
-    let invested_capital = input.total_assets - input.current_liabilities;
-    let mva = market_cap - invested_capital;
-
-    let mva_ratio = safe_div(market_cap, invested_capital);
-    let market_to_book = safe_div(market_cap, input.equity);
-    let q_ratio = safe_div(
-        market_cap + input.intangibles_book_value,
-        input.total_assets,
+    let internal = of_equity(&kept);
+    let (target, actual) = (
+        &request.target_debt_to_equity,
+        &request.actual_debt_to_equity,
     );
-
-    let premium_discount = if mva > 0.0 { "premium" } else { "discount" };
-    let investment_signal = if mva_ratio > 1.5 {
-        "buy"
-    } else if mva_ratio > 1.0 {
-        "hold"
+    let sustainable = internal
+        .as_ref()
+        .map(|rate| rate.times(&Money::from_i64(1).plus(target)));
+    let achievable = if actual < target {
+        sustainable
+            .as_ref()
+            .map(|rate| rate.times(actual).over(target))
+    } else if target.is_zero() {
+        internal.clone()
     } else {
-        "sell"
+        sustainable.clone()
     };
-
-    let recommendations = if premium_discount == "premium" {
-        vec![
-            "Market values company at a premium - growth expectations high".to_string(),
-            "Focus on sustaining intangible value creation".to_string(),
-            "Communicate value drivers to market".to_string(),
-        ]
-    } else {
-        vec![
-            "Market perceives value destruction".to_string(),
-            "Review strategic direction and operational efficiency".to_string(),
-            "Consider restructuring to unlock shareholder value".to_string(),
-        ]
+    let assessment = achievable.as_ref().map(|rate| {
+        if *rate > hundredths(20) {
+            "aggressive"
+        } else if *rate > hundredths(10) {
+            "moderate"
+        } else {
+            "conservative"
+        }
+    });
+    let four = |rate: Option<&Money>| text_or_null(rate, 4);
+    let hundred = |rate: Option<&Money>| {
+        text_or_null(
+            rate.map(|rate| rate.times(&Money::from_i64(100))).as_ref(),
+            2,
+        )
     };
-
-    MvaOutput {
-        company_id: input.company_id.clone(),
-        period: input.period.clone(),
-        mva_metrics: MvaMetrics {
-            market_capitalization: r2(market_cap),
-            invested_capital: r2(invested_capital),
-            market_value_added: r2(mva),
-            mva_ratio: r2(mva_ratio),
-            market_to_book_ratio: r2(market_to_book),
-            q_ratio: r2(q_ratio),
+    let [internal, sustainable, achievable] =
+        [&internal, &sustainable, &achievable].map(Option::as_ref);
+    Ok(json!({
+        "company_id": request.company_id,
+        "period": request.period,
+        "growth_metrics": {
+            "return_on_equity": four(of_equity(income).as_ref()),
+            "dividend_payout_ratio": four(of_income(&request.dividends_paid).as_ref()),
+            "retention_ratio": four(of_income(&kept).as_ref()),
+            "internal_growth_rate": four(internal),
+            "sustainable_growth_rate": four(sustainable),
+            "achievable_growth_rate": four(achievable),
         },
-        shareholder_value_analysis: ShareholderValueAnalysis {
-            value_created_for_shareholders: r2(mva),
-            return_on_market_value: r2(safe_div(mva, invested_capital) * 100.0),
-            intangible_value_recognized: r2(market_cap - input.equity),
+        "growth_comparison": {
+            "internal_growth": hundred(internal),
+            "sustainable_growth": hundred(sustainable),
+            "achievable_growth": hundred(achievable),
         },
-        premium_discount: premium_discount.to_string(),
-        investment_signal: investment_signal.to_string(),
-        recommendations,
-    }
-}
-
-#[derive(Debug, Clone, Serialize, Deserialize, PartialEq)]
-pub struct GrowthInput {
-    pub company_id: String,
-    pub period: String,
-    pub net_income: f64,
-    pub total_equity: f64,
-    pub dividends_paid: f64,
-    pub target_debt_to_equity: f64,
-    pub actual_debt_to_equity: f64,
-}
-
-#[derive(Debug, Clone, Serialize, Deserialize, PartialEq)]
-pub struct GrowthMetrics {
-    pub return_on_equity: f64,
-    pub dividend_payout_ratio: f64,
-    pub retention_ratio: f64,
-    pub internal_growth_rate: f64,
-    pub sustainable_growth_rate: f64,
-    pub achievable_growth_rate: f64,
-}
-
-#[derive(Debug, Clone, Serialize, Deserialize, PartialEq)]
-pub struct GrowthComparison {
-    pub internal_growth: f64,
-    pub sustainable_growth: f64,
-    pub achievable_growth: f64,
-}
-
-#[derive(Debug, Clone, Serialize, Deserialize, PartialEq)]
-pub struct GrowthOutput {
-    pub company_id: String,
-    pub period: String,
-    pub growth_metrics: GrowthMetrics,
-    pub growth_comparison: GrowthComparison,
-    pub growth_assessment: String,
-    pub recommendations: Vec<String>,
-}
-
-/// SGR = ROE x retention x (1 + target D/E), with the achievable rate scaled by
-/// how much of the target leverage is actually in place. A zero target leverage
-/// falls back to the internal growth rate.
-pub fn sustainable_growth(input: &GrowthInput) -> GrowthOutput {
-    let roe = safe_div(input.net_income, input.total_equity);
-    let payout_ratio = safe_div(input.dividends_paid, input.net_income);
-    let retention_ratio = 1.0 - payout_ratio;
-    let internal_gr = roe * retention_ratio;
-    let sustainable_gr = roe * retention_ratio * (1.0 + input.target_debt_to_equity);
-    let achievable = if input.target_debt_to_equity != 0.0 {
-        (input.actual_debt_to_equity / input.target_debt_to_equity).min(1.0) * sustainable_gr
-    } else {
-        internal_gr
-    };
-
-    let assessment = if achievable > 0.2 {
-        "aggressive"
-    } else if achievable > 0.1 {
-        "moderate"
-    } else {
-        "conservative"
-    };
-
-    GrowthOutput {
-        company_id: input.company_id.clone(),
-        period: input.period.clone(),
-        growth_metrics: GrowthMetrics {
-            return_on_equity: r4(roe),
-            dividend_payout_ratio: r4(payout_ratio),
-            retention_ratio: r4(retention_ratio),
-            internal_growth_rate: r4(internal_gr),
-            sustainable_growth_rate: r4(sustainable_gr),
-            achievable_growth_rate: r4(achievable),
-        },
-        growth_comparison: GrowthComparison {
-            internal_growth: r2(internal_gr * 100.0),
-            sustainable_growth: r2(sustainable_gr * 100.0),
-            achievable_growth: r2(achievable * 100.0),
-        },
-        growth_assessment: assessment.to_string(),
-        recommendations: vec![
-            if assessment == "moderate" {
-                "Growth strategy aligns with sustainable capacity".to_string()
+        "growth_assessment": assessment,
+        "recommendations": [
+            if assessment == Some("moderate") {
+                "Growth strategy aligns with sustainable capacity"
             } else {
-                "Consider adjusting growth targets".to_string()
+                "Consider adjusting growth targets"
             },
-            "Monitor ROE sustainability".to_string(),
-            "Balance dividend policy with growth investments".to_string(),
+            "Monitor ROE sustainability",
+            "Balance dividend policy with growth investments",
         ],
-    }
+    }))
 }
 
 #[cfg(test)]
 mod tests {
     use super::*;
 
-    fn mva_input() -> MvaInput {
-        MvaInput {
-            company_id: "c1".into(),
-            period: "2026-FY".into(),
-            share_price: 12.0,
-            shares_outstanding: 1_000_000.0,
-            total_assets: 8_000_000.0,
-            current_liabilities: 2_000_000.0,
-            equity: 5_000_000.0,
-            intangibles_book_value: 500_000.0,
+    /// The payload with some of its fields changed.
+    fn with(mut payload: Value, changes: Value) -> Value {
+        for (name, value) in changes.as_object().unwrap() {
+            payload[name] = value.clone();
         }
+        payload
+    }
+
+    fn market() -> Value {
+        json!({ "company_id": "c1", "period": "2026", "share_price": 12, "shares_outstanding": 1_000_000,
+                "total_assets": 8_000_000, "current_liabilities": 2_000_000, "equity": 5_000_000,
+                "intangibles_book_value": 500_000 })
     }
 
     #[test]
-    fn mva_metrics_follow_the_service() {
-        let out = market_value_added(&mva_input());
-        assert_eq!(out.mva_metrics.market_capitalization, 12_000_000.0);
-        assert_eq!(out.mva_metrics.invested_capital, 6_000_000.0);
-        assert_eq!(out.mva_metrics.market_value_added, 6_000_000.0);
-        assert_eq!(out.mva_metrics.mva_ratio, 2.0);
-        assert_eq!(out.mva_metrics.market_to_book_ratio, 2.4);
-        assert_eq!(out.mva_metrics.q_ratio, 1.56);
-        assert_eq!(out.premium_discount, "premium");
-        assert_eq!(out.investment_signal, "buy");
-        assert_eq!(out.shareholder_value_analysis.return_on_market_value, 100.0);
+    fn what_the_market_pays_above_the_capital() {
+        let out = market_value_added_from_json(&market()).unwrap();
         assert_eq!(
-            out.shareholder_value_analysis.intangible_value_recognized,
-            7_000_000.0
+            out["mva_metrics"],
+            json!({ "market_capitalization": "12000000.00", "invested_capital": "6000000.00",
+                    "market_value_added": "6000000.00", "mva_ratio": "2.0000", "market_to_book_ratio": "2.4000",
+                    "q_ratio": "1.5625" })
         );
-        assert_eq!(out.recommendations.len(), 3);
-    }
-
-    #[test]
-    fn mva_zero_denominators_do_not_explode() {
-        let mut input = mva_input();
-        input.total_assets = 0.0;
-        input.current_liabilities = 0.0;
-        input.equity = 0.0;
-        let out = market_value_added(&input);
-        assert_eq!(out.mva_metrics.market_value_added, 12_000_000.0);
-        assert_eq!(out.mva_metrics.mva_ratio, 0.0);
-        assert_eq!(out.mva_metrics.market_to_book_ratio, 0.0);
-        assert_eq!(out.mva_metrics.q_ratio, 0.0);
-        assert_eq!(out.investment_signal, "sell");
-        assert_eq!(out.premium_discount, "premium");
-    }
-
-    #[test]
-    fn sustainable_growth_bands() {
-        let input = GrowthInput {
-            company_id: "c1".into(),
-            period: "2026-FY".into(),
-            net_income: 800_000.0,
-            total_equity: 5_000_000.0,
-            dividends_paid: 240_000.0,
-            target_debt_to_equity: 0.5,
-            actual_debt_to_equity: 0.4,
-        };
-        let out = sustainable_growth(&input);
-        assert_eq!(out.growth_metrics.return_on_equity, 0.16);
-        assert_eq!(out.growth_metrics.dividend_payout_ratio, 0.3);
-        assert_eq!(out.growth_metrics.retention_ratio, 0.7);
-        assert_eq!(out.growth_metrics.internal_growth_rate, 0.112);
-        assert_eq!(out.growth_metrics.sustainable_growth_rate, 0.168);
-        // achievable is scaled by actual/target leverage but never above the SGR
-        assert_eq!(out.growth_metrics.achievable_growth_rate, 0.1344);
-        assert_eq!(out.growth_assessment, "moderate");
         assert_eq!(
-            out.recommendations[0],
-            "Growth strategy aligns with sustainable capacity"
+            out["shareholder_value_analysis"]["return_on_market_value"],
+            "100.00"
+        );
+        assert_eq!(
+            (&out["premium_discount"], &out["investment_signal"]),
+            (&json!("premium"), &json!("buy"))
+        );
+        let signal = |price: &str| {
+            market_value_added_from_json(&with(market(), json!({ "share_price": price }))).unwrap()
+                ["investment_signal"]
+                .clone()
+        };
+        assert_eq!(
+            (signal("9"), signal("9.01"), signal("6")),
+            (json!("hold"), json!("buy"), json!("sell"))
         );
     }
 
     #[test]
-    fn zero_target_leverage_uses_internal_growth() {
-        let input = GrowthInput {
-            company_id: "c1".into(),
-            period: "2026-FY".into(),
-            net_income: -100_000.0,
-            total_equity: 5_000_000.0,
-            dividends_paid: 0.0,
-            target_debt_to_equity: 0.0,
-            actual_debt_to_equity: 0.3,
-        };
-        let out = sustainable_growth(&input);
-        assert_eq!(out.growth_metrics.achievable_growth_rate, -0.02);
-        assert_eq!(out.growth_assessment, "conservative");
-        assert_eq!(out.recommendations[0], "Consider adjusting growth targets");
+    fn without_capital_there_is_no_signal() {
+        let none = json!({ "total_assets": 0, "current_liabilities": 0, "equity": 0 });
+        let out = market_value_added_from_json(&with(market(), none)).unwrap();
+        assert!(out["mva_metrics"]["mva_ratio"].is_null());
+        assert!(out["mva_metrics"]["market_to_book_ratio"].is_null());
+        assert!(out["mva_metrics"]["q_ratio"].is_null());
+        assert!(out["investment_signal"].is_null());
+        assert_eq!(out["mva_metrics"]["market_value_added"], "12000000.00");
+        assert!(
+            market_value_added_from_json(&with(market(), json!({ "share_price": null }))).is_err()
+        );
+    }
+
+    fn growing() -> Value {
+        json!({ "net_income": 16, "total_equity": 100, "dividends_paid": "4.8", "target_debt_to_equity": 0.5,
+                "actual_debt_to_equity": 0.4 })
+    }
+
+    #[test]
+    fn how_fast_a_company_can_grow() {
+        let out = sustainable_growth_from_json(&growing()).unwrap();
+        assert_eq!(
+            out["growth_metrics"],
+            json!({ "return_on_equity": "0.1600", "dividend_payout_ratio": "0.3000", "retention_ratio": "0.7000",
+                    "internal_growth_rate": "0.1120", "sustainable_growth_rate": "0.1680",
+                    "achievable_growth_rate": "0.1344" })
+        );
+        assert_eq!(out["growth_comparison"]["achievable_growth"], "13.44");
+        assert_eq!(out["growth_assessment"], "moderate");
+        let more =
+            sustainable_growth_from_json(&with(growing(), json!({ "actual_debt_to_equity": 3 })))
+                .unwrap();
+        assert_eq!(more["growth_metrics"]["achievable_growth_rate"], "0.1680");
+        let none =
+            sustainable_growth_from_json(&with(growing(), json!({ "target_debt_to_equity": 0 })))
+                .unwrap();
+        assert_eq!(none["growth_metrics"]["achievable_growth_rate"], "0.1120");
+    }
+
+    #[test]
+    fn a_loss_keeps_no_part_and_no_equity_has_no_growth() {
+        let loss = sustainable_growth_from_json(&with(
+            growing(),
+            json!({ "net_income": -10, "dividends_paid": 0 }),
+        ))
+        .unwrap();
+        assert!(loss["growth_metrics"]["retention_ratio"].is_null());
+        assert_eq!(loss["growth_metrics"]["internal_growth_rate"], "-0.1000");
+        assert_eq!(loss["growth_assessment"], "conservative");
+        let none =
+            sustainable_growth_from_json(&with(growing(), json!({ "total_equity": 0 }))).unwrap();
+        assert!(none["growth_metrics"]["return_on_equity"].is_null());
+        assert!(none["growth_assessment"].is_null());
     }
 }

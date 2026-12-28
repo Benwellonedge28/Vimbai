@@ -22,14 +22,13 @@
 //! asset twice and count it twice in its carrying total.
 
 use serde_json::{json, Value};
+use vimbai_books::configuration::figures::kept;
 use vimbai_common::Money;
 
 use vimbai_store::amounts::{amount, amount_or_zero, stored_amount, wire};
 use vimbai_store::read::required_text;
 use vimbai_store::read::text;
-use vimbai_store::{
-    BookScope, Graph, Records, StoreError, DISPOSAL_ASSET, DISPOSAL_GROUP, IMPAIRMENT_TEST,
-};
+use vimbai_store::{BookScope, Graph, StoreError, DISPOSAL_ASSET, DISPOSAL_GROUP, IMPAIRMENT_TEST};
 
 /// The three statuses a group can hold.
 pub const STATUSES: [&str; 3] = ["held_for_sale", "sold", "withdrawn"];
@@ -63,7 +62,7 @@ pub fn create_group<G: Graph + ?Sized>(
     {
         fields["expected_disposal_date"] = date.clone();
     }
-    Records::new(graph, DISPOSAL_GROUP).create(scope, &fields)
+    kept(graph, DISPOSAL_GROUP).create(scope, &fields)
 }
 
 /// `/groups`: the caller's groups, optionally narrowed by status.
@@ -72,7 +71,7 @@ pub fn list_groups<G: Graph + ?Sized>(
     scope: &BookScope,
     status: Option<&str>,
 ) -> Result<Value, StoreError> {
-    let rows = Records::new(graph, DISPOSAL_GROUP).list(scope, 1000)?;
+    let rows = kept(graph, DISPOSAL_GROUP).list(scope, 1000)?;
     Ok(Value::Array(
         rows.into_iter()
             .filter(|row| match status {
@@ -88,7 +87,7 @@ pub fn get_group<G: Graph + ?Sized>(
     scope: &BookScope,
     group_id: &str,
 ) -> Result<Value, StoreError> {
-    Records::new(graph, DISPOSAL_GROUP).get(scope, group_id)
+    kept(graph, DISPOSAL_GROUP).get(scope, group_id)
 }
 
 fn assets_of<G: Graph + ?Sized>(
@@ -96,7 +95,7 @@ fn assets_of<G: Graph + ?Sized>(
     scope: &BookScope,
     group_id: &str,
 ) -> Result<Vec<Value>, StoreError> {
-    let rows = Records::new(graph, DISPOSAL_ASSET).list(scope, 1000)?;
+    let rows = kept(graph, DISPOSAL_ASSET).list(scope, 1000)?;
     Ok(rows
         .into_iter()
         .filter(|row| row.get("group_id").and_then(Value::as_str) == Some(group_id))
@@ -130,7 +129,7 @@ pub fn add_asset<G: Graph + ?Sized>(
         "classification": classification,
     });
 
-    let records = Records::new(graph, DISPOSAL_ASSET);
+    let records = kept(graph, DISPOSAL_ASSET);
     let existing = assets_of(graph, scope, group_id)?;
     let already = existing
         .iter()
@@ -158,7 +157,7 @@ pub fn add_asset<G: Graph + ?Sized>(
     carrying = carrying.plus(&stored_amount(&fields, "carrying_amount")?);
     fair = fair.plus(&stored_amount(&fields, "fair_value")?);
     let _ = group;
-    Records::new(graph, DISPOSAL_GROUP).update(
+    kept(graph, DISPOSAL_GROUP).update(
         scope,
         group_id,
         &json!({
@@ -201,7 +200,7 @@ pub fn impairment_test<G: Graph + ?Sized>(
 
     // a package worth more than it carries is not impaired, so the loss never goes below zero
     let shortfall = carrying.minus(&fair_value);
-    let impairment = if shortfall.to_f64_lossy() > 0.0 {
+    let impairment = if shortfall > Money::zero() {
         shortfall
     } else {
         Money::zero()
@@ -214,9 +213,9 @@ pub fn impairment_test<G: Graph + ?Sized>(
         "impairment_amount": wire(&impairment),
         "notes": text(payload, "notes"),
     });
-    let saved = Records::new(graph, IMPAIRMENT_TEST).create(scope, &fields)?;
+    let saved = kept(graph, IMPAIRMENT_TEST).create(scope, &fields)?;
 
-    Records::new(graph, DISPOSAL_GROUP).update(
+    kept(graph, DISPOSAL_GROUP).update(
         scope,
         group_id,
         &json!({"impairment_loss": wire(&impairment)}),
@@ -241,7 +240,7 @@ pub fn update_status<G: Graph + ?Sized>(
             "Invalid status. Must be one of {STATUSES:?}"
         )));
     }
-    Records::new(graph, DISPOSAL_GROUP).update(scope, group_id, &json!({"status": status}))?;
+    kept(graph, DISPOSAL_GROUP).update(scope, group_id, &json!({"status": status}))?;
     Ok(json!({"group_id": group_id, "status": status}))
 }
 

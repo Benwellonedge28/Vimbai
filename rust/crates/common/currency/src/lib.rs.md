@@ -1,3 +1,13 @@
+# lib.rs
+
+## As built, 2026-12-27
+
+This section describes the current code. Everything below it is the earlier design; where it says no Rust file exists, it is out of date.
+
+The crate `vimbai_currency`. It says which currencies there are, how exact each is, when it was used and what replaced it. It holds no amounts or exchange rates and converts nothing.
+
+Built so far: `error`, `identity`, `precision/minor_units`, `provenance/source_reference`, `classification`, `definition`, `redenomination`, `historical`, `registry` (building, looking up, snapshot identity), `discovery/search`, `custom/custom_definition` and `standards/iso_4217`. The other folders are not built; [CURRENCY-DESIGN.md](../CURRENCY-DESIGN.md) lists them at its end.
+
 # Ownership
 
 This file owns the lib contract for Currency `src`. The planned target `src/lib.rs` appears in the [pinned master](../CURRENCY-DESIGN.md) at source line 244.

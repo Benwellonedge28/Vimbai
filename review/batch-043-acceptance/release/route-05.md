@@ -2,7 +2,7 @@
 
 **Proposed acceptance contract / NotRun.** Area: Release engineering and Gateway. [Implementation gates](../../BATCH-043-IMPLEMENTATION-GATES.md) · [Baseline checksums](../../BATCH-043-SOURCE-TRACE.md).
 
-**Owning design references:** [WORKFLOWS-DESIGN.md](../../../docs/trust-ci/workflows/WORKFLOWS-DESIGN.md) · [GO-GATEWAY-DESIGN.md](../../../gateway/go/GO-GATEWAY-DESIGN.md). **Pinned source references:** [cd-production.yml](https://github.com/Benwellonedge28/Vimbai/blob/ddae2b599eecf9032955ce2d6fa2698e358ccd1d/.github/workflows/cd-production.yml) · [cd-rollback.yml](https://github.com/Benwellonedge28/Vimbai/blob/ddae2b599eecf9032955ce2d6fa2698e358ccd1d/.github/workflows/cd-rollback.yml).
+**Owning design references:** [WORKFLOWS-DESIGN.md](../../../.github/workflows/WORKFLOWS-DESIGN.md) · [GO-GATEWAY-DESIGN.md](../../../gateway/go/GO-GATEWAY-DESIGN.md). **Pinned source references:** [cd-production.yml](https://github.com/Benwellonedge28/Vimbai/blob/ddae2b599eecf9032955ce2d6fa2698e358ccd1d/.github/workflows/cd-production.yml) · [cd-rollback.yml](https://github.com/Benwellonedge28/Vimbai/blob/ddae2b599eecf9032955ce2d6fa2698e358ccd1d/.github/workflows/cd-rollback.yml).
 
 ## Given and action
 

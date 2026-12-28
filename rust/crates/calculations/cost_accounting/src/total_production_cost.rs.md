@@ -1,5 +1,15 @@
 # Production cost and WIP bridge
 
+## As built, 2026-12-26
+
+This section describes the current code. Everything below it is the earlier design; where it says no Rust file exists, it is out of date.
+
+Address `total-production-cost-calculate`, new on 2026-12-27.
+
+| Rule | Where it is tested |
+| --- | --- |
+| Direct and factory costs, with what was half made before and without what is half made now | `what_was_finished_and_what_one_of_it_cost` |
+
 Pinned source: [rust/crates/calculations/cost_accounting/src/total_production_cost.rs](https://github.com/Benwellonedge28/Vimbai/blob/ddae2b599eecf9032955ce2d6fa2698e358ccd1d/rust/crates/calculations/cost_accounting/src/total_production_cost.rs). Git blob `77008829cd5f251f1cde24d55f5cf330627f52f2`.
 
 **Observed at the pin.** Adds direct costs and overhead plus opening less closing WIP; unit cost guarded for positive units.

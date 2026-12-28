@@ -1,434 +1,394 @@
-#![forbid(unsafe_code)]
-//! Project and investment appraisal, ported from project-appraisal-service and
-//! investment-appraisal-service.
-//!
-//! The service used two ladders rather than real root finders, and both are
-//! kept:
-//!
-//! * IRR scans 1%..100% in 1% steps and takes the first rate whose NPV is not
-//!   positive. If every rate leaves NPV positive the figure stays at 0, which
-//!   is what the service reported - it does not report "none".
-//! * Payback interpolates as `i + (initial - sum(flows before i)) / flow_at_i`
-//!   using the zero-based index, and reports 1.0 when the investment is
-//!   recovered in the first year, so the number is a year count, not an index.
-//!
-//! One Python crash is turned into a value: adding a salvage value to an empty
-//! cash-flow list raised `IndexError` in the service, so [`project_appraisal`]
-//! returns that flows were missing instead of panicking.
+//! Whether a project gives back more than it costs, and how projects score against each other.
 
-use serde::{Deserialize, Serialize};
-use vimbai_common::py_round;
+use serde::Deserialize;
+use serde_json::{json, Value};
+use vimbai_common::figures::{above_zero, from_zero_to, hundredths, read, text, text_or_null};
+use vimbai_common::Money;
 
-fn r2(value: f64) -> f64 {
-    py_round(value, 2)
-}
+use crate::irr::{as_percentage, rate_of};
+use crate::time_value::all_today;
 
-fn r3(value: f64) -> f64 {
-    py_round(value, 3)
-}
-
-fn r4(value: f64) -> f64 {
-    py_round(value, 4)
-}
-
-fn r1(value: f64) -> f64 {
-    py_round(value, 1)
-}
-
-// ------------------------------------------------------------ project level
-
-#[derive(Debug, Clone, Serialize, Deserialize, PartialEq)]
-pub struct AppraisalRequest {
-    pub company_id: String,
-    pub project_name: String,
-    pub initial_investment: f64,
-    pub cash_flows: Vec<f64>,
-    pub discount_rate: f64,
-    pub salvage_value: f64,
-}
-
-#[derive(Debug, Clone, Serialize, Deserialize, PartialEq)]
-pub struct CashFlowAnalysis {
-    pub year: usize,
-    pub cash_flow: f64,
-    pub discounted: f64,
-    pub cumulative: f64,
-}
-
-#[derive(Debug, Clone, Serialize, Deserialize, PartialEq)]
-pub struct ProjectAppraisalOutput {
-    pub company_id: String,
-    pub project_name: String,
-    pub npv: f64,
-    pub irr: f64,
-    pub payback_period: f64,
-    pub discounted_payback: f64,
-    pub profitability_index: f64,
-    pub recommendation: String,
-    pub cash_flow_analysis: Vec<CashFlowAnalysis>,
-    #[serde(skip_serializing_if = "Option::is_none")]
-    pub error: Option<String>,
-}
-
-impl Default for AppraisalRequest {
-    fn default() -> Self {
-        Self {
-            company_id: String::new(),
-            project_name: String::new(),
-            initial_investment: 0.0,
-            cash_flows: Vec::new(),
-            discount_rate: 0.10,
-            salvage_value: 0.0,
+/// When the flows have given back what was paid, in periods and a part of one, and the period in which that is.
+pub(crate) fn recovered(cost: &Money, flows: &[Money]) -> Option<(Money, usize)> {
+    let mut so_far = Money::zero();
+    for (before, flow) in flows.iter().enumerate() {
+        let after = so_far.plus(flow);
+        if after >= *cost && !flow.is_zero() {
+            let part = cost.minus(&so_far).over(flow);
+            return Some((Money::from_u64(before as u64).plus(&part), before + 1));
         }
+        so_far = after;
     }
+    None
 }
 
-pub fn project_appraisal(request: &AppraisalRequest) -> ProjectAppraisalOutput {
-    let mut flows = request.cash_flows.clone();
-    if request.salvage_value != 0.0 {
-        match flows.last_mut() {
-            Some(last) => *last += request.salvage_value,
-            None => {
-                return ProjectAppraisalOutput {
-                    company_id: request.company_id.clone(),
-                    project_name: request.project_name.clone(),
-                    npv: 0.0,
-                    irr: 0.0,
-                    payback_period: 0.0,
-                    discounted_payback: 0.0,
-                    profitability_index: 0.0,
-                    recommendation: "Reject: no cash flows to appraise".to_string(),
-                    cash_flow_analysis: Vec::new(),
-                    error: Some("salvage value supplied without cash flows".to_string()),
-                }
+/// What a project comes to. The cost is paid now, and the first flow comes one period from now.
+pub(crate) struct Worth {
+    pub today: Vec<Money>,
+    pub net: Money,
+    pub index: Money,
+    pub rate: Result<Money, String>,
+    pub payback: Option<Money>,
+    pub discounted_payback: Option<Money>,
+}
+
+pub(crate) fn worth(cost: &Money, flows: &[Money], discount: &Money) -> Result<Worth, String> {
+    above_zero(cost, "initial_investment")?;
+    let today = all_today(flows, discount)?;
+    let all = Money::sum(&today);
+    Ok(Worth {
+        net: all.minus(cost),
+        index: all.over(cost),
+        rate: rate_of(cost, flows),
+        payback: recovered(cost, flows).map(|(time, _)| time),
+        discounted_payback: recovered(cost, &today).map(|(time, _)| time),
+        today,
+    })
+}
+
+#[derive(Debug, Clone, Deserialize)]
+struct ProjectRequest {
+    #[serde(default)]
+    company_id: String,
+    #[serde(default)]
+    project_name: String,
+    initial_investment: Money,
+    cash_flows: Vec<Money>,
+    discount_rate: Money,
+    #[serde(default)]
+    salvage_value: Money,
+}
+
+/// One project. What the equipment brings in at the end comes with the last flow.
+///
+/// A project that never gives back what it cost has no payback time, and flows without one rate have none. The reason is in
+/// `irr_note`. Until 2026-12-26 both were 0, and the rate was a whole percentage above the real one.
+pub fn project_from_json(payload: &Value) -> Result<Value, String> {
+    let request: ProjectRequest = read(payload)?;
+    let mut flows = request.cash_flows;
+    let last = flows.last_mut().ok_or("cash_flows is required")?;
+    *last = last.plus(&request.salvage_value);
+    let cost = &request.initial_investment;
+    let worth = worth(cost, &flows, &request.discount_rate)?;
+    let (irr, irr_note) = as_percentage(&worth.rate);
+    let net = worth.net.to_fixed(2);
+    let recommendation = if worth.net > Money::zero() {
+        match irr.as_str() {
+            Some(rate) => {
+                format!("Accept: NPV positive ({net}), IRR ({rate}%) exceeds discount rate")
             }
+            None => format!("Accept: NPV positive ({net})"),
         }
-    }
-
-    let mut npv = -request.initial_investment;
-    for (index, cash_flow) in flows.iter().enumerate() {
-        npv += cash_flow / (1.0 + request.discount_rate).powi((index + 1) as i32);
-    }
-
-    let mut irr = 0.0;
-    for step in 1..=100 {
-        let rate = step as f64 * 0.01;
-        let mut test = -request.initial_investment;
-        for (index, cash_flow) in flows.iter().enumerate() {
-            test += cash_flow / (1.0 + rate).powi((index + 1) as i32);
-        }
-        if test <= 0.0 {
-            irr = rate;
-            break;
-        }
-    }
-
-    let mut cumulative = -request.initial_investment;
-    let mut payback = 0.0;
-    for (index, cash_flow) in flows.iter().enumerate() {
-        cumulative += cash_flow;
-        if cumulative >= 0.0 {
-            payback = if index > 0 {
-                let inflow_before: f64 = flows[..index].iter().sum();
-                index as f64 + (request.initial_investment - inflow_before) / cash_flow
-            } else {
-                1.0
-            };
-            break;
-        }
-    }
-
-    let mut discounted_cumulative = -request.initial_investment;
-    let mut discounted_payback = 0.0;
-    for (index, cash_flow) in flows.iter().enumerate() {
-        discounted_cumulative += cash_flow / (1.0 + request.discount_rate).powi((index + 1) as i32);
-        if discounted_cumulative >= 0.0 {
-            discounted_payback = (index + 1) as f64;
-            break;
-        }
-    }
-
-    let profitability_index = if request.initial_investment == 0.0 {
-        0.0
     } else {
-        (npv + request.initial_investment) / request.initial_investment
+        format!("Reject: NPV is not above zero ({net})")
     };
-
-    let mut analysis = Vec::with_capacity(flows.len());
-    let mut running = -request.initial_investment;
-    for (index, cash_flow) in flows.iter().enumerate() {
-        let discounted = cash_flow / (1.0 + request.discount_rate).powi((index + 1) as i32);
-        running += cash_flow;
-        analysis.push(CashFlowAnalysis {
-            year: index + 1,
-            cash_flow: r2(*cash_flow),
-            discounted: r2(discounted),
-            cumulative: r2(running),
-        });
+    let mut so_far = cost.negate();
+    let mut rows = Vec::with_capacity(flows.len());
+    for (year, (flow, today)) in (1..).zip(flows.iter().zip(&worth.today)) {
+        so_far = so_far.plus(flow);
+        rows.push(json!({
+            "year": year,
+            "cash_flow": text(flow, 2),
+            "discounted": text(today, 2),
+            "cumulative": text(&so_far, 2),
+        }));
     }
-
-    let recommendation = if npv > 0.0 && irr > request.discount_rate {
-        format!(
-            "Accept: NPV positive ({:.0}), IRR ({:.1}%) exceeds discount rate",
-            npv,
-            irr * 100.0
-        )
-    } else {
-        "Reject: NPV negative or IRR below discount rate".to_string()
-    };
-
-    ProjectAppraisalOutput {
-        company_id: request.company_id.clone(),
-        project_name: request.project_name.clone(),
-        npv: r2(npv),
-        irr: r1(irr * 100.0),
-        payback_period: r1(payback),
-        discounted_payback: r1(discounted_payback),
-        profitability_index: r3(profitability_index),
-        recommendation,
-        cash_flow_analysis: analysis,
-        error: None,
-    }
+    Ok(json!({
+        "id": vimbai_common::ids::service_id(),
+        "company_id": request.company_id,
+        "project_name": request.project_name,
+        "npv": net,
+        "irr": irr,
+        "irr_note": irr_note,
+        "payback_period": text_or_null(worth.payback.as_ref(), 2),
+        "discounted_payback": text_or_null(worth.discounted_payback.as_ref(), 2),
+        "profitability_index": text(&worth.index, 4),
+        "recommendation": recommendation,
+        "cash_flow_analysis": rows,
+    }))
 }
 
-// --------------------------------------------------------- portfolio level
-
-#[derive(Debug, Clone, Serialize, Deserialize, PartialEq)]
-pub struct ScoredProjectInput {
-    pub id: String,
-    pub npv: f64,
-    pub strategic_value: f64,
-    pub risk_level: f64,
-    pub environmental_impact: f64,
-    pub social_impact: f64,
-    pub governance_score: f64,
+#[derive(Debug, Clone, Deserialize)]
+struct Scored {
+    #[serde(default)]
+    id: String,
+    npv: Option<Money>,
+    strategic_value: Option<Money>,
+    risk_level: Option<Money>,
+    environmental_impact: Option<Money>,
+    social_impact: Option<Money>,
+    governance_score: Option<Money>,
 }
 
-#[derive(Debug, Clone, Serialize, Deserialize, PartialEq)]
-pub struct AppraisalWeights {
-    pub financial: f64,
-    pub strategic: f64,
-    pub risk: f64,
-    pub esg: f64,
+/// How much each part of the score counts. The four come to 1.
+#[derive(Debug, Clone, Deserialize)]
+struct Weights {
+    financial: Money,
+    strategic: Money,
+    risk: Money,
+    esg: Money,
 }
 
-impl Default for AppraisalWeights {
-    fn default() -> Self {
-        Self {
-            financial: 0.4,
-            strategic: 0.2,
-            risk: 0.2,
-            esg: 0.2,
-        }
-    }
+#[derive(Debug, Clone, Deserialize)]
+struct ScoreRequest {
+    #[serde(default)]
+    company_id: String,
+    projects: Vec<Scored>,
+    weights: Option<Weights>,
 }
 
-#[derive(Debug, Clone, Serialize, Deserialize, PartialEq)]
-pub struct AppraisalResult {
-    pub project_id: String,
-    pub financial_score: f64,
-    pub strategic_score: f64,
-    pub risk_score: f64,
-    pub environmental_score: f64,
-    pub social_score: f64,
-    pub governance_score: f64,
-    pub overall_score: f64,
-    pub recommendation: String,
-}
-
-#[derive(Debug, Clone, Serialize, Deserialize, PartialEq)]
-pub struct InvestmentAppraisalOutput {
-    pub company_id: String,
-    pub appraisal_results: Vec<AppraisalResult>,
-    pub best_project: String,
-    pub recommended_projects: Vec<String>,
-    pub recommendations: Vec<String>,
-}
-
-pub fn appraise_investments(
-    company_id: &str,
-    projects: &[ScoredProjectInput],
-    weights: &AppraisalWeights,
-) -> InvestmentAppraisalOutput {
-    let results: Vec<AppraisalResult> = projects
-        .iter()
-        .map(|project| {
-            let financial = project.npv / 1_000_000.0;
-            let strategic = project.strategic_value / 10.0;
-            let risk = 1.0 - project.risk_level;
-            let environmental = project.environmental_impact / 10.0;
-            let social = project.social_impact / 10.0;
-            let governance = project.governance_score / 10.0;
-            let overall = financial * weights.financial
-                + strategic * weights.strategic
-                + risk * weights.risk
-                + (environmental + social + governance) / 3.0 * weights.esg;
-            AppraisalResult {
-                project_id: project.id.clone(),
-                financial_score: r2(financial),
-                strategic_score: r2(strategic),
-                risk_score: r2(risk),
-                environmental_score: r2(environmental),
-                social_score: r2(social),
-                governance_score: r2(governance),
-                overall_score: r4(overall),
-                recommendation: if overall > 0.6 {
-                    "approve".to_string()
-                } else if overall > 0.4 {
-                    "review".to_string()
-                } else {
-                    "reject".to_string()
-                },
-            }
-        })
-        .collect();
-
-    let mut ranked = results.clone();
-    ranked.sort_by(|a, b| {
-        b.overall_score
-            .partial_cmp(&a.overall_score)
-            .unwrap_or(std::cmp::Ordering::Equal)
+/// Several projects, by a score.
+///
+/// - the financial score is a million of net present value to the point, without an end to it; strategy, environment, society and
+///   governance are from 0 to 10, and the risk is a part of one;
+/// - they weigh 0.4, 0.2, 0.2 and 0.2 for the last three together, or what the caller says, which has to come to 1;
+/// - above 0.6 is `approve`, above 0.4 `review`, the rest `reject`. The best three to approve are named;
+/// - a project with a figure missing gets no score and no place, and the figure is named. Until 2026-12-26 it got a good one.
+pub fn investments_from_json(payload: &Value) -> Result<Value, String> {
+    let request: ScoreRequest = read(payload)?;
+    let weights = request.weights.unwrap_or_else(|| Weights {
+        financial: hundredths(40),
+        strategic: hundredths(20),
+        risk: hundredths(20),
+        esg: hundredths(20),
     });
-    let best_project = ranked
-        .first()
-        .map(|r| r.project_id.clone())
-        .unwrap_or_default();
-    let recommended_projects: Vec<String> = ranked
+    let one = Money::from_i64(1);
+    let all = [
+        &weights.financial,
+        &weights.strategic,
+        &weights.risk,
+        &weights.esg,
+    ];
+    if Money::sum(all) != one || all.iter().any(|weight| weight.is_negative()) {
+        return Err("the weights have to come to 1, and none can be below zero".to_string());
+    }
+    let ten = Money::from_i64(10);
+    let mut results = Vec::with_capacity(request.projects.len());
+    let mut places: Vec<(Money, &str, bool)> = Vec::new();
+    for project in &request.projects {
+        for (of, most, name) in [
+            (&project.strategic_value, 10, "strategic_value"),
+            (&project.risk_level, 1, "risk_level"),
+            (&project.environmental_impact, 10, "environmental_impact"),
+            (&project.social_impact, 10, "social_impact"),
+            (&project.governance_score, 10, "governance_score"),
+        ] {
+            if let Some(of) = of {
+                from_zero_to(of, most, &format!("{name} of {}", project.id))?;
+            }
+        }
+        let part = |of: &Option<Money>| of.as_ref().map(|of| of.over(&ten));
+        let scores = [
+            (
+                "npv",
+                project
+                    .npv
+                    .as_ref()
+                    .map(|npv| npv.over(&Money::from_i64(1_000_000))),
+            ),
+            ("strategic_value", part(&project.strategic_value)),
+            (
+                "risk_level",
+                project.risk_level.as_ref().map(|risk| one.minus(risk)),
+            ),
+            ("environmental_impact", part(&project.environmental_impact)),
+            ("social_impact", part(&project.social_impact)),
+            ("governance_score", part(&project.governance_score)),
+        ];
+        let missing: Vec<&str> = scores
+            .iter()
+            .filter(|(_, score)| score.is_none())
+            .map(|(name, _)| *name)
+            .collect();
+        let [financial, strategic, risk, environmental, social, governance] =
+            scores.map(|(_, score)| score);
+        let overall = (|| {
+            let esg = Money::sum([
+                environmental.as_ref()?,
+                social.as_ref()?,
+                governance.as_ref()?,
+            ]);
+            Some(Money::sum(&[
+                financial.as_ref()?.times(&weights.financial),
+                strategic.as_ref()?.times(&weights.strategic),
+                risk.as_ref()?.times(&weights.risk),
+                esg.times(&weights.esg).over(&Money::from_i64(3)),
+            ]))
+        })();
+        let recommendation = overall.as_ref().map(|score| {
+            if *score > hundredths(60) {
+                "approve"
+            } else if *score > hundredths(40) {
+                "review"
+            } else {
+                "reject"
+            }
+        });
+        let shown = |score: &Option<Money>| text_or_null(score.as_ref(), 2);
+        results.push(json!({
+            "project_id": project.id,
+            "financial_score": shown(&financial),
+            "strategic_score": shown(&strategic),
+            "risk_score": shown(&risk),
+            "environmental_score": shown(&environmental),
+            "social_score": shown(&social),
+            "governance_score": shown(&governance),
+            "overall_score": text_or_null(overall.as_ref(), 4),
+            "recommendation": recommendation,
+            "missing_figures": missing,
+        }));
+        if let Some(score) = overall {
+            places.push((score, &project.id, recommendation == Some("approve")));
+        }
+    }
+    places.sort_by(|a, b| b.0.cmp(&a.0).then_with(|| a.1.cmp(b.1)));
+    let approved: Vec<&str> = places
         .iter()
-        .filter(|r| r.recommendation == "approve")
+        .filter(|place| place.2)
         .take(3)
-        .map(|r| r.project_id.clone())
+        .map(|place| place.1)
         .collect();
-
-    let recommendations = if recommended_projects.is_empty() {
-        vec!["No projects meet the approval threshold".to_string()]
+    let recommendations: &[&str] = if approved.is_empty() {
+        &["No projects meet the approval threshold"]
     } else {
-        vec![
-            "Prioritize highest scoring investments".to_string(),
-            "Review medium-scored projects for improvement".to_string(),
-            "Consider portfolio diversification".to_string(),
+        &[
+            "Prioritize highest scoring investments",
+            "Review medium-scored projects for improvement",
+            "Consider portfolio diversification",
         ]
     };
-
-    InvestmentAppraisalOutput {
-        company_id: company_id.to_string(),
-        appraisal_results: results,
-        best_project,
-        recommended_projects,
-        recommendations,
-    }
+    Ok(json!({
+        "company_id": request.company_id,
+        "appraisal_results": results,
+        "best_project": places.first().map(|place| place.1),
+        "recommended_projects": approved,
+        "recommendations": recommendations,
+    }))
 }
 
 #[cfg(test)]
 mod tests {
     use super::*;
 
-    fn base_request() -> AppraisalRequest {
-        AppraisalRequest {
-            company_id: "c1".into(),
-            project_name: "Dig".into(),
-            initial_investment: 400_000.0,
-            cash_flows: vec![150_000.0, 150_000.0, 150_000.0, 150_000.0],
-            discount_rate: 0.10,
-            salvage_value: 0.0,
+    fn project(cost: i64, flows: &[i64], salvage: i64) -> Value {
+        project_from_json(
+            &json!({ "initial_investment": cost, "cash_flows": flows, "discount_rate": 0.1,
+                                   "salvage_value": salvage }),
+        )
+        .unwrap()
+    }
+
+    #[test]
+    fn a_project_that_gives_back_more_than_it_costs() {
+        let out = project(100, &[55, 121], 0);
+        assert_eq!(out["npv"], "50.00");
+        assert_eq!(out["profitability_index"], "1.5000");
+        // 100 = 55 / g + 121 / g², g = 1.40885...
+        assert_eq!(out["irr"], "40.89");
+        assert_eq!(out["payback_period"], "1.37");
+        assert_eq!(out["discounted_payback"], "1.50");
+        assert_eq!(
+            out["recommendation"],
+            "Accept: NPV positive (50.00), IRR (40.89%) exceeds discount rate"
+        );
+        assert_eq!(
+            out["cash_flow_analysis"][1],
+            json!({ "year": 2, "cash_flow": "121.00", "discounted": "100.00", "cumulative": "76.00" })
+        );
+    }
+
+    #[test]
+    fn the_first_year_can_pay_it_back_and_salvage_comes_last() {
+        assert_eq!(project(100, &[200], 0)["payback_period"], "0.50");
+        assert_eq!(project(100, &[0, 21], 100)["npv"], "0.00");
+        assert_eq!(
+            project(100, &[0, 21], 100)["recommendation"],
+            "Reject: NPV is not above zero (0.00)"
+        );
+    }
+
+    #[test]
+    fn what_never_comes_back_has_no_payback() {
+        let out = project(100, &[30, 50], 0);
+        assert!(out["payback_period"].is_null());
+        assert!(out["discounted_payback"].is_null());
+        assert_eq!(out["irr"], "-12.72");
+    }
+
+    #[test]
+    fn flows_with_more_than_one_rate_are_decided_by_their_worth() {
+        let out = project_from_json(
+            &json!({ "initial_investment": 100, "cash_flows": [230, -132], "discount_rate": 0.15 }),
+        )
+        .unwrap();
+        assert!(out["irr"].is_null());
+        assert!(out["irr_note"].as_str().unwrap().contains("more than one"));
+        assert_eq!(out["recommendation"], "Accept: NPV positive (0.19)");
+    }
+
+    #[test]
+    fn a_project_without_flows_a_cost_or_a_rate_is_refused() {
+        for asked in [
+            json!({ "initial_investment": 100, "cash_flows": [], "discount_rate": 0.1, "salvage_value": 5 }),
+            json!({ "initial_investment": 0, "cash_flows": [1], "discount_rate": 0.1 }),
+            json!({ "initial_investment": 100, "cash_flows": [1] }),
+            json!({ "initial_investment": "x", "cash_flows": [1], "discount_rate": 0.1 }),
+        ] {
+            assert!(project_from_json(&asked).is_err(), "{asked}");
         }
     }
 
-    #[test]
-    fn project_appraisal_matches_service() {
-        let out = project_appraisal(&base_request());
-        assert_eq!(out.npv, 75_479.82);
-        assert_eq!(out.irr, 19.0);
-        assert_eq!(out.payback_period, 2.7);
-        assert_eq!(out.discounted_payback, 4.0);
-        assert_eq!(out.profitability_index, 1.189);
-        assert!(out.recommendation.starts_with("Accept: NPV positive"));
-        assert_eq!(out.cash_flow_analysis.len(), 4);
-        assert_eq!(out.cash_flow_analysis[0].discounted, 136_363.64);
-        assert!(out.error.is_none());
+    fn scored(id: &str, npv: i64) -> Value {
+        json!({ "id": id, "npv": npv, "strategic_value": 5, "risk_level": 0.5, "environmental_impact": 5,
+                "social_impact": 5, "governance_score": 5 })
     }
 
     #[test]
-    fn salvage_lands_on_the_final_flow() {
-        let mut request = base_request();
-        request.salvage_value = 50_000.0;
-        let out = project_appraisal(&request);
-        assert_eq!(out.cash_flow_analysis[3].cash_flow, 200_000.0);
-    }
-
-    #[test]
-    fn salvage_without_flows_is_an_error_not_a_panic() {
-        let mut request = base_request();
-        request.cash_flows.clear();
-        request.salvage_value = 10_000.0;
-        let out = project_appraisal(&request);
-        assert!(out.error.is_some());
-        assert_eq!(out.recommendation, "Reject: no cash flows to appraise");
-    }
-
-    #[test]
-    fn weak_project_is_rejected() {
-        let request = AppraisalRequest {
-            company_id: "c1".into(),
-            project_name: "Thin".into(),
-            initial_investment: 500_000.0,
-            cash_flows: vec![120_000.0, 120_000.0],
-            discount_rate: 0.10,
-            salvage_value: 0.0,
-        };
-        let out = project_appraisal(&request);
-        assert!(out.npv < 0.0);
-        assert_eq!(
-            out.recommendation,
-            "Reject: NPV negative or IRR below discount rate"
-        );
-    }
-
-    #[test]
-    fn investment_scoring_ranks_and_approves() {
-        let projects = vec![
-            ScoredProjectInput {
-                id: "p1".into(),
-                npv: 900_000.0,
-                strategic_value: 9.0,
-                risk_level: 0.2,
-                environmental_impact: 8.0,
-                social_impact: 8.0,
-                governance_score: 9.0,
-            },
-            ScoredProjectInput {
-                id: "p2".into(),
-                npv: 100_000.0,
-                strategic_value: 4.0,
-                risk_level: 0.8,
-                environmental_impact: 4.0,
-                social_impact: 5.0,
-                governance_score: 4.0,
-            },
+    fn projects_are_placed_by_their_score() {
+        // the rest is 0.3, and a million weighs 0.4
+        let projects = [
+            scored("low", 250_000),
+            scored("b", 1_000_000),
+            scored("a", 1_000_000),
+            scored("mid", 750_000),
         ];
-        let out = appraise_investments("c1", &projects, &AppraisalWeights::default());
-        assert_eq!(out.best_project, "p1");
-        assert_eq!(out.recommended_projects, vec!["p1".to_string()]);
-        assert_eq!(out.appraisal_results[0].overall_score, 0.8667);
-        assert_eq!(out.appraisal_results[1].recommendation, "reject");
+        let out = investments_from_json(&json!({ "projects": projects })).unwrap();
+        let row = |at: usize| {
+            (
+                out["appraisal_results"][at]["overall_score"].clone(),
+                out["appraisal_results"][at]["recommendation"].clone(),
+            )
+        };
+        assert_eq!(row(0), (json!("0.4000"), json!("reject")));
+        assert_eq!(row(1), (json!("0.7000"), json!("approve")));
+        assert_eq!(row(3), (json!("0.6000"), json!("review")));
+        assert_eq!(out["best_project"], "a");
+        assert_eq!(out["recommended_projects"], json!(["a", "b"]));
     }
 
     #[test]
-    fn no_approvals_gets_its_own_recommendation() {
-        let projects = vec![ScoredProjectInput {
-            id: "p3".into(),
-            npv: 10_000.0,
-            strategic_value: 2.0,
-            risk_level: 0.9,
-            environmental_impact: 2.0,
-            social_impact: 2.0,
-            governance_score: 2.0,
-        }];
-        let out = appraise_investments("c1", &projects, &AppraisalWeights::default());
-        assert!(out.recommended_projects.is_empty());
+    fn a_missing_figure_gives_no_score() {
+        let out = investments_from_json(&json!({ "projects": [{ "id": "p", "npv": 9_000_000 }] }))
+            .unwrap();
+        let row = &out["appraisal_results"][0];
+        assert!(row["overall_score"].is_null() && row["recommendation"].is_null());
+        assert_eq!(row["financial_score"], "9.00");
+        assert_eq!(row["missing_figures"].as_array().unwrap().len(), 5);
+        assert!(out["best_project"].is_null());
         assert_eq!(
-            out.recommendations[0],
-            "No projects meet the approval threshold"
+            out["recommendations"],
+            json!(["No projects meet the approval threshold"])
         );
+    }
+
+    #[test]
+    fn weights_and_scores_have_to_be_possible() {
+        let weights = json!({ "financial": 0.5, "strategic": 0.2, "risk": 0.2, "esg": 0.2 });
+        assert!(investments_from_json(&json!({ "projects": [], "weights": weights })).is_err());
+        let mut wrong = scored("p", 1);
+        wrong["risk_level"] = json!(30);
+        assert!(investments_from_json(&json!({ "projects": [wrong] }))
+            .unwrap_err()
+            .contains("risk_level of p"));
     }
 }

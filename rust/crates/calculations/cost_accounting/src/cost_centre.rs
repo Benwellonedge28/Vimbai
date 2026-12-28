@@ -1,114 +1,65 @@
-#![forbid(unsafe_code)]
-//! Cost centre registry logic, ported from cost-centre-service as pure
-//! functions over caller-supplied slices (no global stores).
+//! What one part of the business cost in a period.
 
-use serde::{Deserialize, Serialize};
+use serde::Deserialize;
+use serde_json::{json, Value};
+use vimbai_common::figures::{as_sent, read};
+use vimbai_common::Money;
 
-#[derive(Debug, Clone, Serialize, Deserialize)]
-pub struct CostCentre {
-    pub centre_code: String,
-    pub centre_name: String,
-    pub centre_type: String,
-    pub department_id: Option<String>,
-    pub floor_area: f64,
-    pub number_of_personnel: i64,
-    pub machine_value: f64,
-    pub is_service_centre: bool,
-    pub parent_centre_id: Option<String>,
-    pub number_of_requisitions: i64,
+#[derive(Debug, Clone, Deserialize)]
+struct Cost {
+    cost_centre_id: String,
+    period: String,
+    cost_type: String,
+    amount: Money,
 }
 
-#[derive(Debug, Clone, Serialize, Deserialize)]
-pub struct CostCentreCost {
-    pub cost_centre_id: String,
-    pub cost_code: String,
-    pub cost_description: String,
-    pub amount: f64,
-    pub cost_type: String,
-    pub period: String,
+#[derive(Debug, Clone, Deserialize)]
+struct Request {
+    cost_centre_id: String,
+    period: String,
+    #[serde(default)]
+    allocated_service_costs: Money,
+    costs: Vec<Cost>,
 }
 
-#[derive(Debug, Clone, Serialize, Deserialize)]
-pub struct CostCentreSummary {
-    pub cost_centre_id: String,
-    pub period: String,
-    pub total_direct_costs: f64,
-    pub total_indirect_costs: f64,
-    pub total_overhead: f64,
-    pub allocated_service_costs: f64,
-    pub total_cost: f64,
-}
-
-/// Create a cost centre (cost-centre-service `/cost-centres/create`).
-// Mirrors the FastAPI endpoint signature (9 explicit params).
-#[allow(clippy::too_many_arguments)]
-pub fn create_cost_centre(
-    centre_code: &str,
-    centre_name: &str,
-    centre_type: &str,
-    department_id: Option<&str>,
-    floor_area: f64,
-    number_of_personnel: i64,
-    machine_value: f64,
-    is_service_centre: bool,
-    parent_centre_id: Option<&str>,
-) -> CostCentre {
-    CostCentre {
-        centre_code: centre_code.to_string(),
-        centre_name: centre_name.to_string(),
-        centre_type: centre_type.to_string(),
-        department_id: department_id.map(str::to_string),
-        floor_area,
-        number_of_personnel,
-        machine_value,
-        is_service_centre,
-        parent_centre_id: parent_centre_id.map(str::to_string),
-        number_of_requisitions: 0,
-    }
-}
-
-/// Find a cost centre by id (client-side ids mirror the Python uuids).
-pub fn find_centre<'a>(centres: &'a [CostCentre], centre_id: &str) -> Option<&'a CostCentre> {
-    centres.iter().find(|c| c.centre_code == centre_id)
-}
-
-/// Generate a period summary for one cost centre
-/// (cost-centre-service `/summary/generate`). Any cost type other than
-/// direct/indirect falls into the `total_overhead` bucket.
-pub fn generate_summary(
-    costs: &[CostCentreCost],
-    cost_centre_id: &str,
-    period: &str,
-    allocated_service_costs: f64,
-) -> CostCentreSummary {
-    let mut summary = CostCentreSummary {
-        cost_centre_id: cost_centre_id.to_string(),
-        period: period.to_string(),
-        total_direct_costs: 0.0,
-        total_indirect_costs: 0.0,
-        total_overhead: 0.0,
-        allocated_service_costs,
-        total_cost: 0.0,
-    };
-    for cost in costs
-        .iter()
-        .filter(|c| c.cost_centre_id == cost_centre_id && c.period == period)
-    {
-        match cost.cost_type.as_str() {
-            "direct" => summary.total_direct_costs += cost.amount,
-            "indirect" => summary.total_indirect_costs += cost.amount,
-            other => {
-                if other != "direct" && other != "indirect" {
-                    summary.total_overhead += cost.amount;
-                }
-            }
+/// The costs of this centre in this period. A kind that is neither `direct` nor `indirect` counts as overhead, and is named
+/// in `counted_as_overhead` when it is called something else.
+pub fn summary_from_json(payload: &Value) -> Result<Value, String> {
+    let request: Request = read(payload)?;
+    let (mut direct, mut indirect, mut overhead) = (Money::zero(), Money::zero(), Money::zero());
+    let mut other = std::collections::BTreeSet::new();
+    for cost in &request.costs {
+        if cost.cost_centre_id != request.cost_centre_id || cost.period != request.period {
+            continue;
         }
+        let part = match cost.cost_type.as_str() {
+            "direct" => &mut direct,
+            "indirect" => &mut indirect,
+            kind => {
+                if kind != "overhead" {
+                    other.insert(kind);
+                }
+                &mut overhead
+            }
+        };
+        *part = part.plus(&cost.amount);
     }
-    summary.total_cost = summary.total_direct_costs
-        + summary.total_indirect_costs
-        + summary.total_overhead
-        + allocated_service_costs;
-    summary
+    let total = Money::sum([
+        &direct,
+        &indirect,
+        &overhead,
+        &request.allocated_service_costs,
+    ]);
+    Ok(json!({
+        "cost_centre_id": request.cost_centre_id,
+        "period": request.period,
+        "total_direct_costs": as_sent(&direct),
+        "total_indirect_costs": as_sent(&indirect),
+        "total_overhead": as_sent(&overhead),
+        "allocated_service_costs": as_sent(&request.allocated_service_costs),
+        "total_cost": as_sent(&total),
+        "counted_as_overhead": other,
+    }))
 }
 
 #[cfg(test)]
@@ -116,74 +67,20 @@ mod tests {
     use super::*;
 
     #[test]
-    fn summary_direct_indirect_split() {
-        let costs = vec![
-            CostCentreCost {
-                cost_centre_id: "cc1".into(),
-                cost_code: "D1".into(),
-                cost_description: "materials".into(),
-                amount: 100.0,
-                cost_type: "direct".into(),
-                period: "2026-09".into(),
-            },
-            CostCentreCost {
-                cost_centre_id: "cc1".into(),
-                cost_code: "I1".into(),
-                cost_description: "supervision".into(),
-                amount: 50.0,
-                cost_type: "indirect".into(),
-                period: "2026-09".into(),
-            },
-            // unknown type falls into overhead bucket
-            CostCentreCost {
-                cost_centre_id: "cc1".into(),
-                cost_code: "O1".into(),
-                cost_description: "depreciation".into(),
-                amount: 30.0,
-                cost_type: "overhead".into(),
-                period: "2026-09".into(),
-            },
-            // wrong period and wrong centre: excluded
-            CostCentreCost {
-                cost_centre_id: "cc1".into(),
-                cost_code: "D2".into(),
-                cost_description: "old".into(),
-                amount: 999.0,
-                cost_type: "direct".into(),
-                period: "2026-08".into(),
-            },
-            CostCentreCost {
-                cost_centre_id: "cc2".into(),
-                cost_code: "D3".into(),
-                cost_description: "other".into(),
-                amount: 999.0,
-                cost_type: "direct".into(),
-                period: "2026-09".into(),
-            },
-        ];
-        let s = generate_summary(&costs, "cc1", "2026-09", 25.0);
-        assert_eq!(s.total_direct_costs, 100.0);
-        assert_eq!(s.total_indirect_costs, 50.0);
-        assert_eq!(s.total_overhead, 30.0);
-        assert_eq!(s.total_cost, 205.0);
-    }
-
-    #[test]
-    fn create_and_find() {
-        let c = create_cost_centre(
-            "cc1",
-            "Assembly",
-            "production",
-            Some("dept1"),
-            200.5,
-            10,
-            5000.0,
-            false,
-            None,
-        );
-        assert_eq!(c.number_of_requisitions, 0);
-        let centres = vec![c];
-        assert!(find_centre(&centres, "cc1").is_some());
-        assert!(find_centre(&centres, "zz").is_none());
+    fn only_this_centre_in_this_period() {
+        let cost = |centre: &str, period: &str, kind: &str, amount: i64| json!({"cost_centre_id": centre, "period": period, "cost_type": kind, "amount": amount});
+        let answer = summary_from_json(&json!({
+            "cost_centre_id": "a", "period": "2026-09", "allocated_service_costs": 25,
+            "costs": [
+                cost("a", "2026-09", "direct", 100), cost("a", "2026-09", "indirect", 50),
+                cost("a", "2026-09", "overhead", 20), cost("a", "2026-09", "rent", 10),
+                cost("b", "2026-09", "direct", 999), cost("a", "2026-10", "direct", 999)
+            ]
+        }))
+        .unwrap();
+        assert_eq!(answer["total_direct_costs"], json!("100.00"));
+        assert_eq!(answer["total_overhead"], json!("30.00"));
+        assert_eq!(answer["total_cost"], json!("205.00"));
+        assert_eq!(answer["counted_as_overhead"], json!(["rent"]));
     }
 }

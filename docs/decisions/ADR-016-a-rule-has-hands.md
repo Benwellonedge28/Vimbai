@@ -19,7 +19,8 @@ Two things were missing, and they are separate:
 ## The decision
 
 **A step reaches the engine.** `rust/crates/application/automation-hands` is the one place a rule's step becomes an act. It offers
-`post_depreciation` (write off one month for every asset the Book still holds) and `close_period` (close the month).
+`post_depreciation` (write off one month for every asset the Book still holds) and `close_period` (close the month). Since 2026-12-27 also
+`post_repeating_entries` (post what comes back by itself, such as the rent).
 Both call the same domain code the routes call, so a rule run by the clock and the same act taken by a person cannot
 diverge.
 
@@ -54,6 +55,8 @@ Two rules ship, and they are deliberately not the same kind of thing.
 
 **Charge depreciation every month — on.** It cannot do harm: it answers zero on an empty register, it charges the
 month that just ended, and it is work a person would otherwise have to remember twelve times a year.
+
+*Later decision:* ADR-013 now records that a new Book opens with both rules on. The paragraph below is how it stood before.
 
 **Close the month — off.** Whether a clean month closes itself is a decision about the owner's own books, not a
 technical default. It has not been decided. A rule that states what it would do and waits to be switched on is the

@@ -1,3 +1,11 @@
+# reporting/rolling_window.rs
+
+## As built, 2026-12-27
+
+This section describes the current code. Everything below it is the earlier design; where it says no Rust file exists, it is out of date.
+
+Not built. Reports are asked with a first and a last day. The financial years give this year and the one before.
+
 <!-- Calendar rolling window contract; planned design only, no implementation claimed. -->
 
 # Ownership

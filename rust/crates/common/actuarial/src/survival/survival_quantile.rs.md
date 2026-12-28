@@ -1,6 +1,6 @@
 # Ownership
 
-This file owns the survival quantile contract in Actuarial `survival`. Planned Rust target: `src/survival/survival_quantile.rs`. See pinned [Actuarial design](../../ACTUARIAL-DESIGN.md) at source line 503. This is not an implemented target at the pin.
+This file owns the survival quantile contract in Actuarial `survival`. Planned Rust target: `src/survival/survival_quantile.rs`. See pinned [Actuarial design](../../ACTUARIAL-DESIGN.md) at source line 515. This is not an implemented target at the pin.
 
 Exact planned placement: [pinned master](../../ACTUARIAL-DESIGN.md) at source line 515; design contract only, not source implementation or execution assertion.
 

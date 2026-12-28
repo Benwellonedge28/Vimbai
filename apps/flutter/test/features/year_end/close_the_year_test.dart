@@ -6,6 +6,7 @@
 // engine's figures are repeated back rather than worked out here.
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:vimbai_mobile_client/features/year_end/data/financial_year.dart';
 import 'package:vimbai_mobile_client/features/year_end/data/year_end_posting.dart';
 import 'package:vimbai_mobile_client/features/year_end/presentation/close_the_year_page.dart';
 
@@ -38,6 +39,13 @@ class _FakePosting extends YearEndPostingService {
   }
 }
 
+Future<BookYears> _years(DateTime day) async => BookYears(
+  firstMonth: 1,
+  before: FinancialYear.calendar(day.year - 1),
+  year: FinancialYear.calendar(day.year),
+  after: FinancialYear.calendar(day.year + 1),
+);
+
 void main() {
   Future<void> open(
     WidgetTester tester,
@@ -48,7 +56,9 @@ void main() {
     tester.view.devicePixelRatio = 1.0;
     addTearDown(tester.view.reset);
     await tester.pumpWidget(
-      MaterialApp(home: CloseTheYearPage(posting: posting)),
+      MaterialApp(
+        home: CloseTheYearPage(posting: posting, years: _years),
+      ),
     );
     await tester.pumpAndSettle();
   }

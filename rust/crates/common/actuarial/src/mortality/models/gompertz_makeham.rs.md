@@ -1,6 +1,6 @@
 # Ownership
 
-This file owns the gompertz makeham contract in Actuarial `mortality/models`. Planned Rust target: `src/mortality/models/gompertz_makeham.rs`. See pinned [Actuarial design](../../../ACTUARIAL-DESIGN.md) at source line 488. This is not an implemented target at the pin.
+This file owns the gompertz makeham contract in Actuarial `mortality/models`. Planned Rust target: `src/mortality/models/gompertz_makeham.rs`. See pinned [Actuarial design](../../../ACTUARIAL-DESIGN.md) at source line 500. This is not an implemented target at the pin.
 
 Exact planned placement: [pinned master](../../../ACTUARIAL-DESIGN.md) at source line 500; design contract only, not source implementation or execution assertion.
 

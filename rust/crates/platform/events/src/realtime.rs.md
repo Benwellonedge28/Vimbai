@@ -1,5 +1,15 @@
 # realtime.rs design contract
 
+## As built, 2026-12-26
+
+This section describes the current code. Everything below it is the earlier design; where it says no Rust file exists, it is out of date.
+
+Events carried to open screens.
+
+| Rule | Where it is tested |
+| --- | --- |
+| Every delivery is read when checking for a repeat and when counting | Not tested past 1,000; the limit kept is tested in `the_window_of_what_was_seen_is_bounded` |
+
 **Contract:** TRUST7-127 · **Owner lane:** Consumer-facing adapters and domains · **Status:** Proposed · **Acceptance:** NotRun
 
 **Source:** [Pinned Rust file](https://github.com/Benwellonedge28/Vimbai/blob/ddae2b599eecf9032955ce2d6fa2698e358ccd1d/rust/crates/platform/events/src/realtime.rs). Pinned path verified. Not a full source, call-site, profile, or runtime review.

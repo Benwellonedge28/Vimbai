@@ -30,22 +30,22 @@
 | B108-12-B | [Require actual isolated restoration evidence](../scripts/restore_neo4j.sh.md) | Mismatched persisted IDs after isolated load prevents qualification despite success output. |
 | B108-13-A | [Verify monitor targets against current overlay](../infrastructure/monitoring/prometheus.yml.md) | Rendered target not deployed yields MissingTarget independently of parser result. |
 | B108-13-B | [Verify monitor targets against current overlay](../infrastructure/monitoring/prometheus.yml.md) | Observed fresh sample with approved labels qualifies that target only. |
-| B108-14-A | [Require observed production image receipt](../docs/trust-ci/workflows/cd-production.yml.md) | Missing kubeconfig is NotRun. |
-| B108-14-B | [Require observed production image receipt](../docs/trust-ci/workflows/cd-production.yml.md) | Healthy pods with mismatched digests block certification. |
-| B108-15-A | [Propagate staging evidence by candidate digest](../docs/trust-ci/workflows/cd-staging.yml.md) | Build success without cluster config leaves deployment NotRun. |
-| B108-15-B | [Propagate staging evidence by candidate digest](../docs/trust-ci/workflows/cd-staging.yml.md) | Changed staging image invalidates prior evidence even if tag is unchanged. |
-| B108-16-A | [Preserve explicit rollback scope](../docs/trust-ci/workflows/cd-rollback.yml.md) | Blank compatibility request targets gateway only. |
-| B108-16-B | [Preserve explicit rollback scope](../docs/trust-ci/workflows/cd-rollback.yml.md) | Healthy pod with wrong expected prior digest fails qualified rollback. |
-| B108-17-A | [Report required matrix lane execution](../docs/trust-ci/workflows/ci-main.yml.md) | Empty Go matrix reports unexercised. |
-| B108-17-B | [Report required matrix lane execution](../docs/trust-ci/workflows/ci-main.yml.md) | Flutter tests pass but missing APK does not qualify artifact lane. |
-| B108-18-A | [Bind published image to tested candidate](../docs/trust-ci/workflows/docker-publish.yml.md) | Only gateway planned leaves Rust components unqualified. |
-| B108-18-B | [Bind published image to tested candidate](../docs/trust-ci/workflows/docker-publish.yml.md) | Reused tag with new digest requires rerunning relevant gates. |
-| B108-19-A | [Preserve active and recovery artifacts](../docs/trust-ci/workflows/registry-cleanup.yml.md) | Incomplete result list prevents proposed eligibility. |
-| B108-19-B | [Preserve active and recovery artifacts](../docs/trust-ci/workflows/registry-cleanup.yml.md) | Older digest used for tested rollback stays retained. |
-| B108-20-A | [Separate routine advice from release gates](../docs/trust-ci/workflows/repo-management.yml.md) | Invalid title reports advisory result only. |
-| B108-20-B | [Separate routine advice from release gates](../docs/trust-ci/workflows/repo-management.yml.md) | Work under protected active status remains excluded under proposed policy. |
-| B108-21-A | [Track independent scanner outcomes](../docs/trust-ci/workflows/security-scan.yml.md) | Missing SARIF from required Trivy lane is held pending evidence, not Pass. |
-| B108-21-B | [Track independent scanner outcomes](../docs/trust-ci/workflows/security-scan.yml.md) | Observed audit result identifies candidate and policy disposition independently of build result. |
+| B108-14-A | [Require observed production image receipt](../.github/workflows/cd-production.yml.md) | Missing kubeconfig is NotRun. |
+| B108-14-B | [Require observed production image receipt](../.github/workflows/cd-production.yml.md) | Healthy pods with mismatched digests block certification. |
+| B108-15-A | [Propagate staging evidence by candidate digest](../.github/workflows/cd-staging.yml.md) | Build success without cluster config leaves deployment NotRun. |
+| B108-15-B | [Propagate staging evidence by candidate digest](../.github/workflows/cd-staging.yml.md) | Changed staging image invalidates prior evidence even if tag is unchanged. |
+| B108-16-A | [Preserve explicit rollback scope](../.github/workflows/cd-rollback.yml.md) | Blank compatibility request targets gateway only. |
+| B108-16-B | [Preserve explicit rollback scope](../.github/workflows/cd-rollback.yml.md) | Healthy pod with wrong expected prior digest fails qualified rollback. |
+| B108-17-A | [Report required matrix lane execution](../.github/workflows/ci-main.yml.md) | Empty Go matrix reports unexercised. |
+| B108-17-B | [Report required matrix lane execution](../.github/workflows/ci-main.yml.md) | Flutter tests pass but missing APK does not qualify artifact lane. |
+| B108-18-A | [Bind published image to tested candidate](../.github/workflows/docker-publish.yml.md) | Only gateway planned leaves Rust components unqualified. |
+| B108-18-B | [Bind published image to tested candidate](../.github/workflows/docker-publish.yml.md) | Reused tag with new digest requires rerunning relevant gates. |
+| B108-19-A | [Preserve active and recovery artifacts](../.github/workflows/registry-cleanup.yml.md) | Incomplete result list prevents proposed eligibility. |
+| B108-19-B | [Preserve active and recovery artifacts](../.github/workflows/registry-cleanup.yml.md) | Older digest used for tested rollback stays retained. |
+| B108-20-A | [Separate routine advice from release gates](../.github/workflows/repo-management.yml.md) | Invalid title reports advisory result only. |
+| B108-20-B | [Separate routine advice from release gates](../.github/workflows/repo-management.yml.md) | Work under protected active status remains excluded under proposed policy. |
+| B108-21-A | [Track independent scanner outcomes](../.github/workflows/security-scan.yml.md) | Missing SARIF from required Trivy lane is held pending evidence, not Pass. |
+| B108-21-B | [Track independent scanner outcomes](../.github/workflows/security-scan.yml.md) | Observed audit result identifies candidate and policy disposition independently of build result. |
 | B108-22-A | [Verify traffic readiness and metrics exposure independently](../infrastructure/kubernetes/base/api-gateway.yaml.md) | Root passes but expected authorization dependency unavailable: protected traffic not ready. |
 | B108-22-B | [Verify traffic readiness and metrics exposure independently](../infrastructure/kubernetes/base/api-gateway.yaml.md) | Rendered exposure inventory must match approved scope before activation. |
 | B108-23-A | [Verify actual selected datastore path](../infrastructure/kubernetes/base/calculation-api.yaml.md) | Calculator responds but store unavailable: persistence capability Blocked. |

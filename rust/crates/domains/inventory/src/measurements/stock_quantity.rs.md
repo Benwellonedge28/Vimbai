@@ -1,3 +1,20 @@
+# measurements/stock_quantity.rs
+
+## As built, 2026-12-27
+
+This section describes the current code. Everything below it is the earlier design; where it says no Rust file exists, it is out of date.
+
+What somebody said, turned into the unit of the stock. Figures are kept as fractions and are rounded only when they are shown, to six decimal places, with `exact` set to false.
+
+| Rule | Where it is tested |
+| --- | --- |
+| Any unit and any package becomes the unit of the stock | `any_unit_and_any_package_becomes_the_unit_of_the_stock` |
+| Packages in packages, and no part of an item | `packages_in_packages_and_whole_items` |
+| A liquid is sold by weight only with what a litre weighs, and who says so | `a_liquid_is_sold_by_weight_only_with_what_a_litre_weighs` |
+| A package that varies is weighed each time | `a_package_that_varies_is_weighed_each_time` |
+| A package that cannot hold the item is refused at once | `a_package_that_cannot_hold_the_item_is_refused_at_once` |
+| Stock is told in the unit that is asked | `stock_is_told_in_the_unit_that_is_asked` |
+
 <!-- Inventory stock quantity contract; planned design only, no implementation claimed. -->
 
 # Ownership

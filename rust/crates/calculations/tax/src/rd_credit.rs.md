@@ -1,5 +1,17 @@
 # Modeled R&D credit ranking
 
+## As built, 2026-12-26
+
+This section describes the current code. Everything below it is the earlier design; where it says no Rust file exists, it is out of date.
+
+The credit for research, worked out in two ways. Exact decimals; amounts are answered as text with two decimal places.
+
+| Rule | Where it is tested |
+| --- | --- |
+| Only spending that qualifies counts | `qualifying_split_and_breakdown` |
+| The larger credit is recommended | `regular_credit_wins` |
+| Equal credits recommend the second way | `tie_goes_to_alternative` |
+
 Pinned source: [rust/crates/calculations/tax/src/rd_credit.rs](https://github.com/Benwellonedge28/Vimbai/blob/ddae2b599eecf9032955ce2d6fa2698e358ccd1d/rust/crates/calculations/tax/src/rd_credit.rs). Git blob `7178b496a86ab0f56967bc33186f7639cfebb743`.
 
 **Observed at the pin.** rd_credit_claim multiplies qualified spend by supplied regular/alternative rates and chooses alternative on tie.

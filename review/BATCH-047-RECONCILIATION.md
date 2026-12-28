@@ -4,7 +4,7 @@ Prior content and past clarifications retained in full. These notes specify safe
 
 | Master candidate | Area | Clarification |
 |---|---|---|
-| [.github/workflows/WORKFLOWS-DESIGN.md](../docs/trust-ci/workflows/WORKFLOWS-DESIGN.md) | Restore qualification and CI/CD | Portability release qualification binds package, exact executable and fixture, provider versions, and actual owner/Android readback. NotRun or skipped remains unqualified. |
+| [.github/workflows/WORKFLOWS-DESIGN.md](../.github/workflows/WORKFLOWS-DESIGN.md) | Restore qualification and CI/CD | Portability release qualification binds package, exact executable and fixture, provider versions, and actual owner/Android readback. NotRun or skipped remains unqualified. |
 | [apps/flutter/FLUTTER-DESIGN.md](../apps/flutter/FLUTTER-DESIGN.md) | Device enrollment and offline recovery | Route portable inspection into a scoped staging UI, not into Book creation or automatic submission. Report independently whether accepted data, local drafts and write access recovered. |
 | [apps/flutter/android/ANDROID-DESIGN.md](../apps/flutter/android/ANDROID-DESIGN.md) | Device enrollment and offline recovery | Exercise kill/relaunch at every durable handoff boundary. Staged inspection cannot restore device authorization or imply offline creation works. |
 | [rust/apps/api-server/API-SERVER-DESIGN.md](../rust/apps/api-server/API-SERVER-DESIGN.md) | Device enrollment and offline recovery | Require distinct scopes and proofs for export, staged import, retained state readback, enrollment and activation. Never qualify these solely by transport status. |

@@ -1,3 +1,15 @@
+# identity/unit_id.rs
+
+## As built, 2026-12-27
+
+This section describes the current code. Everything below it is the earlier design; where it says no Rust file exists, it is out of date.
+
+Who defines a unit and its name there, such as `imperial/gallon`.
+
+| Rule | Where it is tested |
+| --- | --- |
+| The same name elsewhere is another unit | `the_same_name_elsewhere_is_another_unit` |
+
 <!-- Units unit id contract; planned design only, no implementation claimed. -->
 
 # Ownership

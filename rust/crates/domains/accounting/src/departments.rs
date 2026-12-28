@@ -5,41 +5,30 @@
 //! spreads a pool across departments, inter-department billing and its approval, the department
 //! financial summary and performance report, and the comparison and cost-distribution reports.
 //!
-//! Amounts are exact everywhere they are added or subtracted: pool totals, allocated amounts, bills,
-//! direct and allocated costs, net income and every report total. Percentages are ratios and stay
-//! floats, as they were.
+//! Amounts are exact. A percentage is worked out from the amounts and answered as text with two places, and is null when there
+//! is nothing to measure it by.
 //!
-//! The shapes, as shipped, each pinned by a test:
-//!
-//! * a cost pool's `included_departments` is never consulted: the run allocates across every active
-//!   department of the caller's that the pool does not exclude,
-//! * the headcount basis does not look at headcount, or at any other figure: every department in the
-//!   run gets an equal share,
-//! * the expenses basis compares one department's expenses against the same total repeated once per
-//!   department, so it also lands on an equal share, and on nothing at all when that department's
-//!   expenses are zero,
-//! * the revenue basis needs each department's revenue from the ledger. This port does not reach into
-//!   another service, so the run takes the revenues it is given (department id to amount) and treats
-//!   an unmentioned department as having none,
-//! * running a pool twice replaces the earlier results rather than adding to them, and the pool ends
-//!   up closed whether or not anything was allocated,
-//! * a department's budget variance is the budget less its revenue, not less its spending, and is left
-//!   at zero unless a budget total is supplied,
-//! * the performance report's cost efficiency reads "Good" below a hundred percent cost ratio, and
-//!   "Needs Improvement" from there up, and its budget adherence is judged on the variance percentage
-//!   against five,
+//! * a pool is shared over the active departments it does not exclude, by its basis: `headcount`, `revenue`, `expenses`, or
+//!   `equal` parts. The shares add up to the pool to the last cent. When the figure of one department is not known, or all of
+//!   them are zero, nothing is shared: the pool stays open, and the whole amount is answered as `unallocated`,
+//! * a pool's `included_departments` is kept and not consulted,
+//! * running a pool again replaces the earlier results,
+//! * a budget variance is the budget less what was spent, so a negative one is overspending,
+//! * a figure nobody gave is null and is named in `missing_figures`. It is not a figure of nothing,
+//! * the performance report's cost efficiency reads "Good" below a cost ratio of eighty percent, and its budget adherence is
+//!   judged on the variance percentage against five,
 //! * approving a bill returns the journal entry it implies rather than posting it.
 //!
-//! Revenue, direct expenses and budget totals used to be fetched from the accounting and budgeting
-//! services over HTTP. A caller now supplies them on the query (`revenue`, `direct_expenses`,
-//! `budget_total`) and an absent figure is zero, so the figures this service owns are the ones it
-//! computes and stores.
+//! Revenue, direct expenses and budget totals come with the question (`revenue`, `direct_expenses`, `budget_total`). A report
+//! on several departments takes them by department id: `revenue_by_department` and so on.
 
-use serde_json::{json, Map, Value};
+use serde_json::{json, Value};
+use vimbai_common::dates::{on_or_after, on_or_before};
+use vimbai_common::figures::{percent, text_or_null};
 use vimbai_common::Money;
 
 use vimbai_store::amounts::{amount, wire};
-use vimbai_store::read::{field, optional, or_default, text};
+use vimbai_store::read::{field, optional, or_default, refused, text};
 use vimbai_store::{
     created_record, BookScope, Graph, Records, StoreError, DEPARTMENT, DEPARTMENT_ALLOCATION,
     DEPARTMENT_ALLOCATION_RULE, DEPARTMENT_COST_POOL, DEPARTMENT_FINANCIALS, INTER_DEPARTMENT_BILL,
@@ -67,11 +56,31 @@ fn strings(payload: &Value, key: &str) -> Vec<String> {
     }
 }
 
-fn zero_or(payload: &Value, key: &str) -> Result<Money, StoreError> {
-    match payload.get(key) {
-        None | Some(Value::Null) => Ok(Money::zero()),
-        _ => amount(payload, key),
+/// An amount if there is one. A blank is none; one that cannot be read is refused.
+fn known(record: &Value, key: &str) -> Result<Option<Money>, StoreError> {
+    match record.get(key) {
+        None | Some(Value::Null) => Ok(None),
+        Some(Value::String(given)) if given.trim().is_empty() => Ok(None),
+        Some(_) => amount(record, key).map(Some),
     }
+}
+
+/// The figure of one department: from `{key}_by_department`, or else from `{key}` when the question is about that one alone.
+fn figure_of(query: &Value, key: &str, id: &str, alone: bool) -> Result<Option<Money>, StoreError> {
+    match query.get(format!("{key}_by_department")) {
+        Some(by_department @ Value::Object(_)) => known(by_department, id),
+        _ if alone => known(query, key),
+        _ => Ok(None),
+    }
+}
+
+fn wired(amount: Option<&Money>) -> Value {
+    amount.map_or(Value::Null, wire)
+}
+
+/// `part` as a percentage of `whole`, when both are known and there is a whole.
+fn share_of(part: Option<&Money>, whole: Option<&Money>) -> Option<Money> {
+    percent(part?, whole?)
 }
 
 fn stored(record: &Value, key: &str) -> Result<Money, StoreError> {
@@ -99,21 +108,18 @@ fn rows_of<G: Graph + ?Sized>(
     Records::new(graph, kind).list(scope, 1000)
 }
 
-fn percentage_of(part: f64, whole: f64) -> f64 {
-    if whole == 0.0 {
-        0.0
-    } else {
-        part / whole * 100.0
-    }
-}
-
-fn money_ratio(part: &Money, whole: &Money) -> f64 {
-    let part: f64 = part.to_f64_lossy();
-    let whole: f64 = whole.to_f64_lossy();
-    percentage_of(part, whole)
-}
-
 // --- departments ---
+
+/// How many people a department has, or null when nobody said.
+fn headcount(payload: &Value) -> Result<Value, StoreError> {
+    let Some(count) = known(payload, "headcount")? else {
+        return Ok(Value::Null);
+    };
+    if count.is_negative() || count != count.truncate() {
+        return Err(refused("headcount must be a whole number of people"));
+    }
+    Ok(json!(count.to_fixed(0)))
+}
 
 /// `/departments`: the department, plus the cost centre it needs.
 pub fn create_department<G: Graph + ?Sized>(
@@ -135,6 +141,7 @@ pub fn create_department<G: Graph + ?Sized>(
         "status": or_default(payload, "status", "active"),
         "budget_id": text(payload, "budget_id"),
         "account_code": text(payload, "account_code"),
+        "headcount": headcount(payload)?,
         "created_at": text(payload, "created_at"),
         "updated_at": text(payload, "created_at"),
     });
@@ -198,30 +205,41 @@ pub fn update_department<G: Graph + ?Sized>(
     payload: &Value,
 ) -> Result<Value, StoreError> {
     let records = Records::new(graph, DEPARTMENT);
-    let existing = records.get(scope, department_id)?;
-    let keep = |key: &str| -> Value {
-        match optional(payload, key) {
-            Some(value) => json!(value),
-            None => json!(field(&existing, key)),
+    records.get(scope, department_id)?;
+    // only what was sent changes, and the department keeps its id: what was allocated to it is held under that id
+    let mut changes = serde_json::Map::new();
+    for key in [
+        "department_code",
+        "department_name",
+        "department_type",
+        "parent_department_id",
+        "manager_id",
+        "manager_name",
+        "cost_center_code",
+        "revenue_center_code",
+        "status",
+        "budget_id",
+        "account_code",
+        "updated_at",
+    ] {
+        if payload.get(key).is_some_and(Value::is_string) {
+            changes.insert(key.to_owned(), json!(text(payload, key)));
         }
-    };
-    let body = json!({
-        "department_code": keep("department_code"),
-        "department_name": keep("department_name"),
-        "department_type": or_default(payload, "department_type", field(&existing, "department_type")),
-        "parent_department_id": text(payload, "parent_department_id"),
-        "manager_id": keep("manager_id"),
-        "manager_name": keep("manager_name"),
-        "cost_center_code": text(payload, "cost_center_code"),
-        "revenue_center_code": text(payload, "revenue_center_code"),
-        "status": or_default(payload, "status", field(&existing, "status")),
-        "budget_id": text(payload, "budget_id"),
-        "account_code": text(payload, "account_code"),
-        "created_at": field(&existing, "created_at"),
-        "updated_at": text(payload, "updated_at"),
-    });
-    records.delete(scope, department_id)?;
-    Ok(written(body.clone(), &records.create(scope, &body)?))
+    }
+    for needed in [
+        "department_code",
+        "department_name",
+        "department_type",
+        "status",
+    ] {
+        if changes.get(needed) == Some(&json!("")) {
+            changes.remove(needed);
+        }
+    }
+    if payload.get("headcount").is_some() {
+        changes.insert("headcount".to_owned(), headcount(payload)?);
+    }
+    records.update(scope, department_id, &Value::Object(changes))
 }
 
 /// `/departments/{id}/hierarchy`: the department, its parents above it and its children.
@@ -270,7 +288,7 @@ pub fn create_allocation_rule<G: Graph + ?Sized>(
         "cost_type": text(payload, "cost_type"),
         "allocation_basis": or_default(payload, "allocation_basis", "headcount"),
         "allocation_method": or_default(payload, "allocation_method", "direct"),
-        "percentage": payload.get("percentage").and_then(Value::as_f64).unwrap_or_default(),
+        "percentage": text_or_null(known(payload, "percentage")?.as_ref(), 2),
         "custom_formula": text(payload, "custom_formula"),
         "priority": payload.get("priority").and_then(Value::as_i64).unwrap_or(1),
         "is_active": flag(payload, "is_active").unwrap_or(true),
@@ -328,7 +346,7 @@ pub fn create_cost_pool<G: Graph + ?Sized>(
         "pool_name": text(payload, "pool_name"),
         "pool_type": text(payload, "pool_type"),
         "total_amount": wire(&total),
-        "allocation_basis": or_default(payload, "allocation_basis", "headcount"),
+        "allocation_basis": basis_of(payload)?,
         "allocation_method": or_default(payload, "allocation_method", "direct"),
         "included_departments": strings(payload, "included_departments"),
         "excluded_departments": strings(payload, "excluded_departments"),
@@ -373,7 +391,54 @@ pub fn get_cost_pool<G: Graph + ?Sized>(
 
 // --- the allocation run ---
 
+/// What a pool is shared by. Equal parts when nobody said.
+fn basis_of(record: &Value) -> Result<String, StoreError> {
+    let basis = or_default(record, "allocation_basis", "equal");
+    match basis.as_str() {
+        "equal" | "headcount" | "revenue" | "expenses" => Ok(basis),
+        // a pool saved with this word has always been shared in equal parts
+        "direct" => Ok("equal".to_owned()),
+        _ => Err(refused(&format!(
+            "A pool is shared by headcount, revenue, expenses or in equal parts, not by \"{basis}\"."
+        ))),
+    }
+}
+
+/// The figure each department is measured by, and the names of those whose figure is not known.
+fn drivers(
+    basis: &str,
+    departments: &[Value],
+    payload: &Value,
+) -> Result<(Vec<Money>, Vec<String>), StoreError> {
+    let mut weights = Vec::new();
+    let mut missing = Vec::new();
+    for department in departments {
+        let weight = match basis {
+            "equal" => Some(Money::from_i64(1)),
+            "headcount" => match figure_of(payload, basis, field(department, "id"), false)? {
+                None => known(department, "headcount")?,
+                given => given,
+            },
+            _ => figure_of(payload, basis, field(department, "id"), false)?,
+        };
+        let name = field(department, "department_name");
+        match weight {
+            Some(weight) if weight.is_negative() => {
+                return Err(refused(&format!(
+                    "The {basis} of {name} is below zero, so a cost cannot be shared by it."
+                )))
+            }
+            Some(weight) => weights.push(weight),
+            None => missing.push(format!("{name}: {basis}")),
+        }
+    }
+    Ok((weights, missing))
+}
+
 /// `/allocate`: spreads the pool across the departments and keeps the result, replacing the last run.
+///
+/// Nothing is shared on a guess. When a department's figure is missing, or all of them are nothing, the pool stays as it was and
+/// the whole of it is answered as unallocated.
 pub fn run_allocation<G: Graph + ?Sized>(
     graph: &G,
     scope: &BookScope,
@@ -382,91 +447,73 @@ pub fn run_allocation<G: Graph + ?Sized>(
     let pool_id = text(payload, "cost_pool_id");
     let pools = Records::new(graph, DEPARTMENT_COST_POOL);
     let pool = pools.get(scope, &pool_id)?;
-
-    let period_start = text(payload, "period_start");
-    let period_end = text(payload, "period_end");
-    pools.update(
-        scope,
-        &pool_id,
-        &json!({"period_start": period_start, "period_end": period_end, "status": "allocating"}),
-    )?;
-
     let total_pool = stored(&pool, "total_amount")?;
-    let basis = or_default(&pool, "allocation_basis", "headcount");
+    let basis = basis_of(&pool)?;
     let method = or_default(&pool, "allocation_method", "direct");
     let excluded = strings(&pool, "excluded_departments");
 
     // every active department the pool does not exclude, whatever it says is included
-    let departments: Vec<Value> = rows_of(graph, scope, DEPARTMENT)?
+    let mut departments: Vec<Value> = Records::new(graph, DEPARTMENT)
+        .every_newest_first(scope)?
         .into_iter()
         .filter(|row| {
             field(row, "status") == "active" && !excluded.iter().any(|id| id == field(row, "id"))
         })
         .collect();
+    // by id, so that a department which is renamed keeps the odd cent it had
+    departments.sort_by(|one, two| field(one, "id").cmp(field(two, "id")));
 
-    let revenues = payload
-        .get("revenue_by_department")
-        .and_then(Value::as_object)
-        .cloned()
-        .unwrap_or_else(Map::new);
-    let revenue_of = |id: &str| -> Result<Money, StoreError> {
-        match revenues.get(id) {
-            None | Some(Value::Null) => Ok(Money::zero()),
-            Some(value) => amount(&json!({"revenue": value}), "revenue"),
-        }
-    };
-
-    let count = departments.len();
-    let equal_share = if count == 0 {
-        0.0
-    } else {
-        100.0 / count as f64
-    };
-    let mut total_revenue = Money::zero();
-    if basis == "revenue" {
-        for department in &departments {
-            total_revenue = total_revenue.plus(&revenue_of(field(department, "id"))?);
-        }
+    let (weights, missing) = drivers(&basis, &departments, payload)?;
+    let measured = Money::sum(&weights);
+    if !missing.is_empty() || measured.is_zero() {
+        return Ok(json!({
+            "cost_pool": pool,
+            "allocations": [],
+            "total_allocated": wire(&Money::zero()),
+            "unallocated": wire(&total_pool),
+            "missing_figures": missing,
+            "journal_entries": [],
+        }));
     }
 
-    let hundred = Money::from_i64(100);
-    let mut allocations = Vec::new();
-    let mut total_allocated = Money::zero();
-    let mut journals = Vec::new();
-    for department in &departments {
-        let percentage = match basis.as_str() {
-            "revenue" => {
-                let revenue = revenue_of(field(department, "id"))?;
-                money_ratio(&revenue, &total_revenue)
-            }
-            // headcount is not looked at, and the expenses basis measures one department against a
-            // total made of that same department: both land on an equal share
-            _ => equal_share,
-        };
-        // the share as a decimal string, so the multiplication stays exact from here on
-        let share = amount(
-            &json!({ "share": format!("{:.10}", percentage / 100.0) }),
-            "share",
-        )?;
-        let allocated = total_pool.times(&share);
-        total_allocated = total_allocated.plus(&allocated);
+    let results = Records::new(graph, DEPARTMENT_ALLOCATION);
+    let earlier: Vec<Value> = results
+        .every_newest_first(scope)?
+        .into_iter()
+        .filter(|row| field(row, "cost_pool_id") == pool_id)
+        .collect();
 
+    let period_start = text(payload, "period_start");
+    let period_end = text(payload, "period_end");
+    let mut allocations = Vec::new();
+    let mut journals = Vec::new();
+    let mut total_allocated = Money::zero();
+    let short_id: String = pool_id.chars().take(8).collect();
+    for ((department, weight), allocated) in departments
+        .iter()
+        .zip(&weights)
+        .zip(total_pool.allocate(&weights, 2))
+    {
+        total_allocated = total_allocated.plus(&allocated);
         let body = json!({
             "department_id": field(department, "id"),
             "department_name": field(department, "department_name"),
             "cost_pool_id": pool_id,
             "cost_pool_name": field(&pool, "pool_name"),
             "allocated_amount": wire(&allocated),
-            "allocation_percentage": percentage,
+            "allocation_percentage": text_or_null(percent(weight, &measured).as_ref(), 2),
             "allocation_basis_used": basis,
             "calculation_details": {
                 "basis": basis,
                 "method": method,
+                "driver": weight.to_string(),
                 "total_pool": wire(&total_pool),
             },
+            "period_start": period_start,
+            "period_end": period_end,
             "created_at": text(payload, "created_at"),
         });
-        let saved = Records::new(graph, DEPARTMENT_ALLOCATION).create(scope, &body)?;
+        let saved = results.create(scope, &body)?;
         allocations.push(written(body, &saved));
 
         let code = field(department, "department_code");
@@ -476,33 +523,36 @@ pub fn run_allocation<G: Graph + ?Sized>(
                 field(&pool, "pool_name"),
                 field(department, "department_name"),
             ),
-            "reference": format!("ALLOC-{}", &pool_id[..pool_id.len().min(8)]),
+            "reference": format!("ALLOC-{short_id}"),
             "date": text(payload, "date"),
             "lines": [
                 json!({"account_code": format!("DEPT-{code}"),
                        "description": format!("Allocated cost from {}", field(&pool, "pool_name")),
                        "debit": true, "amount": wire(&allocated)}),
-                json!({"account_code": format!("POOL-{}", &pool_id[..pool_id.len().min(8)]),
+                json!({"account_code": format!("POOL-{short_id}"),
                        "description": format!("Cost pool {}", field(&pool, "pool_name")),
                        "debit": false, "amount": wire(&allocated)}),
             ],
         }));
     }
 
-    // latest-wins: an earlier run of this pool is replaced rather than added to
-    let existing = Records::new(graph, DEPARTMENT_ALLOCATION);
-    for row in existing.list(scope, 1000)? {
-        if field(&row, "cost_pool_id") == pool_id {
-            existing.delete(scope, field(&row, "id"))?;
-        }
+    // the results of the run before this one, which were read before anything new was written
+    for row in earlier {
+        results.delete(scope, field(&row, "id"))?;
     }
-    let closed = pools.update(scope, &pool_id, &json!({"status": "closed"}))?;
-    let _ = hundred;
+    let unallocated = total_pool.minus(&total_allocated);
+    let closed = pools.update(
+        scope,
+        &pool_id,
+        &json!({"period_start": period_start, "period_end": period_end, "status": "closed"}),
+    )?;
 
     Ok(json!({
-        "cost_pool": written(pool.clone(), &closed),
+        "cost_pool": written(pool, &closed),
         "allocations": allocations,
         "total_allocated": wire(&total_allocated),
+        "unallocated": wire(&unallocated),
+        "missing_figures": [],
         "journal_entries": journals,
     }))
 }
@@ -513,7 +563,8 @@ pub fn allocation_results<G: Graph + ?Sized>(
     scope: &BookScope,
     pool_id: &str,
 ) -> Result<Value, StoreError> {
-    let rows: Vec<Value> = rows_of(graph, scope, DEPARTMENT_ALLOCATION)?
+    let rows: Vec<Value> = Records::new(graph, DEPARTMENT_ALLOCATION)
+        .every_newest_first(scope)?
         .into_iter()
         .filter(|row| field(row, "cost_pool_id") == pool_id)
         .collect();
@@ -648,34 +699,75 @@ pub fn approve_inter_department_bill<G: Graph + ?Sized>(
 // --- the department financial summary ---
 
 struct Figures {
-    revenue: Money,
-    direct_expenses: Money,
+    revenue: Option<Money>,
+    direct_expenses: Option<Money>,
     allocated_costs: Money,
-    budget_total: Money,
+    budget_total: Option<Money>,
 }
 
-fn figures<G: Graph + ?Sized>(
-    graph: &G,
-    scope: &BookScope,
-    department_id: &str,
-    query: &Value,
-) -> Result<Figures, StoreError> {
-    let revenue = zero_or(query, "revenue")?;
-    let direct_expenses = zero_or(query, "direct_expenses")?;
-    let budget_total = zero_or(query, "budget_total")?;
-
-    let mut allocated = Money::zero();
-    for row in rows_of(graph, scope, DEPARTMENT_ALLOCATION)? {
-        if field(&row, "department_id") == department_id {
-            allocated = allocated.plus(&stored(&row, "allocated_amount")?);
-        }
+impl Figures {
+    fn total_expenses(&self) -> Option<Money> {
+        self.direct_expenses
+            .as_ref()
+            .map(|direct| direct.plus(&self.allocated_costs))
     }
 
+    fn net_income(&self) -> Option<Money> {
+        Some(self.revenue.as_ref()?.minus(&self.total_expenses()?))
+    }
+
+    /// The figures this summary needed and nobody gave.
+    fn missing(&self, department: &Value) -> Vec<String> {
+        [
+            ("revenue", self.revenue.is_none()),
+            ("direct_expenses", self.direct_expenses.is_none()),
+        ]
+        .into_iter()
+        .filter(|(_, missing)| *missing)
+        .map(|(name, _)| format!("{}: {name}", field(department, "department_name")))
+        .collect()
+    }
+}
+
+/// Whether a result belongs in the period that was asked about. One saved without a period always does, as it always has.
+fn in_period(row: &Value, query: &Value) -> bool {
+    let within = |key: &str, check: fn(&str, &str) -> bool| {
+        let (held, asked) = (field(row, key), field(query, key));
+        held.is_empty() || asked.is_empty() || check(held, asked)
+    };
+    within("period_start", on_or_after) && within("period_end", on_or_before)
+}
+
+fn allocated_in<G: Graph + ?Sized>(
+    graph: &G,
+    scope: &BookScope,
+    query: &Value,
+) -> Result<Vec<Value>, StoreError> {
+    Ok(Records::new(graph, DEPARTMENT_ALLOCATION)
+        .every_newest_first(scope)?
+        .into_iter()
+        .filter(|row| in_period(row, query))
+        .collect())
+}
+
+fn figures(
+    allocated: &[Value],
+    department_id: &str,
+    query: &Value,
+    alone: bool,
+) -> Result<Figures, StoreError> {
+    let mut costs = Money::zero();
+    for row in allocated {
+        if field(row, "department_id") == department_id {
+            costs = costs.plus(&stored(row, "allocated_amount")?);
+        }
+    }
+    let given = |key: &str| figure_of(query, key, department_id, alone);
     Ok(Figures {
-        revenue,
-        direct_expenses,
-        allocated_costs: allocated,
-        budget_total,
+        revenue: given("revenue")?,
+        direct_expenses: given("direct_expenses")?,
+        allocated_costs: costs,
+        budget_total: given("budget_total")?,
     })
 }
 
@@ -687,15 +779,18 @@ fn period_label(query: &Value) -> String {
 }
 
 fn summary(department: &Value, period: &str, calculated: &Figures) -> Result<Value, StoreError> {
-    let total_expenses = calculated.direct_expenses.plus(&calculated.allocated_costs);
-    let net_income = calculated.revenue.minus(&total_expenses);
-    let (variance, variance_pct) = if calculated.budget_total.is_zero() {
-        (Money::zero(), 0.0)
-    } else {
-        let variance = calculated.budget_total.minus(&calculated.revenue);
-        (
-            variance.clone(),
-            money_ratio(&variance, &calculated.budget_total),
+    let total_expenses = calculated.total_expenses();
+    let variance = match (&calculated.budget_total, &total_expenses) {
+        (Some(budget), Some(spent)) => Some(budget.minus(spent)),
+        _ => None,
+    };
+    let people = known(department, "headcount")?.filter(|people| !people.is_zero());
+    let per_head = |amount: Option<&Money>| {
+        wired(
+            amount
+                .zip(people.as_ref())
+                .map(|(amount, people)| amount.over(people).round(2))
+                .as_ref(),
         )
     };
 
@@ -703,16 +798,20 @@ fn summary(department: &Value, period: &str, calculated: &Figures) -> Result<Val
         "department_id": field(department, "id"),
         "department_name": field(department, "department_name"),
         "period": period,
-        "revenue": wire(&calculated.revenue),
-        "direct_expenses": wire(&calculated.direct_expenses),
+        "revenue": wired(calculated.revenue.as_ref()),
+        "direct_expenses": wired(calculated.direct_expenses.as_ref()),
         "allocated_costs": wire(&calculated.allocated_costs),
-        "total_expenses": wire(&total_expenses),
-        "net_income": wire(&net_income),
-        "budget_variance": wire(&variance),
-        "budget_variance_percentage": variance_pct,
-        "headcount": 0,
-        "revenue_per_head": wire(&Money::zero()),
-        "cost_per_head": wire(&Money::zero()),
+        "total_expenses": wired(total_expenses.as_ref()),
+        "net_income": wired(calculated.net_income().as_ref()),
+        "budget_variance": wired(variance.as_ref()),
+        "budget_variance_percentage": text_or_null(
+            share_of(variance.as_ref(), calculated.budget_total.as_ref()).as_ref(),
+            2,
+        ),
+        "headcount": department.get("headcount").cloned().unwrap_or(Value::Null),
+        "revenue_per_head": per_head(calculated.revenue.as_ref()),
+        "cost_per_head": per_head(total_expenses.as_ref()),
+        "missing_figures": calculated.missing(department),
     }))
 }
 
@@ -724,7 +823,12 @@ pub fn department_financials<G: Graph + ?Sized>(
     query: &Value,
 ) -> Result<Value, StoreError> {
     let department = Records::new(graph, DEPARTMENT).get(scope, department_id)?;
-    let calculated = figures(graph, scope, department_id, query)?;
+    let calculated = figures(
+        &allocated_in(graph, scope, query)?,
+        department_id,
+        query,
+        true,
+    )?;
     let period = period_label(query);
     let answer = summary(&department, &period, &calculated)?;
 
@@ -756,34 +860,46 @@ pub fn performance_report<G: Graph + ?Sized>(
     query: &Value,
 ) -> Result<Value, StoreError> {
     let department = Records::new(graph, DEPARTMENT).get(scope, department_id)?;
-    let calculated = figures(graph, scope, department_id, query)?;
+    let calculated = figures(
+        &allocated_in(graph, scope, query)?,
+        department_id,
+        query,
+        true,
+    )?;
     let period = period_label(query);
     let financials = summary(&department, &period, &calculated)?;
 
-    let revenue = stored(&financials, "revenue")?;
-    let total_expenses = stored(&financials, "total_expenses")?;
-    let net_income = stored(&financials, "net_income")?;
-    let variance_pct = financials
-        .get("budget_variance_percentage")
-        .and_then(Value::as_f64)
-        .unwrap_or_default();
-
-    let profit_margin = money_ratio(&net_income, &revenue);
-    let cost_ratio = money_ratio(&total_expenses, &revenue);
+    let revenue = calculated.revenue.as_ref();
+    let profit_margin = share_of(calculated.net_income().as_ref(), revenue);
+    let cost_ratio = share_of(calculated.total_expenses().as_ref(), revenue);
+    let variance_pct = share_of(
+        known(&financials, "budget_variance")?.as_ref(),
+        calculated.budget_total.as_ref(),
+    );
 
     let mut recommendations = Vec::new();
-    if profit_margin < 10.0 {
+    if profit_margin
+        .as_ref()
+        .is_some_and(|margin| *margin < Money::from_i64(10))
+    {
         recommendations.push(json!(
             "Consider increasing prices or reducing costs to improve profit margin"
         ));
     }
-    if cost_ratio > 90.0 {
+    if cost_ratio
+        .as_ref()
+        .is_some_and(|ratio| *ratio > Money::from_i64(90))
+    {
         recommendations.push(json!(
             "Review expense allocations and identify cost reduction opportunities"
         ));
     }
     // allocated costs against half the direct expenses, compared exactly rather than at 0.5
-    if calculated.allocated_costs.times(&Money::from_i64(2)) > calculated.direct_expenses {
+    if calculated
+        .direct_expenses
+        .as_ref()
+        .is_some_and(|direct| calculated.allocated_costs.times(&Money::from_i64(2)) > *direct)
+    {
         recommendations.push(json!(
             "High allocated costs relative to direct expenses - review allocation methods"
         ));
@@ -796,14 +912,14 @@ pub fn performance_report<G: Graph + ?Sized>(
         "period_end": text(query, "period_end"),
         "financial_summary": financials,
         "kpis": {
-            "profit_margin": profit_margin,
-            "cost_ratio": cost_ratio,
-            "cost_efficiency": if cost_ratio < 80.0 { "Good" } else { "Needs Improvement" },
-            "budget_adherence": if variance_pct.abs() < 5.0 {
-                "On Budget"
-            } else {
-                "Over/Under Budget"
-            },
+            "profit_margin": text_or_null(profit_margin.as_ref(), 2),
+            "cost_ratio": text_or_null(cost_ratio.as_ref(), 2),
+            "cost_efficiency": cost_ratio.as_ref().map(|ratio| {
+                if *ratio < Money::from_i64(80) { "Good" } else { "Needs Improvement" }
+            }),
+            "budget_adherence": variance_pct.as_ref().map(|variance| {
+                if variance.abs() < Money::from_i64(5) { "On Budget" } else { "Over/Under Budget" }
+            }),
         },
         "comparisons": {"budget_execution": Value::Null},
         "recommendations": recommendations,
@@ -822,36 +938,43 @@ pub fn compare_departments<G: Graph + ?Sized>(
     let ids = strings(query, "department_ids");
     let period = period_label(query);
 
+    let allocated = allocated_in(graph, scope, query)?;
     let mut comparisons = Vec::new();
-    let (mut total_revenue, mut total_expenses, mut total_net) =
-        (Money::zero(), Money::zero(), Money::zero());
+    let mut missing = Vec::new();
+    let (mut total_revenue, mut total_expenses, mut total_net) = (
+        Some(Money::zero()),
+        Some(Money::zero()),
+        Some(Money::zero()),
+    );
     for id in &ids {
         let department = Records::new(graph, DEPARTMENT).get(scope, id)?;
-        let calculated = figures(graph, scope, id, query)?;
-        let financials = summary(&department, &period, &calculated)?;
-        total_revenue = total_revenue.plus(&stored(&financials, "revenue")?);
-        total_expenses = total_expenses.plus(&stored(&financials, "total_expenses")?);
-        total_net = total_net.plus(&stored(&financials, "net_income")?);
-        comparisons.push(financials);
+        let calculated = figures(&allocated, id, query, ids.len() == 1)?;
+        let net = calculated.net_income();
+        total_revenue = added(total_revenue, calculated.revenue.as_ref());
+        total_expenses = added(total_expenses, calculated.total_expenses().as_ref());
+        total_net = added(total_net, net.as_ref());
+        missing.extend(calculated.missing(&department));
+        comparisons.push((net, summary(&department, &period, &calculated)?));
     }
-    comparisons.sort_by(|left, right| {
-        let left = left.get("net_income").and_then(Value::as_str).unwrap_or("");
-        let right = right
-            .get("net_income")
-            .and_then(Value::as_str)
-            .unwrap_or("");
-        right.cmp(left)
-    });
+    // the best result first; one that is not known comes last
+    comparisons.sort_by(|(one, _), (two, _)| two.cmp(one));
+    let comparisons: Vec<Value> = comparisons.into_iter().map(|(_, row)| row).collect();
 
     Ok(json!({
         "period": period,
         "departments": comparisons,
         "summary": {
-            "total_revenue": wire(&total_revenue),
-            "total_expenses": wire(&total_expenses),
-            "total_net_income": wire(&total_net),
+            "total_revenue": wired(total_revenue.as_ref()),
+            "total_expenses": wired(total_expenses.as_ref()),
+            "total_net_income": wired(total_net.as_ref()),
         },
+        "missing_figures": missing,
     }))
+}
+
+/// A total is known only while every part of it is.
+fn added(total: Option<Money>, part: Option<&Money>) -> Option<Money> {
+    Some(total?.plus(part?))
 }
 
 /// `/reports/cost-distribution`.
@@ -861,49 +984,65 @@ pub fn cost_distribution<G: Graph + ?Sized>(
     query: &Value,
 ) -> Result<Value, StoreError> {
     let period = period_label(query);
-    let mut rows = Vec::new();
-    let mut total = Money::zero();
-    for department in rows_of(graph, scope, DEPARTMENT)? {
-        if field(&department, "status") != "active" {
-            continue;
+    let allocated = allocated_in(graph, scope, query)?;
+    let departments: Vec<Value> = rows_of(graph, scope, DEPARTMENT)?
+        .into_iter()
+        .filter(|department| field(department, "status") == "active")
+        .collect();
+    let mut costs = Vec::new();
+    let mut missing = Vec::new();
+    let mut total = Some(Money::zero());
+    for department in &departments {
+        let calculated = figures(
+            &allocated,
+            field(department, "id"),
+            query,
+            departments.len() == 1,
+        )?;
+        if calculated.direct_expenses.is_none() {
+            missing.push(format!(
+                "{}: direct_expenses",
+                field(department, "department_name")
+            ));
         }
-        let calculated = figures(graph, scope, field(&department, "id"), query)?;
-        let total_expenses = calculated.direct_expenses.plus(&calculated.allocated_costs);
-        total = total.plus(&total_expenses);
-        rows.push(json!({
-            "department_id": field(&department, "id"),
-            "department_name": field(&department, "department_name"),
-            "department_type": field(&department, "department_type"),
-            "direct_costs": wire(&calculated.direct_expenses),
-            "allocated_costs": wire(&calculated.allocated_costs),
-            "total_costs": wire(&total_expenses),
-            "percentage_of_total": 0.0,
-        }));
+        total = added(total, calculated.total_expenses().as_ref());
+        costs.push(calculated);
     }
-    for row in rows.iter_mut() {
-        let share = stored(row, "total_costs")?;
-        row["percentage_of_total"] = json!(money_ratio(&share, &total));
-    }
+    let rows: Vec<Value> = departments
+        .iter()
+        .zip(&costs)
+        .map(|(department, calculated)| {
+            let spent = calculated.total_expenses();
+            json!({
+                "department_id": field(department, "id"),
+                "department_name": field(department, "department_name"),
+                "department_type": field(department, "department_type"),
+                "direct_costs": wired(calculated.direct_expenses.as_ref()),
+                "allocated_costs": wire(&calculated.allocated_costs),
+                "total_costs": wired(spent.as_ref()),
+                "percentage_of_total": text_or_null(
+                    share_of(spent.as_ref(), total.as_ref()).as_ref(),
+                    2,
+                ),
+            })
+        })
+        .collect();
 
     Ok(json!({
         "period": period,
         "distribution": rows,
-        "total_cost_pool": wire(&total),
+        "total_cost_pool": wired(total.as_ref()),
+        "missing_figures": missing,
     }))
 }
 
 #[cfg(test)]
 mod tests {
     use super::*;
-    use vimbai_store::fake::FakeGraph;
+    use vimbai_store::fake::{FakeGraph, MemoryGraph};
 
     fn scope() -> BookScope {
         BookScope::new("user-1", "book-1")
-    }
-
-    fn department(id: &str, name: &str, status: &str) -> Value {
-        json!({"id": id, "department_code": id.to_uppercase(), "department_name": name,
-               "department_type": "cost", "status": status, "account_code": "5000"})
     }
 
     #[test]
@@ -937,159 +1076,6 @@ mod tests {
     }
 
     #[test]
-    fn an_equal_share_run_spreads_the_whole_pool() {
-        let graph = FakeGraph::queue(vec![
-            vec![
-                json!({"id": "p-1", "pool_name": "Facilities", "total_amount": "900",
-                        "allocation_basis": "headcount", "allocation_method": "direct",
-                        "excluded_departments": []}),
-            ],
-            vec![json!({"id": "p-1"})],
-            vec![
-                department("d-1", "Ops", "active"),
-                department("d-2", "Sales", "active"),
-                department("d-3", "Old", "closed"),
-            ],
-            vec![json!({"id": "a-1"})],
-            vec![json!({"id": "a-2"})],
-            vec![],
-            vec![json!({"id": "p-1", "status": "closed"})],
-        ]);
-        let answer = run_allocation(
-            &graph,
-            &scope(),
-            &json!({"cost_pool_id": "p-1", "period_start": "2026-03-01T00:00:00Z",
-                    "period_end": "2026-03-31T00:00:00Z"}),
-        )
-        .expect("allocated");
-        let allocations = answer["allocations"].as_array().expect("allocations");
-        // the closed department is not a target, and the two active ones split the pool
-        assert_eq!(allocations.len(), 2);
-        assert_eq!(allocations[0]["allocated_amount"], json!("450.000000"));
-        assert_eq!(allocations[1]["allocation_percentage"], json!(50.0));
-        assert_eq!(answer["total_allocated"], json!("900.000000"));
-        assert_eq!(
-            answer["journal_entries"]
-                .as_array()
-                .expect("journals")
-                .len(),
-            2
-        );
-    }
-
-    #[test]
-    fn the_headcount_basis_ignores_headcount_and_the_expenses_basis_ignores_the_pool() {
-        // both bases land on an equal share, which is why these two departments get half each
-        for basis in ["headcount", "expenses", "direct"] {
-            let pool = json!({"id": "p-1", "pool_name": "Pool", "total_amount": "100",
-                              "allocation_basis": basis, "allocation_method": "direct",
-                              "excluded_departments": []});
-            let graph = FakeGraph::queue(vec![
-                vec![pool],
-                vec![json!({"id": "p-1"})],
-                vec![
-                    department("d-1", "Ops", "active"),
-                    department("d-2", "Sales", "active"),
-                ],
-                vec![json!({"id": "a-1"})],
-                vec![json!({"id": "a-2"})],
-                vec![],
-                vec![json!({"id": "p-1", "status": "closed"})],
-            ]);
-            let answer = run_allocation(
-                &graph,
-                &scope(),
-                &json!({"cost_pool_id": "p-1", "revenue_by_department": {"d-1": "999"}}),
-            )
-            .expect("allocated");
-            let allocations = answer["allocations"].as_array().expect("allocations");
-            assert_eq!(
-                allocations[0]["allocated_amount"],
-                json!("50.000000"),
-                "{basis}"
-            );
-        }
-    }
-
-    #[test]
-    fn the_revenue_basis_uses_the_revenues_it_is_given() {
-        let graph = FakeGraph::queue(vec![
-            vec![
-                json!({"id": "p-1", "pool_name": "Adverts", "total_amount": "300",
-                        "allocation_basis": "revenue", "allocation_method": "direct",
-                        "excluded_departments": []}),
-            ],
-            vec![json!({"id": "p-1"})],
-            vec![
-                department("d-1", "Ops", "active"),
-                department("d-2", "Sales", "active"),
-            ],
-            vec![json!({"id": "a-1"})],
-            vec![json!({"id": "a-2"})],
-            vec![],
-            vec![json!({"id": "p-1", "status": "closed"})],
-        ]);
-        let answer = run_allocation(
-            &graph,
-            &scope(),
-            &json!({"cost_pool_id": "p-1",
-                    "revenue_by_department": {"d-1": "100", "d-2": "200"}}),
-        )
-        .expect("allocated");
-        let allocations = answer["allocations"].as_array().expect("allocations");
-        assert_eq!(allocations[0]["allocated_amount"], json!("100.000000"));
-        assert_eq!(allocations[1]["allocated_amount"], json!("200.000000"));
-    }
-
-    #[test]
-    fn a_pool_with_no_revenue_to_measure_allocates_nothing() {
-        let graph = FakeGraph::queue(vec![
-            vec![
-                json!({"id": "p-1", "pool_name": "Adverts", "total_amount": "300",
-                        "allocation_basis": "revenue", "allocation_method": "direct",
-                        "excluded_departments": []}),
-            ],
-            vec![json!({"id": "p-1"})],
-            vec![department("d-1", "Ops", "active")],
-            vec![json!({"id": "a-1"})],
-            vec![],
-            vec![json!({"id": "p-1", "status": "closed"})],
-        ]);
-        let answer =
-            run_allocation(&graph, &scope(), &json!({"cost_pool_id": "p-1"})).expect("allocated");
-        assert_eq!(
-            answer["allocations"][0]["allocated_amount"],
-            json!("0.000000")
-        );
-        assert_eq!(answer["total_allocated"], json!("0.000000"));
-    }
-
-    #[test]
-    fn the_excluded_departments_are_the_ones_left_out() {
-        let graph = FakeGraph::queue(vec![
-            vec![
-                json!({"id": "p-1", "pool_name": "Pool", "total_amount": "100",
-                        "allocation_basis": "headcount", "allocation_method": "direct",
-                        "included_departments": ["d-1"], "excluded_departments": ["d-2"]}),
-            ],
-            vec![json!({"id": "p-1"})],
-            vec![
-                department("d-1", "Ops", "active"),
-                department("d-2", "Sales", "active"),
-            ],
-            vec![json!({"id": "a-1"})],
-            vec![],
-            vec![json!({"id": "p-1", "status": "closed"})],
-        ]);
-        let answer =
-            run_allocation(&graph, &scope(), &json!({"cost_pool_id": "p-1"})).expect("allocated");
-        let allocations = answer["allocations"].as_array().expect("allocations");
-        // one department left, so it takes the whole pool
-        assert_eq!(allocations.len(), 1);
-        assert_eq!(allocations[0]["allocated_amount"], json!("100.000000"));
-    }
-
-    #[test]
     fn a_bill_approval_returns_the_entry_with_its_account_codes() {
         let graph = FakeGraph::queue(vec![
             vec![
@@ -1115,155 +1101,317 @@ mod tests {
         assert_eq!(lines[0]["amount"], json!("250.750000"));
     }
 
-    #[test]
-    fn the_financials_add_allocated_costs_to_direct_ones() {
-        let graph = FakeGraph::queue(vec![
-            vec![json!({"id": "d-1", "department_name": "Ops"})],
-            vec![
-                json!({"department_id": "d-1", "allocated_amount": "100.25"}),
-                json!({"department_id": "d-2", "allocated_amount": "999"}),
-            ],
-            vec![],
-            vec![json!({"id": "f-1"})],
-        ]);
-        let answer = department_financials(
-            &graph,
-            &scope(),
-            "d-1",
-            &json!({"period_start": "2026-03-01T00:00:00Z", "period_end": "2026-03-31T00:00:00Z",
-                    "revenue": "1000", "direct_expenses": "400"}),
-        )
-        .expect("financials");
-        assert_eq!(answer["allocated_costs"], json!("100.250000"));
-        assert_eq!(answer["total_expenses"], json!("500.250000"));
-        assert_eq!(answer["net_income"], json!("499.750000"));
-        // no budget total was supplied, so no variance is claimed
-        assert_eq!(answer["budget_variance"], json!("0.000000"));
+    /// Three departments, one of them closed, and a pool to share.
+    fn group(pool: Value) -> (MemoryGraph, String, Vec<String>) {
+        let graph = MemoryGraph::new();
+        let ids = [
+            ("Ops", "active", "6"),
+            ("Sales", "active", "3"),
+            ("Old", "closed", "9"),
+        ]
+        .into_iter()
+        .map(|(name, status, people)| {
+            let made = create_department(
+                &graph,
+                &scope(),
+                &json!({"department_code": name, "department_name": name, "status": status,
+                        "headcount": people}),
+            )
+            .expect("a department");
+            field(&made["department"], "id").to_owned()
+        })
+        .collect();
+        let pool = create_cost_pool(&graph, &scope(), &pool).expect("a pool");
+        let pool_id = field(&pool, "id").to_owned();
+        (graph, pool_id, ids)
+    }
+
+    /// What each department was given, by name.
+    fn shares(answer: &Value) -> Vec<(String, String)> {
+        let mut shares: Vec<_> = answer["allocations"]
+            .as_array()
+            .expect("allocations")
+            .iter()
+            .map(|row| (text(row, "department_name"), text(row, "allocated_amount")))
+            .collect();
+        shares.sort();
+        shares
+    }
+
+    fn pairs(given: [(&str, &str); 2]) -> Vec<(String, String)> {
+        given
+            .map(|(name, amount)| (name.to_owned(), amount.to_owned()))
+            .to_vec()
     }
 
     #[test]
-    fn the_budget_variance_is_the_budget_less_revenue() {
-        let graph = FakeGraph::queue(vec![
-            vec![json!({"id": "d-1", "department_name": "Ops"})],
-            vec![],
-            vec![],
-            vec![json!({"id": "f-1"})],
-        ]);
-        let answer = department_financials(
-            &graph,
-            &scope(),
-            "d-1",
-            &json!({"revenue": "800", "direct_expenses": "900", "budget_total": "1000"}),
-        )
-        .expect("financials");
-        // 1000 - 800, not 1000 - 1700: the shipped rule measures the budget against revenue
-        assert_eq!(answer["budget_variance"], json!("200.000000"));
-        assert_eq!(answer["budget_variance_percentage"], json!(20.0));
-    }
-
-    #[test]
-    fn the_report_judges_efficiency_on_the_cost_ratio() {
-        let graph = FakeGraph::queue(vec![
-            vec![json!({"id": "d-1", "department_name": "Ops"})],
-            vec![],
-            vec![],
-            vec![json!({"id": "f-1"})],
-        ]);
-        let answer = performance_report(
-            &graph,
-            &scope(),
-            "d-1",
-            &json!({"revenue": "100", "direct_expenses": "95", "budget_total": "100"}),
-        )
-        .expect("report");
-        assert_eq!(answer["kpis"]["cost_ratio"], json!(95.0));
-        assert_eq!(
-            answer["kpis"]["cost_efficiency"],
-            json!("Needs Improvement")
+    fn a_pool_is_shared_by_headcount_to_the_last_cent() {
+        let (graph, pool, _) = group(
+            json!({"pool_name": "Rent", "total_amount": "100.00", "allocation_basis": "headcount"}),
         );
-        assert_eq!(answer["kpis"]["profit_margin"], json!(5.0));
-        assert_eq!(answer["kpis"]["budget_adherence"], json!("On Budget"));
+        let answer = run_allocation(&graph, &scope(), &json!({"cost_pool_id": pool})).expect("run");
         assert_eq!(
-            answer["recommendations"].as_array().expect("advice").len(),
+            shares(&answer),
+            pairs([("Ops", "66.670000"), ("Sales", "33.330000")])
+        );
+        assert_eq!(answer["total_allocated"], json!("100.000000"));
+        assert_eq!(answer["unallocated"], json!("0.000000"));
+        assert_eq!(answer["cost_pool"]["status"], json!("closed"));
+        assert_eq!(
+            answer["journal_entries"].as_array().expect("entries").len(),
             2
         );
     }
 
     #[test]
-    fn a_department_with_no_revenue_reports_zero_ratios_rather_than_dividing() {
-        let graph = FakeGraph::queue(vec![
-            vec![json!({"id": "d-1", "department_name": "Support"})],
-            vec![],
-            vec![],
-            vec![json!({"id": "f-1"})],
-        ]);
-        let answer = performance_report(&graph, &scope(), "d-1", &json!({"direct_expenses": "50"}))
-            .expect("report");
-        assert_eq!(answer["kpis"]["cost_ratio"], json!(0.0));
-        assert_eq!(answer["kpis"]["profit_margin"], json!(0.0));
-        assert_eq!(answer["kpis"]["cost_efficiency"], json!("Good"));
+    fn a_pool_nobody_gave_a_basis_is_shared_in_equal_parts() {
+        let (graph, pool, _) = group(json!({"pool_name": "Rent", "total_amount": "0.05"}));
+        let answer = run_allocation(&graph, &scope(), &json!({"cost_pool_id": pool})).expect("run");
+        assert_eq!(answer["total_allocated"], json!("0.050000"));
+        assert_eq!(
+            answer["allocations"][0]["allocation_percentage"],
+            json!("50.00")
+        );
     }
 
     #[test]
-    fn the_comparison_totals_what_it_compared() {
-        let graph = FakeGraph::queue(vec![
-            vec![json!({"id": "d-1", "department_name": "Ops"})],
-            vec![],
-            vec![json!({"id": "d-2", "department_name": "Sales"})],
-            vec![],
-        ]);
-        let answer = compare_departments(
+    fn a_pool_is_shared_by_the_revenue_or_the_expenses_it_is_given() {
+        for basis in ["revenue", "expenses"] {
+            let (graph, pool, ids) = group(
+                json!({"pool_name": "Adverts", "total_amount": "300", "allocation_basis": basis}),
+            );
+            let mut asked = json!({"cost_pool_id": pool});
+            asked[format!("{basis}_by_department")] =
+                json!({ids[0].as_str(): "100", ids[1].as_str(): "200"});
+            let answer = run_allocation(&graph, &scope(), &asked).expect("run");
+            assert_eq!(
+                shares(&answer),
+                pairs([("Ops", "100.000000"), ("Sales", "200.000000")]),
+                "{basis}"
+            );
+        }
+    }
+
+    #[test]
+    fn nothing_is_shared_while_a_figure_is_missing_or_all_are_nothing() {
+        let (graph, pool, ids) = group(
+            json!({"pool_name": "Adverts", "total_amount": "300", "allocation_basis": "revenue"}),
+        );
+        let run = |revenue: Value| {
+            run_allocation(
+                &graph,
+                &scope(),
+                &json!({"cost_pool_id": pool, "revenue_by_department": revenue}),
+            )
+        };
+        let missing = run(json!({ids[0].as_str(): "100"})).expect("an answer");
+        assert_eq!(missing["missing_figures"], json!(["Sales: revenue"]));
+        assert_eq!(missing["unallocated"], json!("300.000000"));
+        assert_eq!(missing["allocations"], json!([]));
+
+        let nothing = run(json!({ids[0].as_str(): "0", ids[1].as_str(): "0"})).expect("an answer");
+        assert_eq!(nothing["unallocated"], json!("300.000000"));
+        // the pool is still there to be shared
+        let held = get_cost_pool(&graph, &scope(), &pool).expect("the pool");
+        assert_eq!(field(&held, "status"), "open");
+        assert!(run(json!({ids[0].as_str(): "-1", ids[1].as_str(): "5"})).is_err());
+    }
+
+    #[test]
+    fn a_run_is_kept_and_the_next_one_takes_its_place() {
+        let (graph, pool, _) = group(
+            json!({"pool_name": "Rent", "total_amount": "90", "allocation_basis": "headcount"}),
+        );
+        for _ in 0..2 {
+            run_allocation(&graph, &scope(), &json!({"cost_pool_id": pool})).expect("run");
+            let held = allocation_results(&graph, &scope(), &pool).expect("results");
+            assert_eq!(
+                shares(&json!({"allocations": held})),
+                pairs([("Ops", "60.000000"), ("Sales", "30.000000")])
+            );
+        }
+    }
+
+    #[test]
+    fn an_excluded_department_takes_no_part_and_an_unknown_basis_is_refused() {
+        let (graph, _, ids) = group(json!({"pool_name": "Rent", "total_amount": "90"}));
+        let pool = create_cost_pool(
             &graph,
             &scope(),
-            &json!({"department_ids": ["d-1", "d-2"],
-                    "period_start": "2026-03-01T00:00:00Z", "period_end": "2026-03-31T00:00:00Z"}),
+            &json!({"pool_name": "Cars", "total_amount": "80", "excluded_departments": [ids[1]]}),
         )
-        .expect("comparison");
-        assert_eq!(answer["summary"]["total_revenue"], json!("0.000000"));
-        assert_eq!(answer["departments"].as_array().expect("rows").len(), 2);
+        .expect("a pool");
+        let answer = run_allocation(
+            &graph,
+            &scope(),
+            &json!({"cost_pool_id": field(&pool, "id")}),
+        )
+        .expect("run");
+        assert_eq!(
+            shares(&answer),
+            vec![("Ops".to_owned(), "80.000000".to_owned())]
+        );
+        assert!(create_cost_pool(
+            &graph,
+            &scope(),
+            &json!({"pool_name": "Luck", "total_amount": "1", "allocation_basis": "stars"}),
+        )
+        .is_err());
+    }
+
+    #[test]
+    fn a_renamed_department_keeps_its_id_and_what_was_allocated_to_it() {
+        let (graph, pool, ids) = group(
+            json!({"pool_name": "Rent", "total_amount": "90", "allocation_basis": "headcount"}),
+        );
+        run_allocation(&graph, &scope(), &json!({"cost_pool_id": pool})).expect("run");
+        let renamed = update_department(
+            &graph,
+            &scope(),
+            &ids[0],
+            &json!({"department_name": "Operations"}),
+        )
+        .expect("renamed");
+        assert_eq!(field(&renamed, "id"), ids[0]);
+        assert_eq!(field(&renamed, "department_code"), "Ops");
+        let answer = department_financials(
+            &graph,
+            &scope(),
+            &ids[0],
+            &json!({"revenue": "1000", "direct_expenses": "240", "budget_total": "400"}),
+        )
+        .expect("financials");
+        assert_eq!(answer["allocated_costs"], json!("60.000000"));
+        assert_eq!(answer["total_expenses"], json!("300.000000"));
+        assert_eq!(answer["net_income"], json!("700.000000"));
+        // the budget less what was spent
+        assert_eq!(answer["budget_variance"], json!("100.000000"));
+        assert_eq!(answer["budget_variance_percentage"], json!("25.00"));
+        assert_eq!(answer["cost_per_head"], json!("50.000000"));
+    }
+
+    #[test]
+    fn a_department_is_charged_only_for_the_period_that_was_asked_about() {
+        let (graph, pool, ids) = group(
+            json!({"pool_name": "Rent", "total_amount": "90", "allocation_basis": "headcount"}),
+        );
+        run_allocation(
+            &graph,
+            &scope(),
+            &json!({"cost_pool_id": pool, "period_start": "2026-03-01", "period_end": "2026-03-31"}),
+        )
+        .expect("run");
+        let costs = |start: &str, end: &str| {
+            department_financials(
+                &graph,
+                &scope(),
+                &ids[0],
+                &json!({"period_start": start, "period_end": end}),
+            )
+            .expect("financials")["allocated_costs"]
+                .clone()
+        };
+        assert_eq!(costs("2026-03-01T00:00:00Z", "2026-03-31"), "60.000000");
+        assert_eq!(costs("2026-04-01", "2026-04-30"), "0.000000");
+    }
+
+    #[test]
+    fn figures_nobody_gave_are_named_and_are_not_nothing() {
+        let (graph, _, ids) = group(json!({"pool_name": "Rent", "total_amount": "90"}));
+        let report =
+            performance_report(&graph, &scope(), &ids[0], &json!({"direct_expenses": "50"}))
+                .expect("a report");
+        assert_eq!(
+            report["financial_summary"]["missing_figures"],
+            json!(["Ops: revenue"])
+        );
+        for unknown in [
+            "profit_margin",
+            "cost_ratio",
+            "cost_efficiency",
+            "budget_adherence",
+        ] {
+            assert_eq!(report["kpis"][unknown], Value::Null, "{unknown}");
+        }
+        assert_eq!(report["financial_summary"]["net_income"], Value::Null);
+        assert_eq!(report["recommendations"], json!([]));
+    }
+
+    #[test]
+    fn the_report_judges_efficiency_on_the_cost_ratio() {
+        let (graph, _, ids) = group(json!({"pool_name": "Rent", "total_amount": "90"}));
+        let report = performance_report(
+            &graph,
+            &scope(),
+            &ids[0],
+            &json!({"revenue": "100", "direct_expenses": "95", "budget_total": "100"}),
+        )
+        .expect("a report");
+        assert_eq!(report["kpis"]["cost_ratio"], json!("95.00"));
+        assert_eq!(report["kpis"]["profit_margin"], json!("5.00"));
+        assert_eq!(
+            report["kpis"]["cost_efficiency"],
+            json!("Needs Improvement")
+        );
+        // five percent under is not "less than five"
+        assert_eq!(
+            report["kpis"]["budget_adherence"],
+            json!("Over/Under Budget")
+        );
+        assert_eq!(
+            report["recommendations"].as_array().expect("advice").len(),
+            2
+        );
+    }
+
+    #[test]
+    fn departments_are_compared_each_with_its_own_figures_and_the_best_comes_first() {
+        let (graph, _, ids) = group(json!({"pool_name": "Rent", "total_amount": "90"}));
+        let asked = json!({
+            "department_ids": [ids[0], ids[1]],
+            "revenue_by_department": {ids[0].as_str(): "900", ids[1].as_str(): "10000"},
+            "direct_expenses_by_department": {ids[0].as_str(): "100", ids[1].as_str(): "50"},
+        });
+        let answer = compare_departments(&graph, &scope(), &asked).expect("a comparison");
+        assert_eq!(answer["departments"][0]["department_name"], json!("Sales"));
+        assert_eq!(answer["summary"]["total_revenue"], json!("10900.000000"));
+        assert_eq!(answer["summary"]["total_net_income"], json!("10750.000000"));
+
+        // one figure cannot be the figure of two departments
+        let unsaid = compare_departments(
+            &graph,
+            &scope(),
+            &json!({"department_ids": [ids[0], ids[1]], "revenue": "900"}),
+        )
+        .expect("a comparison");
+        assert_eq!(unsaid["summary"]["total_revenue"], Value::Null);
+        assert_eq!(
+            unsaid["missing_figures"].as_array().expect("names").len(),
+            4
+        );
     }
 
     #[test]
     fn the_cost_distribution_splits_the_active_departments() {
-        let graph = FakeGraph::queue(vec![
-            vec![
-                json!({"id": "d-1", "department_name": "Ops", "department_type": "cost",
-                       "status": "active"}),
-                json!({"id": "d-2", "department_name": "Sales", "department_type": "revenue",
-                       "status": "active"}),
-                json!({"id": "d-3", "department_name": "Old", "department_type": "cost",
-                       "status": "closed"}),
-            ],
-            vec![],
-            vec![],
-        ]);
+        let (graph, _, ids) = group(json!({"pool_name": "Rent", "total_amount": "90"}));
         let answer = cost_distribution(
             &graph,
             &scope(),
-            &json!({"period_start": "2026-03-01T00:00:00Z", "period_end": "2026-03-31T00:00:00Z"}),
+            &json!({"direct_expenses_by_department": {ids[0].as_str(): "25", ids[1].as_str(): "75"}}),
         )
-        .expect("distribution");
-        assert_eq!(answer["distribution"].as_array().expect("rows").len(), 2);
-        assert_eq!(answer["total_cost_pool"], json!("0.000000"));
-    }
-
-    #[test]
-    fn an_allocation_actually_replaces_the_last_run() {
-        let graph = FakeGraph::queue(vec![
-            vec![
-                json!({"id": "p-1", "pool_name": "Pool", "total_amount": "10",
-                        "allocation_basis": "headcount", "allocation_method": "direct",
-                        "excluded_departments": []}),
-            ],
-            vec![json!({"id": "p-1"})],
-            vec![department("d-1", "Ops", "active")],
-            vec![json!({"id": "a-1"})],
-            vec![json!({"id": "a-9", "cost_pool_id": "p-1"})],
-            vec![json!({"id": "a-9"})],
-            vec![json!({"id": "p-1", "status": "closed"})],
-        ]);
-        run_allocation(&graph, &scope(), &json!({"cost_pool_id": "p-1"})).expect("allocated");
-        let (seen, _) = graph.statement(5);
-        assert!(seen.contains("DETACH DELETE"), "{seen}");
+        .expect("a distribution");
+        let rows = answer["distribution"].as_array().expect("rows");
+        assert_eq!(rows.len(), 2);
+        assert_eq!(answer["total_cost_pool"], json!("100.000000"));
+        for row in rows {
+            let share = if row["department_name"] == json!("Ops") {
+                "25.00"
+            } else {
+                "75.00"
+            };
+            assert_eq!(row["percentage_of_total"], json!(share));
+        }
+        let unsaid = cost_distribution(&graph, &scope(), &json!({})).expect("a distribution");
+        assert_eq!(unsaid["total_cost_pool"], Value::Null);
     }
 }

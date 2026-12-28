@@ -38,6 +38,7 @@
 //! matched, so the filter did nothing. The port filters on the document's own date, which is what it meant.
 
 use serde_json::{json, Value};
+use vimbai_books::configuration::figures::{kept, RECORDED_IN};
 use vimbai_common::Money;
 use vimbai_store::amounts::{amount, stored_amount, wire};
 use vimbai_store::{
@@ -46,6 +47,7 @@ use vimbai_store::{
     SALES_RETURNS_JOURNAL, VENDOR_BILL,
 };
 
+use crate::cash_rounding::rounded_cash;
 use crate::ledger_book;
 use crate::periods;
 use crate::taxes;
@@ -207,6 +209,7 @@ pub(crate) fn post_payload(
         "source_module": source_module,
         "status": "posted",
         "created_at": text(payload, "created_at"),
+        RECORDED_IN: text(payload, RECORDED_IN),
         "lines": [
             {"account_number": debit_account, "debit": wire(amount), "credit": wire(&zero),
              "description": line_note},
@@ -214,6 +217,23 @@ pub(crate) fn post_payload(
              "description": line_note},
         ],
     })
+}
+
+/// A line for [`post_lines`]: a debit, or a credit when `amount` is below nothing.
+fn line(account: &str, amount: &Money, note: &str) -> (String, Money, Money, String) {
+    let (debit, credit) = if amount.is_negative() {
+        (Money::zero(), amount.negate())
+    } else {
+        (amount.clone(), Money::zero())
+    };
+    (account.to_owned(), debit, credit, note.to_owned())
+}
+
+/// The request with the way of payment it will be recorded with.
+fn with_method_or(payload: &Value, default: &str) -> Value {
+    let mut stated = payload.clone();
+    stated["payment_method"] = json!(or_default(payload, "payment_method", default));
+    stated
 }
 
 /// Posts an entry with one line per account it names, and returns the entry's id.
@@ -249,6 +269,7 @@ pub(crate) fn post_lines_payload(
         "source_module": source_module,
         "status": "posted",
         "created_at": text(payload, "created_at"),
+        RECORDED_IN: text(payload, RECORDED_IN),
         "lines": lines
             .iter()
             .map(|(account, debit, credit, note)| json!({
@@ -648,13 +669,13 @@ fn listing(
         .into_iter()
         .filter(|row| {
             from.as_deref()
-                .map(|b| field(row, date_key) >= b)
+                .map(|b| vimbai_common::dates::on_or_after(field(row, date_key), b))
                 .unwrap_or(true)
         })
         .filter(|row| {
             until
                 .as_deref()
-                .map(|b| field(row, date_key) <= b)
+                .map(|b| vimbai_common::dates::on_or_before(field(row, date_key), b))
                 .unwrap_or(true)
         })
         .filter(|row| {
@@ -764,7 +785,7 @@ pub fn create_sale(
             "total_amount": wire(&total),
             "tax_amount": wire(&tax),
             "discount_amount": wire(&discount),
-            "currency": or_default(payload, "currency", "USD"),
+            "currency": crate::document_currency::stated_or_book(graph, scope, payload)?,
             "document_currency": text(payload, "document_currency"),
             "document_rate": text(payload, "document_rate"),
             "document_total": text(payload, "document_total"),
@@ -884,7 +905,7 @@ pub fn create_purchase(
             "total_amount": wire(&total),
             "tax_amount": wire(&tax),
             "discount_amount": wire(&discount),
-            "currency": or_default(payload, "currency", "USD"),
+            "currency": crate::document_currency::stated_or_book(graph, scope, payload)?,
             "document_currency": text(payload, "document_currency"),
             "document_rate": text(payload, "document_rate"),
             "document_total": text(payload, "document_total"),
@@ -945,6 +966,8 @@ pub fn create_receipt(
     // the money and what the debt was posted at, the difference the rate made is posted to its own account instead of
     // being left inside receivables or credited to revenue as though the business had earned it.
     let foreign = !text(payload, "document_currency").trim().is_empty();
+    let with_method = with_method_or(payload, "cash");
+    let rounded = rounded_cash(graph, scope, &with_method, "cash_received", &amount)?;
     let entry_id = if foreign {
         let carried = money(payload, "carried")?;
         let mut settlement = payload.clone();
@@ -959,6 +982,26 @@ pub fn create_receipt(
             .as_str()
             .unwrap_or_default()
             .to_string()
+    } else if let Some(rounded) = &rounded {
+        let note = text(payload, "description");
+        let less = amount.minus(&rounded.cash);
+        post_lines(
+            graph,
+            scope,
+            payload,
+            format!("Cash Receipts: {receipt}"),
+            &receipt,
+            "CashReceiptsJournal",
+            &[
+                line(&cash_account, &rounded.cash, &note),
+                line(&revenue_account, &amount.negate(), &note),
+                line(
+                    &rounded.account,
+                    &less,
+                    "Rounded because it was paid in cash",
+                ),
+            ],
+        )?
     } else {
         post(
             graph,
@@ -983,6 +1026,8 @@ pub fn create_receipt(
             "customer_id": payload.get("customer_id").cloned().unwrap_or(Value::Null),
             "receipt_date": text(payload, "entry_date"),
             "amount": wire(&amount),
+            // the cash that changed hands, when it was rounded
+            "cash_received": rounded.map(|rounded| wire(&rounded.cash)),
             "payment_method": or_default(payload, "payment_method", "cash"),
             "reference_number": payload.get("reference_number").cloned().unwrap_or(Value::Null),
             "bank_account": cash_account,
@@ -1056,6 +1101,8 @@ pub fn create_disbursement(
     // what the debt was posted at, the difference the rate made is posted to its own account, on the payable side, where a
     // stronger foreign money is a loss rather than income.
     let foreign = !text(payload, "document_currency").trim().is_empty();
+    let with_method = with_method_or(payload, "check");
+    let rounded = rounded_cash(graph, scope, &with_method, "cash_paid", &amount)?;
     let entry_id = if foreign {
         let carried = money(payload, "carried")?;
         let mut settlement = payload.clone();
@@ -1072,6 +1119,26 @@ pub fn create_disbursement(
             .as_str()
             .unwrap_or_default()
             .to_string()
+    } else if let Some(rounded) = &rounded {
+        let note = text(payload, "description");
+        let more = rounded.cash.minus(&amount);
+        post_lines(
+            graph,
+            scope,
+            payload,
+            format!("Cash Disbursement: {payment}"),
+            &payment,
+            "CashDisbursementsJournal",
+            &[
+                line(&expense_account, &amount, &note),
+                line(&cash_account, &rounded.cash.negate(), &note),
+                line(
+                    &rounded.account,
+                    &more,
+                    "Rounded because it was paid in cash",
+                ),
+            ],
+        )?
     } else {
         post(
             graph,
@@ -1097,6 +1164,7 @@ pub fn create_disbursement(
             "employee_id": payload.get("employee_id").cloned().unwrap_or(Value::Null),
             "payment_date": text(payload, "entry_date"),
             "amount": wire(&amount),
+            "cash_paid": rounded.map(|rounded| wire(&rounded.cash)),
             "payment_method": or_default(payload, "payment_method", "check"),
             "reference_number": payload.get("reference_number").cloned().unwrap_or(Value::Null),
             "bank_account": cash_account,
@@ -1372,7 +1440,7 @@ pub fn create_vendor_bill(
             "invoice_date": text(payload, "entry_date"),
             "due_date": payload.get("due_date").cloned().unwrap_or(Value::Null),
             "total_amount": wire(&total),
-            "currency": or_default(payload, "currency", "USD"),
+            "currency": crate::document_currency::stated_or_book(graph, scope, payload)?,
             "document_currency": text(payload, "document_currency"),
             "document_rate": text(payload, "document_rate"),
             "document_total": text(payload, "document_total"),
@@ -1409,6 +1477,7 @@ pub fn list_vendor_bills(
         Some(rows) => rows.clone(),
         None => return Ok(listed),
     };
+    let places = crate::document_currency::book_places(graph, scope)?;
     let mut enriched: Vec<Value> = Vec::with_capacity(rows.len());
     for row in rows {
         let currency = text(&row, "document_currency").trim().to_uppercase();
@@ -1426,7 +1495,7 @@ pub fn list_vendor_bills(
             };
             let cleared =
                 crate::fx_balances::settled_for(graph, scope, &currency, &document.reference)?;
-            let outstanding = crate::fx_balances::outstanding_after(&document, &cleared);
+            let outstanding = crate::fx_balances::outstanding_after(&document, &cleared, places);
             if let Some(object) = row.as_object_mut() {
                 object.insert("outstanding_units".into(), json!(wire(&outstanding.units)));
                 object.insert(
@@ -1478,11 +1547,16 @@ pub fn receivables_ledger(
     let mut customers: Vec<String> = Vec::new();
     let mut overdue = 0;
 
-    for record in Records::new(graph, SALES_JOURNAL).list(scope, 2000)? {
+    for record in crate::foreign_currency::functional_currency::posted_with_journals(
+        graph,
+        scope,
+        Records::new(graph, SALES_JOURNAL).every_newest_first(scope)?,
+        &["total_amount"],
+    )? {
         let invoice_date = field(&record, "invoice_date").to_string();
         if as_of
             .as_deref()
-            .map(|b| invoice_date.as_str() > b)
+            .map(|b| !vimbai_common::dates::on_or_before(&invoice_date, b))
             .unwrap_or(false)
         {
             continue;
@@ -1551,7 +1625,12 @@ pub fn payables_ledger(
     let mut vendors: Vec<String> = Vec::new();
     let mut overdue = 0;
 
-    for record in Records::new(graph, PURCHASES_JOURNAL).list(scope, 2000)? {
+    for record in crate::foreign_currency::functional_currency::posted_with_journals(
+        graph,
+        scope,
+        Records::new(graph, PURCHASES_JOURNAL).every_newest_first(scope)?,
+        &["total_amount"],
+    )? {
         let bill_date = field(&record, "purchase_date").to_string();
         if as_of
             .as_deref()
@@ -1625,7 +1704,7 @@ pub fn fixed_assets_ledger<G: Graph + ?Sized>(
     scope: &BookScope,
     query: &Value,
 ) -> Result<Value, StoreError> {
-    let rows = Records::new(graph, FIXED_ASSET).list(scope, 5000)?;
+    let rows = kept(graph, FIXED_ASSET).every_newest_first(scope)?;
 
     let mut entries: Vec<Value> = Vec::new();
     let mut total_cost = Money::zero();
@@ -2750,5 +2829,23 @@ mod inventory_ledger_tests {
                 .contains("no quantities"),
             "{ledger}"
         );
+    }
+
+    #[test]
+    fn the_ledgers_are_added_up_to_the_last_document() {
+        let scope = BookScope::new("me", "book-1");
+        let graph = vimbai_store::fake::MemoryGraph::new();
+        for number in 0..2005 {
+            let sale = json!({"customer_id": "c-1", "invoice_number": format!("I-{number}"),
+                              "invoice_date": "2026-01-01", "total_amount": "1.00", "status": "invoiced"});
+            vimbai_store::write::remember(&graph, &scope, SALES_JOURNAL, sale).expect("kept");
+            let bought = json!({"vendor_id": "v-1", "invoice_number": format!("B-{number}"),
+                                "purchase_date": "2026-01-01", "total_amount": "1.00", "status": "invoiced"});
+            vimbai_store::write::remember(&graph, &scope, PURCHASES_JOURNAL, bought).expect("kept");
+        }
+        let owed = receivables_ledger(&graph, &scope, &json!({})).expect("read");
+        assert_eq!(owed["total_balance_due"], json!("2005.000000"));
+        let owing = payables_ledger(&graph, &scope, &json!({})).expect("read");
+        assert_eq!(owing["total_balance_due"], json!("2005.000000"));
     }
 }

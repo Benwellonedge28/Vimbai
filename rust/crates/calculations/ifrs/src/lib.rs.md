@@ -1,5 +1,12 @@
 # IFRS named pure facade
 
+## As built, 2026-12-26
+
+This section describes the current code. Everything below it is the earlier design; where it says no Rust file exists, it is out of date.
+
+One file for each standard. Every part works in exact decimals; amounts are answered as text. Names are used through their own file, such as
+`ifrs::revenue`. The report on segments and the interim figures came here from `ratios_statements` on 2026-12-26, so each has one place.
+
 Pinned source: [rust/crates/calculations/ifrs/src/lib.rs](https://github.com/Benwellonedge28/Vimbai/blob/ddae2b599eecf9032955ce2d6fa2698e358ccd1d/rust/crates/calculations/ifrs/src/lib.rs). Git blob `94617c9b8b772ae61e4735b145576c2aa7a3ace2`.
 
 **Observed at the pin.** Exports eight modules and helpers; JSON lease wrappers use lease management compatibility module; provisions wrapper delegates to provisions.

@@ -26,7 +26,7 @@
 use serde_json::{json, Value};
 
 use vimbai_common::ids::service_id;
-use vimbai_store::read::{number, text};
+use vimbai_store::read::{count, text};
 use vimbai_store::{BookScope, Graph, RecordKind, Records, StoreError};
 
 /// A capture the pipeline took in.
@@ -146,7 +146,7 @@ pub fn inbox(
     };
     // a caller asking for a thousand rows gets five hundred, and one asking for none gets one
     let asked = match payload.get("limit") {
-        Some(_) => number(payload, "limit") as i64,
+        Some(_) => count(payload, "limit"),
         None => 100,
     };
     let limit = asked.clamp(1, 500) as usize;

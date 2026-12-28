@@ -1,5 +1,15 @@
 # documents.rs design contract
 
+## As built, 2026-12-27
+
+This section describes the current code. Everything below it is the earlier design; where it says no Rust file exists, it is out of date.
+
+The documents of a Book, and the lists of them.
+
+| Rule | Where it is tested |
+| --- | --- |
+| A list up to a day includes what was stored during that day. Until 2026-12-27 it stopped at the start of it | `a_period_holds_its_first_and_its_last_day_however_they_are_written` in `rust/crates/common/src/dates.rs` |
+
 **Contract:** TRUST7-122 · **Owner lane:** Consumer-facing adapters and domains · **Status:** Proposed · **Acceptance:** NotRun
 
 **Source:** [Pinned Rust file](https://github.com/Benwellonedge28/Vimbai/blob/ddae2b599eecf9032955ce2d6fa2698e358ccd1d/rust/crates/platform/documents/src/documents.rs). Pinned path verified. Not a full source, call-site, profile, or runtime review.

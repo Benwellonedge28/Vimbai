@@ -2,7 +2,7 @@
 
 This file owns the proposed documentary boundary for Store Move migration host descriptor evidence association. Exact master path: `rust/apps/store-move/contracts/HOSTING-BINDING-CONTRACT.md`.
 
-Source: [STORE-MOVE-DESIGN.md](../STORE-MOVE-DESIGN.md) line 2631, SHA-256 `dc4e104a75baee27b2a3e7db4b280379df0270c168b008f1d85b00106cd24cb6`. Preview merged main pin f92f21c4bca020860b7ecc05f7cb6133a3fa2a87 with 136, 138 and 139 documentary overlays. This file is an inert design only.
+Source: [STORE-MOVE-DESIGN.md](../STORE-MOVE-DESIGN.md) line 2631, SHA-256 `4201802cb1ccda8718bef866f898b71d12aad6ae4af51579b2923fe7753587ef`. Preview merged main pin f92f21c4bca020860b7ecc05f7cb6133a3fa2a87 with 136, 138 and 139 documentary overlays. This file is an inert design only.
 
 # Does not own
 

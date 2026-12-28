@@ -1,3 +1,13 @@
+# monetary/mod.rs
+
+## As built, 2026-12-26
+
+This section describes the current code. Everything below it is the earlier design; where it says no Rust file exists, it is out of date.
+
+Amounts of money with their currency: adding, comparing, dividing, rounding and sharing out. `Money` stays the only money type.
+
+Nothing in the program uses these files yet. Users move over in step 6 of the build order in `COMMON-DESIGN.md`.
+
 # Ownership
 
 This file owns the planned `src/monetary/mod.rs` responsibility in the [Common design](../../COMMON-DESIGN.md). Supply exact money representations and primitive algebra without determining eligibility, fees, tax, FX source or posting.

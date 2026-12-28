@@ -1,3 +1,11 @@
+# precision/precision_status.rs
+
+## As built, 2026-12-27
+
+This section describes the current code. Everything below it is the earlier design; where it says no Rust file exists, it is out of date.
+
+There is no Rust file for this page: it would hold nothing of its own. Not known and not applicable are values of `MinorUnits` in `precision/minor_units.rs`.
+
 <!-- Known display precision does not authorize numeric amount admission; planned design only, no implementation claimed. -->
 
 # Ownership

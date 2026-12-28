@@ -1,3 +1,16 @@
+# redenomination/redemption_terms.rs
+
+## As built, 2026-12-27
+
+This section describes the current code. Everything below it is the earlier design; where it says no Rust file exists, it is out of date.
+
+Where money that has ended can still be handed in, from when and until when.
+
+| Rule | Where it is tested |
+| --- | --- |
+| Each place has its own last day, or none when the source says there is no limit. Nothing on record does not mean that the money is worthless | `money_that_ended_may_still_be_handed_in` |
+| Terms that end before they begin are refused | `a_place_has_one_cash_step_at_a_time` in `registry/builder.rs` |
+
 <!-- Currency redemption terms contract; planned design only, no implementation claimed. -->
 
 # Ownership

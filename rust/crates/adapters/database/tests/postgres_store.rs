@@ -448,6 +448,13 @@ fn a_page_seeks_from_a_place_rather_than_counting_from_the_top() {
             .expect("a record");
         written.push(created["id"].as_str().unwrap_or_default().to_owned());
     }
+    // whoever adds up gets them all, in the order they were written, whatever place the request asked from
+    let every = records
+        .every(&scope("book-1", "sam").after("zzz"))
+        .expect("every record");
+    let every: Vec<_> = every.iter().filter_map(|row| row["id"].as_str()).collect();
+    assert_eq!(every, written);
+
     written.sort();
 
     let half = &written[30];
@@ -548,5 +555,52 @@ fn every_step_can_be_undone_and_re_applied_over_records_that_are_already_there()
     assert!(
         listing.is_empty(),
         "the step's `down` said the table goes, so the record cannot survive a full rollback and re-apply: {listing:?}"
+    );
+}
+
+/// Every entry comes with its own lines, in the order they were written, and an entry without lines with none.
+#[test]
+fn every_entry_is_read_with_its_own_lines() {
+    let Some(database) = database() else {
+        return skip("every_entry_is_read_with_its_own_lines");
+    };
+    let store = PostgresGraph::connect(database.dsn(), 4).expect("a store");
+    let entries = Records::new(&store, JOURNAL_ENTRY);
+    let sam = scope("book-1", "sam");
+    for (name, count) in [("three", 3), ("none", 0), ("two", 2)] {
+        let lines: Vec<Value> = (0..count)
+            .map(|place| json!({"line_no": place, "memo": format!("{name} {place}")}))
+            .collect();
+        entries
+            .create_with_children(
+                &sam,
+                &json!({"description": name}),
+                JOURNAL_LINE,
+                &lines,
+                "entry_id",
+            )
+            .expect("an entry");
+    }
+    let held = entries
+        .every_with_children(&sam, JOURNAL_LINE)
+        .expect("the entries");
+    let read: Vec<(&str, Vec<&str>)> = held
+        .iter()
+        .map(|entry| {
+            let lines = entry["lines"].as_array().expect("lines");
+            let memos = lines.iter().filter_map(|line| line["memo"].as_str());
+            (
+                entry["description"].as_str().unwrap_or_default(),
+                memos.collect(),
+            )
+        })
+        .collect();
+    assert_eq!(
+        read,
+        [
+            ("two", vec!["two 0", "two 1"]),
+            ("none", vec![]),
+            ("three", vec!["three 0", "three 1", "three 2"]),
+        ]
     );
 }

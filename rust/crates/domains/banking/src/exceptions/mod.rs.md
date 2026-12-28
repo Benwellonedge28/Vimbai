@@ -8,7 +8,7 @@ This file does not own custody, payment initiation, funds transfers, financial i
 
 # Invariants
 
-A bank adjustment is an evidenced proposal. Accounting owns posting intent and Ledger Services owns durable receipts. Corrections append to history and refer to originals; an accepted local adjustment does not prove posting or settlement. Expose declared child interfaces: `accounting_reversal_request.rs`, `bank_reversal_observation.rs`, `banking_dispute.rs`, `banking_exception.rs`, `dispute_evidence.rs`, `dispute_history.rs`, `dispute_reason.rs`, `dispute_resolution.rs`, `dispute_status.rs`, `dispute_submission_reference.rs`, `disputed_transaction.rs`, `exception_assignment.rs`, `exception_classification.rs`, `exception_evidence.rs`, `exception_priority.rs`, `exception_resolution.rs`, `original_transaction_reference.rs`, `return_history.rs`, `return_observation.rs`, `return_reason.rs`, `return_reconciliation.rs`, `return_reference.rs`, `returned_transaction.rs`, `reversal_history.rs`, `reversal_matching.rs`, `reversal_reason.rs`, `reversal_receipt_reference.rs`. Import is inert and cannot approve or move money.
+A bank adjustment is an evidenced proposal. Accounting owns posting intent and Ledger Services owns durable receipts. Corrections append to history and refer to originals; an accepted local adjustment does not prove posting or settlement. Expose declared child interfaces: `banking_exception.rs`, `exception_assignment.rs`, `exception_classification.rs`, `exception_evidence.rs`, `exception_priority.rs`, `exception_resolution.rs`. Import is inert and cannot approve or move money.
 
 # Integration
 

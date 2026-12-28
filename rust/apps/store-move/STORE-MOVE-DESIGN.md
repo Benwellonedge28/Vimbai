@@ -1296,7 +1296,7 @@ runtime_binding/
 └── workload_status.rs
 ```
 
-This directory shall integrate `crates/runtime/`.
+This directory shall integrate `crates/platform/runtime/`.
 
 It shall not contain:
 
@@ -3535,7 +3535,7 @@ Outstanding work and limitations: All existing Store Move application files were
 
 The central architectural requirement is that Store Move shall move Vimbai's information without changing its financial meaning, compromising its security, losing its history or duplicating the components that already govern it.
 
-`apps/store-move/` owns migration coordination. `adapters/database/` owns storage mechanics. `crates/runtime/` owns execution infrastructure. `ledger-core/` remains the authoritative financial recording and integrity engine.
+`apps/store-move/` owns migration coordination. `adapters/database/` owns storage mechanics. `crates/platform/runtime/` owns execution infrastructure. `ledger-core/` remains the authoritative financial recording and integrity engine.
 
 
 ---

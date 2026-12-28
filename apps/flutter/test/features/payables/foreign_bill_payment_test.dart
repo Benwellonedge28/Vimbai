@@ -12,7 +12,7 @@ import 'package:vimbai_mobile_client/features/cashbook/data/cashbook_service.dar
 import 'package:vimbai_mobile_client/features/payables/data/foreign_bill_payment.dart';
 import 'package:vimbai_mobile_client/features/payables/presentation/pay_supplier_out_sheet.dart';
 
-/// Stands in for the bills route: one bill, billed in dollars, 600 still owed.
+/// Stands in for the bills route: one bill of 1,000 dollars, 600 still owed.
 class _FakeBills extends ForeignBillPaymentService {
   _FakeBills() : super.fresh();
 
@@ -28,6 +28,8 @@ class _FakeBills extends ForeignBillPaymentService {
     rate: ExactAmount.parse('25.5'),
     outstandingUnits: ExactAmount.parse('600.00'),
     outstandingCarried: ExactAmount.parse('15300.00'),
+    billedUnits: ExactAmount.parse('1000.00'),
+    billedCarried: ExactAmount.parse('25500.00'),
   );
 
   @override
@@ -36,6 +38,7 @@ class _FakeBills extends ForeignBillPaymentService {
     required String reference,
     required ExactAmount unitsPaid,
     required ExactAmount unitsTotal,
+    required ExactAmount unitsAlreadyPaid,
     required ExactAmount carriedTotal,
     required ExactAmount rate,
   }) async {
@@ -43,6 +46,7 @@ class _FakeBills extends ForeignBillPaymentService {
       'reference': reference,
       'units_paid': unitsPaid.toDecimalString(),
       'units_total': unitsTotal.toDecimalString(),
+      'units_already_paid': unitsAlreadyPaid.toDecimalString(),
       'carried_total': carriedTotal.toDecimalString(),
       'rate': rate.toDecimalString(),
       'entry_date': entryDate,
@@ -161,8 +165,9 @@ void main() {
       // and the rate difference is posted for the share that was paid, worked out by the engine
       final difference = bills.differences.single;
       expect(difference['units_paid'], '600.00');
-      expect(difference['units_total'], '600.00');
-      expect(difference['carried_total'], '15300.00');
+      expect(difference['units_total'], '1000.00');
+      expect(difference['units_already_paid'], '400.00');
+      expect(difference['carried_total'], '25500.00');
       expect(difference['rate'], '27.00');
       expect(difference['entry_date'], '2026-11-20');
     },
@@ -211,8 +216,9 @@ void main() {
       expect(cash.written.single['amount'], '200.00');
       final difference = bills.differences.single;
       expect(difference['units_paid'], '200.00');
-      expect(difference['units_total'], '600.00');
-      expect(difference['carried_total'], '15300.00');
+      expect(difference['units_total'], '1000.00');
+      expect(difference['units_already_paid'], '400.00');
+      expect(difference['carried_total'], '25500.00');
     },
   );
 
@@ -264,6 +270,20 @@ void main() {
       expect(bills.differences, isEmpty);
     },
   );
+
+  test('the bill\'s own figures are read beside what is still owed', () {
+    final bill = BillInAnotherMoney.fromJson({
+      'bill_number': 'BILL-1',
+      'document_currency': 'USD',
+      'document_rate': '25.5',
+      'document_total': '1000.00',
+      'total_amount': '25500.00',
+      'outstanding_units': '600.00',
+      'outstanding_carried': '15300.00',
+    });
+    expect(bill.alreadyPaidUnits.toDecimalString(), '400.00');
+    expect(bill.billedCarried.toDecimalString(), '25500.00');
+  });
 
   testWidgets('a bill in the Book\'s own money is paid exactly as before', (
     tester,

@@ -1,6 +1,6 @@
 # Ownership
 
-This file owns the integration / events module surface contract for Integrations `integration/events`. The planned target `src/integration/events/mod.rs` appears in the [pinned master](../../../INTEGRATIONS-DESIGN.md) at source line 2419.
+This file owns the integration / events module surface contract for Integrations `integration/events`. The planned target `src/integration/events/mod.rs` appears in the [pinned master](../../../INTEGRATIONS-DESIGN.md) at source line 2413.
 
 Exact owning design pin: [rust/crates/platform/integrations/INTEGRATIONS-DESIGN.md:2413](https://github.com/Benwellonedge28/Vimbai/blob/3ddb6ac2eac1acbdfc8dfb341b224284709b6a76/rust/crates/platform/integrations/INTEGRATIONS-DESIGN.md#L2413).
 

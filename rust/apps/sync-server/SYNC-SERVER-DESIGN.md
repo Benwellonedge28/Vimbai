@@ -265,7 +265,7 @@ Furthermore, the presence of `journal_entry:42` in synchronisation metadata does
 | Process-wide environment variables mutated at startup          | Prefer typed dependency configuration                                |
 | Entire API router initialised                                  | Compose only approved synchronisation handlers                       |
 | Surface permits entire /identity and /books prefixes           | Enforce exact registered operation and method permissions            |
-| Direct Tokio runtime construction                              | Reconcile with shared crates/runtime/                                |
+| Direct Tokio runtime construction                              | Reconcile with shared crates/platform/runtime/                                |
 | Startup and serving errors use panics                          | Structured startup and shutdown outcomes                             |
 | No explicit graceful shutdown in this application              | Integrate shared lifecycle management                                |
 | Listener announcement occurs before complete service readiness | Separate bound-listener status from readiness                        |
@@ -339,7 +339,7 @@ None of these persistent models shall be independently recreated inside Sync Ser
 I also inspected the directory for the proposed shared runtime:
 
 ```text
-rust/crates/runtime/
+rust/crates/platform/runtime/
 └── RUNTIME-DESIGN.md
 ```
 
@@ -1414,7 +1414,7 @@ runtime_binding/
 └── shutdown_binding.rs
 ```
 
-Once `crates/runtime/` becomes available, the application shall use its authoritative execution interfaces.
+Once `crates/platform/runtime/` becomes available, the application shall use its authoritative execution interfaces.
 
 Until then, the existing Tokio host bootstrap shall remain functional through a narrow compatibility boundary.
 
@@ -2628,7 +2628,7 @@ Sync Server shall not invent competing portable formats.
 
 ### 109\. Shared runtime integration
 
-At the verified repository baseline, `crates/runtime/` is a design-only component.
+At the verified repository baseline, `crates/platform/runtime/` is a design-only component.
 
 The migration towards it shall therefore proceed incrementally.
 
@@ -3903,6 +3903,6 @@ The highest-priority implementation correction is the insecure fallback JWT secr
 
 The final architectural separation must remain:
 
-`apps/sync-server/` hosts synchronisation. `platform/offline-sync/` governs synchronisation. `crates/runtime/` governs execution. `adapters/database/` governs persistence. `kernel/ledger-core/` governs financial recording and integrity.
+`apps/sync-server/` hosts synchronisation. `platform/offline-sync/` governs synchronisation. `crates/platform/runtime/` governs execution. `adapters/database/` governs persistence. `kernel/ledger-core/` governs financial recording and integrity.
 
 No application shall undermine that separation.

@@ -1,5 +1,11 @@
 # Partner lifecycle journal proposals
 
+## As built, 2026-12-26
+
+This section describes the current code. Everything below it is the earlier design; where it says no Rust file exists, it is out of date.
+
+Moved on 2026-12-26 to [partnerships/src/changes.rs](../../../domains/partnerships/src/changes.rs.md), which had the same rules and keeps the record. Its goodwill entries were corrected at the same time.
+
 Pinned source: [rust/crates/calculations/equity_payroll/src/partnership_changes.rs](https://github.com/Benwellonedge28/Vimbai/blob/ddae2b599eecf9032955ce2d6fa2698e358ccd1d/rust/crates/calculations/equity_payroll/src/partnership_changes.rs). Git blob `dae37433c03a7e140183c9cc5d274e085aad3685`.
 
 **Observed at the pin.** record_retirement includes goodwill in payable; record_death only capital/current account; record_admission omits zero lines.

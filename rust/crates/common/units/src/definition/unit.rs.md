@@ -1,3 +1,15 @@
+# definition/unit.rs
+
+## As built, 2026-12-27
+
+This section describes the current code. Everything below it is the earlier design; where it says no Rust file exists, it is out of date.
+
+Everything recorded about one unit: signs, names, kind, size, zero, prefixes and source.
+
+| Rule | Where it is tested |
+| --- | --- |
+| A unit needs a name and a size above zero | `a_unit_needs_a_name_and_a_size` in `registry/builder.rs` |
+
 <!-- Units unit contract; planned design only, no implementation claimed. -->
 
 # Ownership

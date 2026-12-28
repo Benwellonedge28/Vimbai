@@ -1,4 +1,4 @@
-Worked for 1m 57s
+**Status:** design specification. It is not evidence that anything described here is implemented.
 
 ### VIMBAI — Universal Automation and Workflow Orchestration Infrastructure
 
@@ -23,7 +23,7 @@ I accessed the actual Vimbai repository through the Repository Manager and pinne
 1dab628c57291b0ded14b7dccd9f222caa9bb4c5
 ```
 
-[View the existing Automation crate](https://github.com/Benwellonedge28/Vimbai/tree/1dab628c57291b0ded14b7dccd9f222caa9bb4c5/rust/crates/domains/automation?utm_source=chatgpt.com).
+[View the existing Automation crate](https://github.com/Benwellonedge28/Vimbai/tree/1dab628c57291b0ded14b7dccd9f222caa9bb4c5/rust/crates/domains/automation).
 
 ### 1.1 Existing directory structure
 
@@ -107,7 +107,7 @@ These models shall converge into one authoritative automation execution architec
 
 ### 2.1 Scheduler engine
 
-[Actual engine.rs](https://github.com/Benwellonedge28/Vimbai/blob/1dab628c57291b0ded14b7dccd9f222caa9bb4c5/rust/crates/domains/automation/src/engine.rs?utm_source=chatgpt.com)
+[Actual engine.rs](https://github.com/Benwellonedge28/Vimbai/blob/1dab628c57291b0ded14b7dccd9f222caa9bb4c5/rust/crates/domains/automation/src/engine.rs)
 
 | Existing behaviour                                    | Required correction                                 |
 | ----------------------------------------------------- | --------------------------------------------------- |
@@ -127,7 +127,7 @@ The existing scheduler is a useful state machine, but it is not yet a durable di
 
 ### 2.2 Persistent automation rules
 
-[Actual automations.rs](https://github.com/Benwellonedge28/Vimbai/blob/1dab628c57291b0ded14b7dccd9f222caa9bb4c5/rust/crates/domains/automation/src/automations.rs?utm_source=chatgpt.com)
+[Actual automations.rs](https://github.com/Benwellonedge28/Vimbai/blob/1dab628c57291b0ded14b7dccd9f222caa9bb4c5/rust/crates/domains/automation/src/automations.rs)
 
 | Existing behaviour                                                 | Required correction                          |
 | ------------------------------------------------------------------ | -------------------------------------------- |
@@ -153,7 +153,7 @@ The current implementation can generate one ID for `walk_steps`, then generate a
 
 ### 2.3 Action handler
 
-[Actual handler.rs](https://github.com/Benwellonedge28/Vimbai/blob/1dab628c57291b0ded14b7dccd9f222caa9bb4c5/rust/crates/domains/automation/src/handler.rs?utm_source=chatgpt.com)
+[Actual handler.rs](https://github.com/Benwellonedge28/Vimbai/blob/1dab628c57291b0ded14b7dccd9f222caa9bb4c5/rust/crates/domains/automation/src/handler.rs)
 
 The existing `StepHandler` is an important architectural foundation.
 
@@ -187,7 +187,7 @@ The existing `NoActions` handler correctly refuses unsupported operations. This 
 
 ### 2.4 Task definitions
 
-[Actual task.rs](https://github.com/Benwellonedge28/Vimbai/blob/1dab628c57291b0ded14b7dccd9f222caa9bb4c5/rust/crates/domains/automation/src/task.rs?utm_source=chatgpt.com)
+[Actual task.rs](https://github.com/Benwellonedge28/Vimbai/blob/1dab628c57291b0ded14b7dccd9f222caa9bb4c5/rust/crates/domains/automation/src/task.rs)
 
 The current task definitions include schedules, endpoints, payloads, timeouts, retries and concurrency settings.
 
@@ -215,7 +215,7 @@ Configurable defaults are acceptable. Unenforced configuration and silent invali
 
 ### 2.5 Existing default automations
 
-[Actual defaults.rs](https://github.com/Benwellonedge28/Vimbai/blob/1dab628c57291b0ded14b7dccd9f222caa9bb4c5/rust/crates/domains/automation/src/defaults.rs?utm_source=chatgpt.com)
+[Actual defaults.rs](https://github.com/Benwellonedge28/Vimbai/blob/1dab628c57291b0ded14b7dccd9f222caa9bb4c5/rust/crates/domains/automation/src/defaults.rs)
 
 | Existing automation          | Existing schedule |
 | ---------------------------- | ----------------- |

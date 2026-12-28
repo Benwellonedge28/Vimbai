@@ -13,6 +13,7 @@ pub mod crates;
 pub mod deploy;
 pub mod documentation;
 pub mod domains;
+pub mod exact_amounts;
 pub mod flutter;
 pub mod gateway;
 pub mod images;

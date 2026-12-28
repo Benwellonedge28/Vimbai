@@ -11,11 +11,23 @@
 //! closed month. A correction to a closed month is therefore an entry in the current month, which is what an accountant
 //! does anyway, and reopening is a separate decision with its own record.
 //!
+//! A month is a whole one, `2026-11`, unless the Book's financial year starts on another day. A Book whose year starts on 15 July closes
+//! from the 15th to the 14th, written `2026-07-15/2026-08-14`. The days are in the name, so a close keeps its days when the year is changed.
+//!
 //! Two rules are refused here rather than stored: a period that does not read as a month, and closing the same month
 //! twice. A period later than the day of the close is refused too, because closing a month nobody has traded through yet
 //! would block the very entries that belong in it.
 
+pub mod fiscal_year;
+pub mod other_calendars;
+pub mod working_days;
+
 use serde_json::{json, Value};
+use vimbai_books::configuration::financial_year::{financial_years, said};
+use vimbai_calendar::fiscal::FiscalYear;
+use vimbai_calendar::intervals::left_of;
+use vimbai_common::dates::{period_days, period_name};
+use vimbai_common::temporal::{read_date, DatePeriod};
 use vimbai_store::read::{field, refused, text};
 use vimbai_store::{
     protected_period::PeriodOperation, BookScope, Graph, Records, StoreError, CLOSED_PERIOD,
@@ -70,6 +82,94 @@ pub fn closed_months<G: Graph + ?Sized>(
     Ok(active_months(&rows))
 }
 
+/// The days that are closed.
+fn closed_spans(
+    graph: &(impl Graph + ?Sized),
+    scope: &BookScope,
+) -> Result<Vec<DatePeriod>, StoreError> {
+    closed_months(graph, scope)?
+        .iter()
+        .map(|period| {
+            period_days(period).ok_or_else(|| {
+                StoreError::Graph(format!("the closed period {period} cannot be read"))
+            })
+        })
+        .collect()
+}
+
+/// The periods of a year, by name, and whether each is closed.
+pub(crate) fn periods_of(
+    graph: &(impl Graph + ?Sized),
+    scope: &BookScope,
+    years: &[&FiscalYear],
+) -> Result<Vec<Vec<(DatePeriod, bool)>>, StoreError> {
+    let closed = closed_spans(graph, scope)?;
+    let with_state = |year: &&FiscalYear| {
+        let periods = year.periods().iter();
+        periods
+            .map(|one| (one.days, left_of(one.days, &closed).is_empty()))
+            .collect()
+    };
+    Ok(years.iter().map(with_state).collect())
+}
+
+/// The periods of a year that are open, by name.
+pub(crate) fn open_in(
+    graph: &(impl Graph + ?Sized),
+    scope: &BookScope,
+    year: &FiscalYear,
+) -> Result<Vec<String>, StoreError> {
+    let all = periods_of(graph, scope, &[year])?;
+    let open = all.iter().flatten().filter(|(_, closed)| !closed);
+    Ok(open.map(|(days, _)| period_name(*days)).collect())
+}
+
+/// The last period of the Book that is over by the end of a month: the month itself, or from the 15th to the 14th.
+pub fn period_ending_by(
+    graph: &(impl Graph + ?Sized),
+    scope: &BookScope,
+    month: &str,
+) -> Result<DatePeriod, StoreError> {
+    let days = period_days(month).ok_or_else(not_a_period)?;
+    let years = financial_years(graph, scope)?;
+    let (_, inside) = years.period_on(days.last()).map_err(said)?;
+    if inside.days.last() == days.last() {
+        return Ok(inside.days);
+    }
+    let before = inside.days.first().plus_days(-1);
+    let before = before.map_err(|error| said(error.into()))?;
+    let (_, before) = years.period_on(before).map_err(said)?;
+    Ok(before.days)
+}
+
+/// A close has to be of a period the Book has. Closing July when its months run from the 15th would lock days of the next year.
+pub fn require_own_period(
+    graph: &(impl Graph + ?Sized),
+    scope: &BookScope,
+    fields: &Value,
+) -> Result<(), StoreError> {
+    let period = field(fields, "period");
+    let days = period_days(period).ok_or_else(not_a_period)?;
+    let years = financial_years(graph, scope)?;
+    let (_, own) = years.period_on(days.first()).map_err(said)?;
+    if own.days == days {
+        return Ok(());
+    }
+    let (_, last) = years.period_on(days.last()).map_err(said)?;
+    let mut names = vec![period_name(own.days), period_name(last.days)];
+    names.dedup();
+    Err(refused(&format!(
+        "{period} is not a period of this Book, because of the day its financial year starts. Close {} instead.",
+        names.join(" or ")
+    )))
+}
+
+fn not_a_period() -> StoreError {
+    refused(
+        "A period reads as a month: write it like 2026-11, the year and then the month. A Book whose year starts on another day writes both days, like 2026-07-15/2026-08-14.",
+    )
+}
+
 fn active_months(rows: &[Value]) -> Vec<String> {
     let mut months: Vec<String> = rows
         .iter()
@@ -94,6 +194,7 @@ pub fn close_period<G: Graph + ?Sized>(
     payload: &Value,
 ) -> Result<Value, StoreError> {
     let mut fields = prepare_close(payload)?;
+    require_own_period(graph, scope, &fields)?;
     let month = field(&fields, "period");
     let already = closed_months(graph, scope)?;
     if already.iter().any(|closed| closed == month) {
@@ -109,18 +210,15 @@ fn prepare_close(payload: &Value) -> Result<Value, StoreError> {
     let period = text(payload, "period");
     // a period is written as a month, so it is read as one: appending a day would turn the year "2026" into January,
     // which is exactly the sort of half-right answer this check exists to stop
-    let Some(month) = month_written_as_a_period(&period) else {
-        return Err(refused(
-            "A period reads as a month: write it like 2026-11, the year and then the month.",
-        ));
-    };
+    let month = period.trim();
+    let days = period_days(month).ok_or_else(not_a_period)?;
     let closes_on = text(payload, "closes_on");
-    let Some(day_of_close) = month_of(&closes_on) else {
+    if month_of(&closes_on).is_none() {
         return Err(refused(
             "Say the day the month is being closed: closes_on, like 2026-11-18.",
         ));
-    };
-    if month > day_of_close {
+    }
+    if closes_on.trim() < days.first().to_string().as_str() {
         return Err(refused(&format!(
             "{month} has not started yet, so it cannot be closed. It can be closed once it is over."
         )));
@@ -164,7 +262,7 @@ fn period_listing(rows: &[Value], include_actor_and_notes: bool) -> Value {
     json!({
         "closed": closed,
         "closed_months": months,
-        "open_from": months.last().map(|month| first_day_after(month)),
+        "open_from": open_from(&months),
     })
 }
 
@@ -210,11 +308,8 @@ pub fn reopen_period<G: Graph + ?Sized>(
 
 fn prepare_reopen(payload: &Value) -> Result<Value, StoreError> {
     let period = text(payload, "period");
-    let Some(month) = month_written_as_a_period(&period) else {
-        return Err(refused(
-            "A period reads as a month: write it like 2026-11, the year and then the month.",
-        ));
-    };
+    let month = period.trim();
+    period_days(month).ok_or_else(not_a_period)?;
     let reopened_on = text(payload, "reopened_on");
     // the day is read as a date, and then compared as one: the month it falls in is not what the close is compared to
     let Some(_) = month_of(&reopened_on) else {
@@ -246,6 +341,14 @@ pub fn prepare_protected_change(
     }
 }
 
+/// The day after the last closed one.
+fn open_from(closed: &[String]) -> Option<String> {
+    let last = closed
+        .iter()
+        .filter_map(|period| Some(period_days(period)?.last()));
+    Some(last.max()?.plus_days(1).ok()?.to_string())
+}
+
 /// The first day of the month after `2026-11`, as a date: `2026-12-01`.
 pub fn first_day_after(month: &str) -> String {
     let year: i32 = month[..4].parse().unwrap_or(0);
@@ -266,16 +369,27 @@ pub fn refusal_for<G: Graph + ?Sized>(
     scope: &BookScope,
     entry_date: &str,
 ) -> Result<Option<String>, StoreError> {
-    let Some(month) = month_of(entry_date) else {
-        return Ok(None);
-    };
-    if closed_months(graph, scope)?.contains(&month) {
-        return Ok(Some(format!(
-            "{month} is closed, so nothing can be posted into it. Date the entry in an open month, or reopen {month} \
+    Ok(closed_on(graph, scope, entry_date)?.map(|period| {
+        format!(
+            "{period} is closed, so nothing can be posted into it. Date the entry in an open month, or reopen {period} \
              if it was closed by mistake."
-        )));
-    }
-    Ok(None)
+        )
+    }))
+}
+
+/// The closed period a day is in, if any.
+pub fn closed_on(
+    graph: &(impl Graph + ?Sized),
+    scope: &BookScope,
+    date: &str,
+) -> Result<Option<String>, StoreError> {
+    let day = read_date(vimbai_common::dates::day_part(date)).ok();
+    let month = month_of(date);
+    let inside = |period: &String| match day {
+        Some(day) => period_days(period).is_some_and(|days| days.contains(day)),
+        None => month.as_ref() == Some(period),
+    };
+    Ok(closed_months(graph, scope)?.into_iter().find(inside))
 }
 
 #[cfg(test)]
@@ -509,5 +623,34 @@ mod tests {
         reopen(&graph, "2026-11", "2026-12-02", "a bill arrived late").expect("reopened");
         let twice = reopen(&graph, "2026-11", "2026-12-03", "again").expect_err("already open");
         assert!(twice.to_string().contains("is not closed"), "{twice}");
+    }
+
+    #[test]
+    fn a_book_whose_year_starts_on_the_15th_closes_from_the_15th_to_the_14th() {
+        let graph = MemoryGraph::new();
+        let asked = json!({"first_month": 7, "day": 15});
+        fiscal_year::change_financial_year(&graph, &scope(), &asked, "2026-12-27").expect("set");
+        let month = close(&graph, "2026-07", "2026-08-20").expect_err("not its period");
+        assert!(
+            month
+                .to_string()
+                .contains("Close 2026-06-15/2026-07-14 or 2026-07-15/2026-08-14 instead"),
+            "{month}"
+        );
+        close(&graph, "2026-07-15/2026-08-14", "2026-08-20").expect("closed");
+        let closed = |day: &str| refusal_for(&graph, &scope(), day).expect("check").is_some();
+        assert!(closed("2026-07-15") && closed("2026-08-14T10:00:00"));
+        assert!(!closed("2026-07-14") && !closed("2026-08-15"));
+        let listed = list_periods(&graph, &scope()).expect("periods");
+        assert_eq!(listed["closed_months"], json!(["2026-07-15/2026-08-14"]));
+        assert_eq!(listed["open_from"], json!("2026-08-15"));
+        assert!(close(&graph, "2026-07-15/2026-08-14", "2026-08-20").is_err());
+        reopen(&graph, "2026-07-15/2026-08-14", "2026-08-21", "a late bill").expect("reopened");
+        assert!(!closed("2026-07-15"));
+        let ending = |month| period_ending_by(&graph, &scope(), month).map(period_name);
+        assert_eq!(
+            ending("2026-08").expect("a period"),
+            "2026-07-15/2026-08-14"
+        );
     }
 }

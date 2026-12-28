@@ -1,6 +1,6 @@
 # Ownership
 
-This file owns the import module surface contract for Notifications `import`. The planned target `src/import/mod.rs` appears in the [pinned master](../../NOTIFICATIONS-DESIGN.md) at source line 2956.
+This file owns the import module surface contract for Notifications `import`. The planned target `src/import/mod.rs` appears in the [pinned master](../../NOTIFICATIONS-DESIGN.md) at source line 2944.
 
 Exact planned location: [pinned master](../../NOTIFICATIONS-DESIGN.md) line 2944; design only, not implementation or execution evidence.
 

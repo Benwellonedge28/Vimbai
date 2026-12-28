@@ -1,5 +1,7 @@
 # Design Document: api-gateway
 
+> **Historical outline.** [GO-GATEWAY-DESIGN.md](GO-GATEWAY-DESIGN.md) is the design. The gateway is written in Go; the Python references below are out of date.
+
 ## 1. Overview
 The `api-gateway` is a microservice within the Vimbai Financial Accounting Platform. It is responsible for handling specific financial logic, data processing, or integration tasks related to its domain.
 

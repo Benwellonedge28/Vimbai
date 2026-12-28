@@ -6,14 +6,15 @@
 //! * the first read of a company's checks seeds the six default checks and keeps them, so a second read finds
 //!   them rather than seeding again;
 //! * the report never seeds, because a report that has never had checks run should say so instead of quietly
-//!   creating them, and it says `Run compliance checks first` with a rate of one;
-//! * a rate is compliant over total, and over nothing it is one rather than a division by zero;
+//!   creating them, and it says `Run compliance checks first` without a rate;
+//! * a rate is compliant over total, and there is none over nothing (it was a perfect one until 2026-12-27);
 //! * a finding is a check that is a warning or not compliant, and the recommendations are the remediation notes
 //!   of those findings, so an empty note contributes nothing;
 //! * a check in another Book is a miss, not a refusal that admits it exists.
 
 use serde_json::{json, Value};
 
+use vimbai_common::{figures, Money};
 use vimbai_store::query::query_page;
 use vimbai_store::{BookScope, Graph, Records, StoreError, TREASURY_COMPLIANCE_CHECK};
 
@@ -56,6 +57,12 @@ pub const DEFAULT_CHECKS: [(&str, &str, &str); 6] = [
     ),
 ];
 
+/// How many of the checks passed, as a part of one. Nobody passed when nothing was checked, and nobody failed either.
+fn rate(compliant: usize, total: usize) -> Value {
+    let of = |count: usize| Money::from_u64(count as u64);
+    figures::text_or_null(figures::ratio(&of(compliant), &of(total)).as_ref(), 4)
+}
+
 /// `GET /checks/{company_id}`: the checks, seeding them the first time this company is read.
 pub fn list_checks<G: Graph + ?Sized>(
     graph: &G,
@@ -94,8 +101,7 @@ pub fn list_checks<G: Graph + ?Sized>(
         "checks": checks,
         "total": total,
         "compliant": compliant,
-        // over nothing a rate is one, which is what the service reported
-        "compliance_rate": compliant as f64 / total.max(1) as f64,
+        "compliance_rate": rate(compliant, total),
     }))
 }
 
@@ -144,7 +150,7 @@ pub fn report<G: Graph + ?Sized>(
     if checks.is_empty() {
         return Ok(json!({
             "company_id": company_id,
-            "compliance_rate": 1.0,
+            "compliance_rate": null,
             "findings": [],
             "recommendations": ["Run compliance checks first"],
         }));
@@ -171,7 +177,7 @@ pub fn report<G: Graph + ?Sized>(
 
     Ok(json!({
         "company_id": company_id,
-        "compliance_rate": compliant as f64 / total as f64,
+        "compliance_rate": rate(compliant, total),
         "total_findings": findings.len(),
         "findings": findings,
         "recommendations": recommendations,
@@ -218,7 +224,7 @@ mod tests {
         let answer = list_checks(&graph, &scope(), "c-1").expect("checks");
         assert_eq!(answer["total"], json!(6));
         assert_eq!(answer["compliant"], json!(0));
-        assert_eq!(answer["compliance_rate"], json!(0.0));
+        assert_eq!(answer["compliance_rate"], json!("0.0000"));
         // a seeded check is a real one, so it is stored rather than re-created on the next read
         let (statement, params) = graph.last();
         assert!(statement.contains("CREATE"), "{statement}");
@@ -231,7 +237,7 @@ mod tests {
     fn a_report_over_no_checks_says_to_run_them_first_and_claims_no_failure() {
         let graph = FakeGraph::returning(vec![]);
         let answer = report(&graph, &scope(), "c-1").expect("report");
-        assert_eq!(answer["compliance_rate"], json!(1.0));
+        assert_eq!(answer["compliance_rate"], Value::Null);
         assert_eq!(answer["findings"], json!([]));
         assert_eq!(
             answer["recommendations"],
@@ -251,7 +257,7 @@ mod tests {
         ]);
         let answer = report(&graph, &scope(), "c-1").expect("report");
         // one of four compliant, so the rate is over every check, reviewed or not
-        assert_eq!(answer["compliance_rate"], json!(0.25));
+        assert_eq!(answer["compliance_rate"], json!("0.2500"));
         assert_eq!(answer["total_findings"], json!(2));
         assert_eq!(answer["recommendations"], json!(["Raise the LCR buffer"]));
     }

@@ -1,3 +1,17 @@
+# denomination/issue_series.rs
+
+## As built, 2026-12-27
+
+This section describes the current code. Everything below it is the earlier design; where it says no Rust file exists, it is out of date.
+
+Vimbai's own table of notes and coins, for the money of Zimbabwe, South Africa, Botswana, Zambia, the United States, the euro area and the United Kingdom. The others have none on record.
+
+| Rule | Where it is tested |
+| --- | --- |
+| A series has its own days, as the kwacha notes of 2012 and of 2025 | `the_notes_and_coins_are_those_of_the_day` in `catalogue.rs` |
+
+The notes of 100 and 200 Zimbabwe Gold are not in the table: they were announced, and no source seen on 2026-12-27 says that they were issued.
+
 <!-- Currency issue series contract; planned design only, no implementation claimed. -->
 
 # Ownership

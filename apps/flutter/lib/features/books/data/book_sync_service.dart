@@ -401,6 +401,7 @@ class BookSyncService {
     String tier, {
     String description = '',
     String folder = '',
+    String currency = '',
   }) async {
     final bookKey = generateBookKey();
     try {
@@ -417,6 +418,7 @@ class BookSyncService {
         'tier': tier,
         'description': description,
         'folder': folder,
+        if (currency.isNotEmpty) 'currency': currency,
         'wrapped_book_key': wrapped,
       }),
     );

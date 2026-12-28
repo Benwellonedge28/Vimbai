@@ -1,5 +1,11 @@
 # Trading account compatibility
 
+## As built, 2026-12-26
+
+This section describes the current code. Everything below it is the earlier design; where it says no Rust file exists, it is out of date.
+
+Moved on 2026-12-26 to [accounting/src/trading_account.rs](../../../domains/accounting/src/trading_account.rs.md), which had the same sum and is the one in use.
+
 Pinned source: [rust/crates/calculations/ratios_statements/src/trading_account.rs](https://github.com/Benwellonedge28/Vimbai/blob/ddae2b599eecf9032955ce2d6fa2698e358ccd1d/rust/crates/calculations/ratios_statements/src/trading_account.rs). Git blob `02ea62d83cd14a1c43d031308f21473440b911f6`.
 
 **Observed at the pin.** generate_trading_account net sales less returns, COGS including opening/purchases/carriage/wages/overhead less closing, gross result and two-place percent with zero guard.

@@ -1,3 +1,15 @@
+# fiscal/fiscal_definition.rs
+
+## As built, 2026-12-27
+
+This section describes the current code. Everything below it is the earlier design; where it says no Rust file exists, it is out of date.
+
+The rule that says when each year starts: twelve months, or whole weeks. A year is called after the year it ends in.
+
+| Rule | Where it is tested |
+| --- | --- |
+| A year may start on any day every month has | `a_year_may_start_on_any_day_every_month_has` in `fiscal/fiscal_calendar.rs` |
+
 <!-- Calendar fiscal definition contract; planned design only, no implementation claimed. -->
 
 # Ownership

@@ -1,3 +1,16 @@
+# registry/registry.rs
+
+## As built, 2026-12-27
+
+This section describes the current code. Everything below it is the earlier design; where it says no Rust file exists, it is out of date.
+
+The register: read-only, and shared by all who read it. `bundled` is the one that comes with the program and needs no network.
+
+| Rule | Where it is tested |
+| --- | --- |
+| Adding to a register makes another and leaves the first as it was | `an_own_money_named_usd_does_not_become_the_dollar` in `registry/lookup.rs` |
+| Nothing the older table in Common held is missing or has other decimal places | `no_currency_vimbai_knew_is_lost_and_none_changed_its_places` in `standards/iso_4217/active.rs` |
+
 <!-- Currency registry contract; planned design only, no implementation claimed. -->
 
 # Ownership

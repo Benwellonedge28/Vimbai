@@ -1,5 +1,11 @@
 # Basic continuing and diluted EPS
 
+## As built, 2026-12-26
+
+This section describes the current code. Everything below it is the earlier design; where it says no Rust file exists, it is out of date.
+
+Moved on 2026-12-26 to [ratios_statements/src/investor_metrics.rs](../../ratios_statements/src/investor_metrics.rs.md), which had the same sum in exact decimals and answers at `eps`.
+
 Pinned source: [rust/crates/calculations/equity_payroll/src/eps.rs](https://github.com/Benwellonedge28/Vimbai/blob/ddae2b599eecf9032955ce2d6fa2698e358ccd1d/rust/crates/calculations/equity_payroll/src/eps.rs). Git blob `d40d54944e4f6ea925314de2bfb7200ace584aa7`.
 
 **Observed at the pin.** calculate_eps verifies denominators and models dilution through treasury-stock method; continuing profit excludes discontinued operations.

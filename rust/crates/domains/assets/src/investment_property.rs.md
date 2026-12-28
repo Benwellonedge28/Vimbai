@@ -1,5 +1,26 @@
 # investment_property.rs design contract
 
+## As built, 2026-12-27
+
+This section describes the current code. Everything below it is the earlier design; where it says no Rust file exists, it is out of date.
+
+Property that is held to be let or to grow in value (IAS 40).
+
+| Rule | Where it is tested |
+| --- | --- |
+| A change in fair value is profit or loss, less what was added and plus what was sold | `a_change_in_value_is_profit_or_loss` |
+| The rent and the costs are shared by value, and the shares come to the whole | `the_shares_of_the_rent_come_to_the_rent` |
+| A property without a value is refused by name | `a_property_nobody_valued_is_named` |
+| By cost, one more year comes off, by life or by rate | `one_more_year_comes_off_the_cost` |
+| Only a property with `disposal_proceeds` was sold. Until 2026-12-27 each was sold for a tenth above its cost | `only_what_was_sold_has_a_gain` |
+| Nothing is written off twice, and land never | `a_property_is_never_written_off_twice_and_land_never` |
+| What the business used itself takes a gain to other comprehensive income and a loss to profit or loss; stock takes both to profit or loss | `where_the_change_goes_depends_on_what_the_property_was` |
+| A property that leaves does so at its value, or unchanged when the company goes by cost | `a_property_that_leaves_does_so_at_what_it_is_worth` |
+| A transfer between two uses that are not investment is refused | `a_transfer_that_is_none_is_refused` |
+| The level says how a value was found and has to be sent. It was guessed from the size until 2026-12-27 | `the_level_is_how_a_value_was_found_and_not_its_size` |
+| Yields, the implied value and the growth | `what_a_property_earns_for_what_it_is_worth` |
+| Costs nobody sent are named; they were three tenths of the rent | `costs_nobody_sent_are_not_guessed` |
+
 **Contract:** TRUST8-045 · **Owner lane:** Assets · **Status:** Proposed · **Acceptance:** NotRun
 
 **Source:** [Pinned Rust file](https://github.com/Benwellonedge28/Vimbai/blob/ddae2b599eecf9032955ce2d6fa2698e358ccd1d/rust/crates/domains/assets/src/investment_property.rs). Pinned path verified. Not a full source, call-site, profile, or runtime review.

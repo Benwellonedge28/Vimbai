@@ -1,5 +1,17 @@
 # Caller-scoped centre analysis
 
+## As built, 2026-12-26
+
+This section describes the current code. Everything below it is the earlier design; where it says no Rust file exists, it is out of date.
+
+Address `cost-centre-summary-generate`.
+
+| Rule | Where it is tested |
+| --- | --- |
+| Only the costs of this centre in this period; a kind with another name counts as overhead and is named | `only_this_centre_in_this_period` |
+
+Making and finding a centre only copied fields, and nothing used it. The parts of a business are kept in `rust/crates/domains/accounting/src/departments.rs`.
+
 Pinned source: [rust/crates/calculations/cost_accounting/src/cost_centre.rs](https://github.com/Benwellonedge28/Vimbai/blob/ddae2b599eecf9032955ce2d6fa2698e358ccd1d/rust/crates/calculations/cost_accounting/src/cost_centre.rs). Git blob `93b48e5f858f92a00c550d65fb061689cbc0306d`.
 
 **Observed at the pin.** create_cost_centre starts requisitions at zero; find_centre searches supplied records; generate_summary separates direct/indirect/overhead and total can include other admitted categories.

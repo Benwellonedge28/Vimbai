@@ -1,3 +1,11 @@
+# standards/iso_4217/parser.rs
+
+## As built, 2026-12-27
+
+This section describes the current code. Everything below it is the earlier design; where it says no Rust file exists, it is out of date.
+
+Not built. The official list is not read, because permission for it is an open question for the owner. A change to the money of the world comes in as a file, see `updates/update_package.rs`.
+
 <!-- Currency parser contract; planned design only, no implementation claimed. -->
 
 # Ownership

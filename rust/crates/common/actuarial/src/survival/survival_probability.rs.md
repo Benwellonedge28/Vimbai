@@ -1,6 +1,6 @@
 # Ownership
 
-This file owns the survival probability contract in Actuarial `survival`. Planned Rust target: `src/survival/survival_probability.rs`. See pinned [Actuarial design](../../ACTUARIAL-DESIGN.md) at source line 497. This is not an implemented target at the pin.
+This file owns the survival probability contract in Actuarial `survival`. Planned Rust target: `src/survival/survival_probability.rs`. See pinned [Actuarial design](../../ACTUARIAL-DESIGN.md) at source line 509. This is not an implemented target at the pin.
 
 Exact planned placement: [pinned master](../../ACTUARIAL-DESIGN.md) at source line 509; design contract only, not source implementation or execution assertion.
 

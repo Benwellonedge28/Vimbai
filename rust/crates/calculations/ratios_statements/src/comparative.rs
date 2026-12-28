@@ -1,613 +1,534 @@
-//! comparative-financial-statements-service: generated multi-period
-//! statements, horizontal/trend/variance analysis.
-//!
-//! PYTHON QUIRK: periods are simulated from a fixed 10m base with a linear 5%
-//! step per period, not read from stored statements, so period five sits 20%
-//! above the base rather than the 21.55% a compounded step would reach.
-//!
-//! The analyze block and the standalone horizontal endpoint publish different
-//! shapes for the same arithmetic, so each has its own type here.
-use serde::{Deserialize, Serialize};
+//! Periods beside each other: what changed, how each line grew, and how far the result was from the budget.
 
-const BASE_REVENUE: f64 = 10_000_000.0;
+use serde::Deserialize;
+use serde_json::{json, Map, Value};
+use std::collections::BTreeSet;
+use vimbai_common::figures::{as_sent, read, Lines};
+use vimbai_common::Money;
+use vimbai_market_risk::growth;
 
-#[derive(Debug, Clone, Default, Serialize, Deserialize)]
-pub struct PeriodData {
-    pub period: String,
-    pub revenue: f64,
-    pub cost_of_sales: f64,
-    pub gross_profit: f64,
-    pub operating_expenses: f64,
-    pub operating_profit: f64,
-    pub net_profit: f64,
-    pub total_assets: f64,
-    pub total_liabilities: f64,
-    pub total_equity: f64,
-    pub cash_from_operations: f64,
+use crate::{mean, minus, moved, share, shown};
+
+/// A line by its field and its title, and the two others it is the difference of when it was not sent.
+type Line = (&'static str, &'static str, Option<(usize, usize)>);
+
+/// The lines that are compared.
+const LINES: [Line; 10] = [
+    ("revenue", "Revenue", None),
+    ("cost_of_sales", "Cost of Sales", None),
+    ("gross_profit", "Gross Profit", Some((REVENUE, 1))),
+    ("operating_expenses", "Operating Expenses", None),
+    (
+        "operating_profit",
+        "Operating Profit",
+        Some((GROSS_PROFIT, 3)),
+    ),
+    ("net_profit", "Net Profit", None),
+    ("total_assets", "Total Assets", None),
+    ("total_liabilities", "Total Liabilities", None),
+    ("total_equity", "Total Equity", Some((ASSETS, LIABILITIES))),
+    ("cash_from_operations", "Cash from Operations", None),
+];
+const REVENUE: usize = 0;
+const GROSS_PROFIT: usize = 2;
+const OPERATING_PROFIT: usize = 4;
+const NET_PROFIT: usize = 5;
+const ASSETS: usize = 6;
+const LIABILITIES: usize = 7;
+const EQUITY: usize = 8;
+
+/// The places that growth over years is worked out to.
+const PLACES: u16 = 20;
+
+struct Period {
+    name: String,
+    lines: Vec<Option<Money>>,
 }
 
-pub fn generate_periods(number_of_periods: usize) -> Vec<PeriodData> {
-    (0..number_of_periods)
-        .map(|i| {
-            let g = BASE_REVENUE * (1.0 + i as f64 * 0.05);
-            PeriodData {
-                period: format!("Period {}", i + 1),
-                revenue: g,
-                cost_of_sales: g * 0.55,
-                gross_profit: g * 0.45,
-                operating_expenses: g * 0.20,
-                operating_profit: g * 0.25,
-                net_profit: g * 0.18,
-                total_assets: g * 4.0,
-                total_liabilities: g * 2.2,
-                total_equity: g * 1.8,
-                cash_from_operations: g * 0.22,
-            }
-        })
-        .collect()
-}
-
-fn pct_change(current: f64, prior: f64) -> f64 {
-    if prior == 0.0 {
-        0.0
-    } else {
-        (current - prior) / prior * 100.0
+impl Period {
+    fn line(&self, line: usize) -> Option<&Money> {
+        self.lines[line].as_ref()
     }
 }
 
-/// One line of the analyze block's horizontal comparison. There is no
-/// interpretation field here; only the standalone endpoint reads one.
-#[derive(Debug, Clone, Default, PartialEq, Serialize, Deserialize)]
-pub struct HorizontalItem {
-    pub item_name: String,
-    pub current_period: f64,
-    pub prior_period: f64,
-    pub change: f64,
-    pub change_percentage: f64,
-    pub absolute_change: f64,
-}
-
-fn horizontal_item(item_name: &str, current: f64, prior: f64) -> HorizontalItem {
-    let change = current - prior;
-    HorizontalItem {
-        item_name: item_name.to_string(),
-        current_period: current,
-        prior_period: prior,
-        change,
-        change_percentage: pct_change(current, prior),
-        absolute_change: change.abs(),
-    }
-}
-
-/// The ten line items the analyze block compares period over period.
-pub fn horizontal_items(periods: &[PeriodData]) -> Vec<HorizontalItem> {
-    let n = periods.len();
-    if n < 2 {
-        return Vec::new();
-    }
-    let (cur, prior) = (&periods[n - 1], &periods[n - 2]);
-    vec![
-        horizontal_item("Revenue", cur.revenue, prior.revenue),
-        horizontal_item("Cost of Sales", cur.cost_of_sales, prior.cost_of_sales),
-        horizontal_item("Gross Profit", cur.gross_profit, prior.gross_profit),
-        horizontal_item(
-            "Operating Expenses",
-            cur.operating_expenses,
-            prior.operating_expenses,
-        ),
-        horizontal_item(
-            "Operating Profit",
-            cur.operating_profit,
-            prior.operating_profit,
-        ),
-        horizontal_item("Net Profit", cur.net_profit, prior.net_profit),
-        horizontal_item("Total Assets", cur.total_assets, prior.total_assets),
-        horizontal_item(
-            "Total Liabilities",
-            cur.total_liabilities,
-            prior.total_liabilities,
-        ),
-        horizontal_item("Total Equity", cur.total_equity, prior.total_equity),
-        horizontal_item(
-            "Cash from Operations",
-            cur.cash_from_operations,
-            prior.cash_from_operations,
-        ),
-    ]
-}
-
-/// `/horizontal-analysis`: a single item, with its own field names
-/// (`percentage_change`, not `change_percentage`) and a plain verdict.
-#[derive(Debug, Clone, Default, PartialEq, Serialize, Deserialize)]
-pub struct HorizontalChange {
-    pub item_name: String,
-    pub current_period: f64,
-    pub prior_period: f64,
-    pub absolute_change: f64,
-    pub percentage_change: f64,
-    pub interpretation: String,
-}
-
-pub fn horizontal_analysis(
-    current_value: f64,
-    prior_value: f64,
-    item_name: &str,
-) -> HorizontalChange {
-    let change = current_value - prior_value;
-    let interpretation = if change > 0.0 {
-        "Favorable"
-    } else if change < 0.0 {
-        "Unfavorable"
-    } else {
-        "No change"
+/// How much a line grew each step, in hundredths, had it grown by the same part every time.
+fn each_step(
+    first: Option<&Money>,
+    last: Option<&Money>,
+    steps: usize,
+) -> Result<Option<Money>, String> {
+    let zero = Money::zero();
+    let (Some(first), Some(last)) = (first, last) else {
+        return Ok(None);
     };
-    HorizontalChange {
-        item_name: item_name.to_string(),
-        current_period: current_value,
-        prior_period: prior_value,
-        absolute_change: change,
-        percentage_change: pct_change(current_value, prior_value),
-        interpretation: interpretation.to_string(),
+    if steps == 0 || *first <= zero || *last <= zero {
+        return Ok(None);
     }
+    let power = growth::logarithm(&last.over(first), PLACES)?.over(&Money::from_u64(steps as u64));
+    let grown = growth::e_to(&power, PLACES)?.minus(&Money::from_i64(1));
+    Ok(Some(grown.times(&Money::from_i64(100))))
 }
 
-#[derive(Debug, Clone, Default, PartialEq, Serialize, Deserialize)]
-pub struct TrendPoint {
-    pub period: String,
-    pub value: f64,
-}
-
-/// One item's trend inside the analyze block.
-#[derive(Debug, Clone, Default, PartialEq, Serialize, Deserialize)]
-pub struct TrendItem {
-    pub item_name: String,
-    pub base_period_value: f64,
-    pub periods: Vec<TrendPoint>,
-    pub trend_percentages: Vec<f64>,
-    pub compound_annual_growth_rate: f64,
-}
-
-fn pick(period: &PeriodData, item_name: &str) -> f64 {
-    match item_name {
-        "Revenue" => period.revenue,
-        "Net Profit" => period.net_profit,
-        "Total Assets" => period.total_assets,
-        _ => period.operating_profit,
-    }
-}
-
-/// Trend plus CAGR for one item. CAGR is 0 when the base is not positive; the
-/// number of compounding steps is `len - 1`.
-pub fn trend_analysis(periods: &[PeriodData], item_name: &str) -> TrendItem {
-    let base_value = periods.first().map(|p| pick(p, item_name)).unwrap_or(0.0);
-    let n_periods = periods.len().saturating_sub(1) as f64;
-    let cagr = if base_value > 0.0 && n_periods > 0.0 {
-        let final_value = periods.last().map(|p| pick(p, item_name)).unwrap_or(0.0);
-        ((final_value / base_value).powf(1.0 / n_periods) - 1.0) * 100.0
-    } else {
-        0.0
-    };
-    TrendItem {
-        item_name: item_name.to_string(),
-        base_period_value: base_value,
-        periods: periods
-            .iter()
-            .map(|p| TrendPoint {
-                period: p.period.clone(),
-                value: pick(p, item_name),
-            })
-            .collect(),
-        trend_percentages: periods
-            .iter()
-            .map(|p| {
-                if base_value == 0.0 {
-                    0.0
-                } else {
-                    pick(p, item_name) / base_value * 100.0
-                }
-            })
-            .collect(),
-        compound_annual_growth_rate: cagr,
-    }
-}
-
-#[derive(Debug, Clone, Default, PartialEq, Serialize, Deserialize)]
-pub struct TrendIndex {
-    pub period: String,
-    pub value: f64,
-    pub trend: f64,
-}
-
-/// `/trend-analysis`: a series of any values, indexed to its first period.
-#[derive(Debug, Clone, Default, PartialEq, Serialize, Deserialize)]
-pub struct TrendSeries {
-    pub base_period: String,
-    pub base_value: f64,
-    pub final_period: String,
-    pub final_value: f64,
-    pub trend_percentages: Vec<TrendIndex>,
-    pub compound_annual_growth_rate: f64,
-    pub average_growth: f64,
-}
-
-/// The service rejects a series shorter than two periods with a 400, so
-/// `None` here is the caller's cue to answer that.
-pub fn trend_series(values: &[f64], periods: &[String]) -> Option<TrendSeries> {
-    if values.len() < 2 || periods.len() < 2 {
-        return None;
-    }
-    let base_value = values[0];
-    let span = (values.len() - 1) as f64;
-    let cagr = if base_value > 0.0 {
-        ((values[values.len() - 1] / base_value).powf(1.0 / span) - 1.0) * 100.0
-    } else {
-        0.0
-    };
-    let growth: f64 = (1..values.len())
-        .map(|i| (values[i] - values[i - 1]) / values[i - 1])
-        .sum();
-    Some(TrendSeries {
-        base_period: periods[0].clone(),
-        base_value,
-        final_period: periods[periods.len() - 1].clone(),
-        final_value: values[values.len() - 1],
-        trend_percentages: periods
-            .iter()
-            .zip(values)
-            .map(|(period, value)| TrendIndex {
-                period: period.clone(),
-                value: *value,
-                trend: value / base_value * 100.0,
-            })
-            .collect(),
-        compound_annual_growth_rate: cagr,
-        average_growth: growth / span * 100.0,
-    })
-}
-
-#[derive(Debug, Clone, Default, PartialEq, Serialize, Deserialize)]
-pub struct VarianceLine {
-    pub item: String,
-    pub budgeted: f64,
-    pub actual: f64,
-    pub variance: f64,
-    pub variance_percentage: f64,
-    pub favorable: bool,
-}
-
-#[derive(Debug, Clone, Default, PartialEq, Serialize, Deserialize)]
-pub struct VarianceReport {
-    pub variances: Vec<VarianceLine>,
-    pub total_favorable_variance: f64,
-    pub total_unfavorable_variance: f64,
-}
-
-/// `/variance-analysis`. Only the first `min(len)` indexes are compared,
-/// and a zero variance counts as unfavourable (Python's `> 0` test).
-pub fn variance_analysis(budgeted: &[f64], actual: &[f64], items: &[String]) -> VarianceReport {
-    let mut variances = Vec::new();
-    for (i, item) in items.iter().enumerate() {
-        if i < budgeted.len() && i < actual.len() {
-            let variance = actual[i] - budgeted[i];
-            variances.push(VarianceLine {
-                item: item.clone(),
-                budgeted: budgeted[i],
-                actual: actual[i],
-                variance,
-                variance_percentage: pct_change(actual[i], budgeted[i]),
-                favorable: variance > 0.0,
-            });
-        }
-    }
-    let total_favorable_variance = variances
-        .iter()
-        .filter(|v| v.favorable)
-        .map(|v| v.variance)
-        .sum();
-    let total_unfavorable_variance = variances
-        .iter()
-        .filter(|v| !v.favorable)
-        .map(|v| v.variance.abs())
-        .sum();
-    VarianceReport {
-        variances,
-        total_favorable_variance,
-        total_unfavorable_variance,
-    }
-}
-
-#[derive(Debug, Clone, Default, PartialEq, Serialize, Deserialize)]
-pub struct RatioComparison {
-    pub ratio_name: String,
-    pub current_value: f64,
-    pub prior_value: f64,
-    pub change: f64,
-    pub industry_benchmark: f64,
-}
-
-/// The four benchmarks the service compares against, unchanged.
-fn ratio_comparison(periods: &[PeriodData]) -> Vec<RatioComparison> {
-    let n = periods.len();
-    let (cur, prior) = (&periods[n - 1], &periods[n.saturating_sub(2)]);
-    let margin = |part: f64, whole: f64| part / whole * 100.0;
-    let line = |name: &str, read: fn(&PeriodData) -> f64, whole: fn(&PeriodData) -> f64, bench| {
-        let current_value = margin(read(cur), whole(cur));
-        let prior_value = margin(read(prior), whole(prior));
-        RatioComparison {
-            ratio_name: name.to_string(),
-            change: current_value - prior_value,
-            current_value,
-            prior_value,
-            industry_benchmark: bench,
-        }
-    };
-    vec![
-        line("Gross Margin", |p| p.gross_profit, |p| p.revenue, 45.0),
-        line(
-            "Operating Margin",
-            |p| p.operating_profit,
-            |p| p.revenue,
-            20.0,
-        ),
-        line(
-            "Return on Assets",
-            |p| p.net_profit,
-            |p| p.total_assets,
-            8.0,
-        ),
-        line(
-            "Debt Ratio",
-            |p| p.total_liabilities,
-            |p| p.total_assets,
-            55.0,
-        ),
-    ]
-}
-
-#[derive(Debug, Clone, Serialize, Deserialize)]
-pub struct ComparativeRequest {
-    pub company_id: String,
-    pub current_period: String,
-    pub prior_period: String,
-    #[serde(default)]
-    pub base_period: Option<String>,
-    #[serde(default = "yes")]
-    pub include_trend: bool,
-    #[serde(default = "yes")]
-    pub include_ratio_comparison: bool,
-    /// The service accepts three to ten periods; the binding checks it.
-    #[serde(default = "five")]
-    pub number_of_periods: usize,
+fn change(now: Option<&Money>, before: Option<&Money>) -> Option<Money> {
+    now.zip(before).and_then(|(now, before)| moved(now, before))
 }
 
 fn yes() -> bool {
     true
 }
 
-fn five() -> usize {
+#[derive(Debug, Clone, Deserialize)]
+struct Request {
+    #[serde(default)]
+    company_id: Value,
+    periods: Vec<Map<String, Value>>,
+    #[serde(default = "yes")]
+    include_trend: bool,
+    #[serde(default = "yes")]
+    include_ratio_comparison: bool,
+    #[serde(default)]
+    industry_benchmarks: Map<String, Value>,
+}
+
+/// The periods of a company, the oldest first, each with a name of its own.
+///
+/// - the last two are compared line by line, and four of the lines are followed from the first to the last;
+/// - the gross and the operating profit and the equity are worked out when they are not sent. Any other line that is not there
+///   is in `missing_figures`, and what needs it is null;
+/// - from nothing there is no percentage. The change itself is still there;
+/// - the ratios have a benchmark beside them when the caller sends one in `industry_benchmarks`.
+///
+/// Until 2026-12-26 no figures were asked for: every company had a revenue of 10,000,000 that grew by a twentieth. Those are now
+/// at `example_from_json`, which says that they are made up.
+pub fn analyze_from_json(payload: &Value) -> Result<Value, String> {
+    let request: Request = read(payload)?;
+    let mut missing = Vec::new();
+    let mut names = BTreeSet::new();
+    let mut periods = Vec::with_capacity(request.periods.len());
+    for sent in &request.periods {
+        let name = match sent.get("period") {
+            Some(Value::String(name)) if !name.is_empty() => name.clone(),
+            _ => return Err("every period needs its name in period".to_string()),
+        };
+        if !names.insert(name.clone()) {
+            return Err(format!("{name} was sent twice"));
+        }
+        let sheet = Lines::of(sent);
+        let mut lines: Vec<Option<Money>> = Vec::with_capacity(LINES.len());
+        for (field, _, difference) in LINES {
+            let line = sheet.read(field).map_err(|why| format!("{name}: {why}"))?;
+            let line = line.or_else(|| {
+                difference.and_then(|(whole, part)| {
+                    minus(lines.get(whole)?.as_ref(), lines.get(part)?.as_ref())
+                })
+            });
+            if line.is_none() {
+                missing.push(format!("{name}: {field}"));
+            }
+            lines.push(line);
+        }
+        periods.push(Period { name, lines });
+    }
+    let (Some(first), Some(last)) = (periods.first(), periods.last()) else {
+        return Err("periods is needed, with at least one".to_string());
+    };
+    let before = periods.len().checked_sub(2).map(|index| &periods[index]);
+    let steps = periods.len() - 1;
+
+    let trend = if request.include_trend {
+        let mut items = Vec::new();
+        for line in [REVENUE, NET_PROFIT, ASSETS, OPERATING_PROFIT] {
+            let base = first.line(line);
+            items.push(json!({
+                "item_name": LINES[line].1,
+                "base_period_value": base.map(as_sent),
+                "periods": periods.iter().map(|period| json!({
+                    "period": period.name,
+                    "value": period.line(line).map(as_sent),
+                })).collect::<Vec<_>>(),
+                "trend_percentages": periods.iter()
+                    .map(|period| shown(share(period.line(line), base), 2)).collect::<Vec<_>>(),
+                "compound_annual_growth_rate": shown(each_step(base, last.line(line), steps)?, 2),
+            }));
+        }
+        Some(items)
+    } else {
+        None
+    };
+
+    let benchmarks = Lines::of(&request.industry_benchmarks);
+    let ratios = match before.filter(|_| request.include_ratio_comparison) {
+        Some(before) => {
+            let mut ratios = Vec::new();
+            for (field, title, part, whole) in [
+                ("gross_margin", "Gross Margin", GROSS_PROFIT, REVENUE),
+                (
+                    "operating_margin",
+                    "Operating Margin",
+                    OPERATING_PROFIT,
+                    REVENUE,
+                ),
+                ("return_on_assets", "Return on Assets", NET_PROFIT, ASSETS),
+                ("debt_ratio", "Debt Ratio", LIABILITIES, ASSETS),
+            ] {
+                let of = |period: &Period| share(period.line(part), period.line(whole));
+                let (now, then) = (of(last), of(before));
+                ratios.push(json!({
+                    "ratio_name": title,
+                    "change": shown(minus(now.as_ref(), then.as_ref()), 2),
+                    "current_value": shown(now, 2),
+                    "prior_value": shown(then, 2),
+                    "industry_benchmark": benchmarks.read(field)?.as_ref().map(as_sent),
+                }));
+            }
+            Some(ratios)
+        }
+        None => None,
+    };
+
+    let horizontal: Vec<Value> = before
+        .into_iter()
+        .flat_map(|before| {
+            LINES.iter().enumerate().map(|(line, (_, title, _))| {
+                let (now, then) = (last.line(line), before.line(line));
+                let apart = minus(now, then);
+                json!({
+                    "item_name": title,
+                    "current_period": now.map(as_sent),
+                    "prior_period": then.map(as_sent),
+                    "change": apart.as_ref().map(as_sent),
+                    "absolute_change": apart.as_ref().map(|apart| as_sent(&apart.abs())),
+                    "change_percentage": shown(change(now, then), 2),
+                })
+            })
+        })
+        .collect();
+    let grown = periods
+        .windows(2)
+        .map(|pair| change(pair[1].line(REVENUE), pair[0].line(REVENUE)));
+    let margins = periods
+        .iter()
+        .map(|period| share(period.line(NET_PROFIT), period.line(REVENUE)));
+    Ok(json!({
+        "company_id": request.company_id,
+        "periods": periods.iter().map(|period| &period.name).collect::<Vec<_>>(),
+        "horizontal_analysis": horizontal,
+        "trend_analysis": trend,
+        "ratio_comparison": ratios,
+        "summary_statistics": {
+            "average_revenue_growth": shown(mean(grown), 2),
+            "average_profit_margin": shown(mean(margins), 2),
+            "total_asset_growth": shown(before.and_then(|_| change(last.line(ASSETS), first.line(ASSETS))), 2),
+            "equity_compound_growth": shown(each_step(first.line(EQUITY), last.line(EQUITY), steps)?, 2),
+        },
+        "missing_figures": missing,
+    }))
+}
+
+#[derive(Debug, Clone, Deserialize)]
+struct ExampleRequest {
+    #[serde(default = "five")]
+    number_of_periods: u32,
+}
+
+fn five() -> u32 {
     5
 }
 
-impl Default for ComparativeRequest {
-    fn default() -> Self {
-        Self {
-            company_id: String::new(),
-            current_period: String::new(),
-            prior_period: String::new(),
-            base_period: None,
-            include_trend: true,
-            include_ratio_comparison: true,
-            number_of_periods: five(),
-        }
-    }
+/// Made-up periods to try `analyze_from_json` with, one to ten of them. They are nobody's figures and the answer says so.
+pub fn example_from_json(payload: &Value) -> Result<Value, String> {
+    let request: ExampleRequest = read(payload)?;
+    let periods: Vec<Value> = (0..request.number_of_periods.clamp(1, 10))
+        .map(|step| {
+            // 10,000,000, and a twentieth of that more every time; the rest is in hundredths of it
+            let hundredth = Money::from_u64(100_000 + 5_000 * u64::from(step));
+            let part = |of: i64| as_sent(&hundredth.times(&Money::from_i64(of)));
+            json!({
+                "period": format!("Period {}", step + 1),
+                "revenue": part(100),
+                "cost_of_sales": part(55),
+                "operating_expenses": part(20),
+                "net_profit": part(18),
+                "total_assets": part(400),
+                "total_liabilities": part(220),
+                "cash_from_operations": part(22),
+            })
+        })
+        .collect();
+    Ok(json!({ "synthetic": true, "periods": periods }))
 }
 
-#[derive(Debug, Clone, Default, Serialize, Deserialize)]
-pub struct ComparativeAnalysis {
-    pub company_id: String,
-    pub periods: Vec<String>,
-    pub horizontal_analysis: Vec<HorizontalItem>,
-    pub trend_analysis: Option<Vec<TrendItem>>,
-    pub ratio_comparison: Option<Vec<RatioComparison>>,
-    pub summary_statistics: SummaryStatistics,
+#[derive(Debug, Clone, Deserialize)]
+struct ItemRequest {
+    current_value: Money,
+    prior_value: Money,
+    #[serde(default)]
+    item_name: String,
+    #[serde(default)]
+    is_cost: bool,
 }
 
-/// The four headline figures, in the order the service builds them.
-#[derive(Debug, Clone, Copy, Default, PartialEq, Serialize, Deserialize)]
-pub struct SummaryStatistics {
-    pub average_revenue_growth: f64,
-    pub average_profit_margin: f64,
-    pub total_asset_growth: f64,
-    pub equity_compound_growth: f64,
-}
-
-/// `/analyze`. The period count is clamped here; the three-to-ten rule is the
-/// endpoint's job.
-pub fn analyze(req: &ComparativeRequest) -> ComparativeAnalysis {
-    let periods = generate_periods(req.number_of_periods.clamp(1, 10));
-    let span = periods.len().saturating_sub(1).max(1) as f64;
-
-    let trend_analysis = if req.include_trend {
-        Some(
-            ["Revenue", "Net Profit", "Total Assets", "Operating Profit"]
-                .into_iter()
-                .map(|name| trend_analysis(&periods, name))
-                .collect(),
-        )
+/// One line now and before. More is favorable, and for a cost less is: the caller says so with `is_cost`.
+pub fn horizontal_from_json(payload: &Value) -> Result<Value, String> {
+    let request: ItemRequest = read(payload)?;
+    let (now, before) = (&request.current_value, &request.prior_value);
+    let apart = now.minus(before);
+    let verdict = if apart.is_zero() {
+        "No change"
+    } else if apart.is_negative() == request.is_cost {
+        "Favorable"
     } else {
-        None
+        "Unfavorable"
     };
+    Ok(json!({
+        "item_name": request.item_name,
+        "current_period": as_sent(now),
+        "prior_period": as_sent(before),
+        "absolute_change": as_sent(&apart),
+        "percentage_change": shown(moved(now, before), 2),
+        "interpretation": verdict,
+    }))
+}
 
-    let ratio_comparison = if req.include_ratio_comparison && periods.len() >= 2 {
-        Some(ratio_comparison(&periods))
-    } else {
-        None
-    };
+#[derive(Debug, Clone, Deserialize)]
+struct SeriesRequest {
+    values: Vec<Money>,
+    periods: Vec<String>,
+}
 
-    let growth: f64 = (1..periods.len())
-        .map(|i| (periods[i].revenue - periods[i - 1].revenue) / periods[i - 1].revenue)
-        .sum();
-    let margin_sum: f64 = periods.iter().map(|p| p.net_profit / p.revenue).sum();
-    let summary_statistics = SummaryStatistics {
-        average_revenue_growth: growth / span * 100.0,
-        average_profit_margin: margin_sum / periods.len() as f64 * 100.0,
-        total_asset_growth: (periods[periods.len() - 1].total_assets - periods[0].total_assets)
-            / periods[0].total_assets
-            * 100.0,
-        equity_compound_growth: ((periods[periods.len() - 1].total_equity
-            / periods[0].total_equity)
-            .powf(1.0 / span)
-            - 1.0)
-            * 100.0,
-    };
-
-    ComparativeAnalysis {
-        company_id: req.company_id.clone(),
-        periods: periods.iter().map(|p| p.period.clone()).collect(),
-        horizontal_analysis: horizontal_items(&periods),
-        trend_analysis,
-        ratio_comparison,
-        summary_statistics,
+/// Any figures over time, each as a part of the first. There have to be two at least, and as many names as figures.
+pub fn trend_from_json(payload: &Value) -> Result<Value, String> {
+    let request: SeriesRequest = read(payload)?;
+    if request.values.len() != request.periods.len() {
+        return Err("values and periods have to be as many".to_string());
     }
+    let ([first, .., last], [from, .., until]) =
+        (request.values.as_slice(), request.periods.as_slice())
+    else {
+        return Err("at least two periods are needed".to_string());
+    };
+    let grown = request
+        .values
+        .windows(2)
+        .map(|pair| moved(&pair[1], &pair[0]));
+    let steps = request.values.len() - 1;
+    Ok(json!({
+        "base_period": from,
+        "base_value": as_sent(first),
+        "final_period": until,
+        "final_value": as_sent(last),
+        "trend_percentages": request.periods.iter().zip(&request.values).map(|(period, value)| json!({
+            "period": period,
+            "value": as_sent(value),
+            "trend": shown(share(Some(value), Some(first)), 2),
+        })).collect::<Vec<_>>(),
+        "compound_annual_growth_rate": shown(each_step(Some(first), Some(last), steps)?, 2),
+        "average_growth": shown(mean(grown), 2),
+    }))
+}
+
+#[derive(Debug, Clone, Deserialize)]
+struct VarianceRequest {
+    items: Vec<String>,
+    budgeted: Vec<Money>,
+    actual: Vec<Money>,
+    #[serde(default)]
+    cost_items: Vec<String>,
+}
+
+/// The result beside the budget. More than planned is favorable, and for the lines named in `cost_items` less is. A line that
+/// came out as planned is neither, and adds nothing to either sum.
+pub fn variance_from_json(payload: &Value) -> Result<Value, String> {
+    let request: VarianceRequest = read(payload)?;
+    let count = request.items.len();
+    if request.budgeted.len() != count || request.actual.len() != count {
+        return Err("items, budgeted and actual have to be as many".to_string());
+    }
+    let (mut good, mut bad) = (Money::zero(), Money::zero());
+    let mut lines = Vec::with_capacity(count);
+    for ((item, budgeted), actual) in request
+        .items
+        .iter()
+        .zip(&request.budgeted)
+        .zip(&request.actual)
+    {
+        let apart = actual.minus(budgeted);
+        let favorable =
+            !apart.is_zero() && apart.is_negative() == request.cost_items.contains(item);
+        let side = if favorable { &mut good } else { &mut bad };
+        *side = side.plus(&apart.abs());
+        lines.push(json!({
+            "item": item,
+            "budgeted": as_sent(budgeted),
+            "actual": as_sent(actual),
+            "variance": as_sent(&apart),
+            "variance_percentage": shown(moved(actual, budgeted), 2),
+            "favorable": favorable,
+        }));
+    }
+    Ok(json!({
+        "variances": lines,
+        "total_favorable_variance": as_sent(&good),
+        "total_unfavorable_variance": as_sent(&bad),
+    }))
 }
 
 #[cfg(test)]
 mod tests {
     use super::*;
 
-    fn request() -> ComparativeRequest {
-        ComparativeRequest {
-            company_id: "c1".to_string(),
-            current_period: "2026".to_string(),
-            prior_period: "2025".to_string(),
-            number_of_periods: 5,
-            ..Default::default()
-        }
+    /// Three years: revenue 100, 110 and 121.
+    fn years() -> Value {
+        let year = |name: &str, revenue: i64, assets: i64| {
+            json!({ "period": name, "revenue": revenue, "cost_of_sales": 60, "operating_expenses": 20, "net_profit": 10,
+                    "total_assets": assets, "total_liabilities": 150, "cash_from_operations": 0 })
+        };
+        json!({
+            "company_id": "c1",
+            "periods": [year("2024", 100, 200), year("2025", 110, 250), year("2026", 121, 300)],
+            "industry_benchmarks": { "gross_margin": 45 }
+        })
     }
 
     #[test]
-    fn periods_step_five_percent_linearly() {
-        let p = generate_periods(3);
-        assert_eq!(p[0].revenue, 10_000_000.0);
-        assert_eq!(p[1].revenue, 10_500_000.0);
-        assert_eq!(p[2].revenue, 11_000_000.0);
-        // float accumulation matches Python: 10m * 1.1 is not exact
-        assert!((p[2].cost_of_sales - 6_050_000.0).abs() < 1e-6);
-        assert!((p[2].total_assets - 44_000_000.0).abs() < 1e-6);
-        assert_eq!(p[0].period, "Period 1");
-    }
-
-    #[test]
-    fn horizontal_compares_the_last_two_periods() {
-        let items = horizontal_items(&generate_periods(3));
-        assert_eq!(items.len(), 10);
-        assert_eq!(items[0].item_name, "Revenue");
-        assert_eq!(items[9].item_name, "Cash from Operations");
-        assert!((items[0].change - 500_000.0).abs() < 1e-6);
-        assert!((items[0].change_percentage - 4.761_904_761_904_762).abs() < 1e-9);
-        assert!((items[0].absolute_change - 500_000.0).abs() < 1e-6);
-    }
-
-    #[test]
-    fn the_standalone_endpoint_keeps_its_own_field_names() {
-        let h = horizontal_analysis(500.0, 400.0, "Rent");
-        assert_eq!(h.absolute_change, 100.0);
-        assert!((h.percentage_change - 25.0).abs() < 1e-9);
-        assert_eq!(h.interpretation, "Favorable");
-        let flat = horizontal_analysis(500.0, 500.0, "Rent");
-        assert_eq!(flat.interpretation, "No change");
-        let zero = horizontal_analysis(500.0, 0.0, "Rent");
-        assert_eq!(zero.percentage_change, 0.0);
+    fn the_periods_are_those_the_company_sent() {
+        let out = analyze_from_json(&years()).unwrap();
+        assert_eq!(out["periods"], json!(["2024", "2025", "2026"]));
+        let lines = out["horizontal_analysis"].as_array().unwrap();
+        assert_eq!(lines.len(), 10);
         assert_eq!(
-            horizontal_analysis(400.0, 500.0, "Rent").interpretation,
-            "Unfavorable"
+            lines[0],
+            json!({ "item_name": "Revenue", "current_period": "121.00", "prior_period": "110.00", "change": "11.00",
+                    "absolute_change": "11.00", "change_percentage": "10.00" })
         );
+        // worked out: 121 less 60 less 20
+        assert_eq!(lines[4]["current_period"], "41.00");
+        // from nothing there is a change and no percentage
+        assert_eq!(lines[9]["change"], "0.00");
+        assert!(lines[9]["change_percentage"].is_null());
+        assert_eq!(
+            out["trend_analysis"][0]["trend_percentages"],
+            json!(["100.00", "110.00", "121.00"])
+        );
+        assert_eq!(
+            out["trend_analysis"][0]["compound_annual_growth_rate"],
+            "10.00"
+        );
+        assert_eq!(out["ratio_comparison"][0]["industry_benchmark"], "45.00");
+        assert_eq!(out["ratio_comparison"][3]["current_value"], "50.00");
+        assert_eq!(out["ratio_comparison"][3]["change"], "-10.00");
+        assert!(out["ratio_comparison"][3]["industry_benchmark"].is_null());
+        assert_eq!(
+            out["summary_statistics"],
+            json!({ "average_revenue_growth": "10.00", "average_profit_margin": "9.12", "total_asset_growth": "50.00",
+                    "equity_compound_growth": "73.21" })
+        );
+        assert_eq!(out["missing_figures"], json!([]));
     }
 
     #[test]
-    fn the_trend_indexes_each_period_to_the_base() {
-        let series = trend_series(
-            &[100.0, 110.0, 121.0],
-            &["2023".to_string(), "2024".to_string(), "2025".to_string()],
+    fn one_period_is_compared_with_nothing() {
+        let mut asked = years();
+        asked["periods"] = json!([asked["periods"][0]]);
+        let out = analyze_from_json(&asked).unwrap();
+        assert_eq!(out["horizontal_analysis"], json!([]));
+        assert!(out["ratio_comparison"].is_null());
+        assert!(out["summary_statistics"]["average_revenue_growth"].is_null());
+        assert!(out["summary_statistics"]["total_asset_growth"].is_null());
+        assert!(out["trend_analysis"][0]["compound_annual_growth_rate"].is_null());
+        asked["include_trend"] = json!(false);
+        assert!(analyze_from_json(&asked).unwrap()["trend_analysis"].is_null());
+    }
+
+    #[test]
+    fn a_line_that_is_not_there_is_named_and_a_wrong_period_is_refused() {
+        let mut asked = years();
+        asked["periods"][1]["cost_of_sales"] = Value::Null;
+        let out = analyze_from_json(&asked).unwrap();
+        assert_eq!(
+            out["missing_figures"],
+            json!([
+                "2025: cost_of_sales",
+                "2025: gross_profit",
+                "2025: operating_profit"
+            ])
+        );
+        assert!(out["horizontal_analysis"][2]["change"].is_null());
+        asked["periods"][1]["period"] = json!("2024");
+        assert!(analyze_from_json(&asked).unwrap_err().contains("2024"));
+        assert!(analyze_from_json(&json!({ "periods": [] })).is_err());
+        assert!(analyze_from_json(&json!({ "periods": [{ "revenue": 1 }] })).is_err());
+        assert!(analyze_from_json(&json!({ "company_id": "c1" })).is_err());
+    }
+
+    #[test]
+    fn the_example_says_that_it_is_made_up() {
+        let out = example_from_json(&json!({})).unwrap();
+        assert_eq!(out["synthetic"], true);
+        assert_eq!(out["periods"][4]["revenue"], "12000000.00");
+        let count = |asked: u32| {
+            let out = example_from_json(&json!({ "number_of_periods": asked })).unwrap();
+            out["periods"].as_array().unwrap().len()
+        };
+        assert_eq!((count(0), count(11)), (1, 10));
+        let read = analyze_from_json(&json!({ "periods": out["periods"] })).unwrap();
+        assert_eq!(read["ratio_comparison"][0]["current_value"], "45.00");
+        assert_eq!(read["missing_figures"], json!([]));
+    }
+
+    #[test]
+    fn a_cost_is_better_when_it_is_less() {
+        let line = |now: i64, before: i64, is_cost: bool| {
+            let asked = json!({ "current_value": now, "prior_value": before, "is_cost": is_cost });
+            let out = horizontal_from_json(&asked).unwrap();
+            (
+                out["interpretation"].clone(),
+                out["percentage_change"].clone(),
+            )
+        };
+        assert_eq!(line(500, 400, false), (json!("Favorable"), json!("25.00")));
+        assert_eq!(line(500, 400, true), (json!("Unfavorable"), json!("25.00")));
+        assert_eq!(line(400, 500, true), (json!("Favorable"), json!("-20.00")));
+        assert_eq!(line(400, 500, false).0, "Unfavorable");
+        assert_eq!(line(500, 500, true).0, "No change");
+        assert!(line(10, 0, false).1.is_null());
+    }
+
+    #[test]
+    fn figures_over_time() {
+        let out = trend_from_json(
+            &json!({ "values": [100, 110, 121], "periods": ["2023", "2024", "2025"] }),
         )
         .unwrap();
-        assert_eq!(series.base_period, "2023");
-        assert_eq!(series.final_period, "2025");
-        assert_eq!(series.trend_percentages[2].trend, 121.0);
-        assert!((series.compound_annual_growth_rate - 10.0).abs() < 1e-9);
-        assert!((series.average_growth - 10.0).abs() < 1e-9);
-        assert!(trend_series(&[100.0], &["2026".to_string()]).is_none());
-    }
-
-    #[test]
-    fn the_analyze_trend_runs_at_five_percent_a_step() {
-        let trends = analyze(&request()).trend_analysis.unwrap();
-        assert_eq!(trends.len(), 4);
-        let revenue = trends.iter().find(|t| t.item_name == "Revenue").unwrap();
-        assert_eq!(revenue.base_period_value, 10_000_000.0);
-        assert!((revenue.trend_percentages[4] - 120.0).abs() < 1e-9);
-        let expected = (1.2f64.powf(0.25) - 1.0) * 100.0;
-        assert!((revenue.compound_annual_growth_rate - expected).abs() < 1e-9);
-    }
-
-    #[test]
-    fn the_margins_are_flat_across_the_series() {
-        let ratios = analyze(&request()).ratio_comparison.unwrap();
-        assert_eq!(ratios.len(), 4);
-        assert!((ratios[0].current_value - 45.0).abs() < 1e-9);
-        assert!(ratios[0].change.abs() < 1e-9);
-        assert_eq!(ratios[0].industry_benchmark, 45.0);
-        assert!((ratios[3].current_value - 55.0).abs() < 1e-9);
-        assert_eq!(ratios[3].industry_benchmark, 55.0);
-    }
-
-    #[test]
-    fn the_summary_reports_the_headline_growth() {
-        let summary = analyze(&request()).summary_statistics;
-        // the step shrinks as the base grows, so the average sits under 5%
-        let expected_growth = (1..5)
-            .map(|i| 0.05 / (1.0 + (i - 1) as f64 * 0.05))
-            .sum::<f64>()
-            / 4.0
-            * 100.0;
-        assert!((summary.average_revenue_growth - expected_growth).abs() < 1e-9);
-        assert!(summary.average_revenue_growth < 5.0);
-        assert!((summary.average_profit_margin - 18.0).abs() < 1e-9);
-        assert!((summary.total_asset_growth - 20.0).abs() < 1e-9);
-        let equity = (1.2f64.powf(0.25) - 1.0) * 100.0;
-        assert!((summary.equity_compound_growth - equity).abs() < 1e-9);
-    }
-
-    #[test]
-    fn the_optional_blocks_can_be_left_out() {
-        let analysis = analyze(&ComparativeRequest {
-            include_trend: false,
-            include_ratio_comparison: false,
-            ..request()
-        });
-        assert!(analysis.trend_analysis.is_none());
-        assert!(analysis.ratio_comparison.is_none());
-        assert_eq!(analysis.horizontal_analysis.len(), 10);
-    }
-
-    #[test]
-    fn variances_separate_favourable_from_unfavourable() {
-        let report = variance_analysis(
-            &[100.0, 200.0, 50.0],
-            &[120.0, 180.0, 50.0],
-            &["Sales".to_string(), "Costs".to_string(), "Rent".to_string()],
+        assert_eq!(out["trend_percentages"][2]["trend"], "121.00");
+        assert_eq!(out["compound_annual_growth_rate"], "10.00");
+        assert_eq!(out["average_growth"], "10.00");
+        assert_eq!(
+            (&out["base_period"], &out["final_period"]),
+            (&json!("2023"), &json!("2025"))
         );
-        assert_eq!(report.total_favorable_variance, 20.0);
-        assert_eq!(report.total_unfavorable_variance, 20.0);
-        assert_eq!(report.variances[1].variance_percentage, -10.0);
-        // equal to budget is not favourable
-        assert!(!report.variances[2].favorable);
+        let out =
+            trend_from_json(&json!({ "values": [100, 0, 5], "periods": ["a", "b", "c"] })).unwrap();
+        assert!(out["average_growth"].is_null());
+        assert!(trend_from_json(&json!({ "values": [100], "periods": ["a"] })).is_err());
+        assert!(trend_from_json(&json!({ "values": [100, 1], "periods": ["a"] })).is_err());
     }
 
     #[test]
-    fn items_past_the_end_of_a_series_are_skipped() {
-        let report = variance_analysis(&[100.0], &[90.0], &["A".to_string(), "B".to_string()]);
-        assert_eq!(report.variances.len(), 1);
-        assert_eq!(report.total_unfavorable_variance, 10.0);
+    fn the_result_beside_the_budget() {
+        let out = variance_from_json(&json!({
+            "items": ["Sales", "Costs", "Rent", "Wages"], "budgeted": [100, 200, 50, 80], "actual": [120, 180, 50, 90],
+            "cost_items": ["Costs", "Rent", "Wages"]
+        }))
+        .unwrap();
+        assert_eq!(out["total_favorable_variance"], "40.00");
+        assert_eq!(out["total_unfavorable_variance"], "10.00");
+        assert_eq!(out["variances"][1]["variance_percentage"], "-10.00");
+        assert_eq!(out["variances"][1]["favorable"], true);
+        assert_eq!(out["variances"][2]["favorable"], false);
+        assert_eq!(out["variances"][3]["favorable"], false);
+        assert!(
+            variance_from_json(&json!({ "items": ["A"], "budgeted": [], "actual": [1] })).is_err()
+        );
     }
 }

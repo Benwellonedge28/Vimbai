@@ -1,5 +1,19 @@
 # Activity-based cost allocation
 
+## As built, 2026-12-26
+
+This section describes the current code. Everything below it is the earlier design; where it says no Rust file exists, it is out of date.
+
+Address `activity-based-costing-calculate`.
+
+| Rule | Where it is tested |
+| --- | --- |
+| A product takes the overhead it causes; what no product took is in `not_allocated`, and an unknown activity is named | `a_product_takes_what_it_causes` |
+| The cost of one is money, and needs `units_produced` | `the_cost_of_one_is_money_and_needs_the_units` |
+| An activity that is used needs a `driver_volume` | `an_activity_that_is_used_needs_to_know_how_often_in_all` |
+
+Until 2026-12-27 `unit_costs` was the number of times activities were used.
+
 Pinned source: [rust/crates/calculations/cost_accounting/src/activity_based.rs](https://github.com/Benwellonedge28/Vimbai/blob/ddae2b599eecf9032955ce2d6fa2698e358ccd1d/rust/crates/calculations/cost_accounting/src/activity_based.rs). Git blob `705c7e4e4279fccaa29410735924970f7fb00a50`.
 
 **Observed at the pin.** calculate_abc divides pool by nonzero driver volume and sums unit/batch/product levels; unit cost uses summed unit drivers.

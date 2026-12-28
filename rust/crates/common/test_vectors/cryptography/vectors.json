@@ -1,0 +1,121 @@
+{
+  "edition": "1",
+  "cases": [
+    {
+      "id": "CRY-01",
+      "operation": "sha256",
+      "about": "Published in FIPS 180",
+      "given": {
+        "text": "",
+        "times": "1"
+      },
+      "expected": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "id": "CRY-02",
+      "operation": "sha256",
+      "about": "Published in FIPS 180",
+      "given": {
+        "text": "abc",
+        "times": "1"
+      },
+      "expected": "ba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015ad"
+    },
+    {
+      "id": "CRY-03",
+      "operation": "sha256",
+      "about": "Published in FIPS 180",
+      "given": {
+        "text": "abcdbcdecdefdefgefghfghighijhijkijkljklmklmnlmnomnopnopq",
+        "times": "1"
+      },
+      "expected": "248d6a61d20638b8e5c026930c3e6039a33ce45964ff2167f6ecedd419db06c1"
+    },
+    {
+      "id": "CRY-04",
+      "operation": "sha256",
+      "about": "Published in FIPS 180",
+      "given": {
+        "text": "a",
+        "times": "1000000"
+      },
+      "expected": "cdc76e5c9914fb9281a1c7e284d73e67f1809a48a497200e046d39ccc7112cd0"
+    },
+    {
+      "id": "CRY-05",
+      "operation": "sha256_read",
+      "given": {
+        "text": "a",
+        "times": "1000000",
+        "length": "1000000"
+      },
+      "expected": "cdc76e5c9914fb9281a1c7e284d73e67f1809a48a497200e046d39ccc7112cd0"
+    },
+    {
+      "id": "CRY-06",
+      "operation": "sha256_read",
+      "about": "It stops early, so there is no digest",
+      "given": {
+        "text": "a",
+        "times": "999999",
+        "length": "1000000"
+      },
+      "expected": "validation.unverified"
+    },
+    {
+      "id": "CRY-07",
+      "operation": "sha256_read",
+      "given": {
+        "text": "a",
+        "times": "11",
+        "length": "10"
+      },
+      "expected": "validation.conflict"
+    },
+    {
+      "id": "CRY-08",
+      "operation": "sha256_pieces",
+      "given": {
+        "pieces": [
+          "a",
+          "",
+          "bc"
+        ],
+        "length": "3"
+      },
+      "expected": "ba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015ad"
+    },
+    {
+      "id": "CRY-09",
+      "operation": "sha256_pieces",
+      "given": {
+        "pieces": [
+          "a",
+          "b"
+        ],
+        "length": "3"
+      },
+      "expected": "validation.unverified"
+    },
+    {
+      "id": "CRY-10",
+      "operation": "verify",
+      "given": {
+        "digest": "sha256:ba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015ad",
+        "text": "abc",
+        "times": "1"
+      },
+      "expected": "the same"
+    },
+    {
+      "id": "CRY-11",
+      "operation": "verify",
+      "given": {
+        "digest": "sha256:ba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015ad",
+        "text": "abd",
+        "times": "1"
+      },
+      "expected": "validation.failed"
+    }
+  ]
+}

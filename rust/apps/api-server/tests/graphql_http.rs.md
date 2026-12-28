@@ -1,5 +1,12 @@
 # graphql_http.rs design contract
 
+## As built, 2026-12-27
+
+This section describes the current code. Everything below it is the earlier design; where it says no Rust file exists, it is out of date.
+
+Three tests: `an_empty_book_answers_nothing_made_up`, `what_is_changed_here_is_what_is_read_here` and `a_rate_is_the_one_the_book_has`. They serve the engine's own
+router on a store in memory. Until 2026-12-27 the one test here expected the sample rows.
+
 **Contract:** TRUST11-014 · **Owner lane:** API server · **Status:** Proposed · **Acceptance:** NotRun
 
 **Source:** [Pinned Rust file](https://github.com/Benwellonedge28/Vimbai/blob/ddae2b599eecf9032955ce2d6fa2698e358ccd1d/rust/apps/api-server/tests/graphql_http.rs). Pinned source sampled (e9aa02c2b7722381322dce49ff0c6bb47c588889). Source header sampled at pin, fixture requirements proposed below.

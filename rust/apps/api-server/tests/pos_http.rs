@@ -133,10 +133,10 @@ async fn a_till_reports_its_takings_and_the_summary_adds_them_up() {
     .await;
     assert_eq!(status, StatusCode::OK, "{summary}");
     assert_eq!(summary["total_transactions"], json!(3));
-    assert_eq!(summary["total_sales"], json!(141.32));
-    assert_eq!(summary["total_refunds"], json!(20.25));
-    assert_eq!(summary["net_sales"], json!(121.07));
-    assert_eq!(summary["by_payment_method"]["card"], json!(61.57));
+    assert_eq!(summary["total_sales"], json!("141.32"));
+    assert_eq!(summary["total_refunds"], json!("20.25"));
+    assert_eq!(summary["net_sales"], json!("121.07"));
+    assert_eq!(summary["by_payment_method"]["card"], json!("61.57"));
 
     // marking one synced does not pretend a journal entry exists
     let (status, synced) = call(

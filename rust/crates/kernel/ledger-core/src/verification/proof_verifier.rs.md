@@ -1,3 +1,6 @@
+> **Do not create this Rust file.** `src/integrity/proofs/verification.rs` does this job ([specification](../integrity/proofs/mod.rs.md)). Every requirement below applies there. Reason:
+> [LEDGER-DESIGN.md](../../LEDGER-DESIGN.md), "How the two halves fit together".
+
 <!-- Ledger Core proof verifier; planned design only, no implementation claimed. -->
 
 # Ownership

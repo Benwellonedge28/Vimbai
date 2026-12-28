@@ -1,216 +1,202 @@
-//! forward-contracts-service: mark-to-market of a forward book.
-//!
-//! Python quirks carried over deliberately, because filed valuations use them:
-//! time to delivery is fixed at half a year for every contract regardless of
-//! its actual maturity, the theoretical forward applies one interest-rate
-//! differential to the book's single spot rate rather than to each contract's
-//! own, the "delta" is just the market value again, and the hedge ratio is
-//! |net MtM| / notional, which is not a coverage measure at all.
+//! What forward contracts are worth: agreements to buy or sell a currency on a later day at a rate fixed now.
 
-use serde::{Deserialize, Serialize};
-use std::collections::BTreeMap;
-use vimbai_common::py_round;
+use serde::Deserialize;
+use serde_json::{json, Value};
+use vimbai_common::Money;
 
-/// Every contract is valued as if it matures in six months.
-const TIME_TO_DELIVERY: f64 = 0.5;
+use crate::{above_zero, discount, hundredths, percent, ratio, read, text, text_or_null};
 
-#[derive(Debug, Clone, Serialize, Deserialize)]
+#[derive(Debug, Clone, Deserialize)]
 pub struct ForwardContract {
     pub contract_id: String,
     pub currency_pair: String,
-    pub notional: f64,
-    pub spot_rate: f64,
-    pub forward_rate: f64,
+    /// Above zero when the company sells the currency, below zero when it buys.
+    pub notional: Money,
+    /// The rate on the day of the agreement.
+    pub spot_rate: Money,
+    /// The rate that was agreed.
+    pub forward_rate: Money,
+    pub years_to_delivery: Money,
 }
 
-#[derive(Debug, Clone, Serialize, Deserialize)]
+#[derive(Debug, Clone, Deserialize)]
 pub struct ForwardContractRequest {
-    pub company_id: String,
-    pub contracts: Vec<ForwardContract>,
-    pub current_spot_rate: f64,
-    pub risk_free_rate_domestic: f64,
-    pub risk_free_rate_foreign: f64,
     #[serde(default)]
-    pub volatility: f64,
-}
-
-#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
-pub struct ForwardContractAnalysis {
-    pub contract_id: String,
-    pub currency_pair: String,
-    pub notional: f64,
-    pub spot_rate: f64,
-    pub forward_rate: f64,
-    pub market_value: f64,
-    pub market_value_pct: f64,
-    pub theoretical_forward: f64,
-    pub forward_points: f64,
-    pub delta: f64,
-    pub gamma_risk: f64,
-}
-
-#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
-pub struct ExposureSummary {
-    pub long_contracts: usize,
-    pub short_contracts: usize,
-    pub total_exposure: f64,
-    pub net_mtm: f64,
-    pub hedge_ratio: f64,
-}
-
-#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
-pub struct ForwardContractResponse {
     pub company_id: String,
-    pub portfolio_valuation: BTreeMap<String, f64>,
-    pub contract_analysis: Vec<ForwardContractAnalysis>,
-    pub exposure_summary: ExposureSummary,
-    pub recommendations: Vec<String>,
+    #[serde(default)]
+    pub contracts: Vec<ForwardContract>,
+    pub current_spot_rate: Money,
+    /// The rates of a year in both currencies, compounded without a pause. The domestic one is that of the currency the
+    /// answers are in.
+    pub risk_free_rate_domestic: Money,
+    pub risk_free_rate_foreign: Money,
+    #[serde(default)]
+    pub volatility: Money,
+    /// What the contracts are there to cover. Without it nobody can say how much of it they cover.
+    #[serde(default)]
+    pub exposure_amount: Option<Money>,
 }
 
-pub fn analyze_forward_contracts(req: &ForwardContractRequest) -> ForwardContractResponse {
-    let theoretical_forward = req.current_spot_rate
-        * ((req.risk_free_rate_domestic - req.risk_free_rate_foreign) * TIME_TO_DELIVERY).exp();
+/// A contract is worth its amount times the rate that was agreed less the rate that would be agreed today for the same
+/// day, counted back to today.
+///
+/// - `delta` is how much that moves when the rate of today goes up by 1;
+/// - `gamma_risk` is how far the worth swings in a normal case until the delivery;
+/// - `hedge_ratio` is the net amount of the contracts as a part of `exposure_amount`.
+///
+/// There is one rate of today in a request, so all its contracts have to be in the same pair.
+///
+/// Until 2026-12-26 every contract was taken to end in half a year, it was compared with the rate of today for today, and
+/// the hedge ratio was the worth of the contracts over their size.
+pub fn analyze_forward_contracts(req: &ForwardContractRequest) -> Result<Value, String> {
+    let spot = &req.current_spot_rate;
+    above_zero(spot, "current_spot_rate")?;
+    let home = &req.risk_free_rate_domestic;
+    let abroad = &req.risk_free_rate_foreign;
+    let pair = req
+        .contracts
+        .first()
+        .map(|contract| &contract.currency_pair);
 
-    let mut contract_analysis = Vec::new();
-    let mut total_mtm = 0.0;
-    let mut total_exposure = 0.0;
-
+    let mut lines = Vec::new();
+    let (mut total, mut net, mut size) = (Money::zero(), Money::zero(), Money::zero());
     for contract in &req.contracts {
-        let mtm = contract.notional * (contract.forward_rate - req.current_spot_rate);
-        let mtm_pct = if contract.notional != 0.0 {
-            mtm / contract.notional * 100.0
-        } else {
-            0.0
-        };
-        let sensitivity = contract.notional * TIME_TO_DELIVERY * req.volatility;
-
-        contract_analysis.push(ForwardContractAnalysis {
-            contract_id: contract.contract_id.clone(),
-            currency_pair: contract.currency_pair.clone(),
-            notional: contract.notional,
-            spot_rate: contract.spot_rate,
-            forward_rate: contract.forward_rate,
-            market_value: py_round(mtm, 2),
-            market_value_pct: py_round(mtm_pct, 4),
-            theoretical_forward: py_round(theoretical_forward, 4),
-            forward_points: py_round(contract.forward_rate - contract.spot_rate, 4),
-            delta: py_round(mtm, 2),
-            gamma_risk: py_round(sensitivity, 2),
-        });
-
-        total_mtm += mtm;
-        total_exposure += contract.notional;
+        let refused = |why: String| format!("{}: {why}", contract.contract_id);
+        if Some(&contract.currency_pair) != pair {
+            return Err(refused(
+                "current_spot_rate is for one currency_pair only".to_string(),
+            ));
+        }
+        let years = &contract.years_to_delivery;
+        above_zero(years, "years_to_delivery").map_err(refused)?;
+        let fair = spot.times(&discount(&abroad.minus(home), years).map_err(refused)?);
+        let ahead = contract.forward_rate.minus(&fair);
+        let value = contract
+            .notional
+            .times(&ahead)
+            .times(&discount(home, years).map_err(refused)?);
+        let moves = contract
+            .notional
+            .times(&discount(abroad, years).map_err(refused)?);
+        let root = years.square_root().unwrap_or_else(Money::zero);
+        let swing = moves.abs().times(spot).times(&req.volatility).times(&root);
+        lines.push(json!({
+            "contract_id": contract.contract_id,
+            "currency_pair": contract.currency_pair,
+            "notional": text(&contract.notional, 2),
+            "spot_rate": contract.spot_rate,
+            "forward_rate": contract.forward_rate,
+            "market_value": text(&value, 2),
+            "market_value_pct": text_or_null(percent(&value, &contract.notional.abs().times(spot)).as_ref(), 4),
+            "theoretical_forward": text(&fair, 4),
+            "forward_points": text(&contract.forward_rate.minus(&contract.spot_rate), 4),
+            "delta": text(&moves.negate(), 2),
+            "gamma_risk": text(&swing, 2),
+        }));
+        total = total.plus(&value);
+        net = net.plus(&contract.notional);
+        size = size.plus(&contract.notional.abs());
     }
-
-    let long_contracts = contract_analysis
+    let buys = req
+        .contracts
         .iter()
-        .filter(|row| row.market_value > 0.0)
+        .filter(|contract| contract.notional.is_negative())
         .count();
-    let short_contracts = contract_analysis
-        .iter()
-        .filter(|row| row.market_value < 0.0)
-        .count();
-    let hedge_ratio = if total_exposure != 0.0 {
-        total_mtm.abs() / total_exposure
-    } else {
-        0.0
-    };
+    let covers = req
+        .exposure_amount
+        .as_ref()
+        .and_then(|at_risk| ratio(&net, at_risk));
 
     let mut recommendations = Vec::new();
-    if total_mtm < -total_exposure * 0.1 {
-        recommendations.push(
-            "Significant unrealized loss - consider early termination or renegotiation".to_string(),
-        );
-    }
-    if hedge_ratio < 0.5 {
+    if total < size.times(spot).times(&hundredths(-10)) {
         recommendations
-            .push("Under-hedged position - consider adding forward contracts".to_string());
+            .push("Significant unrealized loss - consider early termination or renegotiation");
     }
-    if hedge_ratio > 1.2 {
-        recommendations
-            .push("Over-hedged - reduce exposure to avoid speculative position".to_string());
+    if let Some(covers) = &covers {
+        if *covers < hundredths(50) {
+            recommendations.push("Under-hedged position - consider adding forward contracts");
+        }
+        if *covers > hundredths(120) {
+            recommendations.push("Over-hedged - reduce exposure to avoid speculative position");
+        }
     }
-
-    let mut portfolio_valuation = BTreeMap::new();
-    portfolio_valuation.insert("total_mtm".to_string(), py_round(total_mtm, 2));
-    portfolio_valuation.insert("total_exposure".to_string(), total_exposure);
-
-    ForwardContractResponse {
-        company_id: req.company_id.clone(),
-        portfolio_valuation,
-        contract_analysis,
-        exposure_summary: ExposureSummary {
-            long_contracts,
-            short_contracts,
-            total_exposure,
-            net_mtm: py_round(total_mtm, 2),
-            hedge_ratio,
+    Ok(json!({
+        "company_id": req.company_id,
+        "portfolio_valuation": { "total_mtm": text(&total, 2), "total_exposure": text(&size, 2) },
+        "contract_analysis": lines,
+        "exposure_summary": {
+            "long_contracts": buys,
+            "short_contracts": req.contracts.len() - buys,
+            "total_exposure": text(&size, 2),
+            "net_mtm": text(&total, 2),
+            "hedge_ratio": text_or_null(covers.as_ref(), 4),
         },
-        recommendations,
-    }
+        "recommendations": recommendations,
+    }))
+}
+
+pub fn from_json(payload: &Value) -> Result<Value, String> {
+    analyze_forward_contracts(&read(payload)?)
 }
 
 #[cfg(test)]
 mod tests {
     use super::*;
 
-    fn request() -> ForwardContractRequest {
-        ForwardContractRequest {
-            company_id: "c1".into(),
-            contracts: vec![
-                ForwardContract {
-                    contract_id: "f1".into(),
-                    currency_pair: "USD/ZWG".into(),
-                    notional: 500_000.0,
-                    spot_rate: 25.0,
-                    forward_rate: 27.0,
-                },
-                ForwardContract {
-                    contract_id: "f2".into(),
-                    currency_pair: "USD/ZWG".into(),
-                    notional: 250_000.0,
-                    spot_rate: 26.0,
-                    forward_rate: 25.5,
-                },
+    fn asked() -> Value {
+        json!({
+            "company_id": "c1", "current_spot_rate": "26.5", "risk_free_rate_domestic": "0.12",
+            "risk_free_rate_foreign": "0.05", "volatility": "0.15", "exposure_amount": "1000000",
+            "contracts": [
+                { "contract_id": "f1", "currency_pair": "USD/ZWG", "notional": "500000", "spot_rate": "25",
+                  "forward_rate": "28", "years_to_delivery": "0.5" },
+                { "contract_id": "f2", "currency_pair": "USD/ZWG", "notional": "-250000", "spot_rate": "26",
+                  "forward_rate": "28", "years_to_delivery": "1" },
             ],
-            current_spot_rate: 26.5,
-            risk_free_rate_domestic: 0.12,
-            risk_free_rate_foreign: 0.05,
-            volatility: 0.15,
-        }
+        })
+    }
+
+    /// The expected amounts are from Python's decimal module.
+    #[test]
+    fn a_contract_is_compared_with_the_forward_rate_of_today() {
+        let out = from_json(&asked()).unwrap();
+        let [sold, bought] = [&out["contract_analysis"][0], &out["contract_analysis"][1]];
+        assert_eq!(sold["theoretical_forward"], "27.4439");
+        assert_eq!(sold["market_value"], "261847.14");
+        assert_eq!(sold["delta"], "-487654.96");
+        assert_eq!(sold["gamma_risk"], "1370675.90");
+        assert_eq!(sold["forward_points"], "3.0000");
+        // the later delivery has a higher forward rate, and the company buys below it
+        assert_eq!(bought["theoretical_forward"], "28.4215");
+        assert_eq!(bought["market_value"], "93451.88");
     }
 
     #[test]
-    fn mark_to_market_uses_the_book_spot() {
-        let out = analyze_forward_contracts(&request());
-        assert_eq!(out.contract_analysis[0].market_value, 250_000.0);
-        assert_eq!(out.contract_analysis[1].market_value, -250_000.0);
-        assert_eq!(out.portfolio_valuation["total_mtm"], 0.0);
+    fn the_hedge_ratio_is_how_much_of_the_exposure_is_covered() {
+        let out = from_json(&asked()).unwrap();
+        assert_eq!(out["exposure_summary"]["hedge_ratio"], "0.2500");
+        assert_eq!(out["exposure_summary"]["long_contracts"], 1);
+        assert_eq!(out["exposure_summary"]["short_contracts"], 1);
+        assert_eq!(out["exposure_summary"]["total_exposure"], "750000.00");
+        assert_eq!(
+            out["recommendations"][0],
+            "Under-hedged position - consider adding forward contracts"
+        );
+        let mut asked = asked();
+        asked["exposure_amount"] = Value::Null;
+        asked["contracts"] = json!([]);
+        let out = from_json(&asked).unwrap();
+        assert!(out["exposure_summary"]["hedge_ratio"].is_null());
+        assert_eq!(out["recommendations"], json!([]));
     }
 
     #[test]
-    fn long_and_short_split_by_market_value() {
-        let out = analyze_forward_contracts(&request());
-        assert_eq!(out.exposure_summary.long_contracts, 1);
-        assert_eq!(out.exposure_summary.short_contracts, 1);
-        assert_eq!(out.exposure_summary.total_exposure, 750_000.0);
-    }
-
-    #[test]
-    fn hedge_ratio_is_mtm_over_notional() {
-        let mut req = request();
-        req.contracts.pop();
-        let out = analyze_forward_contracts(&req);
-        assert_eq!(out.exposure_summary.net_mtm, 250_000.0);
-        assert_eq!(out.exposure_summary.hedge_ratio, 0.5);
-    }
-
-    #[test]
-    fn empty_book_does_not_divide_by_zero() {
-        let mut req = request();
-        req.contracts.clear();
-        let out = analyze_forward_contracts(&req);
-        assert_eq!(out.exposure_summary.hedge_ratio, 0.0);
-        assert_eq!(out.exposure_summary.long_contracts, 0);
+    fn two_pairs_cannot_share_one_rate() {
+        let mut asked = asked();
+        asked["contracts"][1]["currency_pair"] = json!("EUR/ZWG");
+        assert!(from_json(&asked).unwrap_err().contains("f2"));
+        asked["contracts"][1]["currency_pair"] = json!("USD/ZWG");
+        asked["contracts"][1]["years_to_delivery"] = json!("0");
+        assert!(from_json(&asked).unwrap_err().contains("years_to_delivery"));
     }
 }

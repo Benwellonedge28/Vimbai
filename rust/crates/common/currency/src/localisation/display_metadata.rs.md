@@ -1,3 +1,11 @@
+# localisation/display_metadata.rs
+
+## As built, 2026-12-27
+
+This section describes the current code. Everything below it is the earlier design; where it says no Rust file exists, it is out of date.
+
+There is no Rust file for this page: it would hold nothing of its own. Names and signs are in the other files of this folder, and writing an amount belongs to the program that shows it.
+
 <!-- Currency display metadata contract; planned design only, no implementation claimed. -->
 
 # Ownership

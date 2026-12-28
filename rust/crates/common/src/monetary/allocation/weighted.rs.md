@@ -1,3 +1,16 @@
+# monetary/allocation/weighted.rs
+
+## As built, 2026-12-26
+
+This section describes the current code. Everything below it is the earlier design; where it says no Rust file exists, it is out of date.
+
+| Rule | Where it is tested |
+| --- | --- |
+| No recipients, a name used twice, a weight below nothing and weights that are all nothing are refused | `weights_that_make_no_sense_are_refused` |
+| Weights with different decimal places keep their proportion | `weights_with_different_places_keep_their_proportion` |
+
+Equal shares have to be asked for, with `Weights::even`. They are never assumed.
+
 <!-- Common weighted contract; planned design only, no implementation claimed. -->
 
 # Ownership

@@ -1,5 +1,17 @@
 # Financial statement projection
 
+## As built, 2026-12-26
+
+This section describes the current code. Everything below it is the earlier design; where it says no Rust file exists, it is out of date.
+
+The three statements with their totals. Address `financial-report-generate`.
+
+| Rule | Where it is tested |
+| --- | --- |
+| The totals and the four figures follow from the lines | `the_totals_and_the_figures_follow_from_the_lines` |
+| A line that was not sent is named, what needs it is null, and the report is incomplete | `a_line_that_was_not_sent_is_named` |
+| Without equity there is no return on it | `a_company_that_owes_more_than_it_has_has_no_return_on_equity` |
+
 Pinned source: [rust/crates/calculations/reporting/src/financial.rs](https://github.com/Benwellonedge28/Vimbai/blob/ddae2b599eecf9032955ce2d6fa2698e358ccd1d/rust/crates/calculations/reporting/src/financial.rs). Git blob `06d199b1f326636070c662c1061adffec225782b`.
 
 **Observed at the pin.** generate_financial_report derives equity; current ratio falls back to liability1 when denominator not usable; reports statements and four metrics.

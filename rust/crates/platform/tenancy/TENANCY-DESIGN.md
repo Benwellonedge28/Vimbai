@@ -1,4 +1,4 @@
-Worked for 26s
+**Status:** design specification. It is not evidence that anything described here is implemented.
 
 ### VIMBAI — COMPREHENSIVE TENANCY DESIGN
 
@@ -16,7 +16,7 @@ The current repository commit is:
 7135be423415fa85b87ce029d99bbc6669ba416f
 ```
 
-[View the actual tenancy crate at this commit](https://github.com/Benwellonedge28/Vimbai/tree/7135be423415fa85b87ce029d99bbc6669ba416f/rust/crates/platform/tenancy?utm_source=chatgpt.com)
+[View the actual tenancy crate at this commit](https://github.com/Benwellonedge28/Vimbai/tree/7135be423415fa85b87ce029d99bbc6669ba416f/rust/crates/platform/tenancy)
 
 The commit matches the one inspected in the preceding assessment, during which all three Rust source files and the manifest were read completely. The manifest and crate entry point have also been rechecked.
 

@@ -9,6 +9,7 @@ import 'package:vimbai_mobile_client/core/widgets/could_not_read.dart';
 import 'package:vimbai_mobile_client/features/cashbook/data/cashbook_service.dart';
 import 'package:vimbai_mobile_client/features/cashbook/presentation/cash_account_page.dart';
 import 'package:vimbai_mobile_client/features/cashbook/presentation/new_cash_account_sheet.dart';
+import 'package:vimbai_mobile_client/core/widgets/whole_amount.dart';
 
 class CashBookPage extends StatefulWidget {
   const CashBookPage({super.key, this.service});
@@ -159,9 +160,11 @@ class _CashBookPageState extends State<CashBookPage> {
                 account.currency,
               ].join(' · '),
             ),
-            trailing: Text(
-              account.balance.toDecimalString(),
-              style: const TextStyle(fontWeight: FontWeight.bold),
+            trailing: WholeAmount(
+              child: Text(
+                account.balance.toDecimalString(),
+                style: const TextStyle(fontWeight: FontWeight.bold),
+              ),
             ),
             onTap: () => _open(account),
           ),

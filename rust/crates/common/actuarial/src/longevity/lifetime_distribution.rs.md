@@ -1,6 +1,6 @@
 # Ownership
 
-This file owns the lifetime distribution contract in Actuarial `longevity`. Planned Rust target: `src/longevity/lifetime_distribution.rs`. See pinned [Actuarial design](../../ACTUARIAL-DESIGN.md) at source line 518. This is not an implemented target at the pin.
+This file owns the lifetime distribution contract in Actuarial `longevity`. Planned Rust target: `src/longevity/lifetime_distribution.rs`. See pinned [Actuarial design](../../ACTUARIAL-DESIGN.md) at source line 530. This is not an implemented target at the pin.
 
 Exact planned placement: [pinned master](../../ACTUARIAL-DESIGN.md) at source line 530; design contract only, not source implementation or execution assertion.
 

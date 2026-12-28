@@ -1,3 +1,11 @@
+# primitives/sequences/mod.rs
+
+## As built, 2026-12-26
+
+This section describes the current code. Everything below it is the earlier design; where it says no Rust file exists, it is out of date.
+
+Declares `representation`, `progression` and `exhaustion`. Handing out the real next number belongs to whoever keeps the sequence.
+
 # Ownership
 
 This file owns the planned `src/primitives/sequences/mod.rs` responsibility in the [Common design](../../../COMMON-DESIGN.md). Manage checked sequence representations without defining distributed consensus or ordering across independent lineages.

@@ -1,3 +1,17 @@
+# jurisdiction/currency_usage.rs
+
+## As built, 2026-12-27
+
+This section describes the current code. Everything below it is the earlier design; where it says no Rust file exists, it is out of date.
+
+What a currency is in a place, for how long, and which source says so. The roles: the place's own money (`official`), shared in a union (`union`), the money of the state a territory belongs to (`territorial`), another state's money taken as the official one (`foreign_official`), and another money the law accepts beside the official one (`legal_tender`).
+
+| Rule | Where it is tested |
+| --- | --- |
+| A currency can be legal tender in a place without being its official money | `the_rand_is_money_in_its_neighbours_beside_their_own` in `usage_history.rs` |
+
+This is not legal advice. What is not recorded is not stated.
+
 <!-- Currency currency usage contract; planned design only, no implementation claimed. -->
 
 # Ownership

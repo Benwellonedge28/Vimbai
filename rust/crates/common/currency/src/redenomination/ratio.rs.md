@@ -1,3 +1,15 @@
+# redenomination/ratio.rs
+
+## As built, 2026-12-27
+
+This section describes the current code. Everything below it is the earlier design; where it says no Rust file exists, it is out of date.
+
+How many old units made one new unit, as the law states it. This crate keeps the figure and calculates nothing with it.
+
+| Rule | Where it is tested |
+| --- | --- |
+| Every digit is kept, and nothing or less is refused | `the_figure_is_kept_as_the_law_states_it_and_nothing_is_not_a_ratio` |
+
 <!-- Exact approved redenomination ratio; planned design only, no implementation claimed. -->
 
 # Ownership

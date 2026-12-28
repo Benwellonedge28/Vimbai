@@ -1,4 +1,4 @@
-Worked for 46s
+**Status:** design specification. It is not evidence that anything described here is implemented.
 
 ### VIMBAI — Universal Regulatory Compliance, Governance, Obligations and Conformance Infrastructure
 
@@ -28,7 +28,7 @@ The inspection is pinned to commit:
 680ad5002d60793c0eb314353905c4f0f3be9f0e
 ```
 
-[View the existing Compliance crate at this commit](https://github.com/Benwellonedge28/Vimbai/tree/680ad5002d60793c0eb314353905c4f0f3be9f0e/rust/crates/domains/compliance?utm_source=chatgpt.com).
+[View the existing Compliance crate at this commit](https://github.com/Benwellonedge28/Vimbai/tree/680ad5002d60793c0eb314353905c4f0f3be9f0e/rust/crates/domains/compliance).
 
 ### 1.1 Verified existing directory structure
 
@@ -121,7 +121,7 @@ Compliance shall retain compliance-specific exposure and regulatory risk referen
 | sox.rs        | Automatically generated remediation plan is TBD           | Explicit remediation-required state                  |
 | sox.rs        | Missing test result defaults to pass                      | Explicit unassessed result                           |
 
-Sources: [privacy.rs](https://github.com/Benwellonedge28/Vimbai/blob/680ad5002d60793c0eb314353905c4f0f3be9f0e/rust/crates/domains/compliance/src/privacy.rs?utm_source=chatgpt.com), [regulation.rs](https://github.com/Benwellonedge28/Vimbai/blob/680ad5002d60793c0eb314353905c4f0f3be9f0e/rust/crates/domains/compliance/src/regulation.rs?utm_source=chatgpt.com), [risks.rs](https://github.com/Benwellonedge28/Vimbai/blob/680ad5002d60793c0eb314353905c4f0f3be9f0e/rust/crates/domains/compliance/src/risks.rs?utm_source=chatgpt.com), [sox.rs](https://github.com/Benwellonedge28/Vimbai/blob/680ad5002d60793c0eb314353905c4f0f3be9f0e/rust/crates/domains/compliance/src/sox.rs?utm_source=chatgpt.com).
+Sources: [privacy.rs](https://github.com/Benwellonedge28/Vimbai/blob/680ad5002d60793c0eb314353905c4f0f3be9f0e/rust/crates/domains/compliance/src/privacy.rs), [regulation.rs](https://github.com/Benwellonedge28/Vimbai/blob/680ad5002d60793c0eb314353905c4f0f3be9f0e/rust/crates/domains/compliance/src/regulation.rs), [risks.rs](https://github.com/Benwellonedge28/Vimbai/blob/680ad5002d60793c0eb314353905c4f0f3be9f0e/rust/crates/domains/compliance/src/risks.rs), [sox.rs](https://github.com/Benwellonedge28/Vimbai/blob/680ad5002d60793c0eb314353905c4f0f3be9f0e/rust/crates/domains/compliance/src/sox.rs).
 
 These are existing behaviours documented or implemented in the inspected source, rather than assumptions about missing functionality.
 

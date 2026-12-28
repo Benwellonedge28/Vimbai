@@ -1,6 +1,8 @@
+> **Do not create this Rust file.** It comes from the earlier identity design. [`verification/requirements/requirement_set.rs`](requirement_set.rs.md) does this job and must also meet the requirements below.
+
 # Ownership
 
-This file owns the abstract typed interface design for `requirement` under `src/verification/requirements/requirement.rs`. Exact owner architecture: `rust/crates/domains/identity/IDENTITY-DESIGN.md` line 736. VerificationRequirementDescriptor {requirement_ref, edition, claim_kind_scope, expected_evidence_kind_ref} describes a requirement label and scope only.
+This file owns the abstract typed interface design for `requirement` under `src/verification/requirements/requirement.rs`. Exact owner architecture: `rust/crates/domains/identity/DOMAINS-IDENTITY-DESIGN.md` line 3870. VerificationRequirementDescriptor {requirement_ref, edition, claim_kind_scope, expected_evidence_kind_ref} describes a requirement label and scope only.
 
 # Does not own
 

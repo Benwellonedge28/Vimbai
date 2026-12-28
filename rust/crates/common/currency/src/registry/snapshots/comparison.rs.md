@@ -1,3 +1,11 @@
+# registry/snapshots/comparison.rs
+
+## As built, 2026-12-27
+
+This section describes the current code. Everything below it is the earlier design; where it says no Rust file exists, it is out of date.
+
+There is no Rust file for this page: it would hold nothing of its own. It is `ChangeSet` in `updates/change_set.rs`.
+
 <!-- Currency comparison contract; planned design only, no implementation claimed. -->
 
 # Ownership

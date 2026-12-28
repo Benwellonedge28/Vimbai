@@ -1,3 +1,11 @@
+# monetary_unions/currency_transition.rs
+
+## As built, 2026-12-27
+
+This section describes the current code. Everything below it is the earlier design; where it says no Rust file exists, it is out of date.
+
+There is no Rust file for this page: it would hold nothing of its own. A change to a shared currency is a dated event like any other, in `redenomination/event.rs`. The lev is the example.
+
 <!-- Currency currency transition contract; planned design only, no implementation claimed. -->
 
 # Ownership

@@ -1,4 +1,4 @@
-Worked for 1m 31s
+**Status:** design specification. It is not evidence that anything described here is implemented.
 
 ### VIMBAI macOS — COMPREHENSIVE SYSTEM DESIGN
 
@@ -23,7 +23,7 @@ Worked for 1m 31s
 
 ### 1\. Verified repository baseline
 
-I accessed the actual Vimbai repository through the Repository Manager and retrieved the complete recursive directory inventory of [`apps/flutter/macos/`](https://github.com/Benwellonedge28/Vimbai/tree/1ddc43e863875f8231edbdfe68dd4b078ad0f0c7/apps/flutter/macos?utm_source=chatgpt.com).
+I accessed the actual Vimbai repository through the Repository Manager and retrieved the complete recursive directory inventory of [`apps/flutter/macos/`](https://github.com/Benwellonedge28/Vimbai/tree/1ddc43e863875f8231edbdfe68dd4b078ad0f0c7/apps/flutter/macos).
 
 The directory contains 42 repository entries, including its Xcode project, workspace, native Swift application host, Flutter integration, application assets, entitlements and native testing target.
 

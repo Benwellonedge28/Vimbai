@@ -1,5 +1,20 @@
 # fixed_assets.rs design contract
 
+## As built, 2026-12-27
+
+This section describes the current code. Everything below it is the earlier design; where it says no Rust file exists, it is out of date.
+
+A report on a list of assets.
+
+| Rule | Where it is tested |
+| --- | --- |
+| Cost, book value, kinds and the plan for spending | `a_report_on_three_assets` |
+| An asset that is written off takes nothing more | `an_asset_that_is_written_off_takes_nothing` |
+| Each asset goes by its own method. `sum_of_years` is refused here, because its next year depends on the age | `each_asset_goes_by_its_own_method` |
+| Every asset has a line; only ten had one until 2026-12-27 | `every_asset_has_a_line` |
+| Above 70 percent written off asks for a plan | `mostly_written_off_asks_for_a_plan` |
+| A list without any cost is refused | `a_list_without_any_cost_is_refused` |
+
 **Contract:** TRUST8-040 · **Owner lane:** Assets · **Status:** Proposed · **Acceptance:** NotRun
 
 **Source:** [Pinned Rust file](https://github.com/Benwellonedge28/Vimbai/blob/ddae2b599eecf9032955ce2d6fa2698e358ccd1d/rust/crates/domains/assets/src/fixed_assets.rs). Pinned path verified. Not a full source, call-site, profile, or runtime review.

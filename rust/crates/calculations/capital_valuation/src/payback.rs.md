@@ -1,5 +1,11 @@
 # Level and variable payback
 
+## As built, 2026-12-26
+
+This section describes the current code. Everything below it is the earlier design; where it says no Rust file exists, it is out of date.
+
+Moved on 2026-12-26 to `rust/crates/domains/finance/src/payback_period.rs`, which has the same sums in exact decimals and answers at `/payback-period/*`. No address used this file. B103-22-A and B103-22-B are kept there, and in [appraisal.rs](appraisal.rs.md).
+
 Pinned source: [rust/crates/calculations/capital_valuation/src/payback.rs](https://github.com/Benwellonedge28/Vimbai/blob/ddae2b599eecf9032955ce2d6fa2698e358ccd1d/rust/crates/calculations/capital_valuation/src/payback.rs). Git blob `dd3a7bf55196a4600634a31f6c7ae72e1bc42014`.
 
 **Observed at the pin.** payback_period divides by equal positive annual amount or walks unequal cumulative flows with interpolation; unrecovered unequal returns None.

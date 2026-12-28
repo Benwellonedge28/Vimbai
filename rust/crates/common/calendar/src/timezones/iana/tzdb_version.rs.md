@@ -1,3 +1,15 @@
+# timezones/iana/tzdb_version.rs
+
+## As built, 2026-12-27
+
+This section describes the current code. Everything below it is the earlier design; where it says no Rust file exists, it is out of date.
+
+Which edition this is.
+
+| Rule | Where it is tested |
+| --- | --- |
+| The edition is known | `the_edition_is_known` |
+
 <!-- Calendar tzdb version contract; planned design only, no implementation claimed. -->
 
 # Ownership

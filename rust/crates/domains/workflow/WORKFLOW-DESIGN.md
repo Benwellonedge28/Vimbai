@@ -1,4 +1,4 @@
-Worked for 1m 29s
+**Status:** design specification. It is not evidence that anything described here is implemented.
 
 ### VIMBAI WORKFLOW
 
@@ -29,7 +29,7 @@ Verified commit:
 
 `09aa27e603fde01f3b5aaa535387659d6826ce2e`
 
-[View the verified Workflow crate](https://github.com/Benwellonedge28/Vimbai/tree/09aa27e603fde01f3b5aaa535387659d6826ce2e/rust/crates/domains/workflow?utm_source=chatgpt.com)
+[View the verified Workflow crate](https://github.com/Benwellonedge28/Vimbai/tree/09aa27e603fde01f3b5aaa535387659d6826ce2e/rust/crates/domains/workflow)
 
 The existing structure is:
 

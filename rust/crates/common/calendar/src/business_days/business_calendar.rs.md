@@ -1,3 +1,21 @@
+# business_days/business_calendar.rs
+
+## As built, 2026-12-27
+
+This section describes the current code. Everything below it is the earlier design; where it says no Rust file exists, it is out of date.
+
+One business: its week and every change of it, its holidays, and the days it opens all the same. A day it opens all the same wins over a holiday, and a holiday over a day of rest.
+
+| Rule | Where it is tested |
+| --- | --- |
+| A holiday of the moon is expected until its day is announced, and the announced day takes its place | `a_holiday_of_the_moon_is_expected_until_its_day_is_announced` |
+| A day is a working day, a day of rest, a holiday, or open all the same, and the reason is told | `a_week_and_holidays_say_what_each_day_is` |
+| A holiday that moves goes to the next day that is free, and its own day stays a holiday | `a_holiday_on_a_sunday_is_kept_on_the_next_free_day` |
+| The nearest day may be in the year before | `a_holiday_moved_to_the_nearest_day_may_be_kept_the_year_before` |
+| Where every day is worked, nothing moves | `a_business_that_works_on_sundays_moves_nothing` |
+| The week can change, and days before keep theirs | `a_week_can_change_and_days_before_keep_theirs` |
+| A holiday can have a first and a last year | `a_holiday_is_kept_only_in_its_years` |
+
 <!-- Calendar business calendar contract; planned design only, no implementation claimed. -->
 
 # Ownership

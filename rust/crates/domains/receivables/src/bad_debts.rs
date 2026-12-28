@@ -20,7 +20,7 @@ use serde_json::{json, Value};
 
 use crate::rates::name_of;
 use vimbai_common::Money;
-use vimbai_store::amounts::{amount_or_zero, stored_amount, wire};
+use vimbai_store::amounts::{amount_on, amount_or_zero, wire};
 use vimbai_store::read::{field, refused, text};
 use vimbai_store::write::remember;
 use vimbai_store::{BookScope, Graph, Records, StoreError, BAD_DEBT_RECORD, RECOVERY_JOURNAL};
@@ -96,10 +96,8 @@ pub fn record_recovery(
         return Err(refused("amount is required"));
     }
 
-    let recovered = stored_amount(&debt, "recovered_amount")
-        .unwrap_or_else(|_| Money::zero())
-        .plus(&amount);
-    let written_off = stored_amount(&debt, "written_off_amount").unwrap_or_else(|_| Money::zero());
+    let recovered = amount_on(&debt, "recovered_amount")?.plus(&amount);
+    let written_off = amount_on(&debt, "written_off_amount")?;
     // compared as exact decimals: turning either side into a float first could call a debt complete a
     // hair early, and the amounts here are the amounts the ledger was written off at
     let status = if recovered.is_zero() || recovered < written_off {
@@ -140,7 +138,7 @@ pub fn recovery_summary(
     graph: &(impl Graph + ?Sized),
     scope: &BookScope,
 ) -> Result<Value, StoreError> {
-    let debts = Records::new(graph, BAD_DEBT_RECORD).list(scope, 2000)?;
+    let debts = Records::new(graph, BAD_DEBT_RECORD).every(scope)?;
     summarise(&debts)
 }
 
@@ -151,8 +149,8 @@ fn summarise(debts: &[Value]) -> Result<Value, StoreError> {
     let (mut pending, mut partial, mut completed) = (0usize, 0usize, 0usize);
 
     for debt in debts {
-        let owed = stored_amount(debt, "written_off_amount").unwrap_or_else(|_| Money::zero());
-        let back = stored_amount(debt, "recovered_amount").unwrap_or_else(|_| Money::zero());
+        let owed = amount_on(debt, "written_off_amount")?;
+        let back = amount_on(debt, "recovered_amount")?;
         written_off = written_off.plus(&owed);
         recovered = recovered.plus(&back);
         match field(debt, "status") {

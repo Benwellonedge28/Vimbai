@@ -160,12 +160,12 @@ pub fn cutover(from: &str, to: &str, limit_per_kind: usize) -> Result<Cutover, S
     }
     let mut by_kind: Vec<(String, usize)> = counts.into_iter().collect();
     by_kind.sort_by(|left, right| right.1.cmp(&left.1).then(left.0.cmp(&right.0)));
-    let already = Dump::take(destination.graph(), 1)?;
     Ok(Cutover {
         records: taken.records.len(),
         edges: taken.edges.len(),
         by_kind,
-        destination_empty: already.records.is_empty() && already.edges.is_empty(),
+        destination_empty: destination.graph().kinds_held()?.is_empty()
+            && destination.graph().all_edges()?.is_empty(),
     })
 }
 
@@ -236,9 +236,8 @@ pub fn move_guarded(
     let ahead = cutover(from, to, limit_per_kind)?;
     if !ahead.destination_empty && !into_occupied {
         return Err(StoreError::Invalid(format!(
-            "{to} already holds {} records and {} edges. A move into an occupied store mixes two books rather than \
-             merging them, so name an empty destination, or pass --into-occupied if you mean to write into this one.",
-            ahead.records, ahead.edges
+            "{to} already holds records. A move into an occupied store mixes two books rather than \
+             merging them, so name an empty destination, or pass --into-occupied if you mean to write into this one."
         )));
     }
     let (restored, differences) = move_all(from, to, limit_per_kind, text_written_to)?;

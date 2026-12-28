@@ -6,6 +6,9 @@
 import 'package:flutter/material.dart';
 import 'package:vimbai_mobile_client/core/widgets/could_not_read.dart';
 import 'package:vimbai_mobile_client/features/banking/data/currencies.dart';
+import 'package:vimbai_mobile_client/features/banking/presentation/change_book_money_page.dart';
+import 'package:vimbai_mobile_client/features/banking/presentation/currency_chooser.dart';
+import 'package:vimbai_mobile_client/features/banking/presentation/own_money_sheet.dart';
 
 class CurrenciesPage extends StatefulWidget {
   const CurrenciesPage({super.key, this.service, this.today});
@@ -69,20 +72,33 @@ class _CurrenciesPageState extends State<CurrenciesPage> {
   }
 
   /// Asks the engine to add a currency, then reads back what the Book now keeps.
-  Future<void> _add(IsoCurrency chosen) async {
+  Future<void> _add(IsoCurrency chosen) => _send(
+    code: chosen.code,
+    name: chosen.name,
+    send: () => _service.add(chosen.code, today: _today),
+  );
+
+  Future<void> _send({
+    required String code,
+    required String name,
+    required Future<void> Function() send,
+  }) async {
     setState(() {
       _working = true;
       _said = null;
     });
     try {
-      await _service.add(chosen.code, today: _today);
+      await send();
       final book = await _service.read();
       if (!mounted) return;
       setState(() {
         _book = book;
         _working = false;
-        _said =
-            '${chosen.name} added. Money in this Book can now be kept in it.';
+        // only what the Book says about itself confirms it
+        _said = book.holds(code)
+            ? '$name added. Money in this Book can now be kept in it.'
+            : '$name was sent, but the Book does not show it yet. '
+                  'Open this page again to see whether it was added.';
       });
     } catch (failure) {
       if (!mounted) return;
@@ -94,16 +110,32 @@ class _CurrenciesPageState extends State<CurrenciesPage> {
   }
 
   Future<void> _choose() async {
+    // money that has been withdrawn comes last, because old documents may still need it
     final offered = [
-      for (final one in _catalogue)
-        if (!_book.holds(one.code)) one,
+      for (final used in [true, false])
+        for (final one in _catalogue)
+          if (one.inUse == used && !_book.holds(one.code)) one,
     ];
     final chosen = await showModalBottomSheet<IsoCurrency>(
       context: context,
       isScrollControlled: true,
-      builder: (context) => _CurrencyChooser(offered: offered),
+      builder: (context) => CurrencyChooser(offered: offered),
     );
     if (chosen != null) await _add(chosen);
+  }
+
+  Future<void> _addOwn() async {
+    final money = await showModalBottomSheet<OwnMoney>(
+      context: context,
+      isScrollControlled: true,
+      builder: (context) => const OwnMoneySheet(),
+    );
+    if (money == null) return;
+    await _send(
+      code: money.code,
+      name: money.name,
+      send: () => _service.addOwn(money, today: _today),
+    );
   }
 
   @override
@@ -147,6 +179,21 @@ class _CurrenciesPageState extends State<CurrenciesPage> {
                   icon: const Icon(Icons.add),
                   label: const Text('Add a currency'),
                 ),
+                const SizedBox(height: 8),
+                OutlinedButton(
+                  onPressed: _working ? null : _addOwn,
+                  child: const Text('Add a money of your own'),
+                ),
+                const SizedBox(height: 8),
+                OutlinedButton(
+                  onPressed: () => Navigator.of(context).push(
+                    MaterialPageRoute<void>(
+                      builder: (context) =>
+                          ChangeBookMoneyPage(service: _service),
+                    ),
+                  ),
+                  child: const Text('Money this Book keeps'),
+                ),
                 if (_working)
                   const Padding(
                     padding: EdgeInsets.only(top: 12),
@@ -154,68 +201,6 @@ class _CurrenciesPageState extends State<CurrenciesPage> {
                   ),
               ],
             ),
-    );
-  }
-}
-
-/// The world's currencies, searchable, so the owner picks from the list rather than typing a code.
-class _CurrencyChooser extends StatefulWidget {
-  const _CurrencyChooser({required this.offered});
-
-  final List<IsoCurrency> offered;
-
-  @override
-  State<_CurrencyChooser> createState() => _CurrencyChooserState();
-}
-
-class _CurrencyChooserState extends State<_CurrencyChooser> {
-  String _asked = '';
-
-  @override
-  Widget build(BuildContext context) {
-    final wanted = _asked.trim().toLowerCase();
-    final shown = [
-      for (final one in widget.offered)
-        if (wanted.isEmpty ||
-            one.code.toLowerCase().contains(wanted) ||
-            one.name.toLowerCase().contains(wanted))
-          one,
-    ];
-    return SafeArea(
-      child: Padding(
-        padding: EdgeInsets.only(
-          bottom: MediaQuery.of(context).viewInsets.bottom,
-        ),
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            Padding(
-              padding: const EdgeInsets.fromLTRB(16, 16, 16, 8),
-              child: TextField(
-                decoration: const InputDecoration(
-                  labelText: 'Which currency',
-                  hintText: 'USD, or dollar',
-                ),
-                onChanged: (value) => setState(() => _asked = value),
-              ),
-            ),
-            Flexible(
-              child: ListView.builder(
-                shrinkWrap: true,
-                itemCount: shown.length,
-                itemBuilder: (context, index) {
-                  final one = shown[index];
-                  return ListTile(
-                    title: Text('${one.code} · ${one.name}'),
-                    subtitle: Text(one.placesWord),
-                    onTap: () => Navigator.of(context).pop(one),
-                  );
-                },
-              ),
-            ),
-          ],
-        ),
-      ),
     );
   }
 }

@@ -26,15 +26,17 @@ pub fn share_of(outstanding: &Money, percent: &Money) -> Money {
 /// The ladder is keyed by age in days as text (`{"30": 1, "60": 5}`), because that is the shape the
 /// policies were stored in. A rung the ladder does not name falls back to `fallback`, which is what the
 /// shipped service did rather than treating a missing rate as no provision at all.
-pub fn rung(rules: &Value, days: u32, fallback: &str) -> Money {
-    let rate = rules
-        .get(days.to_string())
-        .map(|value| match value {
-            Value::String(text) => text.clone(),
-            other => other.to_string(),
-        })
-        .unwrap_or_else(|| fallback.to_owned());
-    Money::parse(&rate).unwrap_or_else(|_| Money::zero())
+///
+/// A rate that cannot be read is an error: the policy meant something by it.
+pub fn rung(rules: &Value, days: u32, fallback: &str) -> Result<Money, StoreError> {
+    let rate = match rules.get(days.to_string()) {
+        None | Some(Value::Null) => fallback.to_owned(),
+        Some(Value::String(text)) => text.clone(),
+        Some(other) => other.to_string(),
+    };
+    Money::parse(&rate).map_err(|_| {
+        StoreError::Invalid(format!("the policy's rate for {days} days cannot be read"))
+    })
 }
 
 /// The stored rate of a record, falling back when the record carries none.
@@ -68,8 +70,11 @@ mod tests {
     #[test]
     fn a_rung_the_ladder_does_not_name_falls_back() {
         let rules = json!({"180": 50, "90": 10});
-        assert_eq!(rung(&rules, 180, "50").to_fixed(2), "50.00");
-        assert_eq!(rung(&rules, 60, "5").to_fixed(2), "5.00");
+        assert_eq!(
+            rung(&rules, 180, "50").expect("a rate").to_fixed(2),
+            "50.00"
+        );
+        assert_eq!(rung(&rules, 60, "5").expect("a rate").to_fixed(2), "5.00");
     }
 
     #[test]

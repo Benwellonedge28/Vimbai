@@ -1,5 +1,18 @@
 # bookkeeping.rs design contract
 
+## As built, 2026-12-27
+
+This section describes the current code. Everything below it is the earlier design; where it says no Rust file exists, it is out of date.
+
+Smaller books beside the ledger, with the comparison of a bank statement against the ledger.
+
+| Rule | Where it is tested |
+| --- | --- |
+| The balance in the books comes from the lines of every posted entry. Before 2026-12-26 the lines were not read, and the balance was always 0.00 | `a_reconciliation_reads_the_lines_of_entries_a_store_holds` |
+| A period holds its whole first and last day, however the caller writes them. Until 2026-12-27 dates were compared as text, and an entry of the first or last day could be left out | `a_period_holds_its_first_and_its_last_day_however_they_are_written` in `rust/crates/common/src/dates.rs` |
+| Receipts and payments recorded before a change of the Book's money are read in the present one | No test of its own yet; the reading is tested through `ledger_book.rs` |
+| The list is in the money the Book keeps now | No test of its own yet; the reading is tested through `stock_adjustments.rs` |
+
 **Contract:** TRUST6-026 · **Owner lane:** Accounting · **Status:** Proposed · **Acceptance:** NotRun
 
 **Source:** [Pinned Rust file](https://github.com/Benwellonedge28/Vimbai/blob/ddae2b599eecf9032955ce2d6fa2698e358ccd1d/rust/crates/domains/accounting/src/bookkeeping.rs). Pinned path verified. Not a full source, call-site, profile, or runtime review.

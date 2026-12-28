@@ -3,22 +3,28 @@
 // This is the one place the books are compared with somebody outside them, so it is the one place a mistake in the cash book
 // has a chance of being noticed. The engine holds both figures and the arithmetic; what this sheet does is ask for the
 // statement balance and then say plainly whether the two agree, and if they do not, what the gap is and the three ordinary
-// reasons for one.
+// reasons for one. For a cash box the same check compares the books with the notes and coins that are really there.
 import 'package:flutter/material.dart';
 
 import 'package:vimbai_mobile_client/core/api/amount.dart';
 import 'package:vimbai_mobile_client/core/widgets/could_not_read.dart';
+import 'package:vimbai_mobile_client/features/banking/data/currencies.dart';
 import 'package:vimbai_mobile_client/features/cashbook/data/cashbook_service.dart';
+import 'package:vimbai_mobile_client/features/cashbook/presentation/count_cash_sheet.dart';
 
 class ReconcileSheet extends StatefulWidget {
   const ReconcileSheet({
     super.key,
     required this.account,
     required this.service,
+    this.currencies,
   });
 
   final CashAccount account;
   final CashBookService service;
+
+  /// Where the notes and coins are read. The app's own service when nothing else is given.
+  final CurrencyService? currencies;
 
   static Future<CashReconciliation?> show(
     BuildContext context, {
@@ -47,6 +53,34 @@ class _ReconcileSheetState extends State<ReconcileSheet> {
     _statement.dispose();
     _date.dispose();
     super.dispose();
+  }
+
+  bool get _isCash => widget.account.type == 'cash';
+
+  Future<void> _count() async {
+    final code = widget.account.currency.toUpperCase();
+    try {
+      final all = await (widget.currencies ?? CurrencyService.instance)
+          .catalogue();
+      if (!mounted) return;
+      final known = [
+        for (final one in all)
+          if (one.code == code) ...one.pieces,
+      ];
+      final total = await CountCashSheet.show(
+        context,
+        currency: code,
+        pieces: known,
+      );
+      if (total == null || !mounted) return;
+      setState(() {
+        _statement.text = total.toDecimalString();
+        _complaint = null;
+      });
+    } catch (failure) {
+      if (!mounted) return;
+      setState(() => _complaint = CouldNotRead.reasonOf(failure));
+    }
   }
 
   ExactAmount? get _entered => ExactAmount.tryParse(_statement.text.trim());
@@ -102,13 +136,15 @@ class _ReconcileSheetState extends State<ReconcileSheet> {
             const SizedBox(height: 4),
             Text(
               'Your books say ${books.toDecimalString()} in this account. '
-              'Enter what the bank statement says on its closing date.',
+              '${_isCash ? 'Enter what is really there, note by note.' : 'Enter what the bank statement says on its closing date.'}',
             ),
             const SizedBox(height: 12),
             TextField(
               controller: _date,
-              decoration: const InputDecoration(
-                labelText: 'Date of the statement',
+              decoration: InputDecoration(
+                labelText: _isCash
+                    ? 'Date of the count'
+                    : 'Date of the statement',
               ),
             ),
             const SizedBox(height: 8),
@@ -118,14 +154,26 @@ class _ReconcileSheetState extends State<ReconcileSheet> {
                 decimal: true,
               ),
               onChanged: (_) => setState(() {}),
-              decoration: const InputDecoration(
-                labelText: 'Statement balance',
-                helperText: 'The closing balance printed by the bank',
+              decoration: InputDecoration(
+                labelText: _isCash ? 'Cash counted' : 'Statement balance',
+                helperText: _isCash
+                    ? 'Everything in the box or till'
+                    : 'The closing balance printed by the bank',
               ),
             ),
+            if (_isCash)
+              TextButton.icon(
+                onPressed: _count,
+                icon: const Icon(Icons.payments_outlined),
+                label: const Text('Count the notes and coins'),
+              ),
             if (gap != null) ...[
               const SizedBox(height: 12),
-              if (gap.isZero)
+              if (!gap.isReadable)
+                const Text(
+                  'What your books say could not be read, so nothing can be compared.',
+                )
+              else if (gap.isZero)
                 Text(
                   'They agree. Nothing to chase.',
                   style: TextStyle(
@@ -135,17 +183,24 @@ class _ReconcileSheetState extends State<ReconcileSheet> {
                 )
               else ...[
                 Text(
-                  gap.isNegative
+                  _isCash
+                      ? gap.isNegative
+                            ? 'There is ${gap.negated().toDecimalString()} more cash than your books say'
+                            : 'There is ${gap.toDecimalString()} less cash than your books say'
+                      : gap.isNegative
                       ? 'The bank shows ${gap.negated().toDecimalString()} more than your books'
                       : 'Your books show ${gap.toDecimalString()} more than the bank',
                   style: const TextStyle(fontWeight: FontWeight.bold),
                 ),
                 const SizedBox(height: 4),
                 Text(
-                  'That gap is the work: cheques you have written that have not cleared, '
-                  'money paid in that has not reached the statement, or a bank charge and its '
-                  'entry that both still have to be made. Recording it now keeps the check as '
-                  'it stood today, gap and all.',
+                  _isCash
+                      ? 'Look for a receipt or a payment that was not written down, or change '
+                            'given wrongly. Recording it now keeps the count as it stood today.'
+                      : 'That gap is the work: cheques you have written that have not cleared, '
+                            'money paid in that has not reached the statement, or a bank charge and its '
+                            'entry that both still have to be made. Recording it now keeps the check as '
+                            'it stood today, gap and all.',
                   style: Theme.of(context).textTheme.bodySmall,
                 ),
               ],
@@ -183,6 +238,8 @@ class _ReconcileSheetState extends State<ReconcileSheet> {
 String reconciliationLine(CashReconciliation check) {
   final where = check.agrees
       ? 'agreed'
+      : !check.gap.isReadable
+      ? 'not compared'
       : check.gap.isNegative
       ? 'bank ${check.gap.negated().toDecimalString()} ahead'
       : 'books ${check.gap.toDecimalString()} ahead';

@@ -1,5 +1,18 @@
 # Fixed-table FX and hedge estimate
 
+## As built, 2026-12-26
+
+This section describes the current code. Everything below it is the earlier design; where it says no Rust file exists, it is out of date.
+
+Changing money from one currency to another, and the cost of protecting an amount against a change of the rate. Exact decimals; amounts are answered as text with two decimal places.
+
+| Rule | Where it is tested |
+| --- | --- |
+| The caller sends the rate. Without one the request is refused; until 2026-12-26 a table of fixed rates was used | `a_conversion_uses_the_rate_that_was_sent_and_never_guesses_one` |
+| A hedge needs `spot_rate`, the rate of today | `a_hedge_without_a_forward_rate_uses_the_spot_rate_and_needs_one` |
+| Long amounts keep every digit | `long_amounts_keep_every_digit` |
+| The possible loss is an amount. Until 2026-12-26 it was 100 times too large | `a_hedge_reports_the_loss_as_an_amount` |
+
 Pinned source: [rust/crates/calculations/performance_measures/src/fx.rs](https://github.com/Benwellonedge28/Vimbai/blob/ddae2b599eecf9032955ce2d6fa2698e358ccd1d/rust/crates/calculations/performance_measures/src/fx.rs). Git blob `312bca9e0d0f4cda64a35d2766563a810533430f`.
 
 **Observed at the pin.** rate_of uses embedded quote units per USD; convert uses to/from ratios and caller-supplied date behavior; hedge substitutes spot when forward_rate is zero.

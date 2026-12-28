@@ -1,3 +1,15 @@
+# holidays/rules/weekday_occurrence.rs
+
+## As built, 2026-12-27
+
+This section describes the current code. Everything below it is the earlier design; where it says no Rust file exists, it is out of date.
+
+The first to fourth, or the last, of a weekday in a month, and so many days after it.
+
+| Rule | Where it is tested |
+| --- | --- |
+| A weekday of a month is found, and the day after it | `a_weekday_of_a_month_is_found_and_the_day_after_it` |
+
 <!-- Calendar weekday occurrence contract; planned design only, no implementation claimed. -->
 
 # Ownership

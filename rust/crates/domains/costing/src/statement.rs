@@ -21,7 +21,7 @@
 use serde_json::{json, Value};
 
 use vimbai_common::Money;
-use vimbai_store::amounts::wire;
+use vimbai_store::amounts::{amount_on, wire};
 use vimbai_store::read::{decimal, field, optional, refused, text};
 use vimbai_store::write::remember;
 use vimbai_store::{
@@ -139,8 +139,7 @@ pub fn add_statement_expenses(
     let distribution = amount(payload, "distribution_costs")?;
     let administrative = amount(payload, "administrative_expenses")?;
     let other = amount(payload, "other_expenses")?;
-    let gross_profit =
-        Money::parse(&decimal(&statement, "gross_profit", "0")).unwrap_or_else(|_| Money::zero());
+    let gross_profit = amount_on(&statement, "gross_profit")?;
     let net_profit = gross_profit
         .minus(&distribution)
         .minus(&administrative)

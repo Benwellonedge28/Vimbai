@@ -1,5 +1,15 @@
 # periods.rs design contract
 
+## As built, 2026-12-27
+
+This section describes the current code. Everything below it is the earlier design; where it says no Rust file exists, it is out of date.
+
+Closing and opening the months of a Book.
+
+| Rule | Where it is tested |
+| --- | --- |
+| A Book whose year starts on the 15th closes from the 15th to the 14th, and a whole month is then refused with the right names | `a_book_whose_year_starts_on_the_15th_closes_from_the_15th_to_the_14th` |
+
 **Batch 074 implementation handoff reconciliation.** Separate effective lease and Accounting posting dates; late amendments require separately eligible action, not automatic period reopening. See [operation contracts](../../../../../review/BATCH-074-OPERATION-INDEX.md) and [acceptance method](../../../../../review/BATCH-074-ACCEPTANCE-METHOD.md). Existing master requirements remain intact. No runtime verification performed.
 
 **Batch 061 implementation handoff reconciliation.** Keep legacy date, status and history semantics; the pilot distinguishes advisory close observation from durable ledger fence. See [operation contracts](../../../../../review/BATCH-061-OPERATION-INDEX.md) and [acceptance method](../../../../../review/BATCH-061-ACCEPTANCE-METHOD.md). Existing master requirements remain intact. No runtime verification performed.

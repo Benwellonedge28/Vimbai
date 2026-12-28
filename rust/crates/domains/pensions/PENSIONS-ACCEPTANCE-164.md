@@ -8,7 +8,7 @@ This file does not own payroll withholding, custodied assets, insurance contract
 
 # Invariants
 
-Pensions is design-only at this pin. The [equity/payroll calculator](../../calculations/equity_payroll/src/pension.rs) and [group accounting calculator](../../calculations/group_accounting/src/pension.rs) both substitute expected return for zero actual return on the legacy path. Preserve compatibility for explicit legacy callers; a qualified path requires independent observed-return evidence and does not substitute an estimate for zero.
+Pensions is design-only at this pin. Both the equity/payroll calculator and the [group accounting calculator](../../calculations/group_accounting/src/pension.rs) substituted expected return for zero actual return on the legacy path. Since 2026-12-26 there is one calculator, the second; a return of zero counts as zero, and only a return nobody sent is replaced, with `actual_return_missing` saying so. Preserve compatibility for explicit legacy callers; a qualified path requires independent observed-return evidence and does not substitute an estimate for zero.
 
 # Integration
 

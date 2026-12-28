@@ -1,5 +1,16 @@
 # expenses.rs design contract
 
+## As built, 2026-12-27
+
+This section describes the current code. Everything below it is the earlier design; where it says no Rust file exists, it is out of date.
+
+Expense claims of staff, their approval, and the summary.
+
+| Rule | Where it is tested |
+| --- | --- |
+| The summary counts every claim. With a `limit` it counts that page only; before 2026-12-26 it always counted a page, 100 claims unless told otherwise | `the_summary_counts_every_claim_unless_a_page_of_them_is_asked_for` |
+| An expense that names no currency is in the Book's own; until 2026-12-27 in dollars | `an_expense_that_names_no_currency_is_in_the_books_own` |
+
 **Batch 062 implementation handoff reconciliation.** Preserve legacy pending claim behavior; reviewed OCR draft does not admit a pending claim or skip approval. See [operation contracts](../../../../../review/BATCH-062-OPERATION-INDEX.md) and [acceptance method](../../../../../review/BATCH-062-ACCEPTANCE-METHOD.md). Existing master requirements remain intact. No runtime verification performed.
 
 **Contract:** TRUST6-044 · **Owner lane:** Consumer-facing adapters and domains · **Status:** Proposed · **Acceptance:** NotRun

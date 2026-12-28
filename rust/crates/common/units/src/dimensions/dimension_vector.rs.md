@@ -1,3 +1,18 @@
+# dimensions/dimension_vector.rs
+
+## As built, 2026-12-27
+
+This section describes the current code. Everything below it is the earlier design; where it says no Rust file exists, it is out of date.
+
+Dimensions with whole powers from −128 to 127. A power of zero is not kept, so each combination has one form.
+
+| Rule | Where it is tested |
+| --- | --- |
+| Dimensions combine and cancel | `dimensions_combine_and_cancel` |
+| A power that is too large is refused | `a_power_that_is_too_large_is_refused` |
+
+A broken power, such as the root of a frequency, cannot be written. No unit on record needs one.
+
 <!-- Units dimension vector contract; planned design only, no implementation claimed. -->
 
 # Ownership

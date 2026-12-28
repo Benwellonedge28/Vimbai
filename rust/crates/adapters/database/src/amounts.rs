@@ -14,12 +14,13 @@
 use serde_json::{json, Value};
 use vimbai_common::Money;
 
+use crate::read::field;
 use crate::StoreError;
 
 /// An amount the caller supplied, exact.
 pub fn amount(payload: &Value, key: &str) -> Result<Money, StoreError> {
     match payload.get(key) {
-        Some(Value::Number(number)) => Money::from_f64_shortest(number.as_f64().unwrap_or(0.0))
+        Some(Value::Number(number)) => Money::from_number(number)
             .map_err(|error| StoreError::Invalid(format!("{key}: {error}"))),
         Some(Value::String(text)) => {
             Money::parse(text).map_err(|error| StoreError::Invalid(format!("{key}: {error}")))
@@ -43,7 +44,7 @@ pub fn amount_or_zero(payload: &Value, key: &str) -> Result<Money, StoreError> {
 /// An amount already stored on a record.
 pub fn stored_amount(record: &Value, key: &str) -> Result<Money, StoreError> {
     match record.get(key) {
-        Some(Value::Number(number)) => Money::from_f64_shortest(number.as_f64().unwrap_or(0.0))
+        Some(Value::Number(number)) => Money::from_number(number)
             .map_err(|error| StoreError::Invalid(format!("{key}: {error}"))),
         Some(Value::String(text)) => {
             Money::parse(text).map_err(|error| StoreError::Invalid(format!("{key}: {error}")))
@@ -67,6 +68,21 @@ pub fn wire(money: &Money) -> Value {
 /// The current decimal-string wire scale used by the store and ledger clients.
 pub const WIRE_AMOUNT_SCALE: i64 = 6;
 
+/// An amount on a stored record or in what a caller sent. None at all, or a blank, is zero; one that cannot be read is an
+/// error that names the record.
+pub fn amount_on(record: &Value, key: &str) -> Result<Money, StoreError> {
+    if matches!(record.get(key), Some(Value::String(given)) if given.trim().is_empty()) {
+        return Ok(Money::zero());
+    }
+    stored_amount(record, key).map_err(|_| {
+        let id = field(record, "id");
+        if id.is_empty() {
+            return StoreError::Invalid(format!("{key} is not an amount that can be read"));
+        }
+        StoreError::Invalid(format!("record {id} has {key} that cannot be read"))
+    })
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -80,6 +96,14 @@ mod tests {
     }
 
     #[test]
+    fn a_long_whole_number_sent_as_a_number_keeps_its_last_digits() {
+        let payload = json!({ "cost": 9_007_199_254_740_993_i64 });
+        for read in [amount(&payload, "cost"), stored_amount(&payload, "cost")] {
+            assert_eq!(read.unwrap().to_fixed(0), "9007199254740993");
+        }
+    }
+
+    #[test]
     fn a_missing_amount_is_an_error_not_a_zero() {
         let err = amount(&json!({"name": "job"}), "contract_value").unwrap_err();
         assert!(err.to_string().contains("contract_value"), "{err}");
@@ -88,5 +112,20 @@ mod tests {
     #[test]
     fn an_absent_optional_amount_is_zero() {
         assert!(amount_or_zero(&json!({}), "cost").unwrap().is_zero());
+    }
+
+    #[test]
+    fn an_amount_that_cannot_be_read_is_an_error_and_a_missing_one_is_zero() {
+        let record = json!({"id": "r-1", "wrong": "1O.00", "right": "10.00"});
+        assert_eq!(
+            amount_on(&record, "right").expect("read").to_fixed(2),
+            "10.00"
+        );
+        assert!(amount_on(&record, "none").expect("read").is_zero());
+        assert!(amount_on(&json!({"blank": " "}), "blank")
+            .expect("read")
+            .is_zero());
+        let refused = amount_on(&record, "wrong").expect_err("refused");
+        assert!(refused.to_string().contains("r-1"), "{refused}");
     }
 }

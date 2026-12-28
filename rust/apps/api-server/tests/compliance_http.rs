@@ -190,7 +190,7 @@ async fn a_risk_is_scored_on_the_way_in_and_again_when_it_is_reassessed() {
         .await;
     assert_eq!(status, StatusCode::OK, "{board}");
     assert_eq!(board["total_risks"], json!(1));
-    assert_eq!(board["avg_score"], json!(4.0));
+    assert_eq!(board["avg_score"], json!("4.00"));
 
     let (status, closed) = book
         .call(Method::DELETE, &format!("/risks/{risk_id}"), json!({}))

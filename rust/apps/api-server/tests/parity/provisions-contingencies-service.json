@@ -70,7 +70,8 @@
         "carrying_amount": 1000.0,
         "best_estimate": 5000.0,
         "possible_outcome": 7000.0,
-        "recognition_status": "recognized"
+        "recognition_status": "recognized",
+        "movement": "4000.00"
       },
       {
         "provision_id": "p2",
@@ -79,7 +80,8 @@
         "carrying_amount": 0.0,
         "best_estimate": 4000.0,
         "possible_outcome": 9000.0,
-        "recognition_status": "not_recognized"
+        "recognition_status": "not_recognized",
+        "movement": "0.00"
       }
     ],
     "tax_provisions": {
@@ -87,12 +89,16 @@
       "deferred_tax": 800.0,
       "uncertain_positions": 1.0
     },
-    "disclosure_completeness": "Complete",
+    "disclosure_completeness": "Review required",
     "recommendations": [
       "Ensure provisions meet recognition criteria under IAS 37",
       "Review contingent liabilities for possible recognition",
-      "Document estimation techniques for provisions"
-    ]
+      "Document estimation techniques for provisions",
+      "Get legal advice on provision p2"
+    ],
+    "contingent_liability_amount": "3000.00",
+    "contingent_asset_amount": "1000.00"
   },
-  "ignore": []
+  "ignore": [],
+  "corrected": "Corrected on 2026-12-26: a legal claim without legal advice has to be looked at, and the answer says so. The Python service asked for legal_advice_available, did not use it, and answered Complete. The movement and the two contingent amounts are new."
 }

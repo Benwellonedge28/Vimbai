@@ -1,3 +1,15 @@
+# timezones/iana/transition_table.rs
+
+## As built, 2026-12-27
+
+This section describes the current code. Everything below it is the earlier design; where it says no Rust file exists, it is out of date.
+
+When a zone changed its clocks, worked out from its eras and rules in the order in which `zic`, the program of the database, does it.
+
+| Rule | Where it is tested |
+| --- | --- |
+| Summer time, days that are left out, and days without midnight | `summer_time_begins_and_ends_when_the_rules_say`, `a_day_starts_at_midnight_unless_the_clocks_jump_over_it` in `timezones/timezone.rs` |
+
 <!-- Versioned zone transition lookup; planned design only, no implementation claimed. -->
 
 # Ownership

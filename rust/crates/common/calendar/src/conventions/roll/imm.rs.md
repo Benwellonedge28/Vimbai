@@ -1,3 +1,15 @@
+# conventions/roll/imm.rs
+
+## As built, 2026-12-27
+
+This section describes the current code. Everything below it is the earlier design; where it says no Rust file exists, it is out of date.
+
+The third Wednesday of March, June, September and December.
+
+| Rule | Where it is tested |
+| --- | --- |
+| The next one is after the day that was given | `the_next_one_is_after_the_day_that_was_given` |
+
 <!-- Calendar imm contract; planned design only, no implementation claimed. -->
 
 # Ownership

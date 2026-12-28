@@ -273,10 +273,11 @@ fn rollback(connection: &mut Connection) -> Result<(), StoreError> {
     Ok(())
 }
 
+/// Whether this very period is closed.
 fn period_is_closed(
     connection: &Connection,
     scope: &BookScope,
-    month: &str,
+    period: &str,
 ) -> Result<bool, StoreError> {
     connection
         .query_row(
@@ -284,9 +285,33 @@ fn period_is_closed(
          WHERE kind = ?1 AND book_id = ?2 AND json_extract(props, '$.period') = ?3
            AND (COALESCE(json_extract(props, '$.reopened_on'), '') = ''
                 OR json_type(props, '$.reopened_on') <> 'text'))",
-            params![CLOSED_PERIOD.label, scope.book_id, month],
+            params![CLOSED_PERIOD.label, scope.book_id, period],
             |row| row.get(0),
         )
+        .map_err(graph)
+}
+
+/// The closed period a day is in: a whole month, or a period from day to day.
+fn closed_period_on(
+    connection: &Connection,
+    scope: &BookScope,
+    day: &str,
+) -> Result<Option<String>, StoreError> {
+    connection
+        .query_row(
+            "SELECT json_extract(props, '$.period') FROM records
+         WHERE kind = ?1 AND book_id = ?2
+           AND (json_extract(props, '$.period') = substr(?3, 1, 7)
+                OR (length(json_extract(props, '$.period')) = 21
+                    AND substr(json_extract(props, '$.period'), 1, 10) <= ?3
+                    AND substr(json_extract(props, '$.period'), 12, 10) >= ?3))
+           AND (COALESCE(json_extract(props, '$.reopened_on'), '') = ''
+                OR json_type(props, '$.reopened_on') <> 'text')
+         LIMIT 1",
+            params![CLOSED_PERIOD.label, scope.book_id, day],
+            |row| row.get(0),
+        )
+        .optional()
         .map_err(graph)
 }
 
@@ -729,9 +754,9 @@ impl SqliteGraph {
                     security,
                 )?;
             }
-            if let Some(month) = journal_month(&props) {
-                if period_is_closed(&transaction, scope, &month)? {
-                    return Err(journal_period_closed(&month));
+            if let Some(day) = journal_day(&props) {
+                if let Some(period) = closed_period_on(&transaction, scope, day)? {
+                    return Err(journal_period_closed(&period));
                 }
             }
             let consumed: bool = transaction.query_row(
@@ -1030,9 +1055,9 @@ impl Graph for SqliteGraph {
                 .transaction_with_behavior(TransactionBehavior::Immediate)
                 .map_err(graph)?;
             lock_journal_security(&transaction, scope, None)?;
-            if let Some(month) = closes_month(kind, &props) {
-                if period_is_closed(&transaction, scope, month)? {
-                    return Err(journal_period_closed(month));
+            if let Some(period) = closes_period(kind, &props) {
+                if period_is_closed(&transaction, scope, period)? {
+                    return Err(journal_period_closed(period));
                 }
             }
             insert_one(&transaction, kind.label, &props)?;
@@ -1554,7 +1579,7 @@ impl Graph for SqliteGraph {
                 )
                 .map_err(graph)?;
             let mut rows = query
-                .query(params![CLOSED_PERIOD.label, scope.book_id, change.month()])
+                .query(params![CLOSED_PERIOD.label, scope.book_id, change.period()])
                 .map_err(graph)?;
             let first = rows
                 .next()
@@ -2063,6 +2088,15 @@ impl Graph for SqliteGraph {
             }));
         }
         Ok(answer)
+    }
+
+    fn kinds_held(&self) -> Result<Vec<String>, StoreError> {
+        let connection = self.lock()?;
+        let mut statement = connection
+            .prepare("SELECT DISTINCT kind FROM records ORDER BY kind")
+            .map_err(graph)?;
+        let rows = statement.query_map([], |row| row.get(0)).map_err(graph)?;
+        rows.collect::<Result<Vec<_>, _>>().map_err(graph)
     }
 
     fn all_edges(&self) -> Result<Vec<(String, String, String)>, StoreError> {

@@ -12,13 +12,13 @@
 //!   shipped route answered rather than the whole record;
 //! * the listing is newest first, narrowed by category and status, and a page larger than the service's own
 //!   largest is refused rather than quietly filled;
-//! * the summary measures that same listing, so it counts at most the listing's own page of claims - the
-//!   shipped shape, pinned rather than smoothed over.
+//! * the summary counts every claim, because it is called a total. A caller who sends a `limit` still gets the
+//!   summary of that page of the listing, which is all the shipped summary could answer.
 
 use serde_json::{json, Value};
 
 use vimbai_common::Money;
-use vimbai_store::amounts::{amount_or_zero, stored_amount, wire};
+use vimbai_store::amounts::{amount_on, amount_or_zero, wire};
 use vimbai_store::read::{field, refused, text};
 use vimbai_store::{BookScope, Graph, Records, StoreError, EXPENSE};
 
@@ -76,7 +76,7 @@ pub fn claim_expense(
         )));
     }
     let amount = amount_or_zero(payload, "amount")?;
-    if amount.to_f64_lossy() <= 0.0 {
+    if !amount.gt(&Money::zero()) {
         return Err(refused("amount must be greater than zero"));
     }
 
@@ -89,14 +89,18 @@ pub fn claim_expense(
             fields.insert("approved_by".into(), json!(""));
             fields.insert("rejection_reason".into(), json!(""));
             fields.insert("amount".into(), wire(&amount));
-            fields.entry("currency").or_insert_with(|| json!("USD"));
+            let currency = match text(payload, "currency").trim() {
+                "" => vimbai_books::configuration::settings::book_currency(graph, scope)?,
+                stated => stated.to_uppercase(),
+            };
+            fields.insert("currency".into(), json!(currency));
         }
         None => return Err(refused("an expense must be an object")),
     }
     vimbai_store::write::remember(graph, scope, EXPENSE, body)
 }
 
-/// The caller's claims for a company, newest first, narrowed by category and status.
+/// Every claim for a company, newest first, narrowed by category and status.
 fn claims(
     graph: &(impl Graph + ?Sized),
     scope: &BookScope,
@@ -108,15 +112,13 @@ fn claims(
     }
     let category = text(payload, "category");
     let status = text(payload, "status");
-    let page = page_of(payload)?;
-    let mut kept: Vec<Value> = store(graph)
-        .list(scope, LARGEST_PAGE)?
+    let kept = store(graph)
+        .every_newest_first(scope)?
         .into_iter()
         .filter(|row| field(row, "company_id") == company)
         .filter(|row| category.is_empty() || field(row, "category") == category)
         .filter(|row| status.is_empty() || field(row, "status") == status)
         .collect();
-    kept.truncate(page);
     Ok(kept)
 }
 
@@ -134,7 +136,9 @@ pub fn list_expense_claims(
         }
         None => body = json!({"company_id": company_id}),
     }
-    let kept = claims(graph, scope, &body)?;
+    let page = page_of(&body)?;
+    let mut kept = claims(graph, scope, &body)?;
+    kept.truncate(page);
     Ok(json!({
         "company_id": company_id,
         "expenses": kept,
@@ -191,7 +195,7 @@ pub fn reject_expense(
     }))
 }
 
-/// `GET /summary/{company_id}`: the same listing counted by category and by state.
+/// `GET /summary/{company_id}`: every claim, or the page asked for with `limit`, counted by category and by state.
 pub fn expense_summary(
     graph: &(impl Graph + ?Sized),
     scope: &BookScope,
@@ -205,13 +209,16 @@ pub fn expense_summary(
         }
         None => body = json!({"company_id": company_id}),
     }
-    let kept = claims(graph, scope, &body)?;
+    let mut kept = claims(graph, scope, &body)?;
+    if !matches!(body.get("limit"), None | Some(Value::Null)) {
+        kept.truncate(page_of(&body)?);
+    }
 
     let mut categories: Vec<(String, Money)> = Vec::new();
     let mut states: Vec<(String, usize)> = Vec::new();
     let mut total = Money::zero();
     for row in &kept {
-        let moved = stored_amount(row, "amount").unwrap_or_else(|_| Money::zero());
+        let moved = amount_on(row, "amount")?;
         total = total.plus(&moved);
         let category = field(row, "category").to_owned();
         match categories.iter().position(|(seen, _)| *seen == category) {
@@ -283,6 +290,21 @@ mod tests {
         assert_eq!(params["props"]["amount"], json!("240.500000"));
         assert_eq!(params["props"]["currency"], json!("USD"));
         assert_eq!(answer["id"], json!("e-1"));
+    }
+
+    #[test]
+    fn an_expense_that_names_no_currency_is_in_the_books_own() {
+        let graph = vimbai_store::fake::MemoryGraph::new();
+        Records::new(&graph, vimbai_store::STANDARDS_CONFIG)
+            .create(&scope(), &json!({"reporting_currency": "KWD"}))
+            .expect("a dinar Book");
+        let sent = |currency: &str| {
+            let sent = json!({"company_id": "co-1", "employee_id": "emp-1", "category": "travel",
+                              "amount": "1.234", "currency": currency});
+            claim_expense(&graph, &scope(), &sent).expect("a claim")["currency"].clone()
+        };
+        assert_eq!(sent(""), json!("KWD"));
+        assert_eq!(sent("jpy"), json!("JPY"));
     }
 
     #[test]
@@ -397,14 +419,20 @@ mod tests {
     }
 
     #[test]
-    fn the_summary_counts_the_listings_own_page_rather_than_everything() {
-        // the shipped summary measured the listing, whose page is a hundred: the hundred and first claim is not
-        // in the page, so it is not in the summary either. Kept as shipped.
-        let graph = FakeGraph::returning(vec![claim("e-1", "travel", "pending", "10.000000")]);
-        let answer =
-            expense_summary(&graph, &scope(), "co-1", &json!({"limit": 1})).expect("summarised");
-        assert_eq!(answer["total_expenses"], json!(1));
-        let (_, params) = graph.last();
-        assert_eq!(params["limit"], json!(1000));
+    fn the_summary_counts_every_claim_unless_a_page_of_them_is_asked_for() {
+        let graph = vimbai_store::fake::MemoryGraph::new();
+        for _ in 0..1005 {
+            let claim = json!({"company_id": "co-1", "category": "travel", "status": "pending", "amount": "1.00"});
+            vimbai_store::write::remember(&graph, &scope(), EXPENSE, claim).expect("kept");
+        }
+        let all = expense_summary(&graph, &scope(), "co-1", &json!({})).expect("summarised");
+        assert_eq!(all["total_expenses"], json!(1005));
+        assert_eq!(all["total_amount"], json!("1005.000000"));
+        let page = json!({"limit": 10});
+        let page = expense_summary(&graph, &scope(), "co-1", &page).expect("summarised");
+        assert_eq!(page["total_amount"], json!("10.000000"));
+        assert!(expense_summary(&graph, &scope(), "co-1", &json!({"limit": 1001})).is_err());
+        let listed = list_expense_claims(&graph, &scope(), "co-1", &json!({})).expect("listed");
+        assert_eq!(listed["total"], json!(100));
     }
 }

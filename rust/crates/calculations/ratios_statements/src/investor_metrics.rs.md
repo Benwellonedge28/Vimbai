@@ -1,5 +1,25 @@
 # Investor metrics and benchmarks
 
+## As built, 2026-12-26
+
+This section describes the current code. Everything below it is the earlier design; where it says no Rust file exists, it is out of date.
+
+Addresses `du-pont`, `asset-turnover`, `croic`, `eva` and `eps`.
+
+| Rule | Where it is tested |
+| --- | --- |
+| The return on the equity as three factors and as five | `the_return_on_the_equity_taken_apart` |
+| A factor of nothing is null, and so is what needs it | `a_factor_of_nothing_is_no_factor` |
+| How hard the assets work; an industry is only compared with when its figures are sent | `how_hard_the_assets_work` |
+| Each earlier year has the return of its own figures in `history`, and the average is of up to five years | `an_earlier_year_returns_what_it_returned` |
+| A year without figures has no return and is named | `a_year_without_figures_has_no_return` |
+| What is made above the cost of capital; `segment_shares` and `previous_eva` come from the caller | `what_is_made_above_the_cost_of_capital` |
+| Parts that do not come to one, no capital, or a rate above 1 are refused | `capital_and_parts_that_cannot_be_right_are_refused` |
+| Options make the profit for each share smaller | `options_make_the_profit_for_each_share_smaller` |
+| What would raise it is left out: a loss is never made smaller | `what_would_raise_the_profit_for_each_share_is_left_out` |
+
+Until 2026-12-26 every earlier year returned nine tenths of this one, whatever the company had sent.
+
 Pinned source: [rust/crates/calculations/ratios_statements/src/investor_metrics.rs](https://github.com/Benwellonedge28/Vimbai/blob/ddae2b599eecf9032955ce2d6fa2698e358ccd1d/rust/crates/calculations/ratios_statements/src/investor_metrics.rs). Git blob `7edd4b40e7dba4c42ad07faede36e418d2cdac81`.
 
 **Observed at the pin.** DuPont three/five factors, turnover cycle using365 days and post-combination integer cast; CROIC uses exact-number operations and fixed benchmark; EVA/EPS also provided.

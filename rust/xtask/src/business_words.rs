@@ -20,23 +20,6 @@ pub const THE_STARTING_CHART: &str = "crates/domains/accounting/src/chart.rs";
 
 /// Files that still carry a number, and how many lines of them. Lower a figure when a fix lands; never raise one.
 pub const STILL_NUMBERED: &[(&str, usize)] = &[
-    (
-        "crates/calculations/equity_payroll/src/partnership_changes.rs",
-        7,
-    ),
-    (
-        "crates/calculations/equity_payroll/src/partnership_closure.rs",
-        4,
-    ),
-    (
-        "crates/calculations/equity_payroll/src/share_capital.rs",
-        10,
-    ),
-    (
-        "crates/calculations/equity_payroll/src/share_registry.rs",
-        3,
-    ),
-    ("crates/calculations/treasury_fx/src/cash.rs", 4),
     ("crates/domains/assets/src/disposal_account.rs", 5),
     ("crates/domains/assets/src/revaluation_reserve.rs", 8),
     ("crates/domains/equity/src/debentures.rs", 11),
@@ -47,12 +30,17 @@ pub const STILL_NUMBERED: &[(&str, usize)] = &[
     ("crates/domains/equity/src/share_premium.rs", 10),
     ("crates/domains/equity/src/share_redemption.rs", 7),
     ("crates/domains/equity/src/shares.rs", 14),
-    ("crates/domains/partnerships/src/changes.rs", 7),
+    ("crates/domains/partnerships/src/changes.rs", 3),
     ("crates/domains/partnerships/src/revaluation.rs", 4),
     ("crates/domains/receivables/src/provision.rs", 2),
     ("crates/domains/treasury/src/foreign_exchange.rs", 1),
-    ("crates/platform/integrations/src/graphql.rs", 6),
 ];
+
+/// The laws that turned one money into another. "1000" there is how many old dollars made one new one, and the crate knows no accounts.
+const THE_CHANGES_OF_MONEY: &str = "crates/common/currency/src/standards/iso_4217/withdrawn.rs";
+
+/// The sizes of units: "3600" there is the seconds in an hour. The crate depends on `common` alone and cannot reach an account.
+const THE_UNITS: &str = "crates/common/units/src/";
 
 /// Every file, and how many of its lines write a four-digit account number outside a test.
 ///
@@ -67,6 +55,8 @@ pub fn numbers_by_file(root: &Path) -> Vec<(String, usize)> {
             .to_string_lossy()
             .to_string();
         if relative == THE_STARTING_CHART
+            || relative == THE_CHANGES_OF_MONEY
+            || relative.starts_with(THE_UNITS)
             || relative.contains("/tests/")
             || relative.ends_with("tests.rs")
         {

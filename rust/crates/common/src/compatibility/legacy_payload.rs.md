@@ -1,3 +1,13 @@
+# compatibility/legacy_payload.rs
+
+## As built, 2026-12-26
+
+This section describes the current code. Everything below it is the earlier design; where it says no Rust file exists, it is out of date.
+
+| Rule | Where it is tested |
+| --- | --- |
+| The old answer stays, and what was really there is told as well | `the_old_answer_stays_and_what_was_there_is_told_as_well` |
+
 <!-- Common legacy payload contract; planned design only, no implementation claimed. -->
 
 # Ownership

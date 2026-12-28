@@ -1,3 +1,11 @@
+# issuing_authorities/mod.rs
+
+## As built, 2026-12-27
+
+This section describes the current code. Everything below it is the earlier design; where it says no Rust file exists, it is out of date.
+
+Declares the files of this folder. It holds no logic.
+
 # Ownership
 
 This file owns the issuing authorities module surface contract for Currency `issuing_authorities`. The planned target `src/issuing_authorities/mod.rs` appears in the [pinned master](../../CURRENCY-DESIGN.md) at pinned source line 443.

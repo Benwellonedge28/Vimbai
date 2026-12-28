@@ -1,5 +1,15 @@
 # accounting.rs design contract
 
+## As built, 2026-12-26
+
+This section describes the current code. Everything below it is the earlier design; where it says no Rust file exists, it is out of date.
+
+Tax entries, returns and what is outstanding.
+
+| Rule | Where it is tested |
+| --- | --- |
+| A tax amount that cannot be read is an error that names the entry; the return was too low before | `a_tax_amount_that_cannot_be_read_is_an_error_and_not_zero` |
+
 **Contract:** TRUST8-116 · **Owner lane:** Taxation · **Status:** Proposed · **Acceptance:** NotRun
 
 **Source:** [Pinned Rust file](https://github.com/Benwellonedge28/Vimbai/blob/ddae2b599eecf9032955ce2d6fa2698e358ccd1d/rust/crates/domains/taxation/src/accounting.rs). Pinned path verified. Not a full source, call-site, profile, or runtime review.

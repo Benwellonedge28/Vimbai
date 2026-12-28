@@ -1,120 +1,78 @@
-//! goodwill-service `/test`: IAS 36 impairment of a CGU, goodwill first.
-use serde::{Deserialize, Serialize};
-use serde_json::Value;
+//! Whether a part of the business is worth less than the books say, and what goodwill loses by it.
+
+use serde::Deserialize;
+use serde_json::{json, Value};
+use vimbai_common::figures::{as_sent, not_below_zero, read, text};
 use vimbai_common::Money;
 
-#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
-#[serde(rename_all = "snake_case")]
-pub enum TestMethod {
-    FairValueOnly,
-    ViuOnly,
-    /// anything else in Python falls through to max(fv, viu)
-    Both,
+#[derive(Debug, Clone, Deserialize)]
+struct Unit {
+    #[serde(default)]
+    name: String,
+    carrying_value: Money,
+    fair_value: Option<Money>,
+    value_in_use: Option<Money>,
+    #[serde(default)]
+    goodwill_allocated: Money,
 }
 
-#[derive(Debug, Clone, Serialize, Deserialize)]
-pub struct Cgu {
-    #[serde(default)]
-    pub name: String,
-    pub carrying_value: Money,
-    #[serde(default)]
-    pub fair_value: Money,
-    #[serde(default)]
-    pub value_in_use: Money,
-    #[serde(default)]
-    pub goodwill_allocated: Money,
-}
-
-#[derive(Debug, Clone, Serialize, Deserialize)]
-pub struct ImpairmentResult {
-    pub cgu_name: String,
-    pub carrying_value: f64,
-    pub recoverable_amount: f64,
-    pub impairment_loss: f64,
-    pub goodwill_impaired: f64,
-    pub other_assets_impaired: f64,
-    pub is_impaired: bool,
-    pub post_impairment_carrying: f64,
-}
-
-/// Recoverable amount by method; impairment capped by goodwill first,
-/// remainder allocated to other assets.
-///
-/// Carry value, recoverable amount and goodwill are amounts, so an impairment
-/// loss is a decimal difference. That matters when a loss lands exactly on the
-/// goodwill balance: the cap is a comparison, not a rounded guess.
-pub fn impairment_test(cgu: &Cgu, method: TestMethod) -> ImpairmentResult {
-    let zero = Money::zero();
-    let recoverable = match method {
-        TestMethod::FairValueOnly => cgu.fair_value.clone(),
-        TestMethod::ViuOnly => cgu.value_in_use.clone(),
-        TestMethod::Both => {
-            if cgu.fair_value > cgu.value_in_use {
-                cgu.fair_value.clone()
-            } else {
-                cgu.value_in_use.clone()
-            }
+impl Unit {
+    /// The higher of the two unless one is asked for. A figure the test needs and nobody sent is refused by name: it was
+    /// zero until 2026-12-27, and then all the goodwill was lost.
+    fn recoverable(&self, method: &str) -> Result<&Money, String> {
+        let fair = self.fair_value.as_ref();
+        let use_ = self.value_in_use.as_ref();
+        match method {
+            "fair_value_only" => fair.ok_or("fair_value is needed for fair_value_only".to_string()),
+            "viu_only" => use_.ok_or("value_in_use is needed for viu_only".to_string()),
+            "" | "higher_of" | "both" => match (fair, use_) {
+                (Some(fair), Some(use_)) => Ok(fair.max(use_)),
+                // one that is high enough by itself settles it
+                (Some(one), None) | (None, Some(one)) if *one >= self.carrying_value => Ok(one),
+                (None, _) => Err("fair_value is needed for higher_of".to_string()),
+                (_, None) => Err("value_in_use is needed for higher_of".to_string()),
+            },
+            other => Err(format!(
+                "Unknown test_method '{other}': use higher_of, fair_value_only or viu_only"
+            )),
         }
-    };
-    let shortfall = cgu.carrying_value.minus(&recoverable);
-    let impairment = if shortfall > zero {
-        shortfall
-    } else {
-        zero.clone()
-    };
-    let goodwill_impaired = if impairment > cgu.goodwill_allocated {
-        cgu.goodwill_allocated.clone()
-    } else {
-        impairment.clone()
-    };
-    let other = impairment.minus(&goodwill_impaired);
-    ImpairmentResult {
-        cgu_name: cgu.name.clone(),
-        carrying_value: cgu.carrying_value.round(2).to_f64_lossy(),
-        recoverable_amount: recoverable.round(2).to_f64_lossy(),
-        impairment_loss: impairment.round(2).to_f64_lossy(),
-        goodwill_impaired: goodwill_impaired.round(2).to_f64_lossy(),
-        other_assets_impaired: other.round(2).to_f64_lossy(),
-        is_impaired: impairment > zero,
-        post_impairment_carrying: cgu
-            .carrying_value
-            .minus(&impairment)
-            .round(2)
-            .to_f64_lossy(),
     }
 }
 
-/// The service's `/test` body, answered in the shape it published. The `id` the
-/// service stamped is left to the caller: this is a pure function of the payload.
+#[derive(Debug, Clone, Deserialize)]
+struct Request {
+    company_id: String,
+    fiscal_year: i64,
+    cgu: Unit,
+    #[serde(default)]
+    test_method: String,
+}
+
+/// The loss comes off goodwill first, and the rest off the other assets.
 pub fn impairment_test_from_json(payload: &Value) -> Result<Value, String> {
-    #[derive(Deserialize)]
-    struct Request {
-        company_id: String,
-        fiscal_year: i64,
-        cgu: Cgu,
-        #[serde(default)]
-        test_method: String,
-    }
-    let request: Request =
-        serde_json::from_value(payload.clone()).map_err(|e| format!("invalid request: {e}"))?;
-    let method = match request.test_method.as_str() {
-        "fair_value_only" => TestMethod::FairValueOnly,
-        "viu_only" => TestMethod::ViuOnly,
-        _ => TestMethod::Both,
+    let sent: Request = read(payload)?;
+    let unit = &sent.cgu;
+    not_below_zero(&unit.goodwill_allocated, "goodwill_allocated")?;
+    let recoverable = unit.recoverable(&sent.test_method)?;
+    let loss = unit.carrying_value.minus(recoverable).max_zero();
+    let of_goodwill = loss.clone().min(unit.goodwill_allocated.clone());
+    let method = if sent.test_method.is_empty() {
+        "higher_of"
+    } else {
+        &sent.test_method
     };
-    let result = impairment_test(&request.cgu, method);
-    Ok(serde_json::json!({
-        "company_id": request.company_id,
-        "fiscal_year": request.fiscal_year,
-        "cgu_name": result.cgu_name,
-        "carrying_value": result.carrying_value,
-        "recoverable_amount": result.recoverable_amount,
-        "impairment_loss": result.impairment_loss,
-        "goodwill_impaired": result.goodwill_impaired,
-        "other_assets_impaired": result.other_assets_impaired,
-        "test_method": if request.test_method.is_empty() { "higher_of".to_string() } else { request.test_method },
-        "is_impaired": result.is_impaired,
-        "post_impairment_carrying": result.post_impairment_carrying,
+    Ok(json!({
+        "company_id": sent.company_id,
+        "fiscal_year": sent.fiscal_year,
+        "cgu_name": unit.name,
+        "carrying_value": as_sent(&unit.carrying_value),
+        "recoverable_amount": as_sent(recoverable),
+        "impairment_loss": text(&loss, 2),
+        "goodwill_impaired": text(&of_goodwill, 2),
+        "other_assets_impaired": text(&loss.minus(&of_goodwill), 2),
+        "test_method": method,
+        "is_impaired": loss > Money::zero(),
+        "post_impairment_carrying": text(&unit.carrying_value.minus(&loss), 2),
     }))
 }
 
@@ -122,39 +80,49 @@ pub fn impairment_test_from_json(payload: &Value) -> Result<Value, String> {
 mod tests {
     use super::*;
 
-    fn cgu() -> Cgu {
-        Cgu {
-            name: "cgu1".into(),
-            carrying_value: Money::from_i64(1000),
-            fair_value: Money::from_i64(700),
-            value_in_use: Money::from_i64(750),
-            goodwill_allocated: Money::from_i64(200),
-        }
+    fn ask(method: &str, fair: Value, in_use: Value) -> Result<Value, String> {
+        impairment_test_from_json(&json!({
+            "company_id": "c", "fiscal_year": 2026, "test_method": method,
+            "cgu": {"carrying_value": 1000, "fair_value": fair, "value_in_use": in_use, "goodwill_allocated": 200}
+        }))
     }
 
     #[test]
-    fn higher_of_fv_and_viu() {
-        let r = impairment_test(&cgu(), TestMethod::Both);
-        assert_eq!(r.recoverable_amount, 750.0);
-        assert_eq!(r.impairment_loss, 250.0);
-        assert_eq!(r.goodwill_impaired, 200.0);
-        assert_eq!(r.other_assets_impaired, 50.0);
-        assert!(r.is_impaired);
+    fn the_loss_comes_off_goodwill_first() {
+        let answer = ask("", json!(700), json!(750)).unwrap();
+        assert_eq!(answer["test_method"], json!("higher_of"));
+        assert_eq!(answer["impairment_loss"], json!("250.00"));
+        assert_eq!(answer["goodwill_impaired"], json!("200.00"));
+        assert_eq!(answer["other_assets_impaired"], json!("50.00"));
+        assert_eq!(answer["post_impairment_carrying"], json!("750.00"));
+        assert_eq!(answer["is_impaired"], json!(true));
     }
 
     #[test]
-    fn fair_value_only_ignores_viu() {
-        let r = impairment_test(&cgu(), TestMethod::FairValueOnly);
-        assert_eq!(r.impairment_loss, 300.0);
-        assert_eq!(r.post_impairment_carrying, 700.0);
+    fn one_of_the_two_can_be_asked_for() {
+        assert_eq!(
+            ask("fair_value_only", json!(700), json!(750)).unwrap()["impairment_loss"],
+            json!("300.00")
+        );
+        assert_eq!(
+            ask("viu_only", json!(700), json!(1200)).unwrap()["is_impaired"],
+            json!(false)
+        );
+        assert!(ask("market", json!(700), json!(750)).is_err());
     }
 
     #[test]
-    fn no_impairment_when_recoverable_above_carrying() {
-        let mut c = cgu();
-        c.value_in_use = Money::from_i64(1200);
-        let r = impairment_test(&c, TestMethod::ViuOnly);
-        assert!(!r.is_impaired);
-        assert_eq!(r.impairment_loss, 0.0);
+    fn a_figure_nobody_sent_is_not_a_loss() {
+        assert!(ask("viu_only", json!(700), Value::Null)
+            .unwrap_err()
+            .contains("value_in_use"));
+        assert!(ask("", json!(700), Value::Null)
+            .unwrap_err()
+            .contains("value_in_use"));
+        // worth enough by one of them, so the other cannot change the answer
+        assert_eq!(
+            ask("", json!(1000), Value::Null).unwrap()["impairment_loss"],
+            json!("0.00")
+        );
     }
 }

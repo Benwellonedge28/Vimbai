@@ -24,7 +24,10 @@ class BillInAnotherMoney {
     required this.rate,
     required this.outstandingUnits,
     required this.outstandingCarried,
-  });
+    ExactAmount? billedUnits,
+    ExactAmount? billedCarried,
+  }) : billedUnits = billedUnits ?? outstandingUnits,
+       billedCarried = billedCarried ?? outstandingCarried;
 
   final String billNumber;
 
@@ -39,6 +42,15 @@ class BillInAnotherMoney {
 
   /// What that is carried at in the Book's money.
   final ExactAmount outstandingCarried;
+
+  /// How much of that money the bill was for when it was raised.
+  final ExactAmount billedUnits;
+
+  /// What the whole bill was carried at in the Book's money.
+  final ExactAmount billedCarried;
+
+  /// How much of the bill's money earlier payments have already taken off it.
+  ExactAmount get alreadyPaidUnits => billedUnits - outstandingUnits;
 
   /// What paying [units] of it is worth in the Book's money, at [closing].
   ExactAmount worthAt(ExactAmount closing, {ExactAmount? units}) =>
@@ -62,7 +74,15 @@ class BillInAnotherMoney {
               (json['total_amount'] as String?) ??
               '0',
         ),
+        billedUnits: _stated(json['document_total']),
+        billedCarried: _stated(json['total_amount']),
       );
+
+  /// A figure the engine stated, or nothing when it stated none.
+  static ExactAmount? _stated(Object? figure) =>
+      figure is String && figure.trim().isNotEmpty
+      ? ExactAmount.parse(figure)
+      : null;
 }
 
 /// Finding the bill behind a payment, and posting what the rate did to it.
@@ -127,7 +147,7 @@ class ForeignBillPaymentService {
 
   /// Post what the rate did to a bill when part or all of it was paid.
   ///
-  /// The bill's own figures and the share being paid are handed over, and the engine works out what that share clears and
+  /// The bill's own figures, what earlier payments took off it and the share being paid are handed over, and the engine works out what that share clears and
   /// what it costs, so a part payment is exact to the ledger's unit instead of being rounded on the phone. The engine
   /// decides which way the difference goes, because on a bill a stronger foreign money is a loss rather than income.
   Future<void> recordDifference({
@@ -135,6 +155,7 @@ class ForeignBillPaymentService {
     required String reference,
     required ExactAmount unitsPaid,
     required ExactAmount unitsTotal,
+    required ExactAmount unitsAlreadyPaid,
     required ExactAmount carriedTotal,
     required ExactAmount rate,
   }) async {
@@ -147,6 +168,7 @@ class ForeignBillPaymentService {
         'document_side': 'payable',
         'units_paid': unitsPaid.toDecimalString(),
         'units_total': unitsTotal.toDecimalString(),
+        'units_already_paid': unitsAlreadyPaid.toDecimalString(),
         'carried_total': carriedTotal.toDecimalString(),
         'rate': rate.toDecimalString(),
       }),

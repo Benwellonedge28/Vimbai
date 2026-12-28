@@ -1,3 +1,15 @@
+# cryptography/hashing/verification.rs
+
+## As built, 2026-12-26
+
+This section describes the current code. Everything below it is the earlier design; where it says no Rust file exists, it is out of date.
+
+| Rule | Where it is tested |
+| --- | --- |
+| One changed byte is noticed | `one_changed_byte_is_noticed` |
+
+Whoever could change the bytes and the digest together would pass. It is not for comparing secrets.
+
 # Ownership
 
 This file owns the planned `src/cryptography/hashing/verification.rs` responsibility in the [Common design](../../../COMMON-DESIGN.md). Compare stored expected digest to the approved library result over exact reopened bytes; mismatch is explicit and equal digest doesn't prove scope or authorization.

@@ -1,3 +1,12 @@
+# cryptography/digest/algorithm.rs
+
+## As built, 2026-12-26
+
+This section describes the current code. Everything below it is the earlier design; where it says no Rust file exists, it is out of date.
+
+SHA-256 is the only one. An unknown name is unsupported. It is tested in `validation.rs`:
+`a_digest_is_read_only_with_its_algorithm_and_its_full_length`.
+
 # Ownership
 
 This file owns the planned `src/cryptography/digest/algorithm.rs` responsibility in the [Common design](../../../COMMON-DESIGN.md). Encode the identifier of an approved established digest algorithm; unknown identifiers are unsupported, not defaulted.

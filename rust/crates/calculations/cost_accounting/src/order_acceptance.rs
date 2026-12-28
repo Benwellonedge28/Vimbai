@@ -1,268 +1,232 @@
-#![forbid(unsafe_code)]
-//! Order acceptance analysis, ported from order-acceptance-service
-//! (`/analyze` and `/one-time-order`). Storage-free.
+//! Whether to take a special order at a lower price.
 
-use serde::{Deserialize, Serialize};
+use serde::Deserialize;
+use serde_json::{json, Value};
+use vimbai_common::figures::{
+    above_zero, as_sent, not_below_zero, percent, read, text, text_or_null,
+};
+use vimbai_common::Money;
 
-#[derive(Debug, Clone, Serialize, Deserialize)]
-pub struct OrderAcceptanceDecision {
-    pub order_id: String,
-    pub product_id: String,
-    pub product_name: String,
-    pub customer_name: String,
-    pub normal_selling_price: f64,
-    pub offered_price: f64,
-    pub variable_cost_per_unit: f64,
-    pub units_requested: f64,
-    pub total_fixed_cost_incremental: f64,
-    pub price_below_normal: f64,
-    pub price_below_normal_percentage: f64,
-    pub contribution_per_unit_at_normal: f64,
-    pub contribution_per_unit_at_offered: f64,
-    pub contribution_from_order: f64,
-    pub total_relevant_cost: f64,
-    pub minimum_acceptable_price: f64,
-    pub opportunity_cost: f64,
-    pub net_contribution: f64,
-    pub full_cost_per_unit: Option<f64>,
-    pub recommendation: &'static str,
-    pub conditions: Vec<String>,
+#[derive(Debug, Clone, Deserialize)]
+struct OrderRequest {
+    #[serde(default)]
+    order_id: String,
+    #[serde(default)]
+    product_id: String,
+    #[serde(default)]
+    product_name: String,
+    #[serde(default)]
+    customer_name: String,
+    normal_selling_price: Money,
+    offered_price: Money,
+    variable_cost_per_unit: Money,
+    units_requested: Money,
+    full_cost_per_unit: Option<Money>,
+    #[serde(default)]
+    incremental_fixed_costs: Money,
+    #[serde(default)]
+    displaced_sales_units: Money,
+    #[serde(default)]
+    displaced_contribution_per_unit: Money,
 }
 
-/// Full order-acceptance analysis
-/// (order-acceptance-service `/analyze`).
-// Mirrors the FastAPI endpoint signature (13 explicit params).
-#[allow(clippy::too_many_arguments)]
-pub fn analyze_order_acceptance(
-    order_id: &str,
-    product_id: &str,
-    product_name: &str,
-    customer_name: &str,
-    normal_selling_price: f64,
-    offered_price: f64,
-    variable_cost_per_unit: f64,
-    units_requested: f64,
-    full_cost_per_unit: Option<f64>,
-    incremental_fixed_costs: f64,
-    displaced_sales_units: f64,
-    displaced_contribution_per_unit: f64,
-) -> OrderAcceptanceDecision {
-    let price_below_normal = normal_selling_price - offered_price;
-    let price_below_normal_percentage = if normal_selling_price > 0.0 {
-        price_below_normal / normal_selling_price * 100.0
-    } else {
-        0.0
-    };
-    let contribution_per_unit_at_normal = normal_selling_price - variable_cost_per_unit;
-    let contribution_per_unit_at_offered = offered_price - variable_cost_per_unit;
-    let contribution_from_order = contribution_per_unit_at_offered * units_requested;
-    let total_relevant_cost = variable_cost_per_unit * units_requested + incremental_fixed_costs;
-    let minimum_acceptable_price = if units_requested > 0.0 {
-        variable_cost_per_unit + (incremental_fixed_costs / units_requested)
-    } else {
-        0.0
-    };
-    let opportunity_cost = displaced_sales_units * displaced_contribution_per_unit;
-    let net_contribution = contribution_from_order - opportunity_cost;
+/// An order is worth what it brings above its variable cost, less the fixed costs it adds and less what is lost on the
+/// sales it takes the place of.
+///
+/// The lowest price that can be accepted covers all of these. Until 2026-12-27 the added fixed costs were in that price and
+/// not in the advice, so an order that lost money was accepted.
+pub fn analyse_from_json(payload: &Value) -> Result<Value, String> {
+    let order: OrderRequest = read(payload)?;
+    let units = &order.units_requested;
+    above_zero(units, "units_requested")?;
+    not_below_zero(&order.incremental_fixed_costs, "incremental_fixed_costs")?;
+    not_below_zero(&order.displaced_sales_units, "displaced_sales_units")?;
 
-    let (recommendation, conditions): (&'static str, Vec<String>) = if opportunity_cost == 0.0 {
-        if contribution_per_unit_at_offered > 0.0 {
-            (
-                "ACCEPT",
-                vec!["Positive contribution generated".to_string()],
-            )
-        } else {
-            (
-                "REJECT",
-                vec!["Negative contribution - would lose money".to_string()],
-            )
-        }
-    } else if net_contribution > 0.0 {
+    let below = order.normal_selling_price.minus(&order.offered_price);
+    let each = order.offered_price.minus(&order.variable_cost_per_unit);
+    let contribution = each.times(units);
+    let lost = order
+        .displaced_sales_units
+        .times(&order.displaced_contribution_per_unit);
+    let added = order.incremental_fixed_costs.plus(&lost);
+    let net = contribution.minus(&added);
+
+    let (recommendation, conditions) = if net.is_negative() {
         (
-            "ACCEPT_WITH_CONDITIONS",
+            "REJECT",
             vec![
-                format!("Net contribution: {net_contribution:?}"),
-                "Consider impact on existing customers".to_string(),
+                format!("The order loses {}", net.abs().to_fixed(2)),
+                "Would reduce overall profitability".to_string(),
             ],
         )
-    } else if net_contribution == 0.0 {
+    } else if net.is_zero() {
         (
             "INDIFFERENT",
             vec!["Consider strategic value of customer relationship".to_string()],
         )
+    } else if lost.is_zero() {
+        (
+            "ACCEPT",
+            vec![format!("The order adds {}", net.to_fixed(2))],
+        )
     } else {
         (
-            "REJECT",
+            "ACCEPT_WITH_CONDITIONS",
             vec![
-                format!("Net contribution negative: {net_contribution:?}"),
-                "Would reduce overall profitability".to_string(),
+                format!("The order adds {}", net.to_fixed(2)),
+                "Consider impact on existing customers".to_string(),
             ],
         )
     };
+    Ok(json!({
+        "order_id": order.order_id,
+        "product_id": order.product_id,
+        "product_name": order.product_name,
+        "customer_name": order.customer_name,
+        "normal_selling_price": as_sent(&order.normal_selling_price),
+        "offered_price": as_sent(&order.offered_price),
+        "variable_cost_per_unit": as_sent(&order.variable_cost_per_unit),
+        "units_requested": as_sent(units),
+        "total_fixed_cost_incremental": as_sent(&order.incremental_fixed_costs),
+        "price_below_normal": text(&below, 2),
+        "price_below_normal_percentage": text_or_null(percent(&below, &order.normal_selling_price).as_ref(), 2),
+        "contribution_per_unit_at_normal": text(&order.normal_selling_price.minus(&order.variable_cost_per_unit), 2),
+        "contribution_per_unit_at_offered": text(&each, 2),
+        "contribution_from_order": text(&contribution, 2),
+        "total_relevant_cost": text(&order.variable_cost_per_unit.times(units).plus(&added), 2),
+        "minimum_acceptable_price": text(&order.variable_cost_per_unit.plus(&added.over(units)), 4),
+        "opportunity_cost": text(&lost, 2),
+        "net_contribution": text(&net, 2),
+        "full_cost_per_unit": order.full_cost_per_unit.as_ref().map(as_sent),
+        "recommendation": recommendation,
+        "conditions": conditions,
+    }))
+}
 
-    OrderAcceptanceDecision {
-        order_id: order_id.to_string(),
-        product_id: product_id.to_string(),
-        product_name: product_name.to_string(),
-        customer_name: customer_name.to_string(),
-        normal_selling_price,
-        offered_price,
-        variable_cost_per_unit,
-        units_requested,
-        total_fixed_cost_incremental: incremental_fixed_costs,
-        price_below_normal,
-        price_below_normal_percentage,
-        contribution_per_unit_at_normal,
-        contribution_per_unit_at_offered,
-        contribution_from_order,
-        total_relevant_cost,
-        minimum_acceptable_price,
-        opportunity_cost,
-        net_contribution,
-        full_cost_per_unit,
-        recommendation,
-        conditions,
+#[derive(Debug, Clone, Deserialize)]
+struct OneTimeOrder {
+    #[serde(default)]
+    product_name: String,
+    offered_price: Money,
+    variable_cost_per_unit: Money,
+    units: Money,
+    #[serde(deserialize_with = "yes_or_no")]
+    has_spare_capacity: bool,
+}
+
+/// In an address everything is text, so `true` and `"true"` are the same.
+pub(crate) fn yes_or_no<'de, D: serde::Deserializer<'de>>(from: D) -> Result<bool, D::Error> {
+    match Value::deserialize(from)? {
+        Value::Bool(answer) => Ok(answer),
+        Value::String(answer) if answer == "true" => Ok(true),
+        Value::String(answer) if answer == "false" => Ok(false),
+        other => Err(serde::de::Error::custom(format!(
+            "{other} is neither true nor false"
+        ))),
     }
 }
 
-#[derive(Debug, Clone, Serialize, Deserialize)]
-pub struct OneTimeOrderAnalysis {
-    pub product_name: String,
-    pub offered_price: f64,
-    pub variable_cost_per_unit: f64,
-    pub units: f64,
-    pub contribution_per_unit: f64,
-    pub total_contribution: f64,
-    pub minimum_acceptable_price: f64,
-    pub has_spare_capacity: bool,
-    pub recommendation: &'static str,
-    pub reason: String,
-}
-
-/// Quick one-time special-order analysis
-/// (order-acceptance-service `/one-time-order`). Reason strings match
-/// the Python f-strings exactly.
-pub fn analyze_one_time_order(
-    product_name: &str,
-    offered_price: f64,
-    variable_cost_per_unit: f64,
-    units: f64,
-    has_spare_capacity: bool,
-) -> OneTimeOrderAnalysis {
-    let contribution_per_unit = offered_price - variable_cost_per_unit;
-    let total_contribution = contribution_per_unit * units;
-    let (recommendation, reason): (&'static str, String) = if has_spare_capacity {
-        if contribution_per_unit > 0.0 {
-            (
-                "ACCEPT",
-                format!("Spare capacity available. Generates {total_contribution:?} contribution."),
-            )
-        } else {
-            ("REJECT", "Price below variable cost.".to_string())
-        }
-    } else if contribution_per_unit > 0.0 {
+/// One order without added fixed costs. Whether there is room for it has to be sent.
+pub fn one_time_from_json(payload: &Value) -> Result<Value, String> {
+    let order: OneTimeOrder = read(payload)?;
+    above_zero(&order.units, "units")?;
+    let each = order.offered_price.minus(&order.variable_cost_per_unit);
+    let total = each.times(&order.units);
+    let (recommendation, reason) = if each.is_negative() {
+        ("REJECT", "Price below variable cost".to_string())
+    } else if each.is_zero() {
+        (
+            "INDIFFERENT",
+            "Price only covers the variable cost".to_string(),
+        )
+    } else if order.has_spare_capacity {
+        (
+            "ACCEPT",
+            format!(
+                "Spare capacity available. Generates {} contribution.",
+                total.to_fixed(2)
+            ),
+        )
+    } else {
         (
             "CONSIDER",
             "No spare capacity - would need to reduce regular production".to_string(),
         )
-    } else {
-        ("REJECT", "Price below variable cost".to_string())
     };
-    OneTimeOrderAnalysis {
-        product_name: product_name.to_string(),
-        offered_price,
-        variable_cost_per_unit,
-        units,
-        contribution_per_unit,
-        total_contribution,
-        minimum_acceptable_price: variable_cost_per_unit,
-        has_spare_capacity,
-        recommendation,
-        reason,
-    }
+    Ok(json!({
+        "product_name": order.product_name,
+        "offered_price": as_sent(&order.offered_price),
+        "variable_cost_per_unit": as_sent(&order.variable_cost_per_unit),
+        "units": as_sent(&order.units),
+        "contribution_per_unit": text(&each, 2),
+        "total_contribution": text(&total, 2),
+        "minimum_acceptable_price": as_sent(&order.variable_cost_per_unit),
+        "has_spare_capacity": order.has_spare_capacity,
+        "recommendation": recommendation,
+        "reason": reason,
+    }))
 }
 
 #[cfg(test)]
 mod tests {
     use super::*;
 
-    #[test]
-    fn accept_positive_contribution() {
-        let d = analyze_order_acceptance(
-            "o1", "p1", "Widget", "Acme", 100.0, 85.0, 60.0, 500.0, None, 0.0, 0.0, 0.0,
-        );
-        assert_eq!(d.recommendation, "ACCEPT");
-        assert_eq!(d.price_below_normal, 15.0);
-        assert_eq!(d.price_below_normal_percentage, 15.0);
-        assert_eq!(d.contribution_per_unit_at_offered, 25.0);
-        assert_eq!(d.contribution_from_order, 12500.0);
-        assert_eq!(d.opportunity_cost, 0.0);
-        assert_eq!(d.net_contribution, 12500.0);
+    fn order(price: i64, fixed: i64, displaced: i64) -> Value {
+        analyse_from_json(&json!({
+            "normal_selling_price": 15, "offered_price": price, "variable_cost_per_unit": 10, "units_requested": 100,
+            "incremental_fixed_costs": fixed, "displaced_sales_units": displaced, "displaced_contribution_per_unit": 5
+        }))
+        .unwrap()
     }
 
     #[test]
-    fn displaced_sales_paths() {
-        let d = analyze_order_acceptance(
-            "o2", "p1", "Widget", "Acme", 100.0, 85.0, 60.0, 500.0, None, 0.0, 100.0, 30.0,
-        );
-        // net = 12500 - 3000 = 9500 > 0
-        assert_eq!(d.recommendation, "ACCEPT_WITH_CONDITIONS");
-        assert_eq!(d.net_contribution, 9500.0);
-        assert!(d.conditions[0].contains("Net contribution: 9500"));
-
-        let zero = analyze_order_acceptance(
-            "o3", "p1", "Widget", "Acme", 100.0, 85.0, 60.0, 500.0, None, 0.0, 500.0, 25.0,
-        );
-        // net = 12500 - 12500 = 0
-        assert_eq!(zero.recommendation, "INDIFFERENT");
-
-        let neg = analyze_order_acceptance(
-            "o4", "p1", "Widget", "Acme", 100.0, 85.0, 60.0, 500.0, None, 0.0, 600.0, 25.0,
-        );
-        assert_eq!(neg.recommendation, "REJECT");
-        assert!(neg.conditions[0].contains("Net contribution negative"));
+    fn an_order_pays_for_the_fixed_costs_it_adds() {
+        let answer = order(12, 2000, 0);
+        assert_eq!(answer["net_contribution"], json!("-1800.00"));
+        assert_eq!(answer["minimum_acceptable_price"], json!("30.0000"));
+        assert_eq!(answer["recommendation"], json!("REJECT"));
+        assert_eq!(order(12, 50, 0)["recommendation"], json!("ACCEPT"));
+        assert_eq!(order(12, 50, 0)["net_contribution"], json!("150.00"));
     }
 
     #[test]
-    fn minimum_price_and_reject() {
-        let d = analyze_order_acceptance(
-            "o5",
-            "p1",
-            "Widget",
-            "Acme",
-            100.0,
-            50.0,
-            60.0,
-            400.0,
-            Some(90.0),
-            1000.0,
-            0.0,
-            0.0,
-        );
-        assert_eq!(d.minimum_acceptable_price, 60.0 + 2.5);
-        assert_eq!(d.recommendation, "REJECT");
-        assert_eq!(d.full_cost_per_unit, Some(90.0));
-        let zero_units = analyze_order_acceptance(
-            "o6", "p", "W", "A", 100.0, 50.0, 60.0, 0.0, None, 100.0, 0.0, 0.0,
-        );
-        assert_eq!(zero_units.minimum_acceptable_price, 0.0);
+    fn the_sales_it_takes_the_place_of_count_as_well() {
+        let answer = order(12, 0, 20);
+        assert_eq!(answer["opportunity_cost"], json!("100.00"));
+        assert_eq!(answer["net_contribution"], json!("100.00"));
+        assert_eq!(answer["minimum_acceptable_price"], json!("11.0000"));
+        assert_eq!(answer["recommendation"], json!("ACCEPT_WITH_CONDITIONS"));
+        assert_eq!(order(12, 100, 20)["recommendation"], json!("INDIFFERENT"));
+        assert_eq!(order(12, 101, 20)["recommendation"], json!("REJECT"));
     }
 
     #[test]
-    fn one_time_order_matrix() {
-        let spare_ok = analyze_one_time_order("W", 80.0, 60.0, 100.0, true);
-        assert_eq!(spare_ok.recommendation, "ACCEPT");
-        assert_eq!(
-            spare_ok.reason,
-            "Spare capacity available. Generates 2000.0 contribution."
-        );
-        let spare_bad = analyze_one_time_order("W", 50.0, 60.0, 100.0, true);
-        assert_eq!(spare_bad.recommendation, "REJECT");
-        let busy_ok = analyze_one_time_order("W", 80.0, 60.0, 100.0, false);
-        assert_eq!(busy_ok.recommendation, "CONSIDER");
-        let busy_bad = analyze_one_time_order("W", 50.0, 60.0, 100.0, false);
-        assert_eq!(busy_bad.recommendation, "REJECT");
-        assert_eq!(busy_bad.reason, "Price below variable cost");
-        assert_eq!(spare_ok.minimum_acceptable_price, 60.0);
+    fn the_lowest_price_is_the_one_that_changes_nothing() {
+        let answer = order(11, 0, 20);
+        assert_eq!(answer["net_contribution"], json!("0.00"));
+        assert_eq!(answer["recommendation"], json!("INDIFFERENT"));
+    }
+
+    #[test]
+    fn an_order_of_nothing_is_refused() {
+        assert!(analyse_from_json(&json!({
+            "normal_selling_price": 15, "offered_price": 12, "variable_cost_per_unit": 10, "units_requested": 0
+        }))
+        .is_err());
+    }
+
+    #[test]
+    fn a_one_time_order_needs_to_know_whether_there_is_room() {
+        let ask = |price: i64, room: Value| {
+            one_time_from_json(&json!({
+                "offered_price": price, "variable_cost_per_unit": 120, "units": 2000, "has_spare_capacity": room
+            }))
+        };
+        let answer = |price, room| ask(price, room).unwrap()["recommendation"].clone();
+        assert_eq!(answer(140, json!(true)), json!("ACCEPT"));
+        assert_eq!(answer(140, json!("false")), json!("CONSIDER"));
+        assert_eq!(answer(120, json!(true)), json!("INDIFFERENT"));
+        assert_eq!(answer(100, json!(true)), json!("REJECT"));
+        assert!(ask(140, Value::Null).is_err());
     }
 }

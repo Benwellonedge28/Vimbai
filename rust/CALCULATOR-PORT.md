@@ -708,7 +708,7 @@ xbrl-reporting-service
   1 company and 1,000 calls a month when nothing else is said; its price is read as an exact decimal, so a plan priced
   199 is 199 rather than a float that has drifted. A subscription needs a plan the CALLER holds - another Book's plan
   is simply not found - and takes the plan's TIER rather than a tier of its own, with its period running 30, 90 or 365
-  days from the day it starts. The upgrade preview is PURE and reads no stored plan: it prices the four tiers from a
+  days from the day it starts (since 2026-12-27 a month, three months or a year). The upgrade preview is PURE and reads no stored plan: it prices the four tiers from a
   fixed table (0, 49, 199, 999 a month), which is what the shipped endpoint did, so a plan a Book priced itself does
   not change what an upgrade is quoted at. Proration is the daily difference over the days left in the period,
   reckoned in exact money and rounded to cents, and a period end that cannot be read prorates nothing. Routes:
@@ -976,7 +976,7 @@ xbrl-reporting-service
   charged daily on whatever was outstanding since the previous payment and only the rest touches the principal, so the
   state of a debt is a replay of its payments and two people making the same payments at different intervals do not owe
   the same amount. Shapes kept: a recurring item is a bill or an income on one of four frequencies, and a due date that
-  falls past the end of a shorter month is held at the 28th so February is never skipped; deactivating keeps the item
+  falls past the end of a shorter month was held at the 28th (since 2026-12-27 it is the last day of that month only); deactivating keeps the item
   rather than deleting it; a debt's scheduled payment is the level payment that clears the principal over its term, and
   nothing when the rate is nothing, in which case the principal is spread over the months; a payment smaller than the
   interest leaves the principal alone rather than making it negative; a projection whose payment cannot cover the

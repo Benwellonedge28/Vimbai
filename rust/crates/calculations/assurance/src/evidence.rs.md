@@ -1,5 +1,16 @@
 # Evidence flags and thresholds
 
+## As built, 2026-12-26
+
+This section describes the current code. Everything below it is the earlier design; where it says no Rust file exists, it is out of date.
+
+Whether the evidence of an audit is enough and fits. It counts whole items; the score is answered as text with two decimal places.
+
+| Rule | Where it is tested |
+| --- | --- |
+| 70% of the items must be enough and 80% must fit | `two_of_three_flags_each_fails_both_thresholds` |
+| An item without a mark counts as no | `missing_flags_count_as_no_rather_than_as_silence` |
+
 Pinned source: [rust/crates/calculations/assurance/src/evidence.rs](https://github.com/Benwellonedge28/Vimbai/blob/ddae2b599eecf9032955ce2d6fa2698e358ccd1d/rust/crates/calculations/assurance/src/evidence.rs). Git blob `6a88db757c7ea384acc7f733691bfaf40b26dace`.
 
 **Observed at the pin.** evaluate counts flags over nonempty list, inclusive 70 percent sufficient and 80 percent appropriate. Evidence types keep first-seen order; required types/reliability factors unused.

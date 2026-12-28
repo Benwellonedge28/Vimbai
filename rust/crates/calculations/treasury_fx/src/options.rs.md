@@ -1,5 +1,15 @@
 # Black-Scholes portfolio estimate
 
+## As built, 2026-12-26
+
+This section describes the current code. Everything below it is the earlier design; where it says no Rust file exists, it is out of date.
+
+The prices of options are worked out once, in [market_risk](../../market_risk/src/options.rs.md). This file passes them on under the names they had here.
+
+| Rule | Where it is tested |
+| --- | --- |
+| The answer is that of `market_risk` | `an_option_is_priced_by_the_one_that_was_kept` |
+
 Pinned source: [rust/crates/calculations/treasury_fx/src/options.rs](https://github.com/Benwellonedge28/Vimbai/blob/ddae2b599eecf9032955ce2d6fa2698e358ccd1d/rust/crates/calculations/treasury_fx/src/options.rs). Git blob `51e7d33cd97bbd36fcf8a98419bf62ef940157fa`.
 
 **Observed at the pin.** price_options models call/put price, intrinsic and portfolio Greeks, guarded average premium and warning thresholds.

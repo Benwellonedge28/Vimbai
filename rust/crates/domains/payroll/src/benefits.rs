@@ -18,6 +18,7 @@
 use serde_json::{json, Value};
 
 use vimbai_common::Money;
+use vimbai_store::amounts::amount_on;
 use vimbai_store::read::{decimal, field, optional, or_default, refused, text};
 use vimbai_store::{BookScope, Graph, RecordKind, Records, StoreError};
 
@@ -209,9 +210,11 @@ pub fn accrue_leave(
     let taken = days(payload, "taken_days")?;
 
     // the balance carries forward from the last accrual of this kind for this person
-    let held = Records::new(graph, ACCRUAL).list(scope, 1000)?;
+    let held = Records::new(graph, ACCRUAL).every_newest_first(scope)?;
+    // the list is newest first; turned round, the stable sort leaves the last one written last when dates are equal
     let mut earlier: Vec<&Value> = held
         .iter()
+        .rev()
         .filter(|accrual| {
             field(accrual, "employee_id") == employee_id
                 && field(accrual, "leave_type") == leave_type
@@ -220,7 +223,8 @@ pub fn accrue_leave(
     earlier.sort_by_key(|accrual| field(accrual, "created_at").to_string());
     let carried = earlier
         .last()
-        .and_then(|accrual| Money::parse(field(accrual, "balance_days")).ok())
+        .map(|accrual| amount_on(accrual, "balance_days"))
+        .transpose()?
         .unwrap_or_else(Money::zero);
     let balance = carried.plus(&accrued).minus(&taken);
 
@@ -378,6 +382,17 @@ mod tests {
         .expect("an accrual");
         // 2.0 carried + 2.5 accrued - 1.25 taken
         assert_eq!(second["balance_days"], json!(3.25));
+
+        // three with no date, as a caller that sends none leaves them, still follow one another
+        for balance in [1.0, 2.0, 3.0] {
+            let undated = accrue_leave(
+                &graph,
+                &scope(),
+                &json!({"employee_id": "emp-2", "leave_type": "annual", "period": "2026-01", "accrued_days": 1}),
+            )
+            .expect("an accrual");
+            assert_eq!(undated["balance_days"], json!(balance));
+        }
 
         assert!(accrue_leave(
             &graph,

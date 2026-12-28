@@ -1,3 +1,14 @@
+# monetary/conversion/loss_detection.rs
+
+## As built, 2026-12-26
+
+This section describes the current code. Everything below it is the earlier design; where it says no Rust file exists, it is out of date.
+
+| Rule | Where it is tested |
+| --- | --- |
+| Decimal places, size and sign that would be lost are reported apart, and all of them at once | `places_size_and_sign_are_reported_apart_and_together` |
+| Rounding could mend lost places, but not a lost size or sign, so the errors differ | `only_lost_places_can_be_mended_by_rounding` |
+
 <!-- Common loss detection contract; planned design only, no implementation claimed. -->
 
 # Ownership

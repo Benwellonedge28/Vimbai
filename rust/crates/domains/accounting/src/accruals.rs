@@ -30,6 +30,7 @@
 //! name them when a Book numbers its chart its own way.
 
 use serde_json::{json, Value};
+use vimbai_books::configuration::figures::RECORDED_IN;
 use vimbai_common::Money;
 use vimbai_store::amounts::{wire, WIRE_AMOUNT_SCALE};
 use vimbai_store::read::{field, journal_amount, or_default, refused, text};
@@ -40,6 +41,7 @@ use vimbai_store::{
 };
 
 use crate::cashbook;
+use crate::foreign_currency::functional_currency::{former_money_of_entry, posted_with_journals};
 use crate::ledger_book;
 use crate::periods;
 /// The cost account an accrual or a prepayment belongs to, which only the business can say.
@@ -185,7 +187,7 @@ pub fn record_accrual(
         exact_input_amount(payload, "exchange_rate")?
     };
     let foreign =
-        !currency.is_empty() && currency != crate::document_currency::book_currency(graph, scope);
+        !currency.is_empty() && currency != crate::document_currency::book_currency(graph, scope)?;
     let one = Money::from_i64(1);
     let amount = if foreign {
         if rate.is_zero() || rate.is_negative() {
@@ -517,7 +519,7 @@ pub fn list_accruals<G: Graph + ?Sized>(
             }
         }
     }
-    Ok(Value::Array(rows))
+    posted_with_journals(graph, scope, rows, &["amount"]).map(Value::Array)
 }
 
 // ---------------------------------------------------------------------------------------------------------------
@@ -812,13 +814,9 @@ pub fn record_prepayment(
         stated_total
     };
     // money that already left is recorded where the money the business holds is kept, in the same act as its double entry
-    let cash_currency = if retry.is_some() {
-        document
-            .as_ref()
-            .map(|document| document.currency.clone())
-            .unwrap_or_else(|| crate::document_currency::book_currency(graph, scope))
-    } else {
-        or_default(payload, "document_currency", "USD")
+    let cash_currency = match &document {
+        Some(document) => document.currency.clone(),
+        None => crate::document_currency::book_currency(graph, scope)?,
     };
     let (cash_amount, cash_rate) = if retry.is_some() {
         document
@@ -1154,8 +1152,11 @@ pub fn release_prepayment(
     let entry_date = periods::last_day_of(&period)
         .ok_or_else(|| refused("That period does not read as a month."))?;
     let reference = release_reference(&prepayment, &period);
+    // the month is used up in the money that was paid, so the prepaid account comes to nothing at the end
+    let paid_in = former_money_of_entry(graph, scope, field(&prepayment, "journal_entry_id"))?;
     let posting = post_payload(
-        &json!({"entry_date": entry_date, "created_at": text(payload, "created_at")}),
+        &json!({"entry_date": entry_date, "created_at": text(payload, "created_at"),
+                RECORDED_IN: paid_in}),
         format!("Prepayments Journal: {reference}"),
         &reference,
         "PrepaymentsJournal",
@@ -1651,7 +1652,18 @@ pub fn list_prepayments<G: Graph + ?Sized>(
             prepayment_projection(graph, scope, row)
         })
         .collect::<Result<Vec<_>, _>>()?;
-    Ok(Value::Array(rows))
+    posted_with_journals(
+        graph,
+        scope,
+        rows,
+        &[
+            "total_amount",
+            "still_to_use",
+            "schedule.amount",
+            "release_receipts.amount",
+        ],
+    )
+    .map(Value::Array)
 }
 
 #[cfg(test)]
@@ -1714,6 +1726,16 @@ mod tests {
 
     /// The month carries the cost and owes it: nothing has been billed, so nothing is paid, and the cost is an expense
     /// with a liability standing in its place.
+    #[test]
+    fn a_cover_whose_months_round_up_is_still_shared_out_exactly() {
+        // 16.666... rounds up, so twelve months at the nearest cent would come to four cents more than was paid
+        let total = Money::parse("200.00").expect("an amount");
+        let shares = share_out(&total, 12);
+        assert_eq!(Money::sum(&shares), total);
+        assert_eq!(shares[0].to_fixed(2), "16.67");
+        assert_eq!(shares[11].to_fixed(2), "16.66");
+    }
+
     #[test]
     fn an_accrual_charges_the_month_and_owes_the_cost() {
         let (graph, scope) = business();

@@ -1,3 +1,14 @@
+# crates/common/benches/identifiers.rs
+
+## As built, 2026-12-26
+
+This section describes the current code. Everything below it is the earlier design; where it says no Rust file exists, it is out of date.
+
+Times making identifiers and derived keys for the same local keys in two Books, which have to stay different.
+
+Run it with `cargo bench -p vimbai_common --bench identifiers`. Every answer is checked before it is timed. It prints the size, the time for one and the
+memory the budget counted, on the computer it runs on. No limit is set, because none has been decided.
+
 # Ownership
 
 This file owns opaque identifier round-trip and namespace preservation for the common/benches benchmark design. The exact planned path is identified at [`rust/crates/common/COMMON-DESIGN.md`](../COMMON-DESIGN.md#L465). It establishes a documentary contract and proposed qualification criterion, not current executable behavior.

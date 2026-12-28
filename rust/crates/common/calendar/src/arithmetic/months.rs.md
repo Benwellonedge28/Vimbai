@@ -1,3 +1,15 @@
+# arithmetic/months.rs
+
+## As built, 2026-12-27
+
+This section describes the current code. Everything below it is the earlier design; where it says no Rust file exists, it is out of date.
+
+A day so many months later or earlier.
+
+| Rule | Where it is tested |
+| --- | --- |
+| A month after the 31st is what the caller chose | `a_month_after_the_31st_is_what_the_caller_chose` |
+
 <!-- Calendar months contract; planned design only, no implementation claimed. -->
 
 # Ownership

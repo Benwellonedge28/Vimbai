@@ -23,7 +23,7 @@ No more use of neo4j any more.
 
 I accessed the repository through the Repository Manager, retrieved the complete recursive inventory of `scripts/` and read all five existing scripts in full.
 
-The [verified repository directory](https://github.com/Benwellonedge28/Vimbai/tree/99a04887c5d16bd90253a57c2c37637e79cfc61b/scripts?utm_source=chatgpt.com) currently contains:
+The [verified repository directory](https://github.com/Benwellonedge28/Vimbai/tree/99a04887c5d16bd90253a57c2c37637e79cfc61b/scripts) currently contains:
 
 ```text
 scripts/

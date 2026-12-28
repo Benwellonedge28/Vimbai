@@ -1,6 +1,8 @@
+> **Do not create this Rust file.** It comes from the earlier identity design. [`evidence/lifecycle/expiration.rs`](expiration.rs.md) does this job and must also meet the requirements below.
+
 # Ownership
 
-This file owns the proposed typed domain identity reference interface of `expiry` at `src/evidence/lifecycle/expiry.rs`. Exact architecture: `rust/crates/domains/identity/IDENTITY-DESIGN.md` line 662; pinned master verified against f92f21c. EvidenceExpiryDescription {evidence_revision_ref, validity_observation_ref, reported_expiry_state}
+This file owns the proposed typed domain identity reference interface of `expiry` at `src/evidence/lifecycle/expiry.rs`. Exact architecture: `rust/crates/domains/identity/DOMAINS-IDENTITY-DESIGN.md` line 3796; pinned master verified against f92f21c. EvidenceExpiryDescription {evidence_revision_ref, validity_observation_ref, reported_expiry_state}
 
 # Does not own
 

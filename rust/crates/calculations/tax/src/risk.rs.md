@@ -1,5 +1,16 @@
 # Exposure-weighted risk bands
 
+## As built, 2026-12-26
+
+This section describes the current code. Everything below it is the earlier design; where it says no Rust file exists, it is out of date.
+
+What a tax dispute could cost, weighed by how likely it is. Exact decimals; amounts are answered as text with two decimal places.
+
+| Rule | Where it is tested |
+| --- | --- |
+| The total has its own limits for low, medium, high and critical | `overall_bands` |
+| So has each risk | `per_risk_levels_and_totals` |
+
 Pinned source: [rust/crates/calculations/tax/src/risk.rs](https://github.com/Benwellonedge28/Vimbai/blob/ddae2b599eecf9032955ce2d6fa2698e358ccd1d/rust/crates/calculations/tax/src/risk.rs). Git blob `a5df45fba305c2200909c03bd0e00adf57824e76`.
 
 **Observed at the pin.** Risk multiplies input exposure by probability and uses strict overall 25k/100k/500k and per-risk10k/50k/250k bands.

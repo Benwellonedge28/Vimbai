@@ -1,38 +1,12 @@
 #![forbid(unsafe_code)]
-//! Payroll and equity math: payroll runs, statutory taxes, payroll
-//! accounting journals, earnings per share (basic/diluted).
+//! Payroll sums: what is taken from pay, what the employer adds, and the journal that books it.
 //!
-//! Ported from: payroll-service, payroll-accounting-service and
-//! eps-service. Queued for this crate: partnership-accounting,
-//! partnership-sale, share-options, pension-accounting, bonus-shares,
-//! right-issues, share-capital family, retained-profits.
+//! The other sums that used to be here had second copies elsewhere, and now have one home each:
+//!
+//! * partners' profits, buyouts and goodwill, and pension plans: `vimbai_group_accounting`;
+//! * earnings per share: `vimbai_ratios_statements`;
+//! * partners who join, leave or die, revaluation and winding up: the partnerships domain;
+//! * bonus and rights issues, dividends, share classes and share issues: the equity domain.
 
-pub mod eps;
-pub mod partnership;
-pub mod partnership_changes;
-pub mod partnership_closure;
 pub mod payroll;
 pub mod payroll_accounting;
-pub mod pension;
-pub mod share_capital;
-pub mod share_registry;
-
-pub use eps::{calculate_eps, AntiDilutiveItem, EpsOutput, OptionInput};
-pub use partnership::{allocate_profit, AllocationOutput, PartnerAccount, PartnerInput};
-pub use partnership_closure::{
-    dissolve_partnership, revalue_partnership, AssetInput, AssetRealization, CreditorInput,
-    CreditorSettlement, DissolutionReport, GoodwillTreatment, PartnerSettlement, RevaluationInput,
-    RevaluationReport,
-};
-pub use payroll::{
-    payroll_run, payroll_taxes, EmployeeInput, EmployeePay, PayrollRunOutput, PayrollTaxOutput,
-};
-pub use payroll_accounting::{
-    process_payroll, process_payroll_from_json, EmployeeSalary, JournalLine,
-    PayrollAccountingOutput,
-};
-pub use share_registry::{
-    buyback_shares, capital_summary, issue_shares, issue_with_journal, new_share_class,
-    CapitalSummary, ClassSummary, Journal, ShareBuybackResult, ShareClassState,
-    ShareIssuanceResult,
-};

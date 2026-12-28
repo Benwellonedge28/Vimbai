@@ -1,6 +1,6 @@
 # Ownership
 
-This file owns the death probability contract in Actuarial `mortality`. Planned Rust target: `src/mortality/death_probability.rs`. See pinned [Actuarial design](../../ACTUARIAL-DESIGN.md) at source line 470. This is not an implemented target at the pin.
+This file owns the death probability contract in Actuarial `mortality`. Planned Rust target: `src/mortality/death_probability.rs`. See pinned [Actuarial design](../../ACTUARIAL-DESIGN.md) at source line 482. This is not an implemented target at the pin.
 
 Exact planned placement: [pinned master](../../ACTUARIAL-DESIGN.md) at source line 482; design contract only, not source implementation or execution assertion.
 

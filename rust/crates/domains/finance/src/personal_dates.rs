@@ -1,35 +1,14 @@
 #![forbid(unsafe_code)]
-//! The little calendar this crate needs, and nothing more: whole days between two civil dates, a date moved on by
-//! so many days, and a due date advanced by a frequency.
-//!
-//! A civil date is turned into a day number and back with the standard shift-of-epoch arithmetic, so no calendar
-//! library has to be carried for what is a handful of additions. A recurring item that falls on the 31st moves to the
-//! 28th in a shorter month, which is the cap the original applied so a monthly bill never skips February.
+//! The dates of a household: a day, a moment, and when a bill comes back.
 
-/// Days since 1970-01-01 for a civil date, counting in the proleptic Gregorian calendar.
-pub fn days_from_civil(year: i64, month: i64, day: i64) -> i64 {
-    let year = if month <= 2 { year - 1 } else { year };
-    let era = if year >= 0 { year } else { year - 399 } / 400;
-    let year_of_era = year - era * 400;
-    let day_of_year = (153 * (month + if month > 2 { -3 } else { 9 }) + 2) / 5 + day - 1;
-    let day_of_era = year_of_era * 365 + year_of_era / 4 - year_of_era / 100 + day_of_year;
-    era * 146_097 + day_of_era - 719_468
-}
+use std::num::NonZeroU16;
 
-/// The civil date a day number falls on.
-pub fn civil_from_days(days: i64) -> (i64, i64, i64) {
-    let days = days + 719_468;
-    let era = if days >= 0 { days } else { days - 146_096 } / 146_097;
-    let day_of_era = days - era * 146_097;
-    let year_of_era =
-        (day_of_era - day_of_era / 1460 + day_of_era / 36_524 - day_of_era / 146_096) / 365;
-    let year = year_of_era + era * 400;
-    let day_of_year = day_of_era - (365 * year_of_era + year_of_era / 4 - year_of_era / 100);
-    let month_prime = (5 * day_of_year + 2) / 153;
-    let day = day_of_year - (153 * month_prime + 2) / 5 + 1;
-    let month = month_prime + if month_prime < 10 { 3 } else { -9 };
-    (year + i64::from(month <= 2), month, day)
-}
+use vimbai_calendar::arithmetic::{plus_months, MonthEnd};
+use vimbai_calendar::business_days::WorkingWeek;
+use vimbai_calendar::civil::Weekday;
+use vimbai_calendar::recurrence::{Ends, Every, Recurrence};
+use vimbai_common::dates::{day_of, day_part};
+use vimbai_common::temporal::read_date;
 
 fn number(part: &str) -> Option<i64> {
     if part.is_empty() || !part.bytes().all(|byte| byte.is_ascii_digit()) {
@@ -38,17 +17,9 @@ fn number(part: &str) -> Option<i64> {
     part.parse().ok()
 }
 
-/// A `YYYY-MM-DD` date as a day number.
+/// A `YYYY-MM-DD` date as a day number. A day that does not exist, such as 30 February, is no date.
 pub fn parse_date(text: &str) -> Option<i64> {
-    let date_part = text.split(['T', ' ']).next().unwrap_or(text);
-    let mut parts = date_part.split('-');
-    let year = number(parts.next()?)?;
-    let month = number(parts.next()?)?;
-    let day = number(parts.next()?)?;
-    if !(1..=12).contains(&month) || !(1..=31).contains(&day) {
-        return None;
-    }
-    Some(days_from_civil(year, month, day))
+    day_of(text)
 }
 
 /// A `YYYY-MM-DD` date, or a full timestamp, as seconds since the epoch. The time of day is kept so that interest
@@ -77,69 +48,39 @@ pub fn parse_moment(text: &str) -> Option<i64> {
     Some(seconds)
 }
 
-/// A day number written back as `YYYY-MM-DD`.
-pub fn format_date(days: i64) -> String {
-    let (year, month, day) = civil_from_days(days);
-    format!("{year:04}-{month:02}-{day:02}")
-}
-
-fn days_in_month(year: i64, month: i64) -> i64 {
-    match month {
-        1 | 3 | 5 | 7 | 8 | 10 | 12 => 31,
-        4 | 6 | 9 | 11 => 30,
-        _ => {
-            if (year % 4 == 0 && year % 100 != 0) || year % 400 == 0 {
-                29
-            } else {
-                28
-            }
+/// When an item is due after `due`. `since` is the day it was first due.
+///
+/// It is counted from `since`, so rent of the 31st is due on 28 February and on 31 March again. Until 2026-12-27 it stayed on the 28th.
+pub fn next_due(since: &str, due: &str, frequency: &str) -> Option<String> {
+    let due = read_date(day_part(due)).ok()?;
+    let since = read_date(day_part(since))
+        .ok()
+        .filter(|since| *since <= due)
+        .unwrap_or(due);
+    let months = |number| Some(Every::Months(NonZeroU16::new(number)?, MonthEnd::Last));
+    let every = match frequency {
+        "weekly" => {
+            let on = WorkingWeek::new(&[Weekday::of(since)]).ok()?;
+            Every::Weeks(NonZeroU16::MIN, on)
         }
-    }
-}
-
-/// The next due date after one, by frequency. A day past the end of a shorter month is held at the 28th, which is the
-/// cap the original applied.
-pub fn advance(due: &str, frequency: &str) -> Option<String> {
-    let days = parse_date(due)?;
-    if frequency == "weekly" {
-        return Some(format_date(days + 7));
-    }
-    let (year, month, day) = civil_from_days(days);
-    let (next_year, next_month) = match frequency {
-        "monthly" => {
-            if month == 12 {
-                (year + 1, 1)
-            } else {
-                (year, month + 1)
-            }
-        }
-        "quarterly" => {
-            let shifted = month + 3;
-            (year + (shifted - 1) / 12, (shifted - 1) % 12 + 1)
-        }
-        _ => (year + 1, month),
+        "monthly" => months(1)?,
+        "quarterly" => months(3)?,
+        "yearly" => months(12)?,
+        _ => return None,
     };
-    let capped = day.min(28).min(days_in_month(next_year, next_month));
-    Some(format_date(days_from_civil(next_year, next_month, capped)))
+    let bill = Recurrence::new(since, every, Ends::Never).ok()?;
+    Some(bill.after(due).ok()??.day.to_string())
+}
+
+/// The day so many months after a day.
+pub fn months_after(day: &str, months: i64) -> Option<String> {
+    let day = read_date(day_part(day)).ok()?;
+    Some(plus_months(day, months, MonthEnd::Last).ok()?.to_string())
 }
 
 #[cfg(test)]
 mod tests {
     use super::*;
-
-    #[test]
-    fn a_date_survives_the_round_trip() {
-        for text in [
-            "1950-01-01",
-            "1970-01-01",
-            "2000-02-29",
-            "2026-11-13",
-            "2100-12-31",
-        ] {
-            let days = parse_date(text).expect("a date");
-            assert_eq!(format_date(days), text);
-        }
-    }
 
     #[test]
     fn whole_days_between_two_dates_are_counted() {
@@ -156,43 +97,42 @@ mod tests {
     }
 
     #[test]
-    fn a_monthly_due_date_moves_into_the_next_month_and_holds_a_long_day_short() {
+    fn a_bill_of_the_31st_is_due_on_the_31st_again_after_february() {
+        let mut due = "2026-01-31".to_owned();
+        let mut seen = Vec::new();
+        for _ in 0..4 {
+            due = next_due("2026-01-31", &due, "monthly").expect("a day");
+            seen.push(due.clone());
+        }
         assert_eq!(
-            advance("2026-01-15", "monthly").as_deref(),
+            seen,
+            ["2026-02-28", "2026-03-31", "2026-04-30", "2026-05-31"]
+        );
+    }
+
+    #[test]
+    fn each_frequency_moves_by_its_own_step() {
+        for (since, frequency, next) in [
+            ("2026-01-15", "weekly", "2026-01-22"),
+            ("2026-01-15", "monthly", "2026-02-15"),
+            ("2026-12-10", "monthly", "2027-01-10"),
+            ("2026-11-15", "quarterly", "2027-02-15"),
+            ("2026-06-30", "yearly", "2027-06-30"),
+            ("2028-02-29", "yearly", "2029-02-28"),
+        ] {
+            assert_eq!(next_due(since, since, frequency).as_deref(), Some(next));
+        }
+        assert_eq!(next_due("2026-01-15", "2026-01-15", "hourly"), None);
+        // an item from before the first day was kept is counted from the day it is due
+        assert_eq!(
+            next_due("", "2026-01-15", "monthly").as_deref(),
             Some("2026-02-15")
         );
-        assert_eq!(
-            advance("2026-01-31", "monthly").as_deref(),
-            Some("2026-02-28")
-        );
-        assert_eq!(
-            advance("2026-12-10", "monthly").as_deref(),
-            Some("2027-01-10")
-        );
     }
 
     #[test]
-    fn the_other_frequencies_move_by_their_own_step() {
-        assert_eq!(
-            advance("2026-01-15", "weekly").as_deref(),
-            Some("2026-01-22")
-        );
-        assert_eq!(
-            advance("2026-11-15", "quarterly").as_deref(),
-            Some("2027-02-15")
-        );
-        assert_eq!(
-            advance("2026-06-30", "yearly").as_deref(),
-            Some("2027-06-28")
-        );
-    }
-
-    #[test]
-    fn a_leap_day_reads_as_a_date() {
-        assert!(
-            parse_date("2026-02-30").is_none()
-                || format_date(parse_date("2026-02-30").expect("a date")) == "2026-03-02"
-        );
+    fn a_day_that_does_not_exist_is_no_date() {
+        assert!(parse_date("2026-02-30").is_none());
         assert!(parse_date("not a date").is_none());
     }
 }

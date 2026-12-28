@@ -1,3 +1,6 @@
+> **Do not create this Rust file.** `posted` in `revision.rs` does this. Reason and full list: [the folder page](../mod.rs.md). The rest of this page is kept as
+> design history.
+
 <!-- Finalized gross evidence; planned design only, no implementation claimed. -->
 
 # Ownership

@@ -1,5 +1,15 @@
 # personal_dates.rs design contract
 
+## As built, 2026-12-27
+
+This section describes the current code. Everything below it is the earlier design; where it says no Rust file exists, it is out of date.
+
+| Rule | Where it is tested |
+| --- | --- |
+| A bill of the 31st is due on the 31st again after February | `a_bill_of_the_31st_is_due_on_the_31st_again_after_february` |
+| Each frequency moves by its own step, and an old item is counted from the day it is due | `each_frequency_moves_by_its_own_step` |
+| A day that does not exist is no date | `a_day_that_does_not_exist_is_no_date` |
+
 **Contract:** TRUST9-056 · **Owner lane:** Consumer-facing adapters and domains · **Status:** Proposed · **Acceptance:** NotRun
 
 **Source:** [Pinned Rust file](https://github.com/Benwellonedge28/Vimbai/blob/ddae2b599eecf9032955ce2d6fa2698e358ccd1d/rust/crates/domains/finance/src/personal_dates.rs). Pinned path verified. Not a full source, call-site, profile, or runtime review.

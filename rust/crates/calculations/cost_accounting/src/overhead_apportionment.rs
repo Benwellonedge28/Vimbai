@@ -1,198 +1,183 @@
-#![forbid(unsafe_code)]
-//! Overhead apportionment, ported from overhead-apportionment-service
-//! (`/apportion`, `/batch-apportion`).
+//! Sharing a cost between the parts of the business that use it.
 
-use serde::{Deserialize, Serialize};
+use serde::Deserialize;
+use serde_json::{json, Map, Value};
+use vimbai_common::figures::{not_below_zero, ratio, read, text, text_or_null, Lines};
+use vimbai_common::Money;
 
-#[derive(Debug, Clone, Serialize, Deserialize)]
-pub struct OverheadItem {
-    pub overhead_id: String,
-    pub overhead_name: String,
-    pub total_amount: f64,
-    /// Basis field name on the centre data (e.g. "floor_area",
-    /// "machine_hours", "personnel").
-    pub basis: String,
+#[derive(Debug, Clone, Deserialize)]
+struct Overhead {
+    overhead_id: String,
+    #[serde(default)]
+    overhead_name: String,
+    total_amount: Money,
+    basis: String,
 }
 
-#[derive(Debug, Clone, Serialize, Deserialize)]
-pub struct CostCentreDatum {
-    pub cost_centre_id: String,
-    pub cost_centre_name: String,
-    /// Basis values keyed by field name; missing keys read as 0
-    /// (Python `dict.get(basis, 0)` parity).
+#[derive(Debug, Clone, Deserialize)]
+struct Centre {
+    cost_centre_id: String,
+    #[serde(default)]
+    cost_centre_name: String,
+    /// The basis is any other field: `floor_area`, `machine_value`, and so on.
     #[serde(flatten)]
-    pub basis_values: std::collections::BTreeMap<String, f64>,
+    figures: Map<String, Value>,
 }
 
-#[derive(Debug, Clone, Serialize, Deserialize)]
-pub struct Apportionment {
-    pub cost_centre_id: String,
-    pub cost_centre_name: String,
-    pub basis_value: f64,
-    pub basis: String,
-    pub proportion: f64,
-    pub apportioned_amount: f64,
-}
-
-#[derive(Debug, Clone, Serialize, Deserialize)]
-pub struct ApportionedOverhead {
-    pub overhead_id: String,
-    pub period: String,
-    pub total_overhead: f64,
-    pub cost_centre_apportionments: Vec<Apportionment>,
-}
-
-/// Apportion one overhead by its basis
-/// (overhead-apportionment-service `/apportion`). Centres with basis 0
-/// are skipped entirely when the total basis is positive (Python parity:
-/// the entry is only appended inside the `if total_basis > 0` branch).
-pub fn apportion_overhead(
-    overhead: &OverheadItem,
-    period: &str,
-    cost_centre_data: &[CostCentreDatum],
-) -> ApportionedOverhead {
-    let get = |c: &CostCentreDatum, field: &str| c.basis_values.get(field).copied().unwrap_or(0.0);
-    let total_basis: f64 = cost_centre_data
-        .iter()
-        .map(|c| get(c, &overhead.basis))
-        .sum();
-
-    let mut result = ApportionedOverhead {
-        overhead_id: overhead.overhead_id.clone(),
-        period: period.to_string(),
-        total_overhead: overhead.total_amount,
-        cost_centre_apportionments: Vec::new(),
-    };
-    for centre in cost_centre_data {
-        let basis_value = get(centre, &overhead.basis);
-        if total_basis > 0.0 {
-            let proportion = basis_value / total_basis;
-            let apportioned = overhead.total_amount * proportion;
-            result.cost_centre_apportionments.push(Apportionment {
-                cost_centre_id: centre.cost_centre_id.clone(),
-                cost_centre_name: centre.cost_centre_name.clone(),
-                basis_value,
-                basis: overhead.basis.clone(),
-                proportion,
-                apportioned_amount: apportioned,
-            });
+/// The parts come to the whole, to the cent. A centre without a figure for the basis gets nothing, and is named. When no
+/// centre has one there is nothing to share by, and the whole amount is in `unapportioned`.
+fn apportion(overhead: &Overhead, period: &str, centres: &[Centre]) -> Result<Value, String> {
+    let mut missing = Vec::new();
+    let mut figures = Vec::with_capacity(centres.len());
+    for centre in centres {
+        let named = |why: String| format!("{}: {why}", centre.cost_centre_id);
+        let figure = Lines::of(&centre.figures)
+            .read(&overhead.basis)
+            .map_err(named)?;
+        if figure.is_none() {
+            missing.push(centre.cost_centre_id.as_str());
         }
+        let figure = figure.unwrap_or_default();
+        not_below_zero(&figure, &overhead.basis).map_err(named)?;
+        figures.push(figure);
     }
-    result
+    let whole = Money::sum(&figures);
+    let amounts = if whole.is_zero() {
+        vec![Money::zero(); centres.len()]
+    } else {
+        overhead.total_amount.allocate(&figures, 2)
+    };
+    let left = overhead.total_amount.round(2).minus(&Money::sum(&amounts));
+    let rows: Vec<Value> = centres
+        .iter()
+        .zip(figures.iter().zip(&amounts))
+        .map(|(centre, (figure, amount))| {
+            json!({
+                "cost_centre_id": centre.cost_centre_id,
+                "cost_centre_name": centre.cost_centre_name,
+                "basis_value": figure.to_every_place(),
+                "basis": overhead.basis,
+                "proportion": text_or_null(ratio(figure, &whole).as_ref(), 6),
+                "apportioned_amount": text(amount, 2),
+            })
+        })
+        .collect();
+    Ok(json!({
+        "overhead_id": overhead.overhead_id,
+        "overhead_name": overhead.overhead_name,
+        "period": period,
+        "total_overhead": text(&overhead.total_amount, 2),
+        "cost_centre_apportionments": rows,
+        "unapportioned": text(&left, 2),
+        "missing_figures": missing,
+    }))
 }
 
-/// Apportion every overhead for a period
-/// (overhead-apportionment-service `/batch-apportion`).
-pub fn batch_apportion_overheads(
-    overheads: &[OverheadItem],
-    period: &str,
-    cost_centre_data: &[CostCentreDatum],
-) -> Vec<ApportionedOverhead> {
-    overheads
+#[derive(Debug, Clone, Deserialize)]
+struct One {
+    #[serde(flatten)]
+    overhead: Overhead,
+    period: String,
+    cost_centre_data: Vec<Centre>,
+}
+
+pub fn apportion_from_json(payload: &Value) -> Result<Value, String> {
+    let request: One = read(payload)?;
+    apportion(
+        &request.overhead,
+        &request.period,
+        &request.cost_centre_data,
+    )
+}
+
+#[derive(Debug, Clone, Deserialize)]
+struct Several {
+    overheads: Vec<Overhead>,
+    period: String,
+    cost_centre_data: Vec<Centre>,
+}
+
+/// Several costs, each by its own basis, in the order they were sent.
+pub fn several_from_json(payload: &Value) -> Result<Value, String> {
+    let request: Several = read(payload)?;
+    let shared: Vec<Value> = request
+        .overheads
         .iter()
-        .map(|o| apportion_overhead(o, period, cost_centre_data))
-        .collect()
+        .map(|overhead| apportion(overhead, &request.period, &request.cost_centre_data))
+        .collect::<Result<_, _>>()?;
+    Ok(json!({ "apportionments": shared }))
 }
 
 #[cfg(test)]
 mod tests {
     use super::*;
 
-    fn centre(id: &str, name: &str, floor: f64, hours: f64) -> CostCentreDatum {
-        let mut m = std::collections::BTreeMap::new();
-        m.insert("floor_area".to_string(), floor);
-        m.insert("machine_hours".to_string(), hours);
-        CostCentreDatum {
-            cost_centre_id: id.to_string(),
-            cost_centre_name: name.to_string(),
-            basis_values: m,
-        }
+    fn ask(centres: Value) -> Result<Value, String> {
+        apportion_from_json(&json!({
+            "overhead_id": "o", "overhead_name": "Rent", "total_amount": 100, "basis": "floor_area", "period": "2026-01",
+            "cost_centre_data": centres
+        }))
     }
 
     #[test]
-    fn apportion_by_floor_area() {
-        let oh = OverheadItem {
-            overhead_id: "o1".into(),
-            overhead_name: "rent".into(),
-            total_amount: 10000.0,
-            basis: "floor_area".into(),
-        };
-        let data = vec![
-            centre("c1", "Alpha", 300.0, 5.0),
-            centre("c2", "Beta", 700.0, 1.0),
-        ];
-        let r = apportion_overhead(&oh, "2026-09", &data);
-        assert_eq!(r.total_overhead, 10000.0);
-        assert_eq!(r.cost_centre_apportionments[0].basis_value, 300.0);
-        assert_eq!(r.cost_centre_apportionments[0].proportion, 0.3);
-        assert_eq!(r.cost_centre_apportionments[0].apportioned_amount, 3000.0);
-        assert_eq!(r.cost_centre_apportionments[1].apportioned_amount, 7000.0);
-        let total: f64 = r
-            .cost_centre_apportionments
-            .iter()
-            .map(|a| a.apportioned_amount)
-            .sum();
-        assert_eq!(total, 10000.0);
+    fn a_cost_is_shared_by_the_basis() {
+        let answer = ask(json!([
+            {"cost_centre_id": "a", "floor_area": 3}, {"cost_centre_id": "b", "floor_area": "1"}, {"cost_centre_id": "c"}
+        ]))
+        .unwrap();
+        let parts = &answer["cost_centre_apportionments"];
+        assert_eq!(parts[0]["apportioned_amount"], json!("75.00"));
+        assert_eq!(parts[1]["proportion"], json!("0.250000"));
+        assert_eq!(parts[2]["apportioned_amount"], json!("0.00"));
+        assert_eq!(answer["missing_figures"], json!(["c"]));
     }
 
     #[test]
-    fn zero_total_basis_yields_no_apportionments() {
-        let oh = OverheadItem {
-            overhead_id: "o1".into(),
-            overhead_name: "x".into(),
-            total_amount: 500.0,
-            basis: "machine_hours".into(),
-        };
-        let data = vec![centre("c1", "Alpha", 100.0, 0.0)];
-        let r = apportion_overhead(&oh, "p", &data);
-        assert!(r.cost_centre_apportionments.is_empty());
+    fn the_parts_come_to_the_whole() {
+        let answer = ask(json!([
+            {"cost_centre_id": "a", "floor_area": 1}, {"cost_centre_id": "b", "floor_area": 1}, {"cost_centre_id": "c", "floor_area": 1}
+        ]))
+        .unwrap();
+        let parts = &answer["cost_centre_apportionments"];
+        assert_eq!(parts[0]["apportioned_amount"], json!("33.34"));
+        assert_eq!(parts[2]["apportioned_amount"], json!("33.33"));
+        assert_eq!(answer["unapportioned"], json!("0.00"));
     }
 
     #[test]
-    fn missing_basis_key_reads_zero() {
-        let oh = OverheadItem {
-            overhead_id: "o1".into(),
-            overhead_name: "x".into(),
-            total_amount: 500.0,
-            basis: "personnel".into(),
-        };
-        let data = vec![centre("c1", "Alpha", 100.0, 0.0)];
-        // personnel key absent everywhere -> total basis 0 -> no rows
-        assert!(apportion_overhead(&oh, "p", &data)
-            .cost_centre_apportionments
-            .is_empty());
-    }
-
-    #[test]
-    fn batch_apportions_all() {
-        let ohs = vec![
-            OverheadItem {
-                overhead_id: "o1".into(),
-                overhead_name: "rent".into(),
-                total_amount: 10000.0,
-                basis: "floor_area".into(),
-            },
-            OverheadItem {
-                overhead_id: "o2".into(),
-                overhead_name: "power".into(),
-                total_amount: 2000.0,
-                basis: "machine_hours".into(),
-            },
-        ];
-        let data = vec![
-            centre("c1", "Alpha", 300.0, 60.0),
-            centre("c2", "Beta", 100.0, 20.0),
-        ];
-        let rs = batch_apportion_overheads(&ohs, "2026-09", &data);
-        assert_eq!(rs.len(), 2);
+    fn without_a_basis_nothing_is_shared() {
+        let answer = ask(json!([{"cost_centre_id": "a", "floor_area": 0}])).unwrap();
+        assert_eq!(answer["unapportioned"], json!("100.00"));
         assert_eq!(
-            rs[0].cost_centre_apportionments[0].apportioned_amount,
-            7500.0
+            answer["cost_centre_apportionments"][0]["proportion"],
+            Value::Null
         );
-        // power by hours: 60/80 * 2000 = 1500
+    }
+
+    #[test]
+    fn a_figure_that_cannot_be_read_is_refused() {
+        assert!(ask(json!([{"cost_centre_id": "a", "floor_area": "large"}])).is_err());
+        assert!(ask(json!([{"cost_centre_id": "a", "floor_area": -1}])).is_err());
+    }
+
+    #[test]
+    fn several_costs_each_by_their_own_basis() {
+        let answer = several_from_json(&json!({
+            "period": "2026-01",
+            "overheads": [
+                {"overhead_id": "rent", "total_amount": 100, "basis": "floor_area"},
+                {"overhead_id": "canteen", "total_amount": 30, "basis": "people"}
+            ],
+            "cost_centre_data": [
+                {"cost_centre_id": "a", "floor_area": 1, "people": 1}, {"cost_centre_id": "b", "floor_area": 1, "people": 2}
+            ]
+        }))
+        .unwrap();
+        let second = &answer["apportionments"][1];
+        assert_eq!(second["overhead_id"], json!("canteen"));
         assert_eq!(
-            rs[1].cost_centre_apportionments[0].apportioned_amount,
-            1500.0
+            second["cost_centre_apportionments"][1]["apportioned_amount"],
+            json!("20.00")
         );
     }
 }

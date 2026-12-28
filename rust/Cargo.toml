@@ -4,6 +4,9 @@ resolver = "2"
 # pulled into `cargo test --workspace` for the calculation crates.
 members = [
     "crates/common",
+    "crates/common/currency",
+    "crates/common/units",
+    "crates/common/calendar",
     "apps/api-server",
     "apps/local-runtime",
     "apps/worker",
@@ -21,6 +24,7 @@ members = [
     "crates/domains/accounting",
     "crates/domains/budgeting",
     "crates/domains/costing",
+    "crates/domains/inventory",
     "crates/domains/analytics",
     "crates/domains/data",
     "crates/domains/equity",
@@ -47,6 +51,7 @@ members = [
     "crates/domains/audit",
     "crates/domains/treasury",
     "crates/platform/identity",
+    "crates/platform/books",
     "crates/platform/tenancy",
     "crates/platform/documents",
     "crates/platform/alerts",

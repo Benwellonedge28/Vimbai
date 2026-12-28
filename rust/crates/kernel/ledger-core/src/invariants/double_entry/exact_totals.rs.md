@@ -1,3 +1,6 @@
+> **Do not create this Rust file.** `src/monetary/exact_totals.rs` does this job ([specification](../../monetary/exact_totals.rs.md)). Every requirement below applies there. Reason:
+> [LEDGER-DESIGN.md](../../../LEDGER-DESIGN.md), "How the two halves fit together".
+
 # Ownership
 
 This file owns the invariants / double entry / exact totals financial integrity contract over supplied exact records and independently supplied immutable evidence.

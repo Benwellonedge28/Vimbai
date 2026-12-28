@@ -1,6 +1,6 @@
 # Ownership
 
-This file owns the proposed test-only contract for Worker occurrence approval requirement evidence fixture. Exact planned fixture module: `rust/apps/worker/tests/security/approval_required.rs`. [Owner master](../../WORKER-DESIGN.md) line 3599; SHA-256 `5fe091c9213070eadec2968738d39f03ecca24fb6969e50a6175a7737feaf60e`. Review baseline f92f21c4bca020860b7ecc05f7cb6133a3fa2a87 with design overlays 136 and 138–143.
+This file owns the proposed test-only contract for Worker occurrence approval requirement evidence fixture. Exact planned fixture module: `rust/apps/worker/tests/security/approval_required.rs`. [Owner master](../../WORKER-DESIGN.md) line 3599; SHA-256 `07ba95d2a2b7d5d2a31626f14c08742d30716dfdede727d7539684d8c514042c`. Review baseline f92f21c4bca020860b7ecc05f7cb6133a3fa2a87 with design overlays 136 and 138–143.
 
 # Does not own
 

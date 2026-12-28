@@ -1,3 +1,13 @@
+# monetary/arithmetic/subtraction.rs
+
+## As built, 2026-12-26
+
+This section describes the current code. Everything below it is the earlier design; where it says no Rust file exists, it is out of date.
+
+| Rule | Where it is tested |
+| --- | --- |
+| The answer may be below nothing, and two currencies are refused | `more_than_there_is_can_be_taken_but_not_in_another_currency` |
+
 <!-- Common subtraction contract; planned design only, no implementation claimed. -->
 
 # Ownership

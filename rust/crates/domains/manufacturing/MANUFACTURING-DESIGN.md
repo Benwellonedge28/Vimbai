@@ -1,8 +1,8 @@
-Worked for 1m 22s
+**Status:** design specification. It is not evidence that anything described here is implemented.
 
 ### Vimbai Manufacturing — Comprehensive System Design
 
-Target directory: `rust/crates/domains/manufacturing/` Proposed package: `vimbai_service_manufacturing` Design document: `MANUFACTURING-DESIGN.md` Target readiness: D4 Implementation language: Safe Rust Repository: [Benwellonedge28/Vimbai](https://github.com/Benwellonedge28/Vimbai?utm_source=chatgpt.com) Inspected commit: `4398e1159cc6218183dd9ba1bc0028d0d0e0c2f7` Status: Proposed architecture, subject to implementation and verification.
+Target directory: `rust/crates/domains/manufacturing/` Proposed package: `vimbai_service_manufacturing` Design document: `MANUFACTURING-DESIGN.md` Target readiness: D4 Implementation language: Safe Rust Repository: [Benwellonedge28/Vimbai](https://github.com/Benwellonedge28/Vimbai) Inspected commit: `4398e1159cc6218183dd9ba1bc0028d0d0e0c2f7` Status: Proposed architecture, subject to implementation and verification.
 
 ### Part I — Repository assessment and architectural foundation
 

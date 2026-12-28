@@ -1,4 +1,4 @@
-Worked for 1m 19s
+**Status:** design specification. It is not evidence that anything described here is implemented. **Start with "How the two halves fit together", the last section.**
 
 ### VIMBAI — Universal Classification Infrastructure
 
@@ -67,7 +67,7 @@ All six previously discussed specialist foundation design documents, including C
 
 The `common/classification/` directory does not exist in the inspected commit. The six existing specialist directories currently contain design documents rather than implemented standalone Rust crates.
 
-[View the inspected common directory](https://github.com/Benwellonedge28/Vimbai/tree/c3c716a4e15742c6515d6124e49444ebec4bf312/rust/crates/common?utm_source=chatgpt.com).
+[View the inspected common directory](https://github.com/Benwellonedge28/Vimbai/tree/c3c716a4e15742c6515d6124e49444ebec4bf312/rust/crates/common).
 
 ### 1.2 Existing classification-related functionality
 
@@ -115,17 +115,17 @@ The existing Accounting chart defines account types, normal balances and account
 
 ### 1.4 Repository evidence
 
-* [Common public interface](https://github.com/Benwellonedge28/Vimbai/blob/c3c716a4e15742c6515d6124e49444ebec4bf312/rust/crates/common/src/lib.rs?utm_source=chatgpt.com)
+* [Common public interface](https://github.com/Benwellonedge28/Vimbai/blob/c3c716a4e15742c6515d6124e49444ebec4bf312/rust/crates/common/src/lib.rs)
 
-* [Common Cargo.toml](https://github.com/Benwellonedge28/Vimbai/blob/c3c716a4e15742c6515d6124e49444ebec4bf312/rust/crates/common/Cargo.toml?utm_source=chatgpt.com)
+* [Common Cargo.toml](https://github.com/Benwellonedge28/Vimbai/blob/c3c716a4e15742c6515d6124e49444ebec4bf312/rust/crates/common/Cargo.toml)
 
-* [Accounting chart](https://github.com/Benwellonedge28/Vimbai/blob/c3c716a4e15742c6515d6124e49444ebec4bf312/rust/crates/domains/accounting/src/chart.rs?utm_source=chatgpt.com)
+* [Accounting chart](https://github.com/Benwellonedge28/Vimbai/blob/c3c716a4e15742c6515d6124e49444ebec4bf312/rust/crates/domains/accounting/src/chart.rs)
 
-* [Accounting standards](https://github.com/Benwellonedge28/Vimbai/blob/c3c716a4e15742c6515d6124e49444ebec4bf312/rust/crates/domains/accounting/src/standards.rs?utm_source=chatgpt.com)
+* [Accounting standards](https://github.com/Benwellonedge28/Vimbai/blob/c3c716a4e15742c6515d6124e49444ebec4bf312/rust/crates/domains/accounting/src/standards.rs)
 
-* [Analytics benchmarking](https://github.com/Benwellonedge28/Vimbai/blob/c3c716a4e15742c6515d6124e49444ebec4bf312/rust/crates/domains/analytics/src/benchmarking.rs?utm_source=chatgpt.com)
+* [Analytics benchmarking](https://github.com/Benwellonedge28/Vimbai/blob/c3c716a4e15742c6515d6124e49444ebec4bf312/rust/crates/domains/analytics/src/benchmarking.rs)
 
-* [Ledger Core public interface](https://github.com/Benwellonedge28/Vimbai/blob/c3c716a4e15742c6515d6124e49444ebec4bf312/rust/crates/kernel/ledger-core/src/lib.rs?utm_source=chatgpt.com)
+* [Ledger Core public interface](https://github.com/Benwellonedge28/Vimbai/blob/c3c716a4e15742c6515d6124e49444ebec4bf312/rust/crates/kernel/ledger-core/src/lib.rs)
 
 ### 2\. Institutional purpose
 
@@ -2575,3 +2575,46 @@ Archived requirements retained below as proposed design, not runtime or coverage
 ### Rev172: Classification file-level implementation readiness
 
 The pinned map contains 408 Rust paths. This overlay adds 408 scoped colocated contracts and preserves original source and design content. [Acceptance and compatibility](CLASSIFICATION-ACCEPTANCE-172.md) documents the qualified boundary; new acceptance is NotRun. All identified mapped paths are now covered. This area remains design-only. No source or workflow changed.
+
+---
+
+## Reconciled requirements
+
+This design has a second half: [RECONCILED-REQUIREMENTS.md](RECONCILED-REQUIREMENTS.md). Read both before implementing. This file governs scope, file paths and module layout; the second half adds requirements, interfaces and acceptance cases. A binding ADR outranks both. Where the two halves disagree and no ADR settles it, record the conflict and stop.
+
+
+---
+
+## How the two halves fit together
+
+Compared on 2026-12-26. This section settles where this design and [RECONCILED-REQUIREMENTS.md](RECONCILED-REQUIREMENTS.md) differ. Read it
+first: where it speaks, it governs both. The rules shared by all sixteen specialists are in
+[COMMON-DESIGN.md](../COMMON-DESIGN.md), under "Rules for the sixteen specialists".
+
+### Where each requirement goes
+
+This design's file layout stands. The other half names some files that are not in it. Each such requirement (FC) goes to the files on the
+right, under `src/`, and is not a file to create. The first file listed holds the function; the others hold the types and checks it uses.
+
+| Requirement | Named in the other half as | Belongs to |
+| --- | --- | --- |
+| FC-210 | `concepts/hierarchy.rs` | `taxonomy/directed_acyclic_graph.rs`, `taxonomy/polyhierarchy.rs`, `traversal/cycle_detection.rs`, `validation/hierarchy.rs` |
+| FC-213 | `extensions/namespaces.rs` | `custom/extension.rs`, `identity/namespace.rs`, `validation/namespace.rs` |
+| FC-215 | `history/retirement.rs` | `lifecycle/deprecation.rs`, `lifecycle/replacement.rs`, `lifecycle/withdrawal.rs`, `relationships/successor.rs` |
+| FC-216 | `labels/localisation.rs` | `localisation/translated_label.rs`, `localisation/fallback.rs`, `concepts/preferred_label.rs` |
+| FC-218 | `mappings/crosswalk.rs` | `crosswalks/crosswalk.rs`, `crosswalks/verification.rs`, `mappings/mapping.rs`, `mappings/mapping_cardinality.rs` |
+| FC-221 | `schemes/identity.rs` | `identity/scheme_id.rs`, `identity/scheme_revision_id.rs`, `schemes/scheme.rs`, `schemes/revision.rs` |
+
+### Decisions
+
+| Question | Decision |
+| --- | --- |
+| One scheme or two | `relationships/` links concepts inside one scheme. `mappings/relations/` links concepts in different schemes. The names match but the meanings do not |
+| Rules and search | The other half left their owner open. This design has `rules/` and `search/`, so they are here. Rules are data, never program code, and never decide how something is booked |
+| Codes | Text, not numbers: `001` keeps its zeros. The same code in two editions is two references |
+
+### Still open
+
+- Many schemes are sold under licence (GICS, ICB and others). Each needs permission before its codes are shipped.
+
+No test named in this design has been run.

@@ -1,5 +1,16 @@
 # Budget versus actual sign and rounding
 
+## As built, 2026-12-26
+
+This section describes the current code. Everything below it is the earlier design; where it says no Rust file exists, it is out of date.
+
+The difference between what was planned and what happened. Exact decimals; amounts are answered as text with two decimal places.
+
+| Rule | Where it is tested |
+| --- | --- |
+| Less cost than planned is a gain, and so is more income | `cost_variance_signs` |
+| The difference in sales is split into price and quantity | `sales_variance_matches_python` |
+
 Pinned source: [rust/crates/calculations/variance/src/generic.rs](https://github.com/Benwellonedge28/Vimbai/blob/ddae2b599eecf9032955ce2d6fa2698e358ccd1d/rust/crates/calculations/variance/src/generic.rs). Git blob `4947045ea28f4d6e39b6a6f7aa682d0554b767ca`.
 
 **Observed at the pin.** cost_variance uses budget−actual for Cost, actual−budget for Revenue, with py_round2. revenue_variance separates actual-price at actual quantity and volume at standard price.

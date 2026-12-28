@@ -1,3 +1,14 @@
+# numeric/approximation/tolerance.rs
+
+## As built, 2026-12-26
+
+This section describes the current code. Everything below it is the earlier design; where it says no Rust file exists, it is out of date.
+
+| Rule | Where it is tested |
+| --- | --- |
+| No tolerance accepts only an exact answer | `no_tolerance_accepts_only_an_exact_answer` |
+| A tolerance that is a part of the size means nothing around zero | `a_part_of_the_size_means_nothing_around_zero` |
+
 <!-- Common tolerance contract; planned design only, no implementation claimed. -->
 
 # Ownership

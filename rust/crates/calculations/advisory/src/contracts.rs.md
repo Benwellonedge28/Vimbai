@@ -1,5 +1,17 @@
 # Construction contract advisory
 
+## As built, 2026-12-26
+
+This section describes the current code. Everything below it is the earlier design; where it says no Rust file exists, it is out of date.
+
+Building contracts, by IFRS 15. Address `construction-contracts-analyze`.
+
+| Rule | Where it is tested |
+| --- | --- |
+| Revenue follows the costs, and an expected loss is set aside whole | `revenue_follows_the_costs_and_a_loss_is_set_aside_whole` |
+| Without `estimated_total_costs` there is no progress and no profit. It was taken as finished before | `without_an_estimate_there_is_no_progress_and_no_profit` |
+| An estimate below what was spent is refused | `an_estimate_below_what_was_spent_is_refused` |
+
 Pinned source: [rust/crates/calculations/advisory/src/contracts.rs](https://github.com/Benwellonedge28/Vimbai/blob/ddae2b599eecf9032955ce2d6fa2698e358ccd1d/rust/crates/calculations/advisory/src/contracts.rs). Git blob `7cdf42262de177c0a56c18522090342516c9bec8`.
 
 **Observed at the pin.** analyze_construction_contracts calculates incurred over estimated completion, defaults missing estimate to costs incurred, multiplies value by progress, floors recognized profit and provisions absolute expected loss.

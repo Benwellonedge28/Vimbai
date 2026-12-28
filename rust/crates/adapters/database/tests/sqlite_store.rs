@@ -392,6 +392,11 @@ fn a_page_seeks_from_a_place_rather_than_counting_from_the_top() {
             .expect("a record");
         written.push(created["id"].as_str().unwrap_or_default().to_owned());
     }
+    // whoever adds up gets them all, in the order they were written, whatever place the request asked from
+    let every = records.every(&scope().after("zzz")).expect("every record");
+    let every: Vec<_> = every.iter().filter_map(|row| row["id"].as_str()).collect();
+    assert_eq!(every, written);
+
     written.sort();
 
     let half = &written[100];

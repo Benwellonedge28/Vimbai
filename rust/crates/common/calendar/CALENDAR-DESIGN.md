@@ -1,4 +1,4 @@
-Worked for 1m 21s
+**Status:** design specification. It is not evidence that anything described here is implemented. **Start with "How the two halves fit together", the last section.**
 
 ### VIMBAI — Universal Calendar and Temporal Infrastructure
 
@@ -67,7 +67,7 @@ The `common/calendar/` directory does not yet exist in the inspected commit.
 
 However, Vimbai already has `common/src/dates.rs` and `common/src/clock.rs`. Therefore, Calendar must be an expansion and consolidation of existing temporal functionality, rather than a competing implementation.
 
-[View the verified common directory](https://github.com/Benwellonedge28/Vimbai/tree/d2dfa33deb1f37c60d475498d32d067567f9330c/rust/crates/common?utm_source=chatgpt.com).
+[View the verified common directory](https://github.com/Benwellonedge28/Vimbai/tree/d2dfa33deb1f37c60d475498d32d067567f9330c/rust/crates/common).
 
 ### 1.2 Verified existing temporal functionality
 
@@ -144,13 +144,13 @@ The new Calendar foundation shall also distinguish a legitimate historical times
 
 ### 1.5 Repository evidence
 
-* [Existing dates.rs](https://github.com/Benwellonedge28/Vimbai/blob/d2dfa33deb1f37c60d475498d32d067567f9330c/rust/crates/common/src/dates.rs?utm_source=chatgpt.com)
+* [Existing dates.rs](https://github.com/Benwellonedge28/Vimbai/blob/d2dfa33deb1f37c60d475498d32d067567f9330c/rust/crates/common/src/dates.rs)
 
-* [Existing clock.rs](https://github.com/Benwellonedge28/Vimbai/blob/d2dfa33deb1f37c60d475498d32d067567f9330c/rust/crates/common/src/clock.rs?utm_source=chatgpt.com)
+* [Existing clock.rs](https://github.com/Benwellonedge28/Vimbai/blob/d2dfa33deb1f37c60d475498d32d067567f9330c/rust/crates/common/src/clock.rs)
 
-* [Existing common lib.rs](https://github.com/Benwellonedge28/Vimbai/blob/d2dfa33deb1f37c60d475498d32d067567f9330c/rust/crates/common/src/lib.rs?utm_source=chatgpt.com)
+* [Existing common lib.rs](https://github.com/Benwellonedge28/Vimbai/blob/d2dfa33deb1f37c60d475498d32d067567f9330c/rust/crates/common/src/lib.rs)
 
-* [Existing common Cargo.toml](https://github.com/Benwellonedge28/Vimbai/blob/d2dfa33deb1f37c60d475498d32d067567f9330c/rust/crates/common/Cargo.toml?utm_source=chatgpt.com)
+* [Existing common Cargo.toml](https://github.com/Benwellonedge28/Vimbai/blob/d2dfa33deb1f37c60d475498d32d067567f9330c/rust/crates/common/Cargo.toml)
 
 ### 1.6 Existing accounting and ledger integration
 
@@ -2783,3 +2783,81 @@ Archived requirements retained below as proposed design, not runtime or coverage
 ### Rev140: Calendar arithmetic, versions and activation
 
 [Acceptance and implementation gates](CALENDAR-ACCEPTANCE-140.md): the remaining 468 mapped Rust targets have colocated contracts. These specifications preserve existing Common implementations; runtime acceptance is NotRun.
+
+---
+
+## Reconciled requirements
+
+This design has a second half: [RECONCILED-REQUIREMENTS.md](RECONCILED-REQUIREMENTS.md). Read both before implementing. This file governs scope, file paths and module layout; the second half adds requirements, interfaces and acceptance cases. A binding ADR outranks both. Where the two halves disagree and no ADR settles it, record the conflict and stop.
+
+
+---
+
+## How the two halves fit together
+
+Compared on 2026-12-26. This section settles where this design and [RECONCILED-REQUIREMENTS.md](RECONCILED-REQUIREMENTS.md) differ. Read it
+first: where it speaks, it governs both. The rules shared by all sixteen specialists are in
+[COMMON-DESIGN.md](../COMMON-DESIGN.md), under "Rules for the sixteen specialists".
+
+### Where each requirement goes
+
+This design's file layout stands. The other half names some files that are not in it. Each such requirement (FC) goes to the files on the
+right, under `src/`, and is not a file to create. The first file listed holds the function; the others hold the types and checks it uses.
+
+| Requirement | Named in the other half as | Belongs to |
+| --- | --- | --- |
+| FC-179 | `business/adjustment.rs` | `conventions/business_day/` |
+| FC-180 | `business/editions.rs` | `business_days/business_calendar_definition.rs`, `business_days/business_calendar.rs` |
+| FC-184 | `compatibility/legacy.rs` | `compatibility/legacy_dates.rs`, `compatibility/legacy_timestamp.rs`, `compatibility/legacy_epoch_seconds.rs` |
+| FC-186 | `day_count/conventions.rs` | `conventions/day_count/` |
+| FC-188 | `intervals/boundaries.rs` | `intervals/bound.rs`, `intervals/containment.rs`, `boundaries/` |
+| FC-192 | `temporal/zones.rs` | `timezones/local_resolution.rs`, `timezones/ambiguous_time.rs`, `timezones/nonexistent_time.rs`, `timezones/timezone_version.rs` |
+
+### Decisions
+
+| Question | Decision |
+| --- | --- |
+| Direction of dependency | Section 4.3 lets Common depend on this crate during migration. ADR-019 forbids that. This crate depends on Common, and `dates.rs` and `clock.rs` stay in Common until their users have moved |
+| Dates, instants, durations and clocks | Common owns the basic types. `primitives/`, `civil/date.rs` and `clock/` use them and add calendar meaning. Only Common reads the system clock, through `temporal/clocks/system.rs` |
+| Local times that happen twice or never | The caller says how to resolve them. There is no default |
+| Old dates that are not valid | They are reported and kept as written. `dates.rs` accepts them today, and nothing may quietly repair them |
+
+### One definition each
+
+These pairs share a name and would define the same thing twice. The file on the left defines it. The one on the right uses it and adds only
+what its own folder needs.
+
+| Defines | Uses |
+| --- | --- |
+| `primitives/duration.rs` | `arithmetic/duration.rs` |
+| `holidays/exceptional_closure.rs` | `market_calendars/exceptional_closure.rs` |
+| `recurrence/frequency.rs` | `schedules/frequency.rs` |
+| `recurrence/anchor.rs` | `schedules/anchor.rs` |
+| `clock/clock_quality.rs` | `diagnostics/clock_quality.rs` |
+
+### As built, 2026-12-27
+
+The crate `vimbai_calendar` exists with its first part: `civil/` (months, weekdays, ISO weeks), `arithmetic/` (months, with a choice for the
+end of the month) and `fiscal/` (financial years). The second part is `holidays/`, `business_days/` and `conventions/business_day/`. Every page in
+these folders says what was built and where it is tested.
+
+- The first user is a Book's financial year: `/accounting/financial-year`, closing the year, the balance sheet, and the app.
+- A Book's year may start on any day of a month. Its months are then closed from that day to the day before it, such as `2026-07-15/2026-08-14`.
+- Years of whole weeks, such as 4-4-5, are worked out here, but a Book cannot choose one yet.
+- The second user is a Book's working days and holidays: `/accounting/working-days`, a page in the app, and the due date of an invoice.
+- A business writes down its own holidays. No official list is built in, and none is chosen.
+- The third part is `conventions/day_count/`, `conventions/roll/`, `recurrence/`, `schedules/` and `intervals/`. Its users are entries that come back by
+  themselves (`/accounting/repeating-entries`), interest between two days (`/calc/interest-between-dates`), household bills, subscriptions and loans.
+- The fourth part is `timezones/`, `systems/` and `localisation/month_names.rs`. Its users are the clock of a Book (`/accounting/time-zone`), by which its day
+  starts and its month is closed, a day in other calendars (`/accounting/calendars/day`), and holidays that follow another calendar.
+- Of the calendars in section 5, ten are built. The Chinese, Korean, Vietnamese, Vikram Samvat, Bengali, Nepali, Tibetan, Burmese, Bahá’í, Armenian and
+  Revised Julian calendars are not, and neither are historical, indigenous and custom ones. Most of them need published tables, and no source is chosen.
+- Every page of this crate now says what was built, where it is tested, or why it was not.
+- Half days and the hours a business is open are not kept yet.
+- Nothing here says how long a law lets a long year be.
+
+### Still open
+
+- The holiday sources and their licences are not chosen. The time zones are those of IANA, which are in the public domain.
+
+No test named in this design has been run.

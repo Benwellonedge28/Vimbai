@@ -1,0 +1,214 @@
+{
+  "edition": "1",
+  "cases": [
+    {
+      "id": "ALL-01",
+      "operation": "by_weight",
+      "given": {
+        "amount": "2",
+        "places": "0",
+        "weights": [
+          "a=1",
+          "b=1",
+          "c=1"
+        ]
+      },
+      "expected": "a=1 b=1 c=0 of 2"
+    },
+    {
+      "id": "ALL-02",
+      "operation": "by_weight",
+      "given": {
+        "amount": "5",
+        "places": "0",
+        "weights": [
+          "a=1",
+          "b=1",
+          "c=1"
+        ]
+      },
+      "expected": "a=2 b=2 c=1 of 5"
+    },
+    {
+      "id": "ALL-03",
+      "operation": "by_weight",
+      "given": {
+        "amount": "-1",
+        "places": "0",
+        "weights": [
+          "a=1",
+          "b=1",
+          "c=1"
+        ]
+      },
+      "expected": "a=-1 b=0 c=0 of -1"
+    },
+    {
+      "id": "ALL-04",
+      "operation": "by_weight",
+      "given": {
+        "amount": "20000",
+        "places": "0",
+        "weights": [
+          "m01=1",
+          "m02=1",
+          "m03=1",
+          "m04=1",
+          "m05=1",
+          "m06=1",
+          "m07=1",
+          "m08=1",
+          "m09=1",
+          "m10=1",
+          "m11=1",
+          "m12=1"
+        ]
+      },
+      "expected": "m01=1667 m02=1667 m03=1667 m04=1667 m05=1667 m06=1667 m07=1667 m08=1667 m09=1666 m10=1666 m11=1666 m12=1666 of 20000"
+    },
+    {
+      "id": "ALL-05",
+      "operation": "evenly",
+      "given": {
+        "amount": "3",
+        "places": "0",
+        "names": [
+          "a",
+          "b"
+        ]
+      },
+      "expected": "a=2 b=1 of 3"
+    },
+    {
+      "id": "ALL-06",
+      "operation": "by_weight",
+      "about": "No share can be worked out; nobody asked for even ones",
+      "given": {
+        "amount": "3",
+        "places": "0",
+        "weights": [
+          "a=0",
+          "b=0"
+        ]
+      },
+      "expected": "arithmetic.undefined"
+    },
+    {
+      "id": "ALL-07",
+      "operation": "by_weight",
+      "given": {
+        "amount": "100.00",
+        "places": "2",
+        "weights": [
+          "a=0.5",
+          "b=0.3",
+          "c=0.2"
+        ]
+      },
+      "expected": "a=50 b=30 c=20 of 100"
+    },
+    {
+      "id": "ALL-08",
+      "operation": "by_weight",
+      "given": {
+        "amount": "0.05",
+        "places": "2",
+        "weights": [
+          "b=1",
+          "a=1"
+        ]
+      },
+      "expected": "b=0.02 a=0.03 of 0.05"
+    },
+    {
+      "id": "ALL-09",
+      "operation": "by_weight",
+      "given": {
+        "amount": "-100.01",
+        "places": "2",
+        "weights": [
+          "a=1",
+          "b=2",
+          "c=4"
+        ]
+      },
+      "expected": "a=-14.29 b=-28.57 c=-57.15 of -100.01"
+    },
+    {
+      "id": "ALL-10",
+      "operation": "by_weight",
+      "given": {
+        "amount": "123456789012345678901234567890.01",
+        "places": "2",
+        "weights": [
+          "a=1",
+          "b=1",
+          "c=1"
+        ]
+      },
+      "expected": "a=41152263004115226300411522630.01 b=41152263004115226300411522630 c=41152263004115226300411522630 of 123456789012345678901234567890.01"
+    },
+    {
+      "id": "ALL-11",
+      "operation": "by_weight",
+      "given": {
+        "amount": "10.005",
+        "places": "2",
+        "weights": [
+          "a=1",
+          "b=1"
+        ]
+      },
+      "expected": "a=5 b=5 of 10"
+    },
+    {
+      "id": "ALL-12",
+      "operation": "evenly",
+      "given": {
+        "amount": "0",
+        "places": "2",
+        "names": [
+          "a",
+          "b"
+        ]
+      },
+      "expected": "a=0 b=0 of 0"
+    },
+    {
+      "id": "ALL-13",
+      "operation": "by_weight",
+      "given": {
+        "amount": "1",
+        "places": "0",
+        "weights": [
+          "a=1",
+          "a=1"
+        ]
+      },
+      "expected": "validation.conflict"
+    },
+    {
+      "id": "ALL-14",
+      "operation": "by_weight",
+      "given": {
+        "amount": "1",
+        "places": "0",
+        "weights": [
+          "a=-1",
+          "b=2"
+        ]
+      },
+      "expected": "validation.out_of_range"
+    },
+    {
+      "id": "ALL-15",
+      "operation": "evenly",
+      "given": {
+        "amount": "1",
+        "places": "0",
+        "names": []
+      },
+      "expected": "validation.missing"
+    }
+  ]
+}

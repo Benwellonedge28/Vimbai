@@ -1,5 +1,8 @@
 <!-- Interfaces / identity; planned design only, no implementation claimed. -->
 
+> **Not a separate Rust target.** The [master](../../MONETIZATION-DESIGN.md) declares only `src/integration/identity.rs`; its authoritative specification is
+> [`src/integration/identity.rs`](../integration/identity.rs.md). Do not create `src/interfaces/identity.rs`. The text below is retained as supporting boundary notes only.
+
 # Ownership
 
 This file owns the identity contract for Monetization `interfaces`. The planned target `src/interfaces/identity.rs` appears in the [pinned master](../../MONETIZATION-DESIGN.md) at source line 2083.

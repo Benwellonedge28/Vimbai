@@ -1,4 +1,4 @@
-Worked for 3m 57s
+**Status:** design specification. It is not evidence that anything described here is implemented.
 
 ### VIMBAI LEGAL AND POLICIES
 
@@ -23,7 +23,7 @@ Worked for 3m 57s
 
 I accessed the repository through the Repository Manager, retrieved the complete recursive directory inventory and read all six existing documents in full.
 
-The [verified repository directory](https://github.com/Benwellonedge28/Vimbai/tree/23463f55e918025d2b61e64a424156f28836d801/legal-and-policies?utm_source=chatgpt.com) currently contains:
+The [verified repository directory](https://github.com/Benwellonedge28/Vimbai/tree/23463f55e918025d2b61e64a424156f28836d801/legal-and-policies) currently contains:
 
 ```text
 legal-and-policies/

@@ -5,7 +5,7 @@ Attachment SHA-256: `86e12608d55c764d6f55cc95a919b7748fb7b15172351d8d9e8dd0c1c82
 | Original snapshot | Git blob | Batch 117 availability | Queued lexical results |
 |---|---|---|---|
 | `rust/crates/domains/identity/DOMAINS-IDENTITY-DESIGN.md` | `ee149516b3091354a6e1e7cd445423fc10194231` | Not bundled; exact master verified in pinned Git | Git only: 176 |
-| [rust/crates/domains/identity/IDENTITY-DESIGN.md](../rust/crates/domains/identity/IDENTITY-DESIGN.md) | `a8d55b181137302136129ebacc821d58b6ba09bf` | Differs | Same line: 9, Moved: 95 |
+| [rust/crates/domains/identity/IDENTITY-DESIGN.md](../rust/crates/domains/identity/DOMAINS-IDENTITY-DESIGN.md) | `a8d55b181137302136129ebacc821d58b6ba09bf` | Differs | Same line: 9, Moved: 95 |
 | [rust/crates/domains/security/SECURITY-DESIGN.md](../rust/crates/domains/security/SECURITY-DESIGN.md) | `9d5cbaf60eda9334757db5b6a38a152f83d24528` | Differs | Moved: 80 |
 | [rust/crates/platform/access-control/ACCESS-CONTROL-DESIGN.md](../rust/crates/platform/access-control/ACCESS-CONTROL-DESIGN.md) | `b372bb02a59ce47b1427037ed10359e1b687ebf5` | Differs | Moved: 128 |
 | [rust/crates/platform/books/BOOKS-DESIGN.md](../rust/crates/platform/books/BOOKS-DESIGN.md) | `f631a36cb0c5e774a85cce0648ded19e69f7a00a` | Differs | Moved: 119 |

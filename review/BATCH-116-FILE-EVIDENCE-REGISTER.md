@@ -6,20 +6,20 @@ Pinned to ddae2b599eecf9032955ce2d6fa2698e358ccd1d. Each row validates an exact 
 
 | Repository path / companion | Pinned Git blob | Batch 106–115 depth evidence | Current companion SHA-256 |
 |---|---|---|---|
-| [.github/dependabot.yml](../docs/trust-ci/dependabot.yml.md) | `9e34fdc87b8efd671f6cde830c38cac5b5ac0b67` | Not scored in this window | `38584d2ff31441381e87820de56050fe3189d88b9311bea8e6345458ba6a0f54` |
-| [.github/workflows/cd-production.yml](../docs/trust-ci/workflows/cd-production.yml.md) | `2cc32c419b14c332994d193ca188509a45883159` | 108 | `6fdf4f5685efc0b032fdaf123ddf12a55d58ab9b50f776b601493241b114e970` |
-| [.github/workflows/cd-rollback.yml](../docs/trust-ci/workflows/cd-rollback.yml.md) | `74a3edd261f762ca6cef1e497818355f885df08f` | 108 | `48b7681403d4e4350f151efb690d52ae1b22fa842ad204baf0c0171ff5559769` |
-| [.github/workflows/cd-staging.yml](../docs/trust-ci/workflows/cd-staging.yml.md) | `c5f14247fcbb00f757ea5c4a7938ac4bcfb0648b` | 108 | `a32dab0e7da73bd26dbf20d4e1f81a78aee7fdbb31429fedc44ac3a77ecb20d7` |
-| [.github/workflows/ci-main.yml](../docs/trust-ci/workflows/ci-main.yml.md) | `2eb54441c96cbe2806419e20522654f15f862eb8` | 108 | `4977b9ed2f4acc1be63d720e7681822c1f85abe946ec2a10841be9999c26ef94` |
-| [.github/workflows/docker-publish.yml](../docs/trust-ci/workflows/docker-publish.yml.md) | `68b04fcaf990f6b3674bfa24bed9d976c7d8bfc1` | 108 | `0a1ece335bf834dbae5e09e6a0427bc1461a104c75a2f59e34bd066ef9ab036c` |
-| [.github/workflows/documentation-import.yml](../docs/trust-ci/workflows/documentation-import.yml.md) | `baa8fc3d4a9ae3aa23d4bd7eb001a94b8a9e92b5` | 106 | `7f0617a0875952dc41d9465c886253d6934031e00727ad135299703563b6be1c` |
-| [.github/workflows/iac-validate.yml](../docs/trust-ci/workflows/iac-validate.yml.md) | `0df40127d5d691f16be1d3398c134ee246da8646` | 106 | `15193c61f83aafb9dedfab921907c7fcfd6484d4c56726952e5b0d1575e2dfd7` |
-| [.github/workflows/library-ci.yml](../docs/trust-ci/workflows/library-ci.yml.md) | `9557cf5f6560d355cb7c1198d3c6c91735ff92e8` | 106 | `47c9e0f4f08f58c33a17be1a370986f262232224833c30bb4dc658a4bfbefa20` |
-| [.github/workflows/observability.yml](../docs/trust-ci/workflows/observability.yml.md) | `96afb5d2f0d160e323170f080df7aea1a3649e1c` | 106 | `9b24b2c3892b4cc65bec19188b075f751962095413f90ecced794ca0cd450d06` |
-| [.github/workflows/registry-cleanup.yml](../docs/trust-ci/workflows/registry-cleanup.yml.md) | `abcee637dc776409d2a44bb6023d9f0d0db92cfa` | 108 | `15975f9ac795253ac8406a0fbf420ba684e44859e5ef7d9f840d3fbaadbc6c23` |
-| [.github/workflows/release-automation.yml](../docs/trust-ci/workflows/release-automation.yml.md) | `301ea02579807803a4e8bc0109c621d9a6370e98` | 106 | `e4d9239aa592fa4647e3962aed30a05e5e239f01755481122e5761d7d1e6356a` |
-| [.github/workflows/repo-management.yml](../docs/trust-ci/workflows/repo-management.yml.md) | `efc72632ff679b39e05ff62efccc6ff0026823bd` | 108 | `0dba6313749b5a70dfc2fdee520fcc1cf4b2c79a27915454f9a124ad364bead7` |
-| [.github/workflows/security-scan.yml](../docs/trust-ci/workflows/security-scan.yml.md) | `af91a2350f5bc7f2be8fa9205154766fea22a381` | 108 | `c2f557a44ad6770dbeea8f2ca197084ff5c5b6881cf85a54f43a793c53f51ee0` |
+| [.github/dependabot.yml](../.github/dependabot.yml.md) | `9e34fdc87b8efd671f6cde830c38cac5b5ac0b67` | Not scored in this window | `38584d2ff31441381e87820de56050fe3189d88b9311bea8e6345458ba6a0f54` |
+| [.github/workflows/cd-production.yml](../.github/workflows/cd-production.yml.md) | `2cc32c419b14c332994d193ca188509a45883159` | 108 | `6fdf4f5685efc0b032fdaf123ddf12a55d58ab9b50f776b601493241b114e970` |
+| [.github/workflows/cd-rollback.yml](../.github/workflows/cd-rollback.yml.md) | `74a3edd261f762ca6cef1e497818355f885df08f` | 108 | `48b7681403d4e4350f151efb690d52ae1b22fa842ad204baf0c0171ff5559769` |
+| [.github/workflows/cd-staging.yml](../.github/workflows/cd-staging.yml.md) | `c5f14247fcbb00f757ea5c4a7938ac4bcfb0648b` | 108 | `a32dab0e7da73bd26dbf20d4e1f81a78aee7fdbb31429fedc44ac3a77ecb20d7` |
+| [.github/workflows/ci-main.yml](../.github/workflows/ci-main.yml.md) | `2eb54441c96cbe2806419e20522654f15f862eb8` | 108 | `4977b9ed2f4acc1be63d720e7681822c1f85abe946ec2a10841be9999c26ef94` |
+| [.github/workflows/docker-publish.yml](../.github/workflows/docker-publish.yml.md) | `68b04fcaf990f6b3674bfa24bed9d976c7d8bfc1` | 108 | `0a1ece335bf834dbae5e09e6a0427bc1461a104c75a2f59e34bd066ef9ab036c` |
+| [.github/workflows/documentation-import.yml](../.github/workflows/documentation-import.yml.md) | `baa8fc3d4a9ae3aa23d4bd7eb001a94b8a9e92b5` | 106 | `7f0617a0875952dc41d9465c886253d6934031e00727ad135299703563b6be1c` |
+| [.github/workflows/iac-validate.yml](../.github/workflows/iac-validate.yml.md) | `0df40127d5d691f16be1d3398c134ee246da8646` | 106 | `15193c61f83aafb9dedfab921907c7fcfd6484d4c56726952e5b0d1575e2dfd7` |
+| [.github/workflows/library-ci.yml](../.github/workflows/library-ci.yml.md) | `9557cf5f6560d355cb7c1198d3c6c91735ff92e8` | 106 | `47c9e0f4f08f58c33a17be1a370986f262232224833c30bb4dc658a4bfbefa20` |
+| [.github/workflows/observability.yml](../.github/workflows/observability.yml.md) | `96afb5d2f0d160e323170f080df7aea1a3649e1c` | 106 | `9b24b2c3892b4cc65bec19188b075f751962095413f90ecced794ca0cd450d06` |
+| [.github/workflows/registry-cleanup.yml](../.github/workflows/registry-cleanup.yml.md) | `abcee637dc776409d2a44bb6023d9f0d0db92cfa` | 108 | `15975f9ac795253ac8406a0fbf420ba684e44859e5ef7d9f840d3fbaadbc6c23` |
+| [.github/workflows/release-automation.yml](../.github/workflows/release-automation.yml.md) | `301ea02579807803a4e8bc0109c621d9a6370e98` | 106 | `e4d9239aa592fa4647e3962aed30a05e5e239f01755481122e5761d7d1e6356a` |
+| [.github/workflows/repo-management.yml](../.github/workflows/repo-management.yml.md) | `efc72632ff679b39e05ff62efccc6ff0026823bd` | 108 | `0dba6313749b5a70dfc2fdee520fcc1cf4b2c79a27915454f9a124ad364bead7` |
+| [.github/workflows/security-scan.yml](../.github/workflows/security-scan.yml.md) | `af91a2350f5bc7f2be8fa9205154766fea22a381` | 108 | `c2f557a44ad6770dbeea8f2ca197084ff5c5b6881cf85a54f43a793c53f51ee0` |
 | [apps/flutter/analysis_options.yaml](../apps/flutter/analysis_options.yaml.md) | `c8d80f287f247783457b6abd7d359b788ebc1ca2` | Not scored in this window | `cde23bb9491d339cd888fc0b8eedac9121881e4e850ba1a0f8c14c771c7a4d65` |
 | [apps/flutter/android/app/build.gradle.kts](../apps/flutter/android/app/build.gradle.kts.md) | `c9e8662fbbc748f93845b2634844308184ef7801` | Not scored in this window | `35bb18057aeee0ac34235ef16555d147c7077d0d0d2a94f90b2effc951ebcd51` |
 | [apps/flutter/android/app/src/debug/AndroidManifest.xml](../apps/flutter/android/app/src/debug/AndroidManifest.xml.md) | `399f6981d5d35475eb18e6068ae67cdd7c731978` | Not scored in this window | `8a276537d3530c3df17a3b6d3b87d1e2c3357d1141dbf2225e8f4fb6c0349b9a` |

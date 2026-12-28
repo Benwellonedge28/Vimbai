@@ -1,4 +1,4 @@
-Worked for 50s
+**Status:** design specification. It is not evidence that anything described here is implemented.
 
 ### VIMBAI — Universal Human Resources and Workforce Management Infrastructure
 
@@ -33,7 +33,7 @@ The inspected commit is:
 e61bdd364f7fd2cd8b87e06294f0c0b5b8f14b02
 ```
 
-[View the pinned Vimbai repository](https://github.com/Benwellonedge28/Vimbai/tree/e61bdd364f7fd2cd8b87e06294f0c0b5b8f14b02/rust/crates/domains?utm_source=chatgpt.com)
+[View the pinned Vimbai repository](https://github.com/Benwellonedge28/Vimbai/tree/e61bdd364f7fd2cd8b87e06294f0c0b5b8f14b02/rust/crates/domains)
 
 ### 1.1 Existing Human Resources directory
 
@@ -131,7 +131,7 @@ maternity
 compassionate
 ```
 
-[Existing benefits implementation](https://github.com/Benwellonedge28/Vimbai/blob/e61bdd364f7fd2cd8b87e06294f0c0b5b8f14b02/rust/crates/domains/payroll/src/benefits.rs?utm_source=chatgpt.com)
+[Existing benefits implementation](https://github.com/Benwellonedge28/Vimbai/blob/e61bdd364f7fd2cd8b87e06294f0c0b5b8f14b02/rust/crates/domains/payroll/src/benefits.rs)
 
 ### 2.2 Existing limitations requiring reconciliation
 
@@ -181,7 +181,7 @@ This separation must remain intact.
 
 Human Resources shall provide authoritative employment and workforce evidence. It must not calculate or post another payroll journal.
 
-[Existing payroll accounting implementation](https://github.com/Benwellonedge28/Vimbai/blob/e61bdd364f7fd2cd8b87e06294f0c0b5b8f14b02/rust/crates/domains/accounting/src/payroll.rs?utm_source=chatgpt.com)
+[Existing payroll accounting implementation](https://github.com/Benwellonedge28/Vimbai/blob/e61bdd364f7fd2cd8b87e06294f0c0b5b8f14b02/rust/crates/domains/accounting/src/payroll.rs)
 
 ### 3\. Proposed authoritative ownership
 

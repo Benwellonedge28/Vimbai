@@ -10,6 +10,9 @@ class _RecordingService extends HouseholdFinanceService {
 
   late Map<String, dynamic> request;
 
+  /// What the engine answers: null when there is no income.
+  String? savingsRate = '44.0';
+
   @override
   Future<Map<String, dynamic>> analyze({
     required String householdId,
@@ -27,14 +30,14 @@ class _RecordingService extends HouseholdFinanceService {
       'assets': assets,
       'liabilities': liabilities,
     };
-    return const {
+    return {
       'total_income': '0.00',
       'total_expenses': '0.00',
       'surplus_deficit': '0.00',
-      'savings_rate': 0.0,
+      'savings_rate': savingsRate,
       'net_worth': '0.00',
       'budget_health': 'fair',
-      'expense_by_category': <String, dynamic>{},
+      'expense_by_category': const <String, dynamic>{},
     };
   }
 }
@@ -101,5 +104,25 @@ void main() {
       isEmpty,
       reason: 'nothing was added, so nothing is sent',
     );
+  });
+
+  testWidgets('a household without income shows that there is no rate', (
+    tester,
+  ) async {
+    final service = _RecordingService();
+    await tester.pumpWidget(
+      MaterialApp(home: HouseholdFinancePage(service: service)),
+    );
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.text('Analyze household'));
+    await tester.pumpAndSettle();
+    expect(find.textContaining('44.0%'), findsOneWidget);
+
+    service.savingsRate = null;
+    await tester.tap(find.text('Analyze household'));
+    await tester.pumpAndSettle();
+    expect(find.textContaining('no income'), findsOneWidget);
+    expect(find.textContaining('null'), findsNothing);
   });
 }

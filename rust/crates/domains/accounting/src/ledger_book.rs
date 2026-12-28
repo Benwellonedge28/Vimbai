@@ -42,9 +42,13 @@
 
 use std::collections::BTreeMap;
 
+use crate::foreign_currency::functional_currency::{as_recorded, former_money, in_present_money};
+use crate::periods::fiscal_year::first_day_of_year;
 use serde_json::{json, Value};
+use vimbai_books::configuration::figures::{money_of, RECORDED_IN};
+use vimbai_books::configuration::revisions::CurrencyHistory;
 use vimbai_common::Money;
-use vimbai_ledger_core::double_entry::{validate_exact_lines, ValidationError};
+use vimbai_ledger_core::double_entry::{validate_money_lines, ValidationError};
 use vimbai_ledger_core::hash_chain::{
     chain_state_from_digests, compute_entry_hash, journal_link_order, EntryDigest, GENESIS_HASH,
 };
@@ -63,7 +67,9 @@ use vimbai_store::{
 /// an account did should count them as though the business had traded again.
 pub const CLOSING_ENTRY_MODULE: &str = "YearEndClose";
 
-const REFERENCE_CHECKED: [&str; 19] = [
+const REFERENCE_CHECKED: [&str; 20] = [
+    // each time an entry comes back it is posted once: the reference names the entry and the day
+    super::repeating_entries::SOURCE,
     "Banking",
     // a month's depreciation is computed, not typed, so its reference is the asset and the month: a second run of the same
     // month would double a charge that the books have already taken
@@ -140,7 +146,7 @@ fn account_body(payload: &Value, created_at: &str, updated_at: &str) -> Value {
 }
 
 pub fn accounts<G: Graph + ?Sized>(graph: &G, scope: &BookScope) -> Result<Vec<Value>, StoreError> {
-    let mut rows = Records::new(graph, LEDGER_ACCOUNT).list(scope, 2000)?;
+    let mut rows = Records::new(graph, LEDGER_ACCOUNT).every_newest_first(scope)?;
     rows.sort_by(|one, two| field(one, "account_number").cmp(field(two, "account_number")));
     Ok(rows)
 }
@@ -214,7 +220,7 @@ pub fn list_accounts<G: Graph + ?Sized>(graph: &G, scope: &BookScope) -> Result<
 /// These are the laws of bookkeeping, not one business's vocabulary: every set of accounts has something owed to it, something
 /// it owes, what it sold, what it holds, what it has used up and what it keeps for somebody else. A Book says which of its
 /// own accounts answers each of these, and what those accounts are called is the business's business.
-pub const ROLES: [&str; 28] = [
+pub const ROLES: [&str; 29] = [
     "receivable",
     "payable",
     "sales",
@@ -241,6 +247,7 @@ pub const ROLES: [&str; 28] = [
     "stock_adjustment",
     "exchange_gain",
     "exchange_loss",
+    "rounding_difference",
     "net_pay_payable",
     "statutory_payable",
 ];
@@ -286,15 +293,15 @@ pub fn update_account<G: Graph + ?Sized>(
             body[key] = value.clone();
         }
     }
-    body["updated_at"] = json!(text(payload, "updated_at"));
-    let body = account_body(
-        &body,
-        field(&existing, "created_at"),
-        field(&existing, "updated_at"),
-    );
-    let records = Records::new(graph, LEDGER_ACCOUNT);
-    records.delete(scope, field(&existing, "id"))?;
-    let saved = records.create(scope, &body)?;
+    let changed_at = match text(payload, "updated_at") {
+        given if given.is_empty() => {
+            vimbai_common::dates::written_at(vimbai_common::clock::moment())
+        }
+        given => given,
+    };
+    let body = account_body(&body, field(&existing, "created_at"), &changed_at);
+    // changed where it stands: it keeps its id, and every line that was posted to it stays joined to it
+    let saved = Records::new(graph, LEDGER_ACCOUNT).update(scope, field(&existing, "id"), &body)?;
     Ok(merge(body, &saved))
 }
 
@@ -319,7 +326,7 @@ pub fn delete_account<G: Graph + ?Sized>(
     account_number: &str,
 ) -> Result<Value, StoreError> {
     let existing = require_account(graph, scope, account_number)?;
-    for entry in Records::new(graph, JOURNAL_ENTRY).list_with_children(scope, 2000, JOURNAL_LINE)? {
+    for entry in Records::new(graph, JOURNAL_ENTRY).every_with_children(scope, JOURNAL_LINE)? {
         if touches_account(&entry, account_number) {
             return Err(refused(
                 "Account is linked to existing journal entries and cannot be deleted.",
@@ -332,32 +339,47 @@ pub fn delete_account<G: Graph + ?Sized>(
 
 // --- the journal ---
 
-fn entries<G: Graph + ?Sized>(graph: &G, scope: &BookScope) -> Result<Vec<Value>, StoreError> {
+/// The journal as it was recorded: what the chain vouches for, and what a correction takes back.
+pub(crate) fn recorded<G: Graph + ?Sized>(
+    graph: &G,
+    scope: &BookScope,
+) -> Result<Vec<Value>, StoreError> {
     // the lines are records of their own now, so they are read with the entry rather than out of it
-    Records::new(graph, JOURNAL_ENTRY).list_with_children(scope, 4000, JOURNAL_LINE)
+    Records::new(graph, JOURNAL_ENTRY).every_with_children(scope, JOURNAL_LINE)
+}
+
+/// The journal as a report adds it up: in the money the Book keeps now, whatever it kept when an entry was made.
+fn entries<G: Graph + ?Sized>(graph: &G, scope: &BookScope) -> Result<Vec<Value>, StoreError> {
+    in_present_money(graph, scope, recorded(graph, scope)?)
 }
 
 fn posted(entry: &Value) -> bool {
     field(entry, "status") == "posted"
 }
 
+/// Whether an entry is what the business did. Closing a year is not: that entry empties the year's revenue and cost
+/// accounts, and it is dated in the next year, so counting it would take last year's sales off this year's.
+fn trading(entry: &Value) -> bool {
+    field(entry, "source_module") != CLOSING_ENTRY_MODULE
+}
+
 fn dated_on_or_after(entry: &Value, bound: &str) -> bool {
-    field(entry, "entry_date") >= bound
+    vimbai_common::dates::on_or_after(field(entry, "entry_date"), bound)
 }
 
 fn dated_on_or_before(entry: &Value, bound: &str) -> bool {
-    field(entry, "entry_date") <= bound
+    vimbai_common::dates::on_or_before(field(entry, "entry_date"), bound)
 }
 
 /// The movements an account saw, as (debit, credit) pairs, from posted entries only.
-fn movements(
-    entries: &[Value],
+fn movements<'a>(
+    entries: impl IntoIterator<Item = &'a Value>,
     account_number: &str,
     from: Option<&str>,
     until: Option<&str>,
 ) -> Result<Vec<(Money, Money)>, StoreError> {
     let mut rows = Vec::new();
-    for entry in entries.iter().filter(|entry| posted(entry)) {
+    for entry in entries.into_iter().filter(|entry| posted(entry)) {
         if let Some(bound) = from {
             if !dated_on_or_after(entry, bound) {
                 continue;
@@ -473,9 +495,7 @@ pub fn posted_activity<G: Graph + ?Sized>(
         if !dated_on_or_after(entry, from) || !dated_on_or_before(entry, until) {
             continue;
         }
-        // closing a year is not trading: its entry empties the year's revenue and cost accounts, so counting it would
-        // report a year that earned nothing because it had just been closed
-        if field(entry, "source_module") == CLOSING_ENTRY_MODULE {
+        if !trading(entry) {
             continue;
         }
         for line in entry_lines(entry) {
@@ -524,7 +544,7 @@ fn validated_lines(payload: &Value) -> Result<Vec<Value>, StoreError> {
             ))
         })
         .collect::<Result<_, StoreError>>()?;
-    let checked = validate_exact_lines(&amounts);
+    let checked = validate_money_lines(&amounts);
 
     if let Some(error) = checked.errors.into_iter().next() {
         let message = match error {
@@ -565,6 +585,24 @@ fn validated_lines(payload: &Value) -> Result<Vec<Value>, StoreError> {
     }).collect()
 }
 
+/// The lines of an entry, balanced, and each naming an account this Book owns.
+pub(crate) fn validated_for_book<G: Graph + ?Sized>(
+    graph: &G,
+    scope: &BookScope,
+    payload: &Value,
+) -> Result<Vec<Value>, StoreError> {
+    let lines = validated_lines(payload)?;
+    for line in &lines {
+        let number = field(line, "account_number");
+        if account_by_number(graph, scope, number)?.is_none() {
+            return Err(refused(&format!(
+                "Account number {number} not found or does not belong to user."
+            )));
+        }
+    }
+    Ok(lines)
+}
+
 fn diagnostic_amount(amount: &Money) -> String {
     if amount.round(WIRE_AMOUNT_SCALE) == *amount {
         amount.to_fixed(WIRE_AMOUNT_SCALE)
@@ -598,10 +636,13 @@ fn entry_payload(entry_id: &str, entry: &Value) -> Value {
     // which entry this one corrects is part of what it says, so it is inside the stamp. Only added when there is one:
     // an entry posted before corrections existed was stamped over a payload without this key, and adding it there
     // would fail every one of those hashes for a fact they never carried.
-    let corrects = field(entry, "reverses_entry_id");
-    if !corrects.is_empty() {
-        if let Some(object) = payload.as_object_mut() {
-            object.insert("reverses_entry_id".into(), json!(corrects));
+    // so is the money of an entry that is in one the Book used to keep
+    for key in ["reverses_entry_id", RECORDED_IN] {
+        let said = field(entry, key);
+        if !said.is_empty() {
+            if let Some(object) = payload.as_object_mut() {
+                object.insert(key.into(), json!(said));
+            }
         }
     }
     payload
@@ -609,14 +650,21 @@ fn entry_payload(entry_id: &str, entry: &Value) -> Value {
 
 /// The same payload as the service stamped it before this port: amounts as floating-point numbers.
 fn legacy_payload(entry_id: &str, entry: &Value) -> Value {
-    let floats = |text: &str| text.parse::<f64>().unwrap_or(0.0);
+    // written the way that service wrote them, as JSON numbers with a point, because the stamp was taken over those characters.
+    // Only the old stamps are checked with these; no amount is worked out from them
+    let numbers = |text: &str| {
+        Money::parse(text)
+            .ok()
+            .and_then(|amount| amount.to_every_place().parse::<serde_json::Number>().ok())
+            .map_or_else(|| json!(0.0), Value::Number)
+    };
     let lines: Vec<Value> = entry_lines(entry)
         .iter()
         .map(|line| {
             json!({
                 "account": field(line, "account_number"),
-                "debit": floats(field(line, "debit")),
-                "credit": floats(field(line, "credit")),
+                "debit": numbers(field(line, "debit")),
+                "credit": numbers(field(line, "credit")),
                 "description": field(line, "description"),
             })
         })
@@ -789,16 +837,7 @@ fn write_posting<G: Graph + ?Sized>(
     receipt: Option<vimbai_store::PostingReceipt>,
     security: Option<&JournalSecurityGuard>,
 ) -> Result<Value, StoreError> {
-    let lines = validated_lines(payload)?;
-    // every line must name an account this Book owns
-    for line in &lines {
-        let number = field(line, "account_number");
-        if account_by_number(graph, scope, number)?.is_none() {
-            return Err(refused(&format!(
-                "Account number {number} not found or does not belong to user."
-            )));
-        }
-    }
+    let lines = validated_for_book(graph, scope, payload)?;
 
     // a month that has been reported on and closed cannot be written into: last month's figures have been read, filed
     // and acted on, and an entry arriving now with an old date would change them without anybody being told
@@ -812,7 +851,7 @@ fn write_posting<G: Graph + ?Sized>(
     let unique_reference =
         !reference.is_empty() && REFERENCE_CHECKED.contains(&source_module.as_str());
     if unique_reference {
-        let taken = entries(graph, scope)?.into_iter().any(|entry| {
+        let taken = recorded(graph, scope)?.into_iter().any(|entry| {
             field(&entry, "reference_number") == reference
                 && field(&entry, "source_module") == source_module
         });
@@ -826,7 +865,7 @@ fn write_posting<G: Graph + ?Sized>(
     // the id comes first, because the stamp has to be taken over the id the entry will actually carry
     let entry_id = draft
         .map(|draft| field(draft, "id").to_owned())
-        .unwrap_or_else(|| vimbai_store::minted_id(&scope.book_id));
+        .unwrap_or_else(vimbai_store::minted_id);
     let body = json!({
         "id": entry_id,
         "entry_date": entry_date,
@@ -843,6 +882,9 @@ fn write_posting<G: Graph + ?Sized>(
     let mut body = body;
     if let Some(original) = reverses {
         body["reverses_entry_id"] = json!(original);
+    }
+    if let Some(code) = former_money(graph, scope, field(payload, RECORDED_IN))? {
+        body[RECORDED_IN] = json!(code);
     }
 
     let prev_hash = graph.store_journal_tip(scope)?;
@@ -930,7 +972,7 @@ fn write_posting<G: Graph + ?Sized>(
 
 /// The drafts in this Book, each with its lines, newest business date first.
 fn drafts<G: Graph + ?Sized>(graph: &G, scope: &BookScope) -> Result<Vec<Value>, StoreError> {
-    Records::new(graph, JOURNAL_DRAFT).list_with_children(scope, 4000, JOURNAL_DRAFT_LINE)
+    Records::new(graph, JOURNAL_DRAFT).every_with_children(scope, JOURNAL_DRAFT_LINE)
 }
 
 fn find_draft<G: Graph + ?Sized>(
@@ -953,15 +995,7 @@ fn save_draft<G: Graph + ?Sized>(
     scope: &BookScope,
     payload: &Value,
 ) -> Result<Value, StoreError> {
-    let lines = validated_lines(payload)?;
-    for line in &lines {
-        let number = field(line, "account_number");
-        if account_by_number(graph, scope, number)?.is_none() {
-            return Err(refused(&format!(
-                "Account number {number} not found or does not belong to user."
-            )));
-        }
-    }
+    let lines = validated_for_book(graph, scope, payload)?;
     let reference = text(payload, "reference_number");
     let body = json!({
         "entry_date": text(payload, "entry_date"),
@@ -972,6 +1006,10 @@ fn save_draft<G: Graph + ?Sized>(
         "created_at": text(payload, "created_at"),
         "updated_at": text(payload, "updated_at"),
     });
+    let mut body = body;
+    if let Some(present) = CurrencyHistory::read(graph, scope)?.present() {
+        body[RECORDED_IN] = json!(present);
+    }
     let held: Vec<Value> = lines
         .iter()
         .enumerate()
@@ -1072,6 +1110,8 @@ pub fn post_draft<G: Graph + ?Sized>(
         "status": "posted",
         "created_at": field(&draft, "created_at"),
         "lines": entry_lines(&draft),
+        // a note written before the Book changed its money is posted in the money it was written in
+        RECORDED_IN: money_of(&CurrencyHistory::read(graph, scope)?, &draft),
     });
     write_posting(graph, scope, &posting, Some(&draft), None, None, None)
 }
@@ -1096,8 +1136,28 @@ pub fn account_postings<G: Graph + ?Sized>(
     let mut postings: Vec<Value> = Vec::new();
     let mut debits = zero();
     let mut credits = zero();
+    // which money an entry was recorded in is known from the whole journal, and only a Book that changed its money needs it
+    let present: BTreeMap<(String, String), Value> =
+        if CurrencyHistory::read(graph, scope)?.is_empty() {
+            BTreeMap::new()
+        } else {
+            entries(graph, scope)?
+                .iter()
+                .flat_map(|entry| {
+                    let id = field(entry, "id").to_owned();
+                    entry_lines(entry)
+                        .into_iter()
+                        .map(move |line| ((id.clone(), line["line_no"].to_string()), line))
+                })
+                .collect()
+        };
     for row in &rows {
         let line = row.get("l").cloned().unwrap_or(Value::Null);
+        let key = (
+            field(row, "entry_id").to_owned(),
+            line["line_no"].to_string(),
+        );
+        let line = present.get(&key).cloned().unwrap_or(line);
         let debit = money_or_nothing(&line, "debit")?;
         let credit = money_or_nothing(&line, "credit")?;
         debits = debits.plus(&debit);
@@ -1205,8 +1265,14 @@ pub fn list_entries<G: Graph + ?Sized>(
     let until = optional(query, "end_date");
     // the notes come too: a person looking at their entries expects the one they have not posted yet to be there,
     // carrying its own status so the list can say it is not in the statements
-    let mut all = entries(graph, scope)?;
-    all.extend(drafts(graph, scope)?);
+    let mut all = as_recorded(graph, scope, recorded(graph, scope)?)?;
+    let history = CurrencyHistory::read(graph, scope)?;
+    for mut draft in drafts(graph, scope)? {
+        if let Some(code) = money_of(&history, &draft).map(str::to_owned) {
+            draft["currency"] = json!(code);
+        }
+        all.push(draft);
+    }
     let rows: Vec<Value> = all
         .into_iter()
         .filter(|entry| {
@@ -1281,7 +1347,7 @@ pub fn reverse_entry<G: Graph + ?Sized>(
     entry_id: &str,
     corrected: Option<&str>,
 ) -> Result<Value, StoreError> {
-    let held = entries(graph, scope)?;
+    let held = recorded(graph, scope)?;
     let Some(original) = held
         .iter()
         .find(|entry| field(entry, "id") == entry_id)
@@ -1468,7 +1534,8 @@ fn reversal_posting(original: &Value, corrected: Option<&str>) -> Result<Value, 
         } else {
             format!("{reference}-R")
         },
-        "source_module": "Manual",
+        // taking back the closing of a year is no more trading than closing it was
+        "source_module": if trading(original) { "Manual" } else { CLOSING_ENTRY_MODULE },
         "status": "posted",
         "lines": lines,
     }))
@@ -1526,7 +1593,7 @@ pub(crate) fn journal_stamp_matches(entry: &Value) -> bool {
 /// older floating-point payload. The whole chain is then walked in order, so a link broken between two
 /// entries is still seen.
 pub fn verify_chain<G: Graph + ?Sized>(graph: &G, scope: &BookScope) -> Result<Value, StoreError> {
-    Ok(verify_journal_snapshot(entries(graph, scope)?))
+    Ok(verify_journal_snapshot(recorded(graph, scope)?))
 }
 
 /// Check the chain over one complete, already-authorised journal snapshot.
@@ -1702,7 +1769,7 @@ impl SnapshotReport {
             }
             Self::TrialBalance => trial_balance_from(chart, journals, query),
             Self::IncomeStatement => income_statement_from(chart, journals, query),
-            Self::BalanceSheet => balance_sheet_from(chart, journals, query),
+            Self::BalanceSheet => balance_sheet_from(chart, journals, query, None),
             Self::CashFlow => cash_flow_from(chart, journals, cash_accounts, query),
         }
     }
@@ -1735,6 +1802,7 @@ fn account_ledger(
     let mut running = opening.clone();
     let mut moved_debit = zero();
     let mut moved_credit = zero();
+    let mut activity = zero();
     let mut rows = Vec::new();
     for entry in within(all, from, until) {
         for line in entry_lines(&entry) {
@@ -1745,11 +1813,15 @@ fn account_ledger(
             let credit = journal_amount(&line, "credit")?;
             moved_debit = moved_debit.plus(&debit);
             moved_credit = moved_credit.plus(&credit);
-            running = if debit_normal {
-                running.plus(&debit).minus(&credit)
+            let moved = if debit_normal {
+                debit.minus(&credit)
             } else {
-                running.plus(&credit).minus(&debit)
+                credit.minus(&debit)
             };
+            running = running.plus(&moved);
+            if trading(&entry) {
+                activity = activity.plus(&moved);
+            }
             rows.push(json!({
                 "entry_id": field(&entry, "id"),
                 "entry_date": field(&entry, "entry_date"),
@@ -1784,6 +1856,9 @@ fn account_ledger(
         // what moved the account inside the window, which is what makes the opening and closing figures reconcile
         "total_debit": wire(&moved_debit),
         "total_credit": wire(&moved_credit),
+        // what the business did here, on the account's own side: the same figure as `posted_activity`, so a budget is
+        // compared with what was spent and not with a year being closed
+        "activity": wire(&activity),
         "entries": rows,
         "end_balance": wire(&end_balance),
     });
@@ -1859,7 +1934,7 @@ fn before(
     };
     let mut rows = Vec::new();
     for entry in entries.iter().filter(|entry| posted(entry)) {
-        if field(entry, "entry_date") >= bound {
+        if dated_on_or_after(entry, bound) {
             continue;
         }
         for line in entry_lines(entry) {
@@ -1983,7 +2058,12 @@ fn income_statement_from(
 
     for account in accounts_of_type(chart, "revenue") {
         let number = field(account, "account_number").to_string();
-        let (debit, credit) = totals(&movements(all, &number, Some(&from), Some(&until))?);
+        let (debit, credit) = totals(&movements(
+            all.iter().filter(|entry| trading(entry)),
+            &number,
+            Some(&from),
+            Some(&until),
+        )?);
         let net = credit.minus(&debit);
         // an account whose period runs against its natural side is left out entirely
         if positive(&net) {
@@ -1994,7 +2074,12 @@ fn income_statement_from(
 
     for account in accounts_of_type(chart, "expense") {
         let number = field(account, "account_number").to_string();
-        let (debit, credit) = totals(&movements(all, &number, Some(&from), Some(&until))?);
+        let (debit, credit) = totals(&movements(
+            all.iter().filter(|entry| trading(entry)),
+            &number,
+            Some(&from),
+            Some(&until),
+        )?);
         let net = debit.minus(&credit);
         if positive(&net) {
             total_expense = total_expense.plus(&net);
@@ -2017,12 +2102,19 @@ pub fn balance_sheet<G: Graph + ?Sized>(
     scope: &BookScope,
     query: &Value,
 ) -> Result<Value, StoreError> {
-    let _ = optional(query, "as_of_date").ok_or_else(|| refused("as_of_date is required"))?;
+    let as_of = optional(query, "as_of_date").ok_or_else(|| refused("as_of_date is required"))?;
+    let began = first_day_of_year(graph, scope, &as_of)?;
     let all = entries(graph, scope)?;
-    balance_sheet_from(&accounts(graph, scope)?, &all, query)
+    balance_sheet_from(&accounts(graph, scope)?, &all, query, began.as_deref())
 }
 
-fn balance_sheet_from(chart: &[Value], all: &[Value], query: &Value) -> Result<Value, StoreError> {
+/// `began` is the first day of the financial year. Without it, profit of several years cannot be told apart and is shown as one figure.
+fn balance_sheet_from(
+    chart: &[Value],
+    all: &[Value],
+    query: &Value,
+    began: Option<&str>,
+) -> Result<Value, StoreError> {
     let as_of = optional(query, "as_of_date").ok_or_else(|| refused("as_of_date is required"))?;
 
     let lines = |account_type: &str| -> Result<(Vec<Value>, Money), StoreError> {
@@ -2057,21 +2149,44 @@ fn balance_sheet_from(chart: &[Value], all: &[Value], query: &Value) -> Result<V
     // The year's profit belongs to the owners until the year is closed: it is what is left of what the Book earned after
     // what it used up. Without it a sheet in the middle of a year states the owners' stake as it stood at the last
     // close, and the two sides disagree by exactly the profit - a balance sheet that does not balance.
-    let earned = |account_type: &str| -> Result<Money, StoreError> {
+    let earned = |account_type: &str, from: Option<&str>| -> Result<Money, StoreError> {
+        // what closed an earlier year is dated in this one, and it is not what this one earned
+        let counted: Vec<&Value> = all
+            .iter()
+            .filter(|entry| from.is_none() || trading(entry))
+            .collect();
         let mut total = zero();
         for account in accounts_of_type(chart, account_type) {
             let number = field(account, "account_number").to_string();
-            let window = movements(all, &number, None, Some(&as_of))?;
+            let window = movements(counted.iter().copied(), &number, from, Some(&as_of))?;
             let (debit, credit) = totals(&window);
             total = total.plus(&balance_of(account, &debit, &credit));
         }
         Ok(total)
     };
-    let profit = earned("revenue")?.minus(&earned("expense")?);
-    if profit != zero() {
-        equity.push(json!({"category": "Profit so far this year", "amount": wire(&profit)}));
-        total_equity = total_equity.plus(&profit);
+    let profit_from = |from: Option<&str>| -> Result<Money, StoreError> {
+        Ok(earned("revenue", from)?.minus(&earned("expense", from)?))
+    };
+    let profit = profit_from(None)?;
+    let parts = match began {
+        Some(began) => {
+            let this_year = profit_from(Some(began))?;
+            vec![
+                (
+                    "Profit of earlier years not closed yet",
+                    profit.minus(&this_year),
+                ),
+                ("Profit so far this year", this_year),
+            ]
+        }
+        None => vec![("Profit not closed yet", profit.clone())],
+    };
+    for (category, amount) in parts {
+        if !amount.is_zero() {
+            equity.push(json!({"category": category, "amount": wire(&amount)}));
+        }
     }
+    total_equity = total_equity.plus(&profit);
 
     Ok(json!({
         "as_of_date": as_of,
@@ -2133,6 +2248,12 @@ pub fn cash_flow<G: Graph + ?Sized>(
     let _ = optional(query, "start_date").ok_or_else(|| refused("start_date is required"))?;
     let _ = optional(query, "end_date").ok_or_else(|| refused("end_date is required"))?;
     let cash_accounts = Records::new(graph, CASH_BANK_ACCOUNT).list(scope, 1000)?;
+    let cash_accounts = crate::foreign_currency::functional_currency::marked(
+        graph,
+        scope,
+        cash_accounts,
+        &[("current_balance", "balance_currency")],
+    )?;
     if !cash_accounts.iter().any(|row| flag(row, "is_active")) {
         return Err(no_cash_account());
     }
@@ -3056,6 +3177,31 @@ mod tests {
     }
 
     #[test]
+    fn a_window_sent_as_moments_still_holds_its_first_and_last_day() {
+        // the app writes a day as a moment, and an entry made on the phone carries the time it was made
+        let script = || {
+            vec![
+                vec![
+                    json!({"id": "e-1", "entry_date": "2026-03-01", "status": "posted",
+                       "lines": [{"account_number": "4000", "debit": "0", "credit": "30.00"}]}),
+                    json!({"id": "e-2", "entry_date": "2026-03-31T17:20:00.000", "status": "posted",
+                       "lines": [{"account_number": "4000", "debit": "0", "credit": "12.00"}]}),
+                ],
+                vec![account("4000", "revenue", "credit")],
+            ]
+        };
+        let window =
+            json!({"start_date": "2026-03-01T00:00:00.000", "end_date": "2026-03-31T00:00:00.000"});
+        let ledger =
+            general_ledger(&FakeGraph::queue(script()), &scope(), &window).expect("ledger");
+        assert_eq!(ledger["accounts"][0]["start_balance"], json!("0.000000"));
+        assert_eq!(ledger["accounts"][0]["activity"], json!("42.000000"));
+        let statement =
+            income_statement(&FakeGraph::queue(script()), &scope(), &window).expect("statement");
+        assert_eq!(statement["net_income"], json!("42.000000"));
+    }
+
+    #[test]
     fn the_general_ledger_says_so_when_the_window_does_not_balance() {
         // one line and no other side: the report states the imbalance rather than rounding it away
         let graph = FakeGraph::queue(vec![
@@ -3354,5 +3500,31 @@ mod tests {
                               {"account_number": "9999", "credit": "10.00"}]}),
         );
         assert!(refused.is_err());
+    }
+
+    #[test]
+    fn the_reports_and_the_guard_on_an_account_see_every_entry() {
+        let graph = vimbai_store::sqlite::SqliteGraph::in_memory().expect("a store");
+        for (number, kind) in [("1000", "asset"), ("4000", "revenue"), ("5000", "expense")] {
+            let account = json!({"account_number": number, "name": number, "account_type": kind});
+            Records::new(&graph, LEDGER_ACCOUNT)
+                .create(&scope(), &account)
+                .expect("an account");
+        }
+        // the first entry is the only one on account 5000; it has to be found behind 4,004 newer ones
+        for count in 0..4005 {
+            let other = if count == 0 { "5000" } else { "4000" };
+            let entry = json!({"entry_date": "2026-01-05", "status": "posted"});
+            let lines = [
+                json!({"account_number": "1000", "debit": "1.00", "credit": "0"}),
+                json!({"account_number": other, "debit": "0", "credit": "1.00"}),
+            ];
+            Records::new(&graph, JOURNAL_ENTRY)
+                .create_with_children(&scope(), &entry, JOURNAL_LINE, &lines, "entry_id")
+                .expect("an entry");
+        }
+        let balance = trial_balance(&graph, &scope(), &json!({})).expect("a trial balance");
+        assert_eq!(balance["total_debits"], json!("4005.000000"), "{balance}");
+        assert!(delete_account(&graph, &scope(), "5000").is_err());
     }
 }

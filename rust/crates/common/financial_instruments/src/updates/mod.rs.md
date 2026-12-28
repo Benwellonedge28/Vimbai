@@ -1,6 +1,6 @@
 # Ownership
 
-This file owns the updates module surface contract in Financial Instruments `updates`. Planned Rust target: `src/updates/mod.rs`. See pinned [Financial Instruments design](../../FINANCIAL-INSTRUMENTS.md) at source line 919. This is not an implemented target at the pin.
+This file owns the updates module surface contract in Financial Instruments `updates`. Planned Rust target: `src/updates/mod.rs`. See pinned [Financial Instruments design](../../FINANCIAL-INSTRUMENTS.md) at source line 923. This is not an implemented target at the pin.
 
 Exact planned placement: [pinned master](../../FINANCIAL-INSTRUMENTS.md) at source line 923; design contract only, not source implementation or execution assertion.
 

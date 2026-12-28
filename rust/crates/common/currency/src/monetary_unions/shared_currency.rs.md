@@ -1,3 +1,15 @@
+# monetary_unions/shared_currency.rs
+
+## As built, 2026-12-27
+
+This section describes the current code. Everything below it is the earlier design; where it says no Rust file exists, it is out of date.
+
+The table of unions: the euro area, the two unions of the CFA franc and the Eastern Caribbean.
+
+| Rule | Where it is tested |
+| --- | --- |
+| Every member is a place with a name | `every_place_has_a_name_and_a_money` in `jurisdiction/areas.rs` |
+
 <!-- Currency shared currency contract; planned design only, no implementation claimed. -->
 
 # Ownership

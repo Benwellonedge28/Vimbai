@@ -4,7 +4,7 @@ This file owns the Wire-to-runtime representation handoff and evidence boundary,
 
 # Does not own
 
-This file does not own authoritative domain calculations, data mutation, execution, policy decisions or durable posting. Preserve the boundary to [`rust/crates/runtime/RUNTIME-DESIGN.md`](../../../../runtime/RUNTIME-DESIGN.md). Wire represents owner evidence as scoped opaque references and cannot independently qualify that evidence.
+This file does not own authoritative domain calculations, data mutation, execution, policy decisions or durable posting. Preserve the boundary to [`rust/crates/platform/runtime/RUNTIME-DESIGN.md`](../../../../platform/runtime/RUNTIME-DESIGN.md). Wire represents owner evidence as scoped opaque references and cannot independently qualify that evidence.
 
 # Invariants
 

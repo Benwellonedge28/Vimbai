@@ -9,6 +9,7 @@ import 'package:vimbai_mobile_client/features/books/data/book_context.dart';
 import 'package:vimbai_mobile_client/features/multimodal/data/multimodal_api_service.dart';
 import 'package:vimbai_mobile_client/core/realtime/realtime_service.dart';
 import 'package:vimbai_mobile_client/core/offline/sync_service.dart';
+import 'package:vimbai_mobile_client/core/widgets/whole_amount.dart';
 
 /// The Book Inbox: incomplete records wired to this Book.
 ///
@@ -337,7 +338,7 @@ class _BookInboxPageState extends State<BookInboxPage> {
                       mainAxisAlignment: MainAxisAlignment.spaceBetween,
                       children: [
                         Expanded(child: Text(f.name)),
-                        Text(f.value, textAlign: TextAlign.end),
+                        WholeAmount(child: Text(f.value)),
                       ],
                     ),
                   ),
@@ -357,7 +358,7 @@ class _BookInboxPageState extends State<BookInboxPage> {
                       mainAxisAlignment: MainAxisAlignment.spaceBetween,
                       children: [
                         Expanded(child: Text(e.key)),
-                        Text('${e.value}', textAlign: TextAlign.end),
+                        WholeAmount(child: Text('${e.value}')),
                       ],
                     ),
                   ),
@@ -609,11 +610,11 @@ class _BookInboxPageState extends State<BookInboxPage> {
               overflow: TextOverflow.ellipsis,
             ),
             subtitle: Text(
+              // The amount is why this line is here, so it wraps rather than being cut.
               sje != null
-                  ? '${sje['description']} - ${sje['amount'] ?? ''} ${sje['date'] != null ? '(${sje['date']})' : ''}'
+                  ? '${sje['amount'] ?? ''} ${sje['date'] != null ? '(${sje['date']})' : ''}'
+                        .trim()
                   : _statusLabel(r.status),
-              maxLines: 2,
-              overflow: TextOverflow.ellipsis,
             ),
             trailing: Chip(
               label: Text(

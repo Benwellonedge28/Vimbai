@@ -52,25 +52,24 @@
     "maturity_schedule": [
       {
         "year": 1,
-        "amount": 7386.84
+        "amount": "12885.98",
+        "payments": "15000.00",
+        "interest": "2114.02"
       },
       {
         "year": 2,
-        "amount": 7386.84
+        "amount": "14614.26",
+        "payments": "16000.00",
+        "interest": "1385.74"
       },
       {
         "year": 3,
-        "amount": 7386.84
-      },
-      {
-        "year": 4,
-        "amount": 7386.84
-      },
-      {
-        "year": 5,
-        "amount": 7386.84
+        "amount": "9433.96",
+        "payments": "10000.00",
+        "interest": "566.04"
       }
     ]
   },
-  "ignore": []
+  "ignore": [],
+  "corrected": "Corrected on 2026-12-26: each year repays its own part of what is owed, with its payments and interest. The Python service gave 7386.84, a fifth of the total, for each of five years, though these leases last three and two."
 }

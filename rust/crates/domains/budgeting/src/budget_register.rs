@@ -24,6 +24,8 @@
 use std::collections::BTreeMap;
 
 use serde_json::{json, Value};
+use vimbai_books::configuration::revisions::CurrencyHistory;
+use vimbai_books::configuration::settings::book_currency;
 use vimbai_common::Money;
 
 use vimbai_store::amounts::{amount, wire};
@@ -162,20 +164,11 @@ fn checked(payload: &Value) -> Result<(Value, Vec<Line>), StoreError> {
         })
         .collect();
 
-    let currency = {
-        let given = text(payload, "currency");
-        if given.trim().is_empty() {
-            "USD".to_string()
-        } else {
-            given
-        }
-    };
-
     let record = json!({
         "name": name.trim(),
         "start_date": start_date,
         "end_date": end_date,
-        "currency": currency,
+        "currency": text(payload, "currency").trim().to_uppercase(),
         "description": text(payload, "description"),
         "status": "draft",
         "lines": serde_json::to_string(&stored_lines).unwrap_or_else(|_| "[]".to_owned()),
@@ -183,13 +176,16 @@ fn checked(payload: &Value) -> Result<(Value, Vec<Line>), StoreError> {
     Ok((record, lines))
 }
 
-/// `/budgets`: keep a plan.
+/// `/budgets`: keep a plan. A plan that names no currency is in the Book's own.
 pub fn create<G: Graph + ?Sized>(
     graph: &G,
     scope: &BookScope,
     payload: &Value,
 ) -> Result<Value, StoreError> {
-    let (record, _) = checked(payload)?;
+    let (mut record, _) = checked(payload)?;
+    if text(&record, "currency").is_empty() {
+        record["currency"] = json!(book_currency(graph, scope)?);
+    }
     let stored = Records::new(graph, BOOK_BUDGET).create(scope, &record)?;
     published(&stored)
 }
@@ -249,6 +245,19 @@ fn line_variance(line: &Line, spent: &Money) -> Value {
     })
 }
 
+/// The money a plan is in.
+///
+/// Until 2026-12-27 a plan sent without a currency was written down as dollars, whatever the Book kept. So dollars in a Book that
+/// never kept dollars means the money the Book kept at first.
+fn planned_in(record: &Value, currency: &str, history: &CurrencyHistory) -> String {
+    let stated = text(record, "currency").trim().to_uppercase();
+    let once_kept = history.changes().iter().any(|change| change.from == stated);
+    if stated.is_empty() || (stated == "USD" && stated != currency && !once_kept) {
+        return history.first().unwrap_or(currency).to_owned();
+    }
+    stated
+}
+
 /// `/budgets/{id}/variance`: the plan against what was spent, account by account.
 ///
 /// `spent` is what the ledger says each account has taken up, already signed so that a positive figure is spending. An
@@ -260,7 +269,22 @@ pub fn variance<G: Graph + ?Sized>(
     spent: &BTreeMap<String, Money>,
 ) -> Result<Value, StoreError> {
     let record = Records::new(graph, BOOK_BUDGET).get(scope, budget_id)?;
-    let lines = lines_of(&record)?;
+    let mut lines = lines_of(&record)?;
+    // what was spent is in the Book's money, so the plan is brought to it
+    let currency = book_currency(graph, scope)?;
+    let history = CurrencyHistory::read(graph, scope)?;
+    let planned_in = planned_in(&record, &currency, &history);
+    if planned_in != currency {
+        if history.is_empty() {
+            return Err(StoreError::Invalid(format!(
+                "This plan is in {planned_in} and the Book is kept in {currency}, so the two cannot be compared."
+            )));
+        }
+        let rate = history.rate_to_present(&planned_in)?;
+        for line in &mut lines {
+            line.budgeted = line.budgeted.times(&rate);
+        }
+    }
 
     let nothing = Money::zero();
     let mut rows = Vec::with_capacity(lines.len());
@@ -312,7 +336,8 @@ pub fn variance<G: Graph + ?Sized>(
         "name": text(&record, "name"),
         "start_date": text(&record, "start_date"),
         "end_date": text(&record, "end_date"),
-        "currency": text(&record, "currency"),
+        "currency": currency,
+        "planned_in": planned_in,
         "total_budgeted": wire(&total_budgeted),
         "total_against_plan": wire(&total_against_plan),
         "remaining_amount": wire(&remaining),

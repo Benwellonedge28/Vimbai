@@ -16,17 +16,17 @@
 //! * every condition must hold for a rule to fire, and every rule fires in the order the scenario names them, with
 //!   nothing re-sorted by the priority field the rules carry;
 //! * a what-if over a variable the scenario does not carry leaves it alone rather than adding it;
-//! * the variance is the new outcome less the original, and its percentage is nil when the original was nil, so a
-//!   scenario that started at nothing reports no percentage even when the change is large;
-//! * the affected accounts are the shipped split of the variance: four tenths revenue, three tenths expenses, three
-//!   tenths net income - a shape, not a posting;
+//! * the variance is the new outcome less the original, and has no percentage when the original was nothing;
+//! * the affected accounts are the figures that ended somewhere else, each with its own change. Until 2026-12-27 they were
+//!   fixed parts of the variance, called revenue, expenses and net income;
 //! * a swept variable's recommendations are capped at five, and each is a statement of what a step yielded;
 //! * a comparison names the best and worst of the scenarios given and reports nothing else.
 
 use crate::figures::{hundred, one};
 use serde_json::{json, Value};
 
-use vimbai_common::Money;
+use vimbai_common::figures::percent;
+use vimbai_common::{dates, Money};
 use vimbai_store::amounts::wire;
 use vimbai_store::read::{decimal, field, optional, refused, text};
 use vimbai_store::write::remember;
@@ -116,7 +116,7 @@ fn value_text(value: &Value) -> String {
 }
 
 /// A rule, applied in place: every condition must hold, then each action lands in turn.
-fn apply_rule(rule: &Value, figures: &mut Figures) {
+fn apply_rule(rule: &Value, figures: &mut Figures) -> Result<(), StoreError> {
     let conditions = rule
         .get("conditions")
         .and_then(Value::as_array)
@@ -132,7 +132,7 @@ fn apply_rule(rule: &Value, figures: &mut Figures) {
         .iter()
         .all(|condition| condition_holds(condition, figures))
     {
-        return;
+        return Ok(());
     }
 
     for action in &actions {
@@ -141,12 +141,15 @@ fn apply_rule(rule: &Value, figures: &mut Figures) {
         let current = figure(figures, &target)
             .and_then(|carried| as_money(&carried))
             .unwrap_or_else(zero);
-        let amount = as_money(&value_text(&value)).unwrap_or_else(zero);
+        let amount = || {
+            as_money(&value_text(&value))
+                .ok_or_else(|| refused(&format!("the change of {target} is not an amount")))
+        };
 
         let landed = match text(action, "action_type").as_str() {
-            "adjust_amount" => current.plus(&amount),
-            "scale_amount" => current.times(&amount),
-            "apply_percentage" => current.times(&one().plus(&amount.over(&hundred()))),
+            "adjust_amount" => current.plus(&amount()?),
+            "scale_amount" => current.times(&amount()?),
+            "apply_percentage" => current.times(&one().plus(&amount()?.over(&hundred()))),
             "set_value" => {
                 put(figures, &target, value_text(&value));
                 continue;
@@ -156,104 +159,104 @@ fn apply_rule(rule: &Value, figures: &mut Figures) {
         };
         put(figures, &target, landed.to_fixed(6));
     }
+    Ok(())
 }
 
-/// Days between two ISO dates, counted the way the service counted them.
-fn days_between(from: &str, to: &str) -> i64 {
-    fn day_number(date: &str) -> Option<i64> {
-        let mut parts = date.split('-');
-        let year: i64 = parts.next()?.parse().ok()?;
-        let month: i64 = parts.next()?.parse().ok()?;
-        let day: i64 = parts.next()?.parse().ok()?;
-        if !(1..=12).contains(&month) || !(1..=31).contains(&day) {
-            return None;
+/// The base grown by the rate for every whole month between the dates. The days left over take their part of a month's
+/// growth, so that no power of a fraction is needed.
+fn grown_between(base: &Money, rate: &Money, from: &str, to: &str) -> Result<Money, StoreError> {
+    let read = |date: &str, name: &str| {
+        let parts: Vec<i64> = date
+            .get(..10)
+            .unwrap_or("")
+            .split('-')
+            .filter_map(|part| part.parse().ok())
+            .collect();
+        match (dates::day_of(date), parts.as_slice()) {
+            (Some(_), [year, month, day]) => Ok((year * 12 + month - 1, *day)),
+            _ => Err(refused(&format!("{name} must be a date"))),
         }
-        // days from the civil epoch, by the usual month-length walk
-        let lengths = [31, 28, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31];
-        let leap = (year % 4 == 0 && year % 100 != 0) || year % 400 == 0;
-        let mut total =
-            (year - 1970) * 365 + (year - 1969) / 4 - (year - 1901) / 100 + (year - 1601) / 400;
-        for (month_index, length) in lengths.iter().take(month as usize - 1).enumerate() {
-            total += length;
-            if month_index == 1 && leap {
-                total += 1;
-            }
-        }
-        Some(total + day - 1)
+    };
+    let ((first, from_day), (last, to_day)) = (read(from, "base_date")?, read(to, "end_date")?);
+    let whole = last - first - i64::from(to_day < from_day);
+    if !(0..=1200).contains(&whole) {
+        return Err(refused(
+            "end_date has to be after base_date, and within a hundred years",
+        ));
     }
+    let left = if to_day < from_day {
+        to_day + 30 - from_day.min(30)
+    } else {
+        to_day - from_day
+    };
+    let part = rate
+        .times(&Money::from_i64(left.min(30)))
+        .over(&Money::from_i64(30));
+    let mut grown = base.clone();
+    for _ in 0..whole {
+        grown = grown.times(&one().plus(rate)).round(30);
+    }
+    Ok(grown.times(&one().plus(&part)))
+}
 
-    match (day_number(from), day_number(to)) {
-        (Some(start), Some(end)) => end - start,
-        _ => 0,
+/// The figure as an amount. A word is none and counts for nothing; digits that cannot be read are refused.
+fn counted(name: &str, value: &str) -> Result<Money, StoreError> {
+    match as_money(value) {
+        Some(amount) => Ok(amount),
+        None if value.chars().any(|letter| letter.is_ascii_digit()) => {
+            Err(refused(&format!("{name}: {value} is not an amount")))
+        }
+        None => Ok(zero()),
     }
 }
 
-fn period_power(base: &Money, growth: &Money, periods: f64) -> Money {
-    let factor = (1.0 + growth.to_f64_lossy()).powf(periods);
-    Money::from_f64_shortest(base.to_f64_lossy() * factor).unwrap_or_else(|_| zero())
+/// The figures whose name fits, added up.
+fn total_of(figures: &Figures, fits: impl Fn(&str) -> bool) -> Result<Money, StoreError> {
+    let mut total = zero();
+    for (name, value) in figures {
+        if fits(&name.to_lowercase()) {
+            total = total.plus(&counted(name, value)?);
+        }
+    }
+    Ok(total)
+}
+
+fn needed(figures: &Figures, name: &str) -> Result<Money, StoreError> {
+    figure(figures, name)
+        .and_then(|value| as_money(&value))
+        .ok_or_else(|| refused(&format!("the scenario needs an amount for {name}")))
 }
 
 /// The outcome a scenario's type reads off its figures.
-fn outcome_of(scenario: &Value, figures: &Figures) -> Money {
-    let kind = text(scenario, "scenario_type");
-    match kind.as_str() {
-        "budget_forecast" => {
-            let mut total = zero();
-            for (_, value) in figures {
-                total = total.plus(&as_money(value).unwrap_or_else(zero));
-            }
-            total
-        }
+///
+/// What the type cannot do without is refused by name. Until 2026-12-27 a projection without its figures started from
+/// 100,000 and grew by five hundredths.
+fn outcome_of(scenario: &Value, figures: &Figures) -> Result<Money, StoreError> {
+    match text(scenario, "scenario_type").as_str() {
         "revenue_projection" => {
-            let assumptions = scenario.get("assumptions").cloned().unwrap_or(json!({}));
-            let base =
-                as_money(&decimal(&assumptions, "base_revenue", "100000")).unwrap_or_else(zero);
-            let growth = figure(figures, "growth_rate")
-                .and_then(|value| as_money(&value))
-                .unwrap_or_else(|| Money::parse("0.05").unwrap_or_else(|_| zero()));
-            let months = days_between(&text(scenario, "base_date"), &text(scenario, "end_date"))
-                as f64
-                / 30.0;
-            period_power(&base, &growth, months)
+            let base = scenario
+                .get("assumptions")
+                .and_then(|assumptions| assumptions.get("base_revenue"))
+                .and_then(|base| as_money(&value_text(base)))
+                .ok_or_else(|| refused("the scenario needs an amount for base_revenue"))?;
+            grown_between(
+                &base,
+                &needed(figures, "growth_rate")?,
+                &text(scenario, "base_date"),
+                &text(scenario, "end_date"),
+            )
         }
-        "expense_simulation" => {
-            let mut total = zero();
-            for (name, value) in figures {
-                if name.to_lowercase().contains("expense") {
-                    total = total.plus(&as_money(value).unwrap_or_else(zero));
-                }
-            }
-            total
-        }
+        "expense_simulation" => total_of(figures, |name| name.contains("expense")),
         "cash_flow" => {
-            let mut inflows = zero();
-            let mut outflows = zero();
-            for (name, value) in figures {
-                let named = name.to_lowercase();
-                if named.contains("inflow") {
-                    inflows = inflows.plus(&as_money(value).unwrap_or_else(zero));
-                } else if named.contains("outflow") {
-                    outflows = outflows.plus(&as_money(value).unwrap_or_else(zero));
-                }
-            }
-            inflows.minus(&outflows)
+            let inflows = total_of(figures, |name| name.contains("inflow"))?;
+            let outflows = total_of(figures, |name| {
+                name.contains("outflow") && !name.contains("inflow")
+            })?;
+            Ok(inflows.minus(&outflows))
         }
-        "profitability" => {
-            let revenue = figure(figures, "revenue")
-                .and_then(|value| as_money(&value))
-                .unwrap_or_else(zero);
-            let costs = figure(figures, "costs")
-                .and_then(|value| as_money(&value))
-                .unwrap_or_else(zero);
-            revenue.minus(&costs)
-        }
-        _ => {
-            let mut total = zero();
-            for (_, value) in figures {
-                total = total.plus(&as_money(value).unwrap_or_else(zero));
-            }
-            total
-        }
+        "profitability" => Ok(needed(figures, "revenue")?.minus(&needed(figures, "costs")?)),
+        // a budget forecast, and any type without a rule of its own
+        _ => total_of(figures, |_| true),
     }
 }
 
@@ -560,22 +563,18 @@ pub fn what_if(
 
     let mut original_figures = base.clone();
     for rule in &rules {
-        apply_rule(rule, &mut original_figures);
+        apply_rule(rule, &mut original_figures)?;
     }
-    let original = outcome_of(&scenario, &original_figures);
+    let original = outcome_of(&scenario, &original_figures)?;
 
     let mut new_figures = changed.clone();
     for rule in &rules {
-        apply_rule(rule, &mut new_figures);
+        apply_rule(rule, &mut new_figures)?;
     }
-    let new = outcome_of(&scenario, &new_figures);
+    let new = outcome_of(&scenario, &new_figures)?;
 
     let variance = new.minus(&original);
-    let variance_percent = if original.is_zero() {
-        zero()
-    } else {
-        variance.over(&original).times(&hundred())
-    };
+    let variance_percent = percent(&variance, &original.abs());
 
     let as_named = |figures: &Figures| -> serde_json::Map<String, Value> {
         figures
@@ -584,12 +583,16 @@ pub fn what_if(
             .collect()
     };
 
-    // the shipped split of the variance across the three accounts a change is read against
-    let affected = json!([
-        {"account": "Revenue", "variance": wire(&variance.times(&Money::parse("0.4").unwrap_or_else(|_| zero())))},
-        {"account": "Expenses", "variance": wire(&variance.times(&Money::parse("0.3").unwrap_or_else(|_| zero())))},
-        {"account": "Net Income", "variance": wire(&variance.times(&Money::parse("0.3").unwrap_or_else(|_| zero())))},
-    ]);
+    // each figure that ended somewhere else, and by how much
+    let affected: Vec<Value> = new_figures
+        .iter()
+        .filter_map(|(name, value)| {
+            let now = as_money(value)?;
+            let before = figure(&original_figures, name).and_then(|value| as_money(&value));
+            let change = now.minus(&before.unwrap_or_else(zero));
+            (!change.is_zero()).then(|| json!({"account": name, "variance": wire(&change)}))
+        })
+        .collect();
 
     remember(
         graph,
@@ -603,7 +606,7 @@ pub fn what_if(
             "original_outcome": wire(&original),
             "new_outcome": wire(&new),
             "variance": wire(&variance),
-            "variance_percent": wire(&variance_percent),
+            "variance_percent": variance_percent.as_ref().map(wire),
             "affected_accounts": affected,
         }),
     )
@@ -680,9 +683,9 @@ pub fn sweep(
             current.plus(&change).to_fixed(6),
         );
         for rule in &rules {
-            apply_rule(rule, &mut figures);
+            apply_rule(rule, &mut figures)?;
         }
-        let outcome = outcome_of(&scenario, &figures);
+        let outcome = outcome_of(&scenario, &figures)?;
         let change_percent = if current.is_zero() {
             zero()
         } else {
@@ -788,9 +791,9 @@ pub fn compare_model_scenarios(
     for (scenario, rules) in &scenarios {
         let mut figures = base_figures(scenario);
         for rule in rules {
-            apply_rule(rule, &mut figures);
+            apply_rule(rule, &mut figures)?;
         }
-        let outcome = outcome_of(scenario, &figures);
+        let outcome = outcome_of(scenario, &figures)?;
         outcomes.insert(field(scenario, "id").to_string(), json!(wire(&outcome)));
 
         let variables: serde_json::Map<String, Value> = base_figures(scenario)
@@ -867,7 +870,9 @@ mod tests {
             ("Costs".to_string(), "400".to_string()),
         ];
         assert_eq!(
-            outcome_of(&scenario("budget_forecast", json!([])), &figures).to_fixed(2),
+            outcome_of(&scenario("budget_forecast", json!([])), &figures)
+                .expect("outcome")
+                .to_fixed(2),
             "1400.00"
         );
     }
@@ -875,9 +880,47 @@ mod tests {
     #[test]
     fn a_revenue_projection_compounds_over_the_months_between_the_dates() {
         let figures = vec![("growth_rate".to_string(), "0.1".to_string())];
-        let outcome = outcome_of(&scenario("revenue_projection", json!([])), &figures);
+        let outcome =
+            outcome_of(&scenario("revenue_projection", json!([])), &figures).expect("outcome");
         // 181 days is 6.0333 months at the service's thirty-day month, and 10% compounds over each
-        assert_eq!(outcome.round(2).to_fixed(2), "213263.79");
+        assert_eq!(outcome.round(2).to_fixed(2), "212587.32");
+    }
+
+    #[test]
+    fn days_left_over_take_their_part_of_a_month() {
+        let grown = |from: &str, to: &str| {
+            grown_between(
+                &Money::from_i64(1000),
+                &Money::parse("0.1").unwrap(),
+                from,
+                to,
+            )
+            .map(|grown| grown.to_fixed(2))
+        };
+        assert_eq!(grown("2026-01-01", "2026-02-16").unwrap(), "1155.00");
+        assert_eq!(grown("2026-01-31", "2026-02-28").unwrap(), "1093.33");
+        assert_eq!(grown("2026-01-01", "2026-01-01").unwrap(), "1000.00");
+        assert!(grown("2026-02-01", "2026-01-01").is_err());
+        assert!(grown("soon", "2026-01-01").is_err());
+    }
+
+    #[test]
+    fn what_a_type_cannot_do_without_is_refused_and_not_guessed() {
+        let ask = |kind: &str, figures: &[(&str, &str)]| {
+            let figures = figures
+                .iter()
+                .map(|(name, value)| (name.to_string(), value.to_string()))
+                .collect();
+            outcome_of(
+                &json!({"scenario_type": kind, "base_date": "2026-01-01", "end_date": "2026-02-01"}),
+                &figures,
+            )
+        };
+        assert!(ask("revenue_projection", &[("growth_rate", "0.1")]).is_err());
+        assert!(ask("profitability", &[("revenue", "10")]).is_err());
+        assert!(ask("budget_forecast", &[("Rent", "1O00")]).is_err());
+        let with_a_word = ask("budget_forecast", &[("Rent", "100"), ("Band", "high")]);
+        assert_eq!(with_a_word.unwrap().to_fixed(2), "100.00");
     }
 
     #[test]
@@ -888,7 +931,9 @@ mod tests {
             ("Revenue".to_string(), "9000".to_string()),
         ];
         assert_eq!(
-            outcome_of(&scenario("expense_simulation", json!([])), &figures).to_fixed(2),
+            outcome_of(&scenario("expense_simulation", json!([])), &figures)
+                .expect("outcome")
+                .to_fixed(2),
             "2800.00"
         );
     }
@@ -900,7 +945,9 @@ mod tests {
             ("Supplier outflow".to_string(), "3000".to_string()),
         ];
         assert_eq!(
-            outcome_of(&scenario("cash_flow", json!([])), &cash).to_fixed(2),
+            outcome_of(&scenario("cash_flow", json!([])), &cash)
+                .expect("outcome")
+                .to_fixed(2),
             "2000.00"
         );
 
@@ -909,7 +956,9 @@ mod tests {
             ("costs".to_string(), "4200".to_string()),
         ];
         assert_eq!(
-            outcome_of(&scenario("profitability", json!([])), &profit).to_fixed(2),
+            outcome_of(&scenario("profitability", json!([])), &profit)
+                .expect("outcome")
+                .to_fixed(2),
             "800.00"
         );
     }
@@ -930,7 +979,7 @@ mod tests {
             ("Costs".to_string(), "400".to_string()),
             ("Rent".to_string(), "200".to_string()),
         ];
-        apply_rule(&rule, &mut figures);
+        apply_rule(&rule, &mut figures).expect("applied");
         assert_eq!(figure(&figures, "Revenue").unwrap(), "1050.000000");
         assert_eq!(figure(&figures, "Costs").unwrap(), "800.000000");
         assert_eq!(figure(&figures, "Rent").unwrap(), "220.000000");
@@ -944,7 +993,7 @@ mod tests {
             "actions": [{"action_type": "adjust_amount", "target_field": "Revenue", "value": 50}]
         });
         let mut figures = vec![("Revenue".to_string(), "1000".to_string())];
-        apply_rule(&rule, &mut figures);
+        apply_rule(&rule, &mut figures).expect("applied");
         assert_eq!(figure(&figures, "Revenue").unwrap(), "1000");
     }
 
@@ -961,7 +1010,7 @@ mod tests {
             ("Revenue".to_string(), "1000".to_string()),
             ("Costs".to_string(), "400".to_string()),
         ];
-        apply_rule(&rule, &mut figures);
+        apply_rule(&rule, &mut figures).expect("applied");
         assert_eq!(figure(&figures, "Revenue").unwrap(), "1000");
     }
 
@@ -983,7 +1032,7 @@ mod tests {
     }
 
     #[test]
-    fn a_what_if_records_both_outcomes_and_their_split_across_the_three_accounts() {
+    fn a_what_if_records_both_outcomes_and_what_each_figure_did() {
         let graph = FakeGraph::queue(vec![
             vec![
                 json!({"id": "sc-1", "name": "Q1", "scenario_type": "profitability",
@@ -1004,10 +1053,12 @@ mod tests {
         assert_eq!(answer["new_outcome"], json!("900.000000"));
         assert_eq!(answer["variance"], json!("500.000000"));
         assert_eq!(answer["variance_percent"], json!("125.000000"));
+        assert_eq!(answer["affected_accounts"].as_array().unwrap().len(), 1);
+        assert_eq!(answer["affected_accounts"][0]["account"], json!("revenue"));
         // four tenths of 500 is 200
         assert_eq!(
             answer["affected_accounts"][0]["variance"],
-            json!("200.000000")
+            json!("500.000000")
         );
     }
 

@@ -1,3 +1,11 @@
+# parsing/ambiguous_input.rs
+
+## As built, 2026-12-27
+
+This section describes the current code. Everything below it is the earlier design; where it says no Rust file exists, it is out of date.
+
+There is no Rust file for this page: it would hold nothing of its own. A date such as 03/04/2026 is refused, because it can mean two days.
+
 <!-- Calendar ambiguous input contract; planned design only, no implementation claimed. -->
 
 # Ownership

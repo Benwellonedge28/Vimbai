@@ -1,732 +1,625 @@
 #![forbid(unsafe_code)]
-//! Investment property (IAS 40): the fair value model, the cost model, a
-//! transfer between owner-occupied and investment property, the fair value
-//! hierarchy disclosure and property yields.
+//! Property that is held to be let or to grow in value (IAS 40).
 //!
-//! Ported from investment-property-service. Every amount is `Money`, so a
-//! portfolio past double precision reports exactly.
-//!
-//! Kept as shipped, because these are the numbers the service published:
-//!
-//! * `additions` and `disposals` are always zero - the service never accepted
-//!   them, so the movement in fair value is opening to closing and nothing else.
-//! * Rental income and direct operating expenses are allocated across the
-//!   portfolio in proportion to each property's OPENING fair value over the
-//!   whole portfolio's opening fair value, the same ratio for every property.
-//! * Under the fair value model the whole gain is presented in OCI and the
-//!   profit-or-loss line is zero.
-//! * Under the cost model the opening accumulated depreciation is twice the
-//!   annual charge ("assume 2 years old") and every property is modelled as
-//!   disposed of at 1.1x cost, so a gain on disposal is always reported.
-//! * Disclosure tiers are by size alone: over 10,000,000 is level 3, over
-//!   1,000,000 is level 2, everything else is level 1.
-//! * Yields charge a flat 30% of rent as operating expenses.
-//!
-//! Fixed: a zero total opening fair value (or a zero useful life, or a zero
-//! capitalisation rate) reported nothing where the service divided by zero and
-//! raised. Each now reports zero.
+//! A company chooses one of two ways for all of it. By fair value a property is worth what it would be sold for, and what
+//! that changes by is profit or loss. By cost it is written off over its life.
 
-use std::collections::BTreeMap;
+use std::collections::{BTreeMap, BTreeSet};
 
-use serde::{Deserialize, Serialize};
-use vimbai_common::{py_round, Money};
+use serde::Deserialize;
+use serde_json::{json, Value};
+use vimbai_common::figures::{
+    as_sent, from_zero_to, not_below_zero, percent, read, text, text_or_null,
+};
+use vimbai_common::Money;
 
-fn zero() -> Money {
-    Money::zero()
+fn all(amounts: &[Money]) -> Money {
+    Money::sum(amounts)
 }
 
-fn default_life() -> i64 {
-    50
-}
-
-fn default_method() -> String {
-    "straight_line".to_string()
-}
-
-#[derive(Debug, Clone, Serialize, Deserialize, PartialEq)]
-pub struct InvestmentProperty {
-    pub property_id: String,
+#[derive(Debug, Clone, Deserialize)]
+struct Valued {
+    property_id: String,
     #[serde(default)]
-    pub property_name: String,
+    property_name: String,
+    fair_value_last_reporting: Money,
     #[serde(default)]
-    pub property_type: String,
+    additions: Money,
+    /// What the books said of the parts that were sold.
     #[serde(default)]
-    pub acquisition_date: String,
-    pub acquisition_cost: Money,
-    pub fair_value_last_reporting: Money,
-    #[serde(default = "default_life")]
-    pub useful_life_years: i64,
-    #[serde(default = "zero")]
-    pub residual_value: Money,
-    #[serde(default = "default_method")]
-    pub depreciation_method: String,
+    disposals: Money,
 }
 
-#[derive(Debug, Clone, Serialize, Deserialize, PartialEq)]
-pub struct FairValueModelRequest {
-    pub company_id: String,
+#[derive(Debug, Clone, Deserialize)]
+struct ByFairValue {
+    company_id: String,
     #[serde(default)]
-    pub reporting_date: String,
+    reporting_date: String,
     #[serde(default)]
-    pub properties: Vec<InvestmentProperty>,
+    properties: Vec<Valued>,
     #[serde(default)]
-    pub current_fair_values: BTreeMap<String, Money>,
-    #[serde(default = "zero")]
-    pub rental_income: Money,
-    #[serde(default = "zero")]
-    pub direct_operating_expenses: Money,
-}
-
-#[derive(Debug, Clone, Serialize, Deserialize, PartialEq)]
-pub struct CostModelRequest {
-    pub company_id: String,
+    current_fair_values: BTreeMap<String, Money>,
     #[serde(default)]
-    pub reporting_date: String,
-    #[serde(default)]
-    pub properties: Vec<InvestmentProperty>,
-    #[serde(default)]
-    pub depreciation_rate: f64,
+    rental_income: Money,
+    #[serde(default, alias = "operating_expenses")]
+    direct_operating_expenses: Money,
 }
 
-#[derive(Debug, Clone, Serialize, Deserialize, PartialEq)]
-pub struct FairValueMeasurement {
-    pub property_id: String,
-    pub property_name: String,
-    pub opening_fair_value: Money,
-    pub additions: Money,
-    pub disposals: Money,
-    pub fair_value_gain_loss: Money,
-    pub closing_fair_value: Money,
-    pub rental_income: Money,
-    pub direct_expenses: Money,
-    pub net_income: Money,
-}
-
-#[derive(Debug, Clone, Serialize, Deserialize, PartialEq)]
-pub struct CostModelDepreciation {
-    pub property_id: String,
-    pub property_name: String,
-    pub cost: Money,
-    pub accumulated_depreciation_opening: Money,
-    pub depreciation_for_period: Money,
-    pub accumulated_depreciation_closing: Money,
-    pub disposal_proceeds: Money,
-    pub gain_loss_on_disposal: Money,
-    pub carrying_amount: Money,
-}
-
-#[derive(Debug, Clone, Serialize, Deserialize, PartialEq)]
-pub struct InvestmentPropertyResponse {
-    pub company_id: String,
-    pub reporting_date: String,
-    pub accounting_model: String,
-    #[serde(skip_serializing_if = "Option::is_none")]
-    pub fair_value_measurements: Option<Vec<FairValueMeasurement>>,
-    #[serde(skip_serializing_if = "Option::is_none")]
-    pub cost_model_depreciations: Option<Vec<CostModelDepreciation>>,
-    pub total_fair_value_or_carrying_amount: Money,
-    pub fair_value_gain_loss_in_statement_of_profit_or_loss: Money,
-    pub fair_value_gain_loss_in_oci: Money,
-    pub direct_expenses_including_depreciation: Money,
-}
-
-fn opening_total(properties: &[InvestmentProperty]) -> Money {
-    Money::sum(properties.iter().map(|p| &p.fair_value_last_reporting))
-}
-
-/// One property's share of a portfolio-wide amount, in proportion to its
-/// opening fair value. A zero portfolio allocates nothing instead of raising.
-fn allocate_by_opening(amount: &Money, opening: &Money, total: &Money) -> Money {
-    if total.is_zero() {
-        return Money::zero();
-    }
-    amount.times(&opening.over(total)).round(2)
-}
-
-pub fn apply_fair_value_model(req: &FairValueModelRequest) -> InvestmentPropertyResponse {
-    let total_opening = opening_total(&req.properties);
-    let mut fair_value_measurements = Vec::new();
-    let mut total_fair_value = Money::zero();
-    let mut total_gain = Money::zero();
-
-    for prop in &req.properties {
-        let current = req
+/// What each property is worth now, and what that is more or less than before.
+///
+/// The change is profit or loss (IAS 40.35). Until 2026-12-27 it was left out of the profit and shown in other
+/// comprehensive income. The rent and the costs are shared by what the properties were worth before, or are worth now when
+/// they are all new, and the shares come to the whole.
+pub fn fair_value_model_from_json(payload: &Value) -> Result<Value, String> {
+    let sent: ByFairValue = read(payload)?;
+    let mut now = Vec::with_capacity(sent.properties.len());
+    for property in &sent.properties {
+        let value = sent
             .current_fair_values
-            .get(&prop.property_id)
-            .cloned()
-            .unwrap_or_else(|| prop.fair_value_last_reporting.clone());
-
-        let opening = &prop.fair_value_last_reporting;
-        let gain = current.minus(opening);
-        total_fair_value = total_fair_value.plus(&current);
-        total_gain = total_gain.plus(&gain);
-
-        let rental = allocate_by_opening(&req.rental_income, opening, &total_opening);
-        let expenses = allocate_by_opening(&req.direct_operating_expenses, opening, &total_opening);
-
-        fair_value_measurements.push(FairValueMeasurement {
-            property_id: prop.property_id.clone(),
-            property_name: prop.property_name.clone(),
-            opening_fair_value: opening.round(2),
-            additions: Money::zero(),
-            disposals: Money::zero(),
-            fair_value_gain_loss: gain.round(2),
-            closing_fair_value: current.round(2),
-            rental_income: rental.clone(),
-            direct_expenses: expenses.clone(),
-            net_income: rental.minus(&expenses).round(2),
-        });
+            .get(&property.property_id)
+            .ok_or_else(|| format!("current_fair_values: {} is needed", property.property_id))?;
+        not_below_zero(value, &property.property_id)?;
+        not_below_zero(&property.fair_value_last_reporting, &property.property_id)?;
+        now.push(value.clone());
     }
-
-    InvestmentPropertyResponse {
-        company_id: req.company_id.clone(),
-        reporting_date: req.reporting_date.clone(),
-        accounting_model: "fair_value".to_string(),
-        fair_value_measurements: Some(fair_value_measurements),
-        cost_model_depreciations: None,
-        total_fair_value_or_carrying_amount: total_fair_value.round(2),
-        fair_value_gain_loss_in_statement_of_profit_or_loss: Money::zero(),
-        fair_value_gain_loss_in_oci: total_gain.round(2),
-        direct_expenses_including_depreciation: req.direct_operating_expenses.round(2),
-    }
-}
-
-pub fn apply_cost_model(req: &CostModelRequest) -> InvestmentPropertyResponse {
-    let mut rows = Vec::new();
-    let mut total_carrying = Money::zero();
-
-    for prop in &req.properties {
-        let annual = if prop.useful_life_years == 0 {
-            Money::zero()
-        } else {
-            prop.acquisition_cost
-                .minus(&prop.residual_value)
-                .over(&Money::from_i64(prop.useful_life_years))
-        };
-        // the service modelled every property as two years old
-        let opening_accumulated = annual.times(&Money::from_i64(2));
-        let closing_accumulated = opening_accumulated.plus(&annual);
-        // ... and as disposed of at 1.1x cost
-        let proceeds = prop
-            .acquisition_cost
-            .times(&Money::from_i64(11))
-            .over(&Money::from_i64(10));
-        let carrying = prop.acquisition_cost.minus(&closing_accumulated);
-        let gain = proceeds.minus(&carrying);
-        total_carrying = total_carrying.plus(&carrying);
-
-        rows.push(CostModelDepreciation {
-            property_id: prop.property_id.clone(),
-            property_name: prop.property_name.clone(),
-            cost: prop.acquisition_cost.round(2),
-            accumulated_depreciation_opening: opening_accumulated.round(2),
-            depreciation_for_period: annual.round(2),
-            accumulated_depreciation_closing: closing_accumulated.round(2),
-            disposal_proceeds: proceeds.round(2),
-            gain_loss_on_disposal: gain.round(2),
-            carrying_amount: carrying.round(2),
-        });
-    }
-
-    let period_total = Money::sum(rows.iter().map(|r| &r.depreciation_for_period));
-
-    InvestmentPropertyResponse {
-        company_id: req.company_id.clone(),
-        reporting_date: req.reporting_date.clone(),
-        accounting_model: "cost".to_string(),
-        fair_value_measurements: None,
-        cost_model_depreciations: Some(rows),
-        total_fair_value_or_carrying_amount: total_carrying.round(2),
-        fair_value_gain_loss_in_statement_of_profit_or_loss: Money::zero(),
-        fair_value_gain_loss_in_oci: Money::zero(),
-        direct_expenses_including_depreciation: period_total,
-    }
-}
-
-#[derive(Debug, Clone, Serialize, Deserialize, PartialEq)]
-pub struct TransferRequest {
-    pub property_id: String,
-    #[serde(default)]
-    pub reason_for_transfer: String,
-    pub carrying_amount: Money,
-    pub fair_value: Money,
-    pub model_from: String,
-    pub model_to: String,
-    /// The service stamped the day it was called; a route has no clock, so the
-    /// caller supplies the date it is reporting.
-    #[serde(default)]
-    pub transfer_date: String,
-}
-
-#[derive(Debug, Clone, Serialize, Deserialize, PartialEq)]
-pub struct TransferResult {
-    pub property_id: String,
-    pub transfer_date: String,
-    pub reason: String,
-    pub carrying_amount: Money,
-    #[serde(skip_serializing_if = "Option::is_none")]
-    pub fair_value_at_transfer: Option<Money>,
-    #[serde(skip_serializing_if = "Option::is_none")]
-    pub adjustment_to_property: Option<Money>,
-    pub treatment: String,
-}
-
-pub fn process_transfer(req: &TransferRequest) -> TransferResult {
-    if req.model_from == "owner_occupied" && req.model_to == "investment" {
-        let adjustment = req.fair_value.minus(&req.carrying_amount);
-        TransferResult {
-            property_id: req.property_id.clone(),
-            transfer_date: req.transfer_date.clone(),
-            reason: req.reason_for_transfer.clone(),
-            carrying_amount: req.carrying_amount.round(2),
-            fair_value_at_transfer: Some(req.fair_value.round(2)),
-            adjustment_to_property: Some(adjustment.round(2)),
-            treatment: if adjustment.to_f64_lossy() > 0.0 {
-                "recognized in OCI".to_string()
-            } else {
-                "recognized in P&L".to_string()
-            },
-        }
+    let before: Vec<Money> = sent
+        .properties
+        .iter()
+        .map(|property| property.fair_value_last_reporting.clone())
+        .collect();
+    let by = if all(&before).is_zero() {
+        &now
     } else {
-        TransferResult {
-            property_id: req.property_id.clone(),
-            transfer_date: req.transfer_date.clone(),
-            reason: req.reason_for_transfer.clone(),
-            carrying_amount: req.carrying_amount.round(2),
-            fair_value_at_transfer: None,
-            adjustment_to_property: None,
-            treatment: "cost becomes deemed cost for subsequent measurement".to_string(),
+        &before
+    };
+    let share = |amount: &Money| {
+        if all(by).is_zero() {
+            vec![Money::zero(); by.len()]
+        } else {
+            amount.allocate(by, 2)
+        }
+    };
+    let (rents, costs) = (
+        share(&sent.rental_income),
+        share(&sent.direct_operating_expenses),
+    );
+
+    let mut gains = Money::zero();
+    let mut rows = Vec::with_capacity(now.len());
+    for (at, property) in sent.properties.iter().enumerate() {
+        let gain = now[at]
+            .minus(&before[at])
+            .minus(&property.additions)
+            .plus(&property.disposals);
+        gains = gains.plus(&gain);
+        rows.push(json!({
+            "property_id": property.property_id,
+            "property_name": property.property_name,
+            "opening_fair_value": text(&before[at], 2),
+            "additions": text(&property.additions, 2),
+            "disposals": text(&property.disposals, 2),
+            "fair_value_gain_loss": text(&gain, 2),
+            "closing_fair_value": text(&now[at], 2),
+            "rental_income": text(&rents[at], 2),
+            "direct_expenses": text(&costs[at], 2),
+            "net_income": text(&rents[at].minus(&costs[at]), 2),
+        }));
+    }
+    Ok(json!({
+        "company_id": sent.company_id,
+        "reporting_date": sent.reporting_date,
+        "accounting_model": "fair_value",
+        "fair_value_measurements": rows,
+        "total_fair_value_or_carrying_amount": text(&all(&now), 2),
+        "fair_value_gain_loss_in_statement_of_profit_or_loss": text(&gains, 2),
+        "fair_value_gain_loss_in_oci": "0.00",
+        "direct_expenses_including_depreciation": text(&sent.direct_operating_expenses, 2),
+    }))
+}
+
+#[derive(Debug, Clone, Deserialize)]
+struct AtCost {
+    property_id: String,
+    #[serde(default)]
+    property_name: String,
+    acquisition_cost: Money,
+    #[serde(default)]
+    residual_value: Money,
+    useful_life_years: Option<i64>,
+    /// What was written off before this period.
+    accumulated_depreciation: Money,
+    /// Only when it was sold in this period.
+    disposal_proceeds: Option<Money>,
+}
+
+impl AtCost {
+    /// This year's part of the cost, by the rate for all of them or by the life of this one. A life of 0 is land.
+    fn charge(&self, rate: Option<&Money>) -> Result<Money, String> {
+        not_below_zero(&self.accumulated_depreciation, "accumulated_depreciation")?;
+        let to_charge = self.acquisition_cost.minus(&self.residual_value).max_zero();
+        let left = to_charge.minus(&self.accumulated_depreciation).max_zero();
+        let charge = match (rate, self.useful_life_years) {
+            (Some(rate), _) => to_charge.times(rate),
+            (None, Some(life)) if life >= 0 => to_charge.over(&Money::from_i64(life)),
+            (None, Some(_)) => return Err("useful_life_years cannot be below zero".to_string()),
+            (None, None) => {
+                return Err("useful_life_years or a depreciation_rate is needed".to_string())
+            }
+        };
+        Ok(charge.min(left).round(2))
+    }
+}
+
+#[derive(Debug, Clone, Deserialize)]
+struct ByCost {
+    company_id: String,
+    #[serde(default)]
+    reporting_date: String,
+    #[serde(default)]
+    properties: Vec<AtCost>,
+    /// A part of one for each year, in place of the lives.
+    depreciation_rate: Option<Money>,
+}
+
+/// What is left of the cost of each property after one more year.
+///
+/// One that was sold is no longer in the total. Until 2026-12-27 every property was taken to be two years old and sold for a
+/// tenth more than it cost, whatever was asked.
+pub fn cost_model_from_json(payload: &Value) -> Result<Value, String> {
+    let sent: ByCost = read(payload)?;
+    if let Some(rate) = &sent.depreciation_rate {
+        from_zero_to(rate, 1, "depreciation_rate")?;
+    }
+    let (mut charged, mut carried) = (Money::zero(), Money::zero());
+    let mut rows = Vec::with_capacity(sent.properties.len());
+    for property in &sent.properties {
+        let charge = property
+            .charge(sent.depreciation_rate.as_ref())
+            .map_err(|why| format!("{}: {why}", property.property_id))?;
+        let accumulated = property.accumulated_depreciation.plus(&charge);
+        let left = property.acquisition_cost.minus(&accumulated);
+        charged = charged.plus(&charge);
+        let gain = property
+            .disposal_proceeds
+            .as_ref()
+            .map(|proceeds| proceeds.minus(&left));
+        if gain.is_none() {
+            carried = carried.plus(&left);
+        }
+        rows.push(json!({
+            "property_id": property.property_id,
+            "property_name": property.property_name,
+            "cost": text(&property.acquisition_cost, 2),
+            "accumulated_depreciation_opening": text(&property.accumulated_depreciation, 2),
+            "depreciation_for_period": text(&charge, 2),
+            "accumulated_depreciation_closing": text(&accumulated, 2),
+            "disposal_proceeds": text_or_null(property.disposal_proceeds.as_ref(), 2),
+            "gain_loss_on_disposal": text_or_null(gain.as_ref(), 2),
+            "carrying_amount": text(&left, 2),
+        }));
+    }
+    Ok(json!({
+        "company_id": sent.company_id,
+        "reporting_date": sent.reporting_date,
+        "accounting_model": "cost",
+        "cost_model_depreciations": rows,
+        "total_fair_value_or_carrying_amount": text(&carried, 2),
+        "fair_value_gain_loss_in_statement_of_profit_or_loss": "0.00",
+        "fair_value_gain_loss_in_oci": "0.00",
+        "direct_expenses_including_depreciation": text(&charged, 2),
+    }))
+}
+
+#[derive(Debug, Clone, Deserialize)]
+struct Transfer {
+    property_id: String,
+    #[serde(default)]
+    reason_for_transfer: String,
+    carrying_amount: Money,
+    fair_value: Money,
+    /// `owner_occupied`, `inventory` or `investment`.
+    model_from: String,
+    model_to: String,
+    /// `fair_value` or `cost`.
+    #[serde(default)]
+    accounting_model: String,
+    #[serde(default)]
+    transfer_date: String,
+}
+
+/// A property that is used for something else from now on (IAS 40.57 to 65).
+///
+/// By fair value it moves at what it is worth that day. What the business used itself takes a gain to other comprehensive
+/// income and a loss to profit or loss; everything else goes to profit or loss. By cost nothing changes. A gain that takes
+/// back an earlier loss, and a loss that takes back an earlier gain, are for the accountant.
+pub fn transfer_from_json(payload: &Value) -> Result<Value, String> {
+    let sent: Transfer = read(payload)?;
+    let kinds = ["owner_occupied", "inventory", "investment"];
+    for kind in [&sent.model_from, &sent.model_to] {
+        if !kinds.contains(&kind.as_str()) {
+            return Err(format!(
+                "'{kind}' is not a use: it is one of {}",
+                kinds.join(", ")
+            ));
         }
     }
+    let to_investment = sent.model_to == "investment";
+    if to_investment == (sent.model_from == "investment") {
+        return Err("one side of the transfer has to be investment".to_string());
+    }
+    let moves = match sent.accounting_model.as_str() {
+        "" | "fair_value" => true,
+        "cost" => false,
+        other => {
+            return Err(format!(
+                "accounting_model '{other}' is not fair_value or cost"
+            ))
+        }
+    };
+    let change = moves.then(|| sent.fair_value.minus(&sent.carrying_amount));
+    let treatment = match &change {
+        None => "carried on at cost: nothing changes",
+        Some(change) if change.is_zero() => "nothing to recognize",
+        Some(change) if !change.is_negative() && sent.model_from == "owner_occupied" => {
+            "recognized in OCI"
+        }
+        Some(_) => "recognized in P&L",
+    };
+    let after = if moves {
+        &sent.fair_value
+    } else {
+        &sent.carrying_amount
+    };
+    Ok(json!({
+        "property_id": sent.property_id,
+        "transfer_date": sent.transfer_date,
+        "reason": sent.reason_for_transfer,
+        "carrying_amount": text(&sent.carrying_amount, 2),
+        "fair_value_at_transfer": moves.then(|| text(&sent.fair_value, 2)),
+        "adjustment_to_property": text_or_null(change.as_ref(), 2),
+        "carrying_amount_after": text(after, 2),
+        "treatment": treatment,
+    }))
 }
 
-#[derive(Debug, Clone, Serialize, Deserialize, PartialEq)]
-pub struct DisclosureRequest {
+#[derive(Debug, Clone, Deserialize)]
+struct Disclosed {
+    property_id: String,
+    fair_value_last_reporting: Option<Money>,
+    /// 1 by the price of the very same thing, 2 by prices that can be seen, 3 by an estimate.
+    fair_value_level: Option<u8>,
     #[serde(default)]
-    pub properties: Vec<InvestmentProperty>,
+    valuation_technique: String,
     #[serde(default)]
-    pub current_fair_values: BTreeMap<String, Money>,
+    unobservable_inputs: Vec<String>,
 }
 
-#[derive(Debug, Clone, Serialize, Deserialize, PartialEq)]
-pub struct DisclosureResult {
-    pub total_properties: usize,
-    pub level_1_fair_value: Money,
-    pub level_2_fair_value: Money,
-    pub level_3_fair_value: Money,
-    pub level_1_count: usize,
-    pub level_2_count: usize,
-    pub level_3_count: usize,
-    pub valuation_technique: String,
-    pub significant_unobservable_inputs: Vec<String>,
+#[derive(Debug, Clone, Deserialize)]
+struct Disclosure {
+    #[serde(default)]
+    properties: Vec<Disclosed>,
+    #[serde(default)]
+    current_fair_values: BTreeMap<String, Money>,
 }
 
-pub fn prepare_fair_value_disclosure(req: &DisclosureRequest) -> DisclosureResult {
-    let mut levels: [Vec<Money>; 3] = [Vec::new(), Vec::new(), Vec::new()];
-
-    for prop in &req.properties {
-        let fair_value = req
-            .current_fair_values
-            .get(&prop.property_id)
-            .cloned()
-            .unwrap_or_else(|| prop.fair_value_last_reporting.clone());
-        let tier = if fair_value.to_f64_lossy() > 10_000_000.0 {
-            2
-        } else if fair_value.to_f64_lossy() > 1_000_000.0 {
-            1
-        } else {
-            0
+/// How far the values can be relied on (IFRS 13).
+///
+/// The level is how a value was found, so it has to be sent. Until 2026-12-27 it was guessed from the size: above ten
+/// million was an estimate, and small ones were called prices of the very same thing.
+pub fn disclosure_from_json(payload: &Value) -> Result<Value, String> {
+    let sent: Disclosure = read(payload)?;
+    let mut levels = [(Money::zero(), 0), (Money::zero(), 0), (Money::zero(), 0)];
+    let mut techniques = BTreeSet::new();
+    let mut inputs = BTreeSet::new();
+    let mut from_last_report = Vec::new();
+    let mut missing = Vec::new();
+    for property in &sent.properties {
+        let id = &property.property_id;
+        let value = match sent.current_fair_values.get(id) {
+            Some(value) => value,
+            None => {
+                from_last_report.push(id);
+                property
+                    .fair_value_last_reporting
+                    .as_ref()
+                    .ok_or_else(|| format!("current_fair_values: {id} is needed"))?
+            }
         };
-        levels[tier].push(fair_value);
-    }
-
-    let has_level_3 = !levels[2].is_empty();
-
-    DisclosureResult {
-        total_properties: req.properties.len(),
-        level_1_fair_value: Money::sum(levels[0].iter()).round(2),
-        level_2_fair_value: Money::sum(levels[1].iter()).round(2),
-        level_3_fair_value: Money::sum(levels[2].iter()).round(2),
-        level_1_count: levels[0].len(),
-        level_2_count: levels[1].len(),
-        level_3_count: levels[2].len(),
-        valuation_technique: if has_level_3 {
-            "Discounted cash flows".to_string()
+        match property.fair_value_level {
+            Some(level @ 1..=3) => {
+                let (amount, count) = &mut levels[usize::from(level) - 1];
+                *amount = amount.plus(value);
+                *count += 1;
+                if level == 3 && property.unobservable_inputs.is_empty() {
+                    missing.push(format!("{id}: unobservable_inputs"));
+                }
+            }
+            Some(_) => return Err(format!("{id}: fair_value_level is 1, 2 or 3")),
+            None => missing.push(format!("{id}: fair_value_level")),
+        }
+        if property.valuation_technique.is_empty() {
+            missing.push(format!("{id}: valuation_technique"));
         } else {
-            "Market comparison".to_string()
-        },
-        significant_unobservable_inputs: if has_level_3 {
-            vec![
-                "DCF rate".to_string(),
-                "Occupancy rate".to_string(),
-                "Growth rate".to_string(),
-            ]
-        } else {
-            Vec::new()
-        },
+            techniques.insert(property.valuation_technique.as_str());
+        }
+        inputs.extend(property.unobservable_inputs.iter());
     }
+    let techniques: Vec<&str> = techniques.into_iter().collect();
+    Ok(json!({
+        "total_properties": sent.properties.len(),
+        "level_1_fair_value": text(&levels[0].0, 2),
+        "level_2_fair_value": text(&levels[1].0, 2),
+        "level_3_fair_value": text(&levels[2].0, 2),
+        "level_1_count": levels[0].1,
+        "level_2_count": levels[1].1,
+        "level_3_count": levels[2].1,
+        "valuation_technique": (!techniques.is_empty()).then(|| techniques.join(", ")),
+        "significant_unobservable_inputs": inputs,
+        "valued_at_last_report": from_last_report,
+        "missing_figures": missing,
+    }))
 }
 
-#[derive(Debug, Clone, Serialize, Deserialize, PartialEq)]
-pub struct YieldRequest {
-    pub rental_income_annual: Money,
-    pub current_fair_value: Money,
-    #[serde(default)]
-    pub capitalization_rate: f64,
+#[derive(Debug, Clone, Deserialize)]
+struct Yields {
+    rental_income_annual: Money,
+    current_fair_value: Money,
+    operating_expenses_annual: Option<Money>,
+    /// In hundredths: 8 is eight percent.
+    capitalization_rate: Option<Money>,
+    previous_fair_value: Option<Money>,
 }
 
-#[derive(Debug, Clone, Serialize, Deserialize, PartialEq)]
-pub struct YieldResult {
-    pub rental_income_annual: Money,
-    pub current_fair_value: Money,
-    pub gross_yield: f64,
-    pub net_yield: f64,
-    pub capitalization_rate: f64,
-    pub market_value_implied: Money,
-    pub capital_growth: f64,
-}
-
-pub fn calculate_property_yields(req: &YieldRequest) -> YieldResult {
-    let gross = ratio_pct(&req.rental_income_annual, &req.current_fair_value, 100.0);
-    // the service charges a flat 30% of rent as operating expenses
-    let thirty_percent = req
-        .rental_income_annual
-        .times(&Money::from_i64(3))
-        .over(&Money::from_i64(10))
-        .round(2);
-    let net_income = req.rental_income_annual.minus(&thirty_percent);
-    let net = ratio_pct(&net_income, &req.current_fair_value, 100.0);
-
-    let implied = if req.capitalization_rate > 0.0 {
-        req.rental_income_annual
-            .times(&Money::from_i64(100))
-            .over(
-                &Money::from_f64_shortest(req.capitalization_rate)
-                    .unwrap_or_else(|_| Money::zero()),
-            )
-            .round(2)
-    } else {
-        Money::zero()
+/// What a property earns for what it is worth, in hundredths.
+///
+/// What it should be worth is what is left of the rent, over the rate buyers ask for. Until 2026-12-27 the costs were taken
+/// to be three tenths of the rent, and `capital_growth` was the distance from that value and no growth.
+pub fn yields_from_json(payload: &Value) -> Result<Value, String> {
+    let sent: Yields = read(payload)?;
+    let value = &sent.current_fair_value;
+    let net = sent
+        .operating_expenses_annual
+        .as_ref()
+        .map(|costs| sent.rental_income_annual.minus(costs));
+    let implied = match (&net, &sent.capitalization_rate) {
+        (Some(net), Some(rate)) => percent(net, rate),
+        _ => None,
     };
-
-    let growth = if implied.is_zero() {
-        0.0
-    } else {
-        ratio_pct(&req.current_fair_value.minus(&implied), &implied, 100.0)
-    };
-
-    YieldResult {
-        rental_income_annual: req.rental_income_annual.round(2),
-        current_fair_value: req.current_fair_value.round(2),
-        gross_yield: py_round(gross, 2),
-        net_yield: py_round(net, 2),
-        capitalization_rate: req.capitalization_rate,
-        market_value_implied: implied,
-        capital_growth: py_round(growth, 2),
-    }
-}
-
-/// `value/denominator * scale`, with the zero denominator the service raised on
-/// reporting 0 instead.
-fn ratio_pct(value: &Money, denominator: &Money, scale: f64) -> f64 {
-    if denominator.is_zero() {
-        return 0.0;
-    }
-    value.over(denominator).to_f64_lossy() * scale
-}
-
-pub fn fair_value_model_from_json(
-    payload: &serde_json::Value,
-) -> Result<serde_json::Value, String> {
-    let request: FairValueModelRequest = serde_json::from_value(payload.clone())
-        .map_err(|error| format!("invalid request: {error}"))?;
-    serde_json::to_value(apply_fair_value_model(&request)).map_err(|error| error.to_string())
-}
-
-pub fn cost_model_from_json(payload: &serde_json::Value) -> Result<serde_json::Value, String> {
-    let request: CostModelRequest = serde_json::from_value(payload.clone())
-        .map_err(|error| format!("invalid request: {error}"))?;
-    serde_json::to_value(apply_cost_model(&request)).map_err(|error| error.to_string())
-}
-
-pub fn transfer_from_json(payload: &serde_json::Value) -> Result<serde_json::Value, String> {
-    let request: TransferRequest = serde_json::from_value(payload.clone())
-        .map_err(|error| format!("invalid request: {error}"))?;
-    serde_json::to_value(process_transfer(&request)).map_err(|error| error.to_string())
-}
-
-pub fn disclosure_from_json(payload: &serde_json::Value) -> Result<serde_json::Value, String> {
-    let request: DisclosureRequest = serde_json::from_value(payload.clone())
-        .map_err(|error| format!("invalid request: {error}"))?;
-    serde_json::to_value(prepare_fair_value_disclosure(&request)).map_err(|error| error.to_string())
-}
-
-pub fn yields_from_json(payload: &serde_json::Value) -> Result<serde_json::Value, String> {
-    let request: YieldRequest = serde_json::from_value(payload.clone())
-        .map_err(|error| format!("invalid request: {error}"))?;
-    serde_json::to_value(calculate_property_yields(&request)).map_err(|error| error.to_string())
+    let above = |base: Option<&Money>| base.and_then(|base| percent(&value.minus(base), base));
+    let missing: Vec<&str> = [
+        ("operating_expenses_annual", net.is_none()),
+        ("capitalization_rate", sent.capitalization_rate.is_none()),
+        ("previous_fair_value", sent.previous_fair_value.is_none()),
+    ]
+    .into_iter()
+    .filter_map(|(name, gone)| gone.then_some(name))
+    .collect();
+    Ok(json!({
+        "rental_income_annual": text(&sent.rental_income_annual, 2),
+        "current_fair_value": text(value, 2),
+        "net_income_annual": text_or_null(net.as_ref(), 2),
+        "gross_yield": text_or_null(percent(&sent.rental_income_annual, value).as_ref(), 2),
+        "net_yield": text_or_null(net.as_ref().and_then(|net| percent(net, value)).as_ref(), 2),
+        "capitalization_rate": sent.capitalization_rate.as_ref().map(as_sent),
+        "market_value_implied": text_or_null(implied.as_ref(), 2),
+        "above_implied_value": text_or_null(above(implied.as_ref()).as_ref(), 2),
+        "capital_growth": text_or_null(above(sent.previous_fair_value.as_ref()).as_ref(), 2),
+        "missing_figures": missing,
+    }))
 }
 
 #[cfg(test)]
 mod tests {
     use super::*;
 
-    fn m(text: &str) -> Money {
-        Money::parse(text).expect("amount")
-    }
-
-    fn property(id: &str, opening: &str, cost: &str) -> InvestmentProperty {
-        InvestmentProperty {
-            property_id: id.to_string(),
-            property_name: format!("Property {id}"),
-            property_type: "building".to_string(),
-            acquisition_date: "2020-01-01".to_string(),
-            acquisition_cost: m(cost),
-            fair_value_last_reporting: m(opening),
-            useful_life_years: 50,
-            residual_value: Money::zero(),
-            depreciation_method: "straight_line".to_string(),
-        }
+    fn by_value(properties: Value, now: Value) -> Result<Value, String> {
+        fair_value_model_from_json(&json!({
+            "company_id": "c", "properties": properties, "current_fair_values": now, "rental_income": 800,
+            "operating_expenses": 100
+        }))
     }
 
     #[test]
-    fn fair_value_movement_is_opening_to_closing_with_nothing_in_between() {
-        let req = FairValueModelRequest {
-            company_id: "C1".to_string(),
-            reporting_date: "2026-10-31".to_string(),
-            properties: vec![
-                property("P1", "1000", "800"),
-                property("P2", "3000", "2600"),
-            ],
-            current_fair_values: BTreeMap::from([
-                ("P1".to_string(), m("1200")),
-                ("P2".to_string(), m("3100")),
+    fn a_change_in_value_is_profit_or_loss() {
+        let answer = by_value(
+            json!([
+                {"property_id": "a", "fair_value_last_reporting": 1000},
+                {"property_id": "b", "fair_value_last_reporting": 3000, "additions": 50, "disposals": 200}
             ]),
-            rental_income: m("800"),
-            direct_operating_expenses: m("300"),
+            json!({"a": 1200, "b": 3100}),
+        )
+        .unwrap();
+        let rows = &answer["fair_value_measurements"];
+        assert_eq!(rows[0]["fair_value_gain_loss"], json!("200.00"));
+        assert_eq!(rows[1]["fair_value_gain_loss"], json!("250.00"));
+        assert_eq!(
+            answer["fair_value_gain_loss_in_statement_of_profit_or_loss"],
+            json!("450.00")
+        );
+        assert_eq!(answer["fair_value_gain_loss_in_oci"], json!("0.00"));
+        assert_eq!(
+            answer["total_fair_value_or_carrying_amount"],
+            json!("4300.00")
+        );
+        assert_eq!(rows[1]["rental_income"], json!("600.00"));
+        assert_eq!(rows[1]["net_income"], json!("525.00"));
+    }
+
+    #[test]
+    fn the_shares_of_the_rent_come_to_the_rent() {
+        let three = json!([
+            {"property_id": "a", "fair_value_last_reporting": 0}, {"property_id": "b", "fair_value_last_reporting": 0},
+            {"property_id": "c", "fair_value_last_reporting": 0}
+        ]);
+        let answer = by_value(three, json!({"a": 1, "b": 1, "c": 1})).unwrap();
+        let rows = &answer["fair_value_measurements"];
+        assert_eq!(rows[0]["direct_expenses"], json!("33.34"));
+        assert_eq!(rows[2]["direct_expenses"], json!("33.33"));
+    }
+
+    #[test]
+    fn a_property_nobody_valued_is_named() {
+        let why = by_value(
+            json!([{"property_id": "a", "fair_value_last_reporting": 1}]),
+            json!({}),
+        )
+        .unwrap_err();
+        assert!(why.contains("a is needed"), "{why}");
+    }
+
+    fn at_cost(change: Value, rate: Value) -> Result<Value, String> {
+        let mut property = json!({
+            "property_id": "a", "acquisition_cost": 100000, "useful_life_years": 50, "accumulated_depreciation": 6000
+        });
+        for (name, value) in change.as_object().unwrap() {
+            property[name] = value.clone();
+        }
+        cost_model_from_json(
+            &json!({"company_id": "c", "properties": [property], "depreciation_rate": rate}),
+        )
+    }
+
+    #[test]
+    fn one_more_year_comes_off_the_cost() {
+        let answer = at_cost(json!({}), Value::Null).unwrap();
+        let row = &answer["cost_model_depreciations"][0];
+        assert_eq!(row["depreciation_for_period"], json!("2000.00"));
+        assert_eq!(row["accumulated_depreciation_closing"], json!("8000.00"));
+        assert_eq!(row["carrying_amount"], json!("92000.00"));
+        assert_eq!(row["gain_loss_on_disposal"], Value::Null);
+        assert_eq!(
+            answer["total_fair_value_or_carrying_amount"],
+            json!("92000.00")
+        );
+        let by_rate = at_cost(json!({}), json!("0.03")).unwrap();
+        assert_eq!(
+            by_rate["direct_expenses_including_depreciation"],
+            json!("3000.00")
+        );
+    }
+
+    #[test]
+    fn only_what_was_sold_has_a_gain() {
+        let answer = at_cost(json!({"disposal_proceeds": 90000}), Value::Null).unwrap();
+        assert_eq!(
+            answer["cost_model_depreciations"][0]["gain_loss_on_disposal"],
+            json!("-2000.00")
+        );
+        assert_eq!(answer["total_fair_value_or_carrying_amount"], json!("0.00"));
+    }
+
+    #[test]
+    fn a_property_is_never_written_off_twice_and_land_never() {
+        let done = at_cost(json!({"accumulated_depreciation": 99500}), Value::Null).unwrap();
+        assert_eq!(
+            done["direct_expenses_including_depreciation"],
+            json!("500.00")
+        );
+        let land = at_cost(json!({"useful_life_years": 0}), Value::Null).unwrap();
+        assert_eq!(
+            land["direct_expenses_including_depreciation"],
+            json!("0.00")
+        );
+        assert!(at_cost(json!({"useful_life_years": null}), Value::Null).is_err());
+        assert!(at_cost(json!({"accumulated_depreciation": null}), Value::Null).is_err());
+    }
+
+    fn moved(from: &str, to: &str, value: i64, model: &str) -> Result<Value, String> {
+        transfer_from_json(&json!({
+            "property_id": "a", "carrying_amount": 1000, "fair_value": value, "model_from": from, "model_to": to,
+            "accounting_model": model
+        }))
+    }
+
+    #[test]
+    fn where_the_change_goes_depends_on_what_the_property_was() {
+        let up = moved("owner_occupied", "investment", 1500, "").unwrap();
+        assert_eq!(up["adjustment_to_property"], json!("500.00"));
+        assert_eq!(up["treatment"], json!("recognized in OCI"));
+        let treated = |from: &str, to: &str, value: i64| {
+            moved(from, to, value, "").unwrap()["treatment"].clone()
         };
-        let out = apply_fair_value_model(&req);
-
-        assert_eq!(out.accounting_model, "fair_value");
         assert_eq!(
-            out.fair_value_measurements.as_ref().unwrap()[0].additions,
-            Money::zero()
+            treated("owner_occupied", "investment", 900),
+            json!("recognized in P&L")
         );
         assert_eq!(
-            out.fair_value_measurements.as_ref().unwrap()[0].disposals,
-            Money::zero()
+            treated("inventory", "investment", 1500),
+            json!("recognized in P&L")
         );
         assert_eq!(
-            out.fair_value_measurements.as_ref().unwrap()[0]
-                .fair_value_gain_loss
-                .to_fixed(2),
-            "200.00"
-        );
-        assert_eq!(
-            out.total_fair_value_or_carrying_amount.to_fixed(2),
-            "4300.00"
-        );
-        assert_eq!(out.fair_value_gain_loss_in_oci.to_fixed(2), "300.00");
-        // the whole gain is OCI, so the profit-or-loss line stays zero
-        assert_eq!(
-            out.fair_value_gain_loss_in_statement_of_profit_or_loss,
-            Money::zero()
-        );
-        // rent split 1000:3000 over a 4000 opening
-        assert_eq!(
-            out.fair_value_measurements.as_ref().unwrap()[0]
-                .rental_income
-                .to_fixed(2),
-            "200.00"
-        );
-        assert_eq!(
-            out.fair_value_measurements.as_ref().unwrap()[1]
-                .rental_income
-                .to_fixed(2),
-            "600.00"
-        );
-        assert_eq!(
-            out.fair_value_measurements.as_ref().unwrap()[1]
-                .net_income
-                .to_fixed(2),
-            "375.00"
-        );
-        assert_eq!(
-            out.direct_expenses_including_depreciation.to_fixed(2),
-            "300.00"
+            treated("owner_occupied", "investment", 1000),
+            json!("nothing to recognize")
         );
     }
 
     #[test]
-    fn a_portfolio_with_no_opening_value_allocates_nothing_instead_of_raising() {
-        let req = FairValueModelRequest {
-            company_id: "C1".to_string(),
-            reporting_date: "2026-10-31".to_string(),
-            properties: vec![property("P1", "0", "800")],
-            current_fair_values: BTreeMap::from([("P1".to_string(), m("1200"))]),
-            rental_income: m("800"),
-            direct_operating_expenses: m("300"),
-        };
-        let out = apply_fair_value_model(&req);
-        assert_eq!(
-            out.fair_value_measurements.as_ref().unwrap()[0].rental_income,
-            Money::zero()
-        );
-        assert_eq!(
-            out.fair_value_measurements.as_ref().unwrap()[0].net_income,
-            Money::zero()
-        );
-        // the gain is still the full movement
-        assert_eq!(out.fair_value_gain_loss_in_oci.to_fixed(2), "1200.00");
+    fn a_property_that_leaves_does_so_at_what_it_is_worth() {
+        let answer = moved("investment", "owner_occupied", 1200, "fair_value").unwrap();
+        assert_eq!(answer["carrying_amount_after"], json!("1200.00"));
+        assert_eq!(answer["treatment"], json!("recognized in P&L"));
+        let at_cost = moved("investment", "owner_occupied", 1200, "cost").unwrap();
+        assert_eq!(at_cost["carrying_amount_after"], json!("1000.00"));
+        assert_eq!(at_cost["adjustment_to_property"], Value::Null);
     }
 
     #[test]
-    fn the_cost_model_depreciates_from_a_two_year_old_asset_and_sells_at_110_percent() {
-        let req = CostModelRequest {
-            company_id: "C1".to_string(),
-            reporting_date: "2026-10-31".to_string(),
-            properties: vec![property("P1", "1000", "100000")],
-            depreciation_rate: 0.02,
-        };
-        let out = apply_cost_model(&req);
-        let row = &out.cost_model_depreciations.as_ref().unwrap()[0];
-        assert_eq!(row.depreciation_for_period.to_fixed(2), "2000.00");
-        assert_eq!(row.accumulated_depreciation_opening.to_fixed(2), "4000.00");
-        assert_eq!(row.accumulated_depreciation_closing.to_fixed(2), "6000.00");
-        assert_eq!(row.disposal_proceeds.to_fixed(2), "110000.00");
-        assert_eq!(row.carrying_amount.to_fixed(2), "94000.00");
-        assert_eq!(row.gain_loss_on_disposal.to_fixed(2), "16000.00");
-        assert_eq!(
-            out.total_fair_value_or_carrying_amount.to_fixed(2),
-            "94000.00"
-        );
-        assert_eq!(
-            out.direct_expenses_including_depreciation.to_fixed(2),
-            "2000.00"
-        );
-        assert!(out.fair_value_measurements.is_none());
+    fn a_transfer_that_is_none_is_refused() {
+        assert!(moved("investment", "investment", 1, "").is_err());
+        assert!(moved("owner_occupied", "inventory", 1, "").is_err());
+        assert!(moved("home", "investment", 1, "").is_err());
+        assert!(moved("inventory", "investment", 1, "market").is_err());
     }
 
     #[test]
-    fn a_zero_useful_life_depreciates_nothing_instead_of_raising() {
-        let mut prop = property("P1", "1000", "100000");
-        prop.useful_life_years = 0;
-        let out = apply_cost_model(&CostModelRequest {
-            company_id: "C1".to_string(),
-            reporting_date: "2026-10-31".to_string(),
-            properties: vec![prop],
-            depreciation_rate: 0.0,
-        });
-        let row = &out.cost_model_depreciations.as_ref().unwrap()[0];
-        assert_eq!(row.depreciation_for_period, Money::zero());
-        assert_eq!(row.carrying_amount.to_fixed(2), "100000.00");
-    }
-
-    #[test]
-    fn transfer_treatment_follows_the_upward_revaluation_rule() {
-        let up = process_transfer(&TransferRequest {
-            property_id: "P1".to_string(),
-            reason_for_transfer: "now let".to_string(),
-            carrying_amount: m("1000"),
-            fair_value: m("1500"),
-            model_from: "owner_occupied".to_string(),
-            model_to: "investment".to_string(),
-            transfer_date: "2026-10-31".to_string(),
-        });
-        assert_eq!(up.adjustment_to_property.unwrap().to_fixed(2), "500.00");
-        assert_eq!(up.treatment, "recognized in OCI");
-
-        let down = process_transfer(&TransferRequest {
-            property_id: "P1".to_string(),
-            reason_for_transfer: "now occupied".to_string(),
-            carrying_amount: m("1000"),
-            fair_value: m("900"),
-            model_from: "owner_occupied".to_string(),
-            model_to: "investment".to_string(),
-            transfer_date: "2026-10-31".to_string(),
-        });
-        assert_eq!(down.treatment, "recognized in P&L");
-
-        let out = process_transfer(&TransferRequest {
-            property_id: "P1".to_string(),
-            reason_for_transfer: "occupied".to_string(),
-            carrying_amount: m("1000"),
-            fair_value: m("900"),
-            model_from: "investment".to_string(),
-            model_to: "owner_occupied".to_string(),
-            transfer_date: "2026-10-31".to_string(),
-        });
-        assert_eq!(out.fair_value_at_transfer, None);
-        assert_eq!(
-            out.treatment,
-            "cost becomes deemed cost for subsequent measurement"
-        );
-    }
-
-    #[test]
-    fn disclosure_tiers_are_by_size_alone() {
-        let req = DisclosureRequest {
-            properties: vec![
-                property("P1", "900000", "800000"),
-                property("P2", "2000000", "1800000"),
-                property("P3", "20000000", "19000000"),
+    fn the_level_is_how_a_value_was_found_and_not_its_size() {
+        let answer = disclosure_from_json(&json!({
+            "properties": [
+                {"property_id": "a", "fair_value_last_reporting": 20000000, "fair_value_level": 2, "valuation_technique": "Prices nearby"},
+                {"property_id": "b", "fair_value_level": 3, "valuation_technique": "Rent to come", "unobservable_inputs": ["growth"]},
+                {"property_id": "c", "fair_value_last_reporting": 5}
             ],
-            current_fair_values: BTreeMap::new(),
-        };
-        let out = prepare_fair_value_disclosure(&req);
-        assert_eq!(out.level_1_count, 1);
-        assert_eq!(out.level_2_count, 1);
-        assert_eq!(out.level_3_count, 1);
-        assert_eq!(out.level_1_fair_value.to_fixed(2), "900000.00");
-        assert_eq!(out.valuation_technique, "Discounted cash flows");
-        assert_eq!(out.significant_unobservable_inputs.len(), 3);
-    }
-
-    #[test]
-    fn yields_charge_a_flat_thirty_percent_and_guard_a_zero_rate() {
-        let out = calculate_property_yields(&YieldRequest {
-            rental_income_annual: m("120000"),
-            current_fair_value: m("2000000"),
-            capitalization_rate: 6.0,
-        });
-        assert_eq!(out.gross_yield, 6.0);
-        assert_eq!(out.net_yield, 4.2);
-        assert_eq!(out.market_value_implied.to_fixed(2), "2000000.00");
-        assert_eq!(out.capital_growth, 0.0);
-
-        let none = calculate_property_yields(&YieldRequest {
-            rental_income_annual: m("120000"),
-            current_fair_value: m("2000000"),
-            capitalization_rate: 0.0,
-        });
-        assert_eq!(none.market_value_implied, Money::zero());
-        assert_eq!(none.capital_growth, 0.0);
-    }
-
-    #[test]
-    fn amounts_past_double_precision_survive_the_ladder() {
-        let req = FairValueModelRequest {
-            company_id: "C1".to_string(),
-            reporting_date: "2026-10-31".to_string(),
-            properties: vec![property(
-                "P1",
-                "1234567890123456789010.55",
-                "1234567890123456789000.00",
-            )],
-            current_fair_values: BTreeMap::from([(
-                "P1".to_string(),
-                m("1234567890123456789011.05"),
-            )]),
-            rental_income: m("1000.00"),
-            direct_operating_expenses: m("0.45"),
-        };
-        let out = apply_fair_value_model(&req);
-        let row = &out.fair_value_measurements.as_ref().unwrap()[0];
-        assert_eq!(row.fair_value_gain_loss.to_fixed(2), "0.50");
-        assert_eq!(row.net_income.to_fixed(2), "999.55");
+            "current_fair_values": {"b": 900}
+        }))
+        .unwrap();
+        assert_eq!(answer["level_2_fair_value"], json!("20000000.00"));
+        assert_eq!(answer["level_3_fair_value"], json!("900.00"));
+        assert_eq!(answer["level_1_count"], json!(0));
         assert_eq!(
-            out.total_fair_value_or_carrying_amount.to_fixed(2),
-            "1234567890123456789011.05"
+            answer["valuation_technique"],
+            json!("Prices nearby, Rent to come")
+        );
+        assert_eq!(answer["significant_unobservable_inputs"], json!(["growth"]));
+        assert_eq!(answer["valued_at_last_report"], json!(["a", "c"]));
+        assert_eq!(
+            answer["missing_figures"],
+            json!(["c: fair_value_level", "c: valuation_technique"])
+        );
+    }
+
+    #[test]
+    fn what_a_property_earns_for_what_it_is_worth() {
+        let answer = yields_from_json(&json!({
+            "rental_income_annual": 120000, "operating_expenses_annual": 20000, "current_fair_value": 2000000,
+            "capitalization_rate": 8, "previous_fair_value": 1600000
+        }))
+        .unwrap();
+        assert_eq!(answer["gross_yield"], json!("6.00"));
+        assert_eq!(answer["net_yield"], json!("5.00"));
+        assert_eq!(answer["market_value_implied"], json!("1250000.00"));
+        assert_eq!(answer["above_implied_value"], json!("60.00"));
+        assert_eq!(answer["capital_growth"], json!("25.00"));
+    }
+
+    #[test]
+    fn costs_nobody_sent_are_not_guessed() {
+        let answer =
+            yields_from_json(&json!({"rental_income_annual": 1, "current_fair_value": 0})).unwrap();
+        assert_eq!(answer["gross_yield"], Value::Null);
+        assert_eq!(answer["net_yield"], Value::Null);
+        assert_eq!(
+            answer["missing_figures"][0],
+            json!("operating_expenses_annual")
         );
     }
 }

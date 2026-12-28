@@ -58,14 +58,12 @@ Amounts are exact decimals (`vimbai_common::Money`), unbounded in magnitude and 
 thirtieth decimal place is refused. The classic `0.1 + 0.2 != 0.3` trap does not exist on this path.
 
 Tests: `tests/invariants.rs::an_exact_comparison_refuses_a_difference_a_float_would_swallow`,
-`tests/properties.rs::the_float_door_has_a_boundary_and_the_exact_door_does_not`.
+`tests/properties.rs::a_line_sent_as_text_keeps_every_digit_and_one_unit_matters`.
 
-Two doors exist and they are not interchangeable. `validate_lines` is the float door, kept for a wire that still carries
-JSON numbers; it rounds at ten decimal places so that `0.1 + 0.2` reads as `0.3`. `validate_money_lines` is the exact door
-a posted entry uses. The safe direction of the difference is asserted, not assumed: the float door may refuse a set the
-exact door balances (it is conservative), and it must never accept a set the exact door refuses.
+Lines and pairs of amounts are two ways in to one check, and both are exact. Until 2026-12-27 the lines held binary fractions, rounded at ten decimal
+places.
 
-Test: `tests/properties.rs::the_float_door_never_accepts_what_the_exact_door_refuses` (300 generated sets, both doors).
+Test: `tests/properties.rs::both_doors_into_the_ledger_give_the_same_answer`.
 
 ### 6. No unsafe code in the ledger kernel
 
@@ -91,8 +89,8 @@ hours; 250 plus a twenty per cent markup sells at 300), and
 
 - **Prevention.** The chain detects an altered line; it cannot stop somebody with write access from rebuilding the chain.
   Prevention is access control, which is a different mechanism with different tests.
-- **A float-free wire.** Clients still send JSON numbers on some routes. The float door accepts them for figures a double
-  can hold exactly (up to 2^53 units) and is conservative beyond that; the exact door is what posts.
+- **A fraction sent as a JSON number.** Clients still send JSON numbers on some routes, and the JSON reader keeps about sixteen digits of one with a
+  fraction. Text keeps every digit.
 - **Reversal uniqueness in the kernel.** The kernel decides whether a candidate entry is the mirror of an original; which
   entry may be reversed, and how many times, is decided where entries are held.
 - **Balance of stored data.** The suite proves the rules the write path applies. A store edited outside the write path is

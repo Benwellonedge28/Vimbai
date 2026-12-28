@@ -1,3 +1,17 @@
+# registry/snapshots/snapshot_id.rs
+
+## As built, 2026-12-27
+
+This section describes the current code. Everything below it is the earlier design; where it says no Rust file exists, it is out of date.
+
+A SHA-256 digest of everything a register holds.
+
+| Rule | Where it is tested |
+| --- | --- |
+| The same content gives the same identity, and any difference another | `the_order_of_adding_does_not_change_the_register` in `registry/builder.rs` |
+| Uses, unions and issuers are part of the identity of a register | `a_use_told_twice_or_of_an_unknown_currency_is_refused` in `registry/builder.rs` |
+| Notes, coins, cash steps, exchange terms, signs, names and digital forms are part of the identity of a register | No test of its own yet |
+
 <!-- Currency snapshot id contract; planned design only, no implementation claimed. -->
 
 # Ownership

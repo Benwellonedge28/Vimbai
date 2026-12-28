@@ -1,6 +1,6 @@
 # Ownership
 
-This file owns the instruments / digital module surface contract in Financial Instruments `instruments/digital`. Planned Rust target: `src/instruments/digital/mod.rs`. See pinned [Financial Instruments design](../../../FINANCIAL-INSTRUMENTS.md) at source line 607. This is not an implemented target at the pin.
+This file owns the instruments / digital module surface contract in Financial Instruments `instruments/digital`. Planned Rust target: `src/instruments/digital/mod.rs`. See pinned [Financial Instruments design](../../../FINANCIAL-INSTRUMENTS.md) at source line 611. This is not an implemented target at the pin.
 
 Exact planned placement: [pinned master](../../../FINANCIAL-INSTRUMENTS.md) at source line 611; design contract only, not source implementation or execution assertion.
 

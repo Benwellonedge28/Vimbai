@@ -1,3 +1,15 @@
+# updates/activation.rs
+
+## As built, 2026-12-27
+
+This section describes the current code. Everything below it is the earlier design; where it says no Rust file exists, it is out of date.
+
+The list the program works with. It is chosen once, when the program starts, and cannot change while it runs.
+
+| Rule | Where it is tested |
+| --- | --- |
+| A good file is used and a bad one leaves the built-in list | `new_money_is_taken_from_a_file_and_a_bad_file_changes_nothing` in `rust/apps/api-server/tests/currency_list_update_http.rs` |
+
 <!-- Currency activation contract; planned design only, no implementation claimed. -->
 
 # Ownership

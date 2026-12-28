@@ -1,3 +1,11 @@
+# categories/chemical/molar_mass.rs
+
+## As built, 2026-12-27
+
+This section describes the current code. Everything below it is the earlier design; where it says no Rust file exists, it is out of date.
+
+There is no Rust file for this page: it would hold nothing of its own. It has no unit of its own. It is written with others, such as `g/mol`, and read by `parsing/unit_expression.rs`.
+
 # Ownership
 
 This file owns **molar mass** for `units/categories/chemical`. Planned target `src/categories/chemical/molar_mass.rs` appears in the [pinned design](../../../UNITS-DESIGN.md) at source line 559; no existing source is replaced.

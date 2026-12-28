@@ -1,3 +1,19 @@
+# numeric/fractions/rational.rs
+
+## As built, 2026-12-26
+
+This section describes the current code. Everything below it is the earlier design; where it says no Rust file exists, it is out of date.
+
+An exact fraction, so that a third stays a third until somebody chooses how to round it.
+
+| Rule | Where it is tested |
+| --- | --- |
+| A value has one form: lowest terms, with any minus sign on top | `a_value_has_one_form` |
+| Nothing below the line is an error | `nothing_over_two_is_nothing_and_nothing_over_nothing_is_an_error` |
+| A third three times is one | `a_third_three_times_is_one` |
+| A decimal survives becoming a fraction and back | `a_decimal_survives_becoming_a_fraction_and_back` |
+| A fraction past the budget is refused | `a_fraction_past_the_budget_is_refused` |
+
 <!-- Common rational contract; planned design only, no implementation claimed. -->
 
 # Ownership

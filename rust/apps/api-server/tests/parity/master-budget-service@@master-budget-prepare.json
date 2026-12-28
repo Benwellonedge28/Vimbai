@@ -22,8 +22,8 @@
     },
     "production_budget": {
       "units_to_produce": 12500.0,
-      "opening_inventory": 1000.0,
-      "closing_inventory": 1000.0
+      "opening_inventory": null,
+      "closing_inventory": null
     },
     "direct_materials_budget": {
       "cost_per_unit": 22.5,
@@ -46,14 +46,22 @@
       "operating_profit": 145000.0
     },
     "budgeted_balance_sheet": {
-      "total_assets": 1000000.0,
-      "total_equity": 600000.0
+      "total_assets": null,
+      "total_equity": null
     },
     "budgeted_cash_flow": {
       "operating": 145000.0,
-      "financing": 0.0
+      "financing": null
     },
-    "expected_profit": 145000.0
+    "expected_profit": 145000.0,
+    "not_sent": [
+      "opening_inventory",
+      "closing_inventory",
+      "total_assets",
+      "total_equity",
+      "financing"
+    ]
   },
-  "ignore": []
+  "ignore": [],
+  "corrected": "Expected answer follows the rule agreed 2026-12-26: a figure that was not sent is null and named, not a fixed figure."
 }

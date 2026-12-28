@@ -86,14 +86,9 @@ fn allocations_from(payload: &Value) -> Result<Vec<(String, Money)>, StoreError>
             Value::String(raw) => Money::parse(raw).map_err(|_| {
                 StoreError::Invalid(format!("appropriations.{kind} is not an amount"))
             })?,
-            Value::Number(number) => {
-                Money::from_f64_shortest(number.as_f64().ok_or_else(|| {
-                    StoreError::Invalid(format!("appropriations.{kind} is not an amount"))
-                })?)
-                .map_err(|_| {
-                    StoreError::Invalid(format!("appropriations.{kind} is not an amount"))
-                })?
-            }
+            Value::Number(number) => Money::from_number(number).map_err(|_| {
+                StoreError::Invalid(format!("appropriations.{kind} is not an amount"))
+            })?,
             _ => {
                 return Err(StoreError::Invalid(format!(
                     "appropriations.{kind} is not an amount"
@@ -347,8 +342,9 @@ pub fn retained_earnings_summary<G: Graph + ?Sized>(
             .filter(|row| row.get("company_id").and_then(Value::as_str) == Some(company_id))
             .collect()
     };
-    let appropriations = mine(Records::new(graph, PROFIT_APPROPRIATION).list(scope, 1000)?);
-    let adjustments = mine(Records::new(graph, PRIOR_YEAR_ADJUSTMENT).list(scope, 1000)?);
+    // newest first, as the store lists them
+    let appropriations = mine(Records::new(graph, PROFIT_APPROPRIATION).every_newest_first(scope)?);
+    let adjustments = mine(Records::new(graph, PRIOR_YEAR_ADJUSTMENT).every_newest_first(scope)?);
 
     let mut carried = Money::zero();
     for row in &appropriations {
@@ -365,7 +361,7 @@ pub fn retained_earnings_summary<G: Graph + ?Sized>(
         "total_carried_forward": wire(&carried),
         "total_prior_year_adjustments": wire(&total_adjustments),
         "net_retained_earnings": wire(&net),
-        "last_appropriation": appropriations.last().cloned().unwrap_or(Value::Null),
+        "last_appropriation": appropriations.first().cloned().unwrap_or(Value::Null),
     }))
 }
 
@@ -494,6 +490,8 @@ mod tests {
         assert_eq!(answer["net_retained_earnings"], json!("700.000000"));
         // another company's balance never enters
         assert_eq!(answer["company_id"], json!("co-1"));
+        // the store answers newest first, so the last appropriation is the first row
+        assert_eq!(answer["last_appropriation"]["id"], json!("a-1"));
     }
 
     #[test]
@@ -529,7 +527,5 @@ mod float_history {
         assert_eq!(vimbai_common::Money::to_fixed(&total, 2), "0.30");
         assert_eq!(vimbai_common::Money::to_fixed(&carried, 2), "999.70");
         assert_eq!(vimbai_common::Money::to_fixed(&closing, 2), "999.70");
-        let float_total: f64 = 0.1 + 0.2;
-        assert_ne!(format!("{float_total:.17}"), "0.30000000000000000");
     }
 }

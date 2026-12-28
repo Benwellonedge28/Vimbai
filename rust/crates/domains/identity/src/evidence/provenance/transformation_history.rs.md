@@ -1,6 +1,6 @@
 # Ownership
 
-This file owns the proposed typed descriptive interface of `transformation_history` at `src/evidence/provenance/transformation_history.rs`, anchored to `rust/crates/domains/identity/IDENTITY-DESIGN.md` line 655 and byte-checked against f92f21c. TransformationHistoryDescription {evidence_ref, source_edition_ref, derived_edition_refs, owner_history_evidence_ref?} reports edition ancestry.
+This file owns the proposed typed descriptive interface of `transformation_history` at `src/evidence/provenance/transformation_history.rs`, anchored to `rust/crates/domains/identity/DOMAINS-IDENTITY-DESIGN.md` line 3789 and byte-checked against f92f21c. TransformationHistoryDescription {evidence_ref, source_edition_ref, derived_edition_refs, owner_history_evidence_ref?} reports edition ancestry.
 
 # Does not own
 

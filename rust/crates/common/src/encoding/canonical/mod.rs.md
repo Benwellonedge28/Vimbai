@@ -1,3 +1,11 @@
+# encoding/canonical/mod.rs
+
+## As built, 2026-12-26
+
+This section describes the current code. Everything below it is the earlier design; where it says no Rust file exists, it is out of date.
+
+Declares `decimal`, `integer`, `text` and `ordering`. Bytes that were stored or hashed in an older form keep it.
+
 # Ownership
 
 This file owns the planned `src/encoding/canonical/mod.rs` responsibility in the [Common design](../../../COMMON-DESIGN.md). Bind canonical encoding/version per type; never normalize archive or display bytes unless the protocol specifically requests it.

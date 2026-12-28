@@ -1,5 +1,21 @@
 # Exotic derivative approximations
 
+## As built, 2026-12-26
+
+This section describes the current code. Everything below it is the earlier design; where it says no Rust file exists, it is out of date.
+
+Options on an average, on the best price, with a fixed amount or with a barrier. Address `exotic-derivatives-price`. The formulas are those of Kemna and
+Vorst, of Conze and Viswanathan, and of Reiner and Rubinstein. All expect that there is no dividend.
+
+| Rule | Where it is tested |
+| --- | --- |
+| The best price is that of a sum over all prices, without the formula | `the_best_price_matches_a_sum_over_all_prices` |
+| The barrier is that of a sum over all ends, for all sixteen cases, starting and stopping | `a_barrier_matches_a_sum_over_all_ends` |
+| The average and the fixed amount | `an_average_and_a_fixed_amount_match_the_textbook` |
+| The movements are those of the option itself | `the_movements_are_those_of_the_option_itself` |
+| A rate of zero; a barrier that is touched already | `the_best_price_can_be_worked_out_without_a_rate`, `a_barrier_that_is_touched_already_leaves_the_usual_option` |
+| What cannot be priced is refused by name | `what_cannot_be_priced_is_refused_by_name` |
+
 Pinned source: [rust/crates/calculations/treasury_fx/src/exotics.rs](https://github.com/Benwellonedge28/Vimbai/blob/ddae2b599eecf9032955ce2d6fa2698e358ccd1d/rust/crates/calculations/treasury_fx/src/exotics.rs). Git blob `7109ad754531ae47b67de61f7e26734daed19a6d`.
 
 **Observed at the pin.** price_derivative approximates Asian by scaled volatility/half tenor, lookback vanilla×1.5, binary via d2, barrier via probability; several Greeks remain vanilla.

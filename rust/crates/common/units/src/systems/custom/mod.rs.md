@@ -1,3 +1,11 @@
+# systems/custom/mod.rs
+
+## As built, 2026-12-27
+
+This section describes the current code. Everything below it is the earlier design; where it says no Rust file exists, it is out of date.
+
+There is no Rust file for this page: it would hold nothing of its own. The namespace of a custom unit is its system; see `custom/custom_unit.rs`.
+
 <!-- Src Systems Custom interface composition; planned design only, no implementation claimed. -->
 
 # Ownership

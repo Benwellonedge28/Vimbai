@@ -23,6 +23,7 @@
 
 use serde_json::{json, Value};
 
+use vimbai_books::configuration::settings as currencies;
 use vimbai_common::ids::service_id;
 use vimbai_common::Money;
 use vimbai_store::amounts::{amount, amount_or_zero, wire};
@@ -32,15 +33,12 @@ use vimbai_store::{BookScope, Graph, RecordKind, Records, StoreError};
 /// A customer the Book bills.
 pub const CUSTOMER: RecordKind = RecordKind::new("InvoiceCustomer", "OWNS_INVOICE_CUSTOMER");
 /// An invoice raised against a customer.
-pub const INVOICE: RecordKind = RecordKind::new("Invoice", "OWNS_INVOICE");
+pub use vimbai_store::INVOICE;
 /// A payment recorded against an invoice.
 pub const PAYMENT: RecordKind = RecordKind::new("InvoicePayment", "OWNS_INVOICE_PAYMENT");
 
 /// The five states an invoice can be in. Anything else is refused by name.
 pub const STATUSES: [&str; 5] = ["draft", "outstanding", "paid", "overdue", "void"];
-
-/// One cent, the drift a total may have from its lines.
-const CENT: &str = "0.01";
 
 /// The field an invoice is dated by, which is what decides the discounts that were in force when it was raised.
 pub const INVOICE_DATE_KEY: &str = "invoice_date";
@@ -90,7 +88,7 @@ fn lines_total(items: &[Value]) -> Result<Money, StoreError> {
 /// A discount is checked here rather than in a screen so every route to an invoice says the same thing: it may be
 /// nothing, it may be less than the total, and it may not be negative - a negative discount is a surcharge pretending
 /// to be one, which would make the tax follow a figure nobody agreed to.
-fn check_discount(total: &Money, discount: &Money) -> Result<Money, StoreError> {
+fn check_discount(total: &Money, discount: &Money, places: i64) -> Result<Money, StoreError> {
     if discount.is_negative() {
         return Err(StoreError::BadRequest(
             "discount_amount is money taken off the invoice, so it cannot be less than nothing"
@@ -102,26 +100,26 @@ fn check_discount(total: &Money, discount: &Money) -> Result<Money, StoreError> 
         return Err(StoreError::BadRequest(format!(
             "A discount of {} is the whole invoice of {}, so there would be nothing left to bill. A discount leaves \
              something to pay.",
-            discount.to_fixed(2),
-            total.to_fixed(2)
+            discount.to_fixed(places),
+            total.to_fixed(places)
         )));
     }
     Ok(left)
 }
 
-fn check_total(stated: &Money, items: &[Value]) -> Result<(), StoreError> {
+fn check_total(stated: &Money, items: &[Value], places: i64) -> Result<(), StoreError> {
     let lines = lines_total(items)?;
-    let drift = stated.minus(&lines);
-    let absolute = if drift.is_negative() {
-        drift.times(&Money::from_i64(-1))
+    // one smallest unit, as one cent was allowed before; money without parts has to agree exactly, as it did before
+    let drift = if places == 0 {
+        Money::zero()
     } else {
-        drift.clone()
+        Money::from_i64(1).over(&Money::from_i64(10).pow(u32::try_from(places).unwrap_or(0)))
     };
-    if absolute > amount(&json!({"drift": CENT}), "drift")? {
+    if stated.minus(&lines).abs() > drift {
         return Err(StoreError::BadRequest(format!(
             "Total amount ({}) does not match sum of item amounts ({})",
-            stated.to_fixed(2),
-            lines.to_fixed(2)
+            stated.to_fixed(places),
+            lines.to_every_place()
         )));
     }
     Ok(())
@@ -257,7 +255,6 @@ pub fn create_invoice(
         ));
     }
     let total = amount_or_zero(payload, "total_amount")?;
-    check_total(&total, &items)?;
     // the money this invoice was raised in, kept so the customer's own document can be shown beside the Book's figures
     // when the sale is carried to the ledger. The rate is read here so a document that cannot be posted is refused at
     // the point it is raised, with one wording shared with the ledger's own reading of the same field.
@@ -265,6 +262,16 @@ pub fn create_invoice(
     let exchange_rate =
         vimbai_common::document_money::exchange_rate(&raised_in, payload.get("exchange_rate"))
             .map_err(StoreError::BadRequest)?;
+    // The money decides how exact the figures are: a yen has no cents and a dinar has three places. An invoice that names no money
+    // is in the Book's own.
+    let money = if raised_in.is_empty() {
+        currencies::book_currency(graph, scope)?
+    } else {
+        raised_in.clone()
+    };
+    let places = currencies::places(graph, scope, &money)?;
+    currencies::payable(&money, places, &total, "The total")?;
+    check_total(&total, &items, places)?;
     // A discount is money taken off what the lines come to, so it cannot be more than they come to: an invoice
     // discounted to nothing is not an invoice. What is left after the discount is what the customer owes, and it is
     // that figure, not the gross, that the sale carries to the ledger and that tax is worked out on.
@@ -278,11 +285,13 @@ pub fn create_invoice(
         &customer_id,
         &crate::discounts::rule_date(payload),
         &crate::discounts::asked_rules(payload),
+        places,
     )?;
     let mut discounts = applied.lines;
     let mut discount = applied.total;
     // and then anything the person took off by hand, which is a discount given on this invoice alone
     let given = amount_or_zero(payload, "discount_amount")?;
+    currencies::payable(&money, places, &given, "The discount")?;
     if !given.is_zero() {
         discount = discount.plus(&given);
         discounts.push(json!({
@@ -292,7 +301,7 @@ pub fn create_invoice(
             "amount": wire(&given),
         }));
     }
-    let due_after_discount = check_discount(&total, &discount)?;
+    let due_after_discount = check_discount(&total, &discount, places)?;
 
     // an invoice that was overdue the moment it was raised is a data error, not a payment problem
     let raised = text(payload, "invoice_date");
@@ -327,6 +336,8 @@ pub fn create_invoice(
             "total_amount": wire(&total),
             "discount_amount": wire(&discount),
             "currency": raised_in.clone(),
+            // the money the figures are in, said even when it is the Book's own, because a Book may change its money
+            "total_currency": money,
             "exchange_rate": exchange_rate.as_ref().map(wire),
             "discounts": discounts,
             "amount_due": wire(&due_after_discount),
@@ -353,6 +364,25 @@ pub fn invoice(
     held_invoice(graph, scope, invoice_number)?.ok_or(StoreError::NotFound)
 }
 
+/// The money an invoice is in. One that never said is in what the Book kept first.
+fn money_of(
+    graph: &(impl Graph + ?Sized),
+    scope: &BookScope,
+    held: &Value,
+) -> Result<String, StoreError> {
+    for key in ["currency", "total_currency"] {
+        let named = text(held, key);
+        if !named.is_empty() {
+            return Ok(named);
+        }
+    }
+    let history = vimbai_books::configuration::revisions::CurrencyHistory::read(graph, scope)?;
+    match history.first() {
+        Some(first) => Ok(first.to_owned()),
+        None => currencies::book_currency(graph, scope),
+    }
+}
+
 /// `PUT /invoices/{invoice_number}`: change the fields the caller named, and only those.
 ///
 /// A new total is checked against the lines that stand, so an invoice cannot be re-totalled away from what it bills.
@@ -371,23 +401,28 @@ pub fn update_invoice(
             .cloned()
             .unwrap_or_default(),
     };
+    let money = money_of(graph, scope, &held)?;
+    let places = currencies::places(graph, scope, &money)?;
     let mut change = json!({"updated_at": stamp(payload)});
     if payload.get("items").is_some() {
         change["items"] = json!(items);
     }
     if payload.get("total_amount").is_some() {
         let total = amount_or_zero(payload, "total_amount")?;
-        check_total(&total, &items)?;
+        currencies::payable(&money, places, &total, "The total")?;
+        check_total(&total, &items, places)?;
         change["total_amount"] = json!(wire(&total));
     }
-    if payload.get("discount_amount").is_some() {
-        let discount = amount_or_zero(payload, "discount_amount")?;
-        let total = match payload.get("total_amount") {
-            Some(_) => amount_or_zero(payload, "total_amount")?,
-            None => amount_or_zero(&held, "total_amount")?,
+    // what is due follows from both figures, so it is worked out again when either changes
+    if payload.get("total_amount").is_some() || payload.get("discount_amount").is_some() {
+        let after = |key: &str| match payload.get(key) {
+            Some(_) => amount_or_zero(payload, key),
+            None => amount_or_zero(&held, key),
         };
+        let (total, discount) = (after("total_amount")?, after("discount_amount")?);
+        currencies::payable(&money, places, &discount, "The discount")?;
         change["discount_amount"] = json!(wire(&discount));
-        change["amount_due"] = json!(wire(&check_discount(&total, &discount)?));
+        change["amount_due"] = json!(wire(&check_discount(&total, &discount, places)?));
     }
     if payload.get("status").is_some() {
         change["status"] = json!(status_of(payload, "draft")?);
@@ -429,6 +464,9 @@ pub fn record_invoice_payment(
             "payment_amount must be more than nothing".into(),
         ));
     }
+    let money = money_of(graph, scope, &held)?;
+    let places = currencies::places(graph, scope, &money)?;
+    currencies::payable(&money, places, &paid, "The payment")?;
 
     Records::new(graph, PAYMENT).create(
         scope,
@@ -447,8 +485,12 @@ pub fn record_invoice_payment(
 
     let already = amount_or_zero(&held, "paid_amount")?;
     let now_paid = already.plus(&paid);
-    let total = amount_or_zero(&held, "total_amount")?;
-    let settled = now_paid >= total;
+    // what is due after the discount. An invoice from before discounts were kept has only its total
+    let due = match held.get("amount_due") {
+        Some(due) if !due.is_null() => amount(&held, "amount_due")?,
+        _ => amount_or_zero(&held, "total_amount")?,
+    };
+    let settled = now_paid >= due;
     let change = if settled {
         json!({
             "paid_amount": wire(&now_paid),
@@ -467,7 +509,7 @@ pub fn record_invoice_payment(
         "invoice_number": invoice_number,
         "payment_amount": wire(&paid),
         "paid_amount": wire(&now_paid),
-        "outstanding": wire(&if settled { Money::zero() } else { total.minus(&now_paid) }),
+        "outstanding": wire(&if settled { Money::zero() } else { due.minus(&now_paid) }),
         "status": invoice["status"],
         "journal_posted": false,
         "note": "Recorded against the invoice. A journal entry is posted by the accounting service, which owns the ledger.",
@@ -543,6 +585,64 @@ mod tests {
         .expect("raised at home");
         assert_eq!(plain["currency"], json!(""));
         assert_eq!(plain["exchange_rate"], json!(null));
+    }
+
+    #[test]
+    fn an_invoice_in_yen_has_no_cents_and_one_in_dinars_has_three_places() {
+        let graph = MemoryGraph::new();
+        customer(&graph);
+        let raise = |number: &str, currency: &str, total: &str, discount: &str| {
+            create_invoice(
+                &graph,
+                &talked(),
+                &json!({"invoice_number": number, "customer_id": "ACME-1",
+                        "invoice_date": "2026-11-19", "due_date": "2026-12-19",
+                        "items": [{"description": "Rice", "quantity": 1, "amount": total}],
+                        "total_amount": total, "discount_amount": discount,
+                        "currency": currency, "exchange_rate": "2"}),
+            )
+        };
+        let yen = raise("JPY-1", "JPY", "15735", "35").expect("whole yen");
+        assert_eq!(yen["amount_due"], json!("15700.000000"));
+        let dinars = raise("KWD-1", "KWD", "1.234", "0.004").expect("three places");
+        assert_eq!(dinars["amount_due"], json!("1.230000"));
+
+        for (currency, total, discount, says) in [
+            ("JPY", "15735.50", "0", "JPY has no decimal places"),
+            ("JPY", "15735", "0.5", "The discount is 0.50"),
+            ("KWD", "1.2345", "0", "KWD has 3 decimal places"),
+            ("USD", "1.234", "0", "USD has 2 decimal places"),
+            ("QQQ", "1", "0", "QQQ is not a currency known here"),
+        ] {
+            let why = raise("BAD-1", currency, total, discount).expect_err(says);
+            assert!(why.to_string().contains(says), "{why}");
+        }
+        // and nobody pays half a yen
+        let half = record_invoice_payment(
+            &graph,
+            &talked(),
+            "JPY-1",
+            &json!({"payment_amount": "0.5"}),
+        );
+        assert!(half.is_err());
+    }
+
+    #[test]
+    fn a_discounted_invoice_is_paid_when_what_is_due_has_been_paid() {
+        let graph = MemoryGraph::new();
+        customer(&graph);
+        let sent = json!({"invoice_number": "INV-9", "customer_id": "ACME-1",
+                          "invoice_date": "2026-11-19", "due_date": "2026-12-19",
+                          "items": lines(), "total_amount": 150, "discount_amount": 50});
+        create_invoice(&graph, &talked(), &sent).expect("an invoice");
+        // a new total changes what is due, and the discount stands
+        let change = json!({"total_amount": 160, "items": [{"amount": 160}]});
+        let changed = update_invoice(&graph, &talked(), "INV-9", &change).expect("a change");
+        assert_eq!(changed["amount_due"], json!("110.000000"));
+        record_invoice_payment(&graph, &talked(), "INV-9", &json!({"payment_amount": 110}))
+            .expect("a payment");
+        let held = invoice(&graph, &talked(), "INV-9").expect("the invoice");
+        assert_eq!(held["status"], json!("paid"));
     }
 
     #[test]

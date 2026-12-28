@@ -1,3 +1,11 @@
+# lifecycle/suspension.rs
+
+## As built, 2026-12-27
+
+This section describes the current code. Everything below it is the earlier design; where it says no Rust file exists, it is out of date.
+
+Not built. No currency on record was suspended, and a suspension would not change what an old document means.
+
 <!-- Currency suspension contract; planned design only, no implementation claimed. -->
 
 # Ownership

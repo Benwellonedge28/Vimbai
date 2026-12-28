@@ -294,10 +294,13 @@ pub fn target_profit(payload: &Value) -> Result<Value, StoreError> {
         "required_revenue": wire(&revenue.round(2)),
     });
 
-    if let Some(return_on_sales) = payload.get("desired_return_on_sales") {
-        if return_on_sales.as_f64().unwrap_or(0.0) > 0.0 {
-            let percentage = amount(payload, "desired_return_on_sales")?;
-            let revenue_for_ros = target.over(&percentage.over(&Money::from_i64(100)));
+    if payload
+        .get("desired_return_on_sales")
+        .is_some_and(|sent| !sent.is_null())
+    {
+        let percentage = amount(payload, "desired_return_on_sales")?;
+        if percentage > Money::zero() {
+            let revenue_for_ros = target.times(&Money::from_i64(100)).over(&percentage);
             answer["desired_return_on_sales_pct"] = wire(&percentage);
             answer["required_revenue_for_ros"] = wire(&revenue_for_ros.round(2));
         }

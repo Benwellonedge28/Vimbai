@@ -1,7 +1,10 @@
 //! Persist protected period transitions with immutable evidence and durable replay.
 
 use serde_json::{json, Value};
-use vimbai_common::{dates::month_of, hash::sha256_hex};
+use vimbai_common::{
+    dates::{month_of, period_days},
+    hash::sha256_hex,
+};
 
 use crate::{
     journal_security::{evidence_changed, JournalSecurityGuard},
@@ -51,7 +54,7 @@ impl PeriodChange<'_> {
             .require_command(scope, &self.operation.canonical(self.fields)?)
     }
 
-    pub(crate) fn month(&self) -> &str {
+    pub(crate) fn period(&self) -> &str {
         field(self.fields, "period")
     }
 
@@ -66,7 +69,7 @@ impl PeriodChange<'_> {
         let record = serde_json::from_str(snapshot).map_err(|_| evidence_changed())?;
         if field(&record, "id").is_empty()
             || field(&record, "book_id") != scope.book_id
-            || field(&record, "period") != self.month()
+            || field(&record, "period") != self.period()
         {
             return Err(evidence_changed());
         }
@@ -79,27 +82,22 @@ impl PeriodChange<'_> {
         scope: &BookScope,
         active: Option<Value>,
     ) -> Result<PeriodWrite, StoreError> {
-        let month = self.month();
-        if month.len() != 7 || month_of(&format!("{month}-01")).as_deref() != Some(month) {
-            return Err(refused("invalid period command"));
-        }
+        let period = self.period();
+        let days = period_days(period).ok_or_else(|| refused("invalid period command"))?;
         let (mut record, create) = match self.operation {
             PeriodOperation::Close => {
                 if active.is_some() {
-                    return Err(crate::journal_period_closed(month));
+                    return Err(crate::journal_period_closed(period));
                 }
                 let date = field(self.fields, "closes_on");
-                if month_of(date)
-                    .filter(|day_month| day_month.as_str() >= month)
-                    .is_none()
-                {
+                if month_of(date).is_none() || date < days.first().to_string().as_str() {
                     return Err(refused("invalid period closing date"));
                 }
                 (
                     json!({
                         "id": sha256_hex(format!("vimbai.period-record.v1.{}", self.security.evidence_id()).as_bytes()),
                         "book_id": scope.book_id,
-                        "user_id": scope.user_id, "period": month, "closes_on": date,
+                        "user_id": scope.user_id, "period": period, "closes_on": date,
                         "closed_by": scope.user_id, "note": field(self.fields, "note"),
                     }),
                     true,

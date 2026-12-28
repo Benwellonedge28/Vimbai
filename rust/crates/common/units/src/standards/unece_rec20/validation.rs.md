@@ -1,3 +1,11 @@
+# standards/unece_rec20/validation.rs
+
+## As built, 2026-12-27
+
+This section describes the current code. Everything below it is the earlier design; where it says no Rust file exists, it is out of date.
+
+There is no Rust file for this page: it would hold nothing of its own. See `standards/unece_rec20/mapping.rs`.
+
 # Ownership
 
 This file owns **validation** for `units/standards/unece_rec20`. Planned target `src/standards/unece_rec20/validation.rs` appears in the [pinned design](../../../UNITS-DESIGN.md) at source line 774; no existing source is replaced.

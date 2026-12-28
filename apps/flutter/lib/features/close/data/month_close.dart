@@ -15,6 +15,7 @@ import 'package:http/http.dart' as http;
 import 'package:vimbai_mobile_client/app/config.dart';
 import 'package:vimbai_mobile_client/core/api/session_token.dart';
 import 'package:vimbai_mobile_client/features/books/data/book_context.dart';
+import 'package:vimbai_mobile_client/features/year_end/data/financial_year.dart';
 
 /// One month the Book has reported on and locked.
 class ClosedPeriod {
@@ -72,8 +73,16 @@ const List<String> _monthNames = [
   'December',
 ];
 
-/// `2026-11` as "November 2026", and anything unreadable handed back as it came.
+/// `2026-11` as "November 2026", `2026-07-15/2026-08-14` as "15 July 2026 to 14 August 2026", and anything unreadable handed back
+/// as it came.
 String spokenMonth(String period) {
+  final days = period.split('/');
+  if (days.length == 2) {
+    final first = DateTime.tryParse(days[0]);
+    final last = DateTime.tryParse(days[1]);
+    if (first == null || last == null) return period;
+    return '${yearDayWords(first)} to ${yearDayWords(last)}';
+  }
   if (period.length < 7) return period;
   final year = period.substring(0, 4);
   final month = int.tryParse(period.substring(5, 7));
@@ -109,6 +118,7 @@ class MonthClose {
     required this.today,
     required this.closedMonths,
     required this.closed,
+    this.periods = const [],
   });
 
   /// The day the reading was made, as `2026-11-18`.
@@ -120,13 +130,31 @@ class MonthClose {
   /// The same months with who closed them and when.
   final List<ClosedPeriod> closed;
 
+  /// The Book's own months of this financial year and the one before, oldest first, as the engine told them.
+  final List<BookPeriod> periods;
+
+  /// Whether the Book's months are not those of the calendar, because its year starts on another day.
+  bool get _ownMonths => periods.any((one) => one.name.length != 7);
+
   /// The month being lived in, which cannot be closed yet.
-  String get currentMonth => monthOf(today);
+  String get currentMonth {
+    final day = DateTime.tryParse(today.trim());
+    if (!_ownMonths || day == null) return monthOf(today);
+    for (final one in periods) {
+      if (!day.isBefore(one.first) && !day.isAfter(one.last)) return one.name;
+    }
+    return '';
+  }
 
   /// The month a person can close now: the one just gone, or the earliest one still open when several were missed.
   String get monthOnOffer {
     final current = currentMonth;
     if (current.isEmpty) return '';
+    if (_ownMonths) {
+      final day = DateTime.parse(today.trim());
+      final over = periods.where((one) => one.last.isBefore(day));
+      return over.lastWhere((one) => !one.closed, orElse: () => _nothing).name;
+    }
     // the earliest month not yet closed, walking back from the one just gone
     var candidate = monthBefore(current);
     final closedSet = closedMonths.toSet();
@@ -147,6 +175,11 @@ class MonthClose {
   String get openFrom {
     if (closedMonths.isEmpty) return '';
     final last = closedMonths.reduce((a, b) => a.compareTo(b) >= 0 ? a : b);
+    final end = DateTime.tryParse(last.split('/').last);
+    if (last.contains('/') && end != null) {
+      final next = DateTime(end.year, end.month, end.day + 1);
+      return '${next.year}-${next.month.toString().padLeft(2, '0')}-${next.day.toString().padLeft(2, '0')}';
+    }
     final year = int.tryParse(last.substring(0, 4));
     final number = int.tryParse(last.substring(5, 7));
     if (year == null || number == null) return '';
@@ -188,6 +221,13 @@ class MonthClose {
   }
 }
 
+final BookPeriod _nothing = BookPeriod(
+  name: '',
+  first: DateTime(1),
+  last: DateTime(1),
+  closed: true,
+);
+
 /// The door that holds the decision.
 class ClosedPeriodsService {
   ClosedPeriodsService._();
@@ -200,6 +240,10 @@ class ClosedPeriodsService {
   static const String _base = AppConfig.accountingRoute;
 
   http.Client _client = http.Client();
+
+  /// A test answers the financial years itself.
+  @visibleForTesting
+  Future<BookYears> Function(DateTime day)? years;
 
   @visibleForTesting
   void useClient(http.Client client) => _client = client;
@@ -236,6 +280,9 @@ class ClosedPeriodsService {
 
   /// Everything the engine holds about the months closed.
   Future<MonthClose> read(String today) async {
+    final day = DateTime.tryParse(today.trim());
+    final ask = years ?? FinancialYearService(client: _client).read;
+    final around = day == null ? null : await ask(day);
     final answer = await _client.get(
       Uri.parse('$_base/closed-periods'),
       headers: _headers,
@@ -251,6 +298,7 @@ class ClosedPeriodsService {
         month.toString(),
     ];
     return MonthClose(
+      periods: [...?around?.before.periods, ...?around?.year.periods],
       today: today,
       closedMonths: months,
       closed: [

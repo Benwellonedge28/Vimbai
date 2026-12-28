@@ -20,7 +20,7 @@
       "market_value_added": 7000000.0,
       "mva_ratio": 2.0,
       "market_to_book_ratio": 3.5,
-      "q_ratio": 1.64
+      "q_ratio": "1.6389"
     },
     "shareholder_value_analysis": {
       "value_created_for_shareholders": 7000000.0,
@@ -35,5 +35,6 @@
       "Communicate value drivers to market"
     ]
   },
-  "ignore": []
+  "ignore": [],
+  "corrected": "Corrected on 2026-12-26: a ratio has four decimal places. The Python service gave 1.64."
 }

@@ -49,10 +49,10 @@ fn answer(record: &Value) -> Value {
         "phone": field(record, "phone"),
         "email": field(record, "email"),
         "employer": field(record, "employer"),
-        "annual_income": number(record, "annual_income"),
+        "annual_income": income(record).unwrap_or(Value::Null),
         "verification_status": state,
         "verified_at": nullable(record, "verified_at"),
-        "risk_score": number(record, "risk_score").as_i64().unwrap_or(0),
+        "risk_score": vimbai_store::read::whole(record, "risk_score"),
         "kyc_documents": documents(record),
     })
 }
@@ -66,14 +66,14 @@ fn nullable(record: &Value, name: &str) -> Value {
     }
 }
 
-fn number(record: &Value, name: &str) -> Value {
-    match record.get(name) {
-        Some(Value::Number(held)) => json!(held),
-        Some(Value::String(held)) => held
-            .parse::<f64>()
-            .map(|parsed| json!(parsed))
-            .unwrap_or_else(|_| json!(0)),
-        _ => json!(0),
+/// What a person earns, as it was given; null when nobody said.
+fn income(record: &Value) -> Result<Value, StoreError> {
+    match record.get("annual_income") {
+        None | Some(Value::Null) => Ok(Value::Null),
+        Some(Value::String(given)) if given.trim().is_empty() => Ok(Value::Null),
+        given => vimbai_common::money::amount_of(given)
+            .map(|amount| vimbai_common::figures::as_sent(&amount))
+            .map_err(|why| refused(&format!("annual_income: {why}"))),
     }
 }
 
@@ -113,7 +113,7 @@ pub fn create_profile(
         "phone": text(payload, "phone"),
         "email": text(payload, "email"),
         "employer": text(payload, "employer"),
-        "annual_income": number(payload, "annual_income"),
+        "annual_income": income(payload)?,
         "verification_status": "pending",
         "verified_at": "",
         "risk_score": 0,
@@ -245,7 +245,7 @@ mod tests {
         assert_eq!(made["verification_status"], json!("pending"));
         assert_eq!(made["risk_score"], json!(0));
         assert_eq!(made["kyc_documents"], json!([]));
-        assert_eq!(made["annual_income"], json!(42000.0));
+        assert_eq!(made["annual_income"], json!("42000.00"));
         assert_eq!(made["verified_at"], Value::Null);
     }
 

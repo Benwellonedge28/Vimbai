@@ -1,5 +1,16 @@
 # R&D credit method comparison
 
+## As built, 2026-12-26
+
+This section describes the current code. Everything below it is the earlier design; where it says no Rust file exists, it is out of date.
+
+The tax credit for research costs, worked out in two ways. Exact decimals; amounts are answered as text with two decimal places.
+
+| Rule | Where it is tested |
+| --- | --- |
+| Both credits, and the qualifying costs by category | `r_and_d_credit_matches_the_service` |
+| When both are equal, the alternative way is recommended | `an_equal_rate_recommends_the_alternative_method` |
+
 Pinned source: [rust/crates/calculations/tax_reporting/src/credit.rs](https://github.com/Benwellonedge28/Vimbai/blob/ddae2b599eecf9032955ce2d6fa2698e358ccd1d/rust/crates/calculations/tax_reporting/src/credit.rs). Git blob `f8aacbb0ffe35001785d8ae76105c894b473d13a`.
 
 **Observed at the pin.** calculate segregates total and qualifying spend, applies caller rates, preserves category order and favors alternative on tie.

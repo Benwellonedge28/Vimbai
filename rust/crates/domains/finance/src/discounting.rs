@@ -5,10 +5,8 @@
 //! about the same series: what are these future amounts worth today at this rate. The arithmetic lives here, once,
 //! so a change to how a discount factor is worked out reaches every one of them.
 //!
-//! Amounts are exact. A discount factor is a division, so it is carried to thirty-four significant decimals before
-//! it is applied, and a resulting value is rounded to the cent only when it is published. The one place a float is
-//! used at all is the root search behind the internal rate of return, because a root found by iteration is an
-//! approximation by nature; its answer is verified exactly afterwards.
+//! Amounts and rates are exact. A discount factor is a division, so it is carried to thirty-four decimals before it is
+//! applied, and a value is rounded to the cent only when it is published.
 
 use serde_json::{json, Value};
 use vimbai_common::Money;
@@ -55,9 +53,13 @@ pub fn factor(discount_rate: &Money, years: i64) -> Money {
 
 /// The worth today of every flow in the series, with an optional residual in the final year.
 pub fn inflows(series: &[Money], discount_rate: &Money, residual: &Money) -> Money {
+    let growth = Money::from_i64(1).plus(discount_rate);
+    let mut so_far = Money::from_i64(1);
     let mut total = Money::zero();
-    for (index, flow) in series.iter().enumerate() {
-        total = total.plus(&worth_today(flow, discount_rate, index as i64 + 1));
+    for flow in series {
+        // two hundred digits, so that a very long series ends
+        so_far = so_far.times(&growth).at_most_digits(200);
+        total = total.plus(&flow.over(&so_far));
     }
     if !residual.is_zero() && !residual.is_negative() {
         total = total.plus(&worth_today(residual, discount_rate, series.len() as i64));
@@ -144,9 +146,9 @@ pub fn quick_npv(payload: &Value) -> Result<Value, StoreError> {
     let fraction = percent.over(&Money::from_i64(100));
     let net = net_present_value(&investment, &series, &fraction, &Money::zero());
     Ok(json!({
-        "npv": net.round(2).to_f64_lossy(),
+        "npv": net.to_fixed(2),
         "profitable": !net.is_zero() && !net.is_negative(),
-        "rate": percent.to_f64_lossy(),
+        "rate": percent.to_every_place(),
     }))
 }
 
@@ -162,9 +164,9 @@ mod quick_tests {
         )
         .expect("a net");
         // 500 discounted at ten percent for three years is 1243.43, so the project is worth 243.43 today
-        assert_eq!(answer["npv"], json!(243.43));
+        assert_eq!(answer["npv"], json!("243.43"));
         assert_eq!(answer["profitable"], json!(true));
-        assert_eq!(answer["rate"], json!(10.0));
+        assert_eq!(answer["rate"], json!("10.00"));
 
         // a rate high enough to make the same flows worth less than they cost
         let dear = quick_npv(
@@ -172,7 +174,7 @@ mod quick_tests {
         )
         .expect("a net");
         assert_eq!(dear["profitable"], json!(false));
-        assert!(dear["npv"].as_f64().unwrap() < 0.0);
+        assert_eq!(dear["npv"], json!("-523.32"));
 
         // a series of nothing is refused, as is an investment of nothing
         assert!(quick_npv(

@@ -1,5 +1,11 @@
 # policy_binding.rs design contract
 
+## As built, 2026-12-27
+
+This section describes the current code. Everything below it is the earlier design; where it says no Rust file exists, it is out of date.
+
+The scale of a rounding policy is the decimal places of the currency. A currency without known places, such as gold, is refused.
+
 **Contract:** TRUST11-110 · **Owner lane:** Security · **Status:** Proposed · **Acceptance:** NotRun
 
 **Source:** [Pinned Rust file](https://github.com/Benwellonedge28/Vimbai/blob/ddae2b599eecf9032955ce2d6fa2698e358ccd1d/rust/crates/domains/security/src/monetary_security/rounding/policy_binding.rs). Pinned path verified. Not a full source, call-site, profile, or runtime review.

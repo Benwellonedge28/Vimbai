@@ -193,10 +193,10 @@ class BudgetItemCreate {
 class BudgetVarianceItem {
   final String category;
   final String accountNumber;
-  final double budgetedAmount;
-  final double actualAmount;
-  final double variance;
-  final double variancePercentage;
+  final ExactAmount budgetedAmount;
+  final ExactAmount actualAmount;
+  final ExactAmount variance;
+  final double? variancePercentage;
 
   BudgetVarianceItem({
     required this.category,
@@ -211,9 +211,9 @@ class BudgetVarianceItem {
     return BudgetVarianceItem(
       category: json['category'] ?? '',
       accountNumber: json['account_number'] ?? '',
-      budgetedAmount: amountFromJson(json['budgeted_amount']),
-      actualAmount: amountFromJson(json['actual_amount']),
-      variance: amountFromJson(json['variance']),
+      budgetedAmount: ExactAmount.fromJson(json['budgeted_amount']),
+      actualAmount: ExactAmount.fromJson(json['actual_amount']),
+      variance: ExactAmount.fromJson(json['variance']),
       variancePercentage: amountFromJson(json['variance_percentage']),
     );
   }
@@ -225,9 +225,9 @@ class BudgetVarianceReport {
   final String budgetName;
   final DateTime startDate;
   final DateTime endDate;
-  final double totalBudgeted;
-  final double totalActual;
-  final double totalVariance;
+  final ExactAmount totalBudgeted;
+  final ExactAmount totalActual;
+  final ExactAmount totalVariance;
   final List<BudgetVarianceItem> varianceItems;
   final DateTime generatedAt;
 
@@ -262,9 +262,9 @@ class BudgetVarianceReport {
       endDate: json['end_date'] != null
           ? DateTime.parse(json['end_date'])
           : DateTime.now(),
-      totalBudgeted: amountFromJson(json['total_budgeted']),
-      totalActual: amountFromJson(json['total_actual']),
-      totalVariance: amountFromJson(json['total_variance']),
+      totalBudgeted: ExactAmount.fromJson(json['total_budgeted']),
+      totalActual: ExactAmount.fromJson(json['total_actual']),
+      totalVariance: ExactAmount.fromJson(json['total_variance']),
       varianceItems: itemsList,
       generatedAt: json['generated_at'] != null
           ? DateTime.parse(json['generated_at'])
@@ -382,9 +382,9 @@ class EfficiencyRatios {
 }
 
 class MarketValueRatios {
-  final double? earningsPerShare;
+  final ExactAmount? earningsPerShare;
   final double? priceToEarningsRatio;
-  final double? bookValuePerShare;
+  final ExactAmount? bookValuePerShare;
 
   MarketValueRatios({
     this.earningsPerShare,
@@ -394,10 +394,10 @@ class MarketValueRatios {
 
   factory MarketValueRatios.fromJson(Map<String, dynamic> json) {
     return MarketValueRatios(
-      earningsPerShare: amountFromJson(json['earnings_per_share']),
+      earningsPerShare: ExactAmount.fromJson(json['earnings_per_share']),
       priceToEarningsRatio: (json['price_to_earnings_ratio'] as num?)
           ?.toDouble(),
-      bookValuePerShare: amountFromJson(json['book_value_per_share']),
+      bookValuePerShare: ExactAmount.fromJson(json['book_value_per_share']),
     );
   }
 }
@@ -496,8 +496,12 @@ class VarianceOutsideToleranceItem {
   final ExactAmount actual;
   final ExactAmount variance;
 
-  /// A share, not money, so it stays a figure for display.
-  final double variancePct;
+  /// The variance in hundredths of the budget. Null when nothing was budgeted,
+  /// because there is nothing to measure it by.
+  final ExactAmount? variancePct;
+
+  /// Whether it went the right way: less spent, or more earned.
+  final bool favorable;
 
   VarianceOutsideToleranceItem({
     required this.accountId,
@@ -506,16 +510,19 @@ class VarianceOutsideToleranceItem {
     required this.actual,
     required this.variance,
     required this.variancePct,
+    required this.favorable,
   });
 
   factory VarianceOutsideToleranceItem.fromJson(Map<String, dynamic> json) {
+    final variance = ExactAmount.fromJson(json['variance']);
     return VarianceOutsideToleranceItem(
       accountId: (json['account_id'] as String?) ?? '',
       description: (json['description'] as String?) ?? '',
       budget: ExactAmount.fromJson(json['budget']),
       actual: ExactAmount.fromJson(json['actual']),
-      variance: ExactAmount.fromJson(json['variance']),
-      variancePct: amountFromJson(json['variance_pct']),
+      variance: variance,
+      variancePct: exactAmountFromJsonNullable(json['variance_pct']),
+      favorable: (json['favorable'] as bool?) ?? variance.isNegative,
     );
   }
 }
@@ -523,12 +530,18 @@ class VarianceOutsideToleranceItem {
 class VarianceAnalysisResult {
   final String budgetId;
   final String budgetName;
-  final ExactAmount totalVariance;
-  final ExactAmount favorableVariance;
-  final ExactAmount unfavorableVariance;
+
+  /// The totals, or null while a line has no actual: a part of a budget is not
+  /// the budget.
+  final ExactAmount? totalVariance;
+  final ExactAmount? favorableVariance;
+  final ExactAmount? unfavorableVariance;
   final List<VarianceOutsideToleranceItem> itemsOutsideTolerance;
   final Map<String, String> rootCauses;
   final List<String> correctiveActions;
+
+  /// The lines the ledger has no figure for, by name.
+  final List<String> missing;
 
   VarianceAnalysisResult({
     required this.budgetId,
@@ -539,6 +552,7 @@ class VarianceAnalysisResult {
     required this.itemsOutsideTolerance,
     required this.rootCauses,
     required this.correctiveActions,
+    this.missing = const [],
   });
 
   factory VarianceAnalysisResult.fromJson({
@@ -560,9 +574,18 @@ class VarianceAnalysisResult {
     return VarianceAnalysisResult(
       budgetId: (json['budget_id'] as String?) ?? budgetId,
       budgetName: budgetName,
-      totalVariance: ExactAmount.fromJson(json['total_variance']),
-      favorableVariance: ExactAmount.fromJson(json['favorable_variance']),
-      unfavorableVariance: ExactAmount.fromJson(json['unfavorable_variance']),
+      totalVariance: exactAmountFromJsonNullable(json['total_variance']),
+      favorableVariance: exactAmountFromJsonNullable(
+        json['favorable_variance'],
+      ),
+      unfavorableVariance: exactAmountFromJsonNullable(
+        json['unfavorable_variance'],
+      ),
+      missing: [
+        for (final line
+            in json['missing_figures'] as List<dynamic>? ?? const [])
+          line.toString().replaceFirst(RegExp(r': actual$'), ''),
+      ],
       itemsOutsideTolerance: outside,
       rootCauses: causes,
       correctiveActions:

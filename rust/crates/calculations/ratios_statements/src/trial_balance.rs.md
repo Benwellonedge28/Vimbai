@@ -1,5 +1,20 @@
 # Trial balance and proposed adjustment
 
+## As built, 2026-12-26
+
+This section describes the current code. Everything below it is the earlier design; where it says no Rust file exists, it is out of date.
+
+Addresses `trial-balance-generate`, `trial-balance-from-ledgers`, `trial-balance-validate`, `trial-balance-classification-summary` and `trial-balance-adjusted`. These work on a list the caller sends. The trial balance of a Book comes from its ledger.
+
+| Rule | Where it is tested |
+| --- | --- |
+| An account stands on the side it has more on | `a_book_agrees_and_one_that_has_gone_past_zero_changes_sides` |
+| Two sides agree to the last digit or not at all | `less_than_a_cent_is_still_a_difference` |
+| An amount that cannot be read is refused | `a_list_and_amounts_that_can_be_read_are_needed` |
+| Two totals beside each other; both are needed | `two_totals_beside_each_other` |
+| Each kind comes to what is left of it: a loan of 400 with 100 paid back is 300. It was 500 before. Accounts of no known kind are named | `each_kind_comes_to_what_is_left_of_it` |
+| An adjustment goes to the first account of its name, or makes one | `an_adjustment_goes_to_the_first_account_of_its_name` |
+
 Pinned source: [rust/crates/calculations/ratios_statements/src/trial_balance.rs](https://github.com/Benwellonedge28/Vimbai/blob/ddae2b599eecf9032955ce2d6fa2698e358ccd1d/rust/crates/calculations/ratios_statements/src/trial_balance.rs). Git blob `07550b71da04566028ad604d25b71071bc2c6347`.
 
 **Observed at the pin.** generate, validate, classification_summary and adjusted consume JSON. Natural side asset/expense debit and others credit; overdraw opposite column; classification sums displayed columns; first match adjusts.

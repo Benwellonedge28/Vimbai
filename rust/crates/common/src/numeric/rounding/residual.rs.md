@@ -1,3 +1,15 @@
+# numeric/rounding/residual.rs
+
+## As built, 2026-12-26
+
+This section describes the current code. Everything below it is the earlier design; where it says no Rust file exists, it is out of date.
+
+What rounding left out, kept as an exact fraction.
+
+| Rule | Where it is tested |
+| --- | --- |
+| A third is rebuilt from its rounded value and what was left out | `a_third_is_rebuilt_from_its_rounded_value_and_what_was_left_out` |
+
 <!-- Common residual contract; planned design only, no implementation claimed. -->
 
 # Ownership

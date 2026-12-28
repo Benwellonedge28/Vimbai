@@ -1,5 +1,8 @@
 <!-- Interfaces / events; planned design only, no implementation claimed. -->
 
+> **Not a separate Rust target.** The [master](../../MONETIZATION-DESIGN.md) declares only `src/integration/events.rs`; its authoritative specification is
+> [`src/integration/events.rs`](../integration/events.rs.md). Do not create `src/interfaces/events.rs`. The text below is retained as supporting boundary notes only.
+
 # Ownership
 
 This file owns the events contract for Monetization `interfaces`. The planned target `src/interfaces/events.rs` appears in the [pinned master](../../MONETIZATION-DESIGN.md) at source line 2092.

@@ -1,3 +1,11 @@
+# systems/historical/mod.rs
+
+## As built, 2026-12-27
+
+This section describes the current code. Everything below it is the earlier design; where it says no Rust file exists, it is out of date.
+
+Not built. Days before a reform can be written with the Julian calendar. Which country changed when is not kept.
+
 # Ownership
 
 This file owns the systems / historical module surface contract in Calendar `systems/historical`. Planned Rust target: `src/systems/historical/mod.rs`. See pinned [Calendar design](../../../CALENDAR-DESIGN.md) at source line 472. This target is not implemented at the pin.

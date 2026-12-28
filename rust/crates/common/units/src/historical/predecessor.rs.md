@@ -1,3 +1,11 @@
+# historical/predecessor.rs
+
+## As built, 2026-12-27
+
+This section describes the current code. Everything below it is the earlier design; where it says no Rust file exists, it is out of date.
+
+Not built. No unit on record was ever defined differently in Vimbai. A record keeps the edition of its unit, see `identity/definition_id.rs`, so a second edition will not change it.
+
 <!-- Units predecessor contract; planned design only, no implementation claimed. -->
 
 # Ownership

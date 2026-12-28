@@ -1,5 +1,10 @@
 # File companion: payroll_test.dart
 
+## As built, 2026-12-26
+
+Fourteen tests against a stand-in engine that keeps runs, checks revisions and can refuse or lose an answer. The rules they hold are listed in
+[payroll_page.dart.md](../../../lib/features/payroll/presentation/payroll_page.dart.md). The earlier tests held the calculator's rates and went with it.
+
 **Exact source:** [apps/flutter/test/features/payroll/payroll_test.dart](https://github.com/Benwellonedge28/Vimbai/blob/ddae2b599eecf9032955ce2d6fa2698e358ccd1d/apps/flutter/test/features/payroll/payroll_test.dart)
 
 **Git blob:** `63ae5d303958b6bddd1ab0acedb5263ecf35c71e` · 15532 bytes · mode `100644`

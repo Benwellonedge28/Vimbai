@@ -1,5 +1,15 @@
 # protected_period.rs design contract
 
+## As built, 2026-12-27
+
+This section describes the current code. Everything below it is the earlier design; where it says no Rust file exists, it is out of date.
+
+Closing and opening a period of a protected Book.
+
+| Rule | Where it is tested |
+| --- | --- |
+| The period is a whole month or two days, as `period_days` in `vimbai_common::dates` reads it | `a_period_has_one_name` in `rust/crates/common/src/dates.rs` |
+
 **Batch 061 implementation handoff reconciliation.** Trace period transition and append proof on the actual backend; require explicit classification of races, unknown outcomes and stale epochs. See [operation contracts](../../../../../review/BATCH-061-OPERATION-INDEX.md) and [acceptance method](../../../../../review/BATCH-061-ACCEPTANCE-METHOD.md). Existing master requirements remain intact. No runtime verification performed.
 
 **Contract:** TRUST7-018 · **Owner lane:** Database adapter · **Status:** Proposed · **Acceptance:** NotRun

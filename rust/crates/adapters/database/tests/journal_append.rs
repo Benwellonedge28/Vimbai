@@ -101,6 +101,30 @@ fn check_closure_before_append(one: &impl Graph, two: &impl Graph) {
             &json!({"reopened_on": "2026-12-01"}),
         )
         .expect("reopen the period");
+    // a month that runs from the 15th to the 14th; the posting below is dated the 1st of November
+    let close = |period: &str| {
+        let fields = json!({"period": period, "closes_on": "2026-12-20"});
+        periods.create(&book, &fields)
+    };
+    close("2026-11-02/2026-12-01").expect("the days after it");
+    close("2026-10-02/2026-10-31").expect("the days before it");
+    let around = close("2026-10-15/2026-11-14").expect("the days around it");
+    assert!(matches!(
+        close("2026-10-15/2026-11-14"),
+        Err(StoreError::Conflict(_))
+    ));
+    let refused = post(two, &book, "late", "genesis");
+    assert!(
+        matches!(&refused, Err(StoreError::Conflict(why)) if why.contains("2026-10-15/2026-11-14")),
+        "{refused:?}"
+    );
+    periods
+        .update(
+            &book,
+            around["id"].as_str().expect("close ID"),
+            &json!({"reopened_on": "2026-12-21"}),
+        )
+        .expect("reopen the period");
     post(two, &book, "after-reopening", "genesis").expect("a reopened period accepts an append");
 }
 

@@ -1,6 +1,6 @@
 # Ownership
 
-This file owns the life expectancy contract in Actuarial `longevity`. Planned Rust target: `src/longevity/life_expectancy.rs`. See pinned [Actuarial design](../../ACTUARIAL-DESIGN.md) at source line 514. This is not an implemented target at the pin.
+This file owns the life expectancy contract in Actuarial `longevity`. Planned Rust target: `src/longevity/life_expectancy.rs`. See pinned [Actuarial design](../../ACTUARIAL-DESIGN.md) at source line 526. This is not an implemented target at the pin.
 
 Exact planned placement: [pinned master](../../ACTUARIAL-DESIGN.md) at source line 526; design contract only, not source implementation or execution assertion.
 

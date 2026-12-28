@@ -53,6 +53,10 @@ fn charted() -> MemoryGraph {
     graph
 }
 
+fn m(text: &str) -> Money {
+    Money::parse(text).expect("an amount")
+}
+
 fn valid(report: &ValidationReport) -> bool {
     report.valid
 }
@@ -60,18 +64,30 @@ fn valid(report: &ValidationReport) -> bool {
 #[test]
 fn an_entry_balances_or_is_refused() {
     // two lines that agree
-    let balanced = validate_lines(&[JournalLine::new(250.0, 0.0), JournalLine::new(0.0, 250.0)]);
+    let balanced = validate_lines(&[
+        JournalLine::new(m("250.0"), m("0.0")),
+        JournalLine::new(m("0.0"), m("250.0")),
+    ]);
     assert!(valid(&balanced), "{balanced:?}");
 
     // two that do not: 250 in, 240 out
-    let unbalanced = validate_lines(&[JournalLine::new(250.0, 0.0), JournalLine::new(0.0, 240.0)]);
+    let unbalanced = validate_lines(&[
+        JournalLine::new(m("250.0"), m("0.0")),
+        JournalLine::new(m("0.0"), m("240.0")),
+    ]);
     assert!(!valid(&unbalanced), "a difference must be refused");
     assert!(!unbalanced.errors.is_empty());
 
     // a line that moves money both ways at once, and a line that moves none
-    let both_ways = validate_lines(&[JournalLine::new(10.0, 10.0), JournalLine::new(10.0, 10.0)]);
+    let both_ways = validate_lines(&[
+        JournalLine::new(m("10.0"), m("10.0")),
+        JournalLine::new(m("10.0"), m("10.0")),
+    ]);
     assert!(!valid(&both_ways), "a line cannot be a debit and a credit");
-    let empty = validate_lines(&[JournalLine::new(0.0, 0.0), JournalLine::new(0.0, 0.0)]);
+    let empty = validate_lines(&[
+        JournalLine::new(m("0.0"), m("0.0")),
+        JournalLine::new(m("0.0"), m("0.0")),
+    ]);
     assert!(!valid(&empty), "a line must move something");
 
     // and the domain above the kernel refuses the same entry before it is ever stamped
@@ -196,48 +212,48 @@ fn a_posted_entry_cannot_be_edited_or_deleted() {
     ledger_book::delete_entry(&graph, &scope(), &draft_id).expect("a draft may be discarded");
 }
 
-fn movements(account: &str, amount: f64, debit: bool) -> AccountMovement {
+fn movements(account: &str, amount: &str, debit: bool) -> AccountMovement {
     AccountMovement {
         account: account.to_string(),
-        debit: if debit { amount } else { 0.0 },
-        credit: if debit { 0.0 } else { amount },
+        debit: if debit { m(amount) } else { Money::zero() },
+        credit: if debit { Money::zero() } else { m(amount) },
     }
 }
 
 #[test]
 fn a_reversal_that_is_not_the_mirror_is_refused() {
     let original = vec![
-        movements("1000", 250.0, true),
-        movements("4000", 250.0, false),
+        movements("1000", "250.0", true),
+        movements("4000", "250.0", false),
     ];
 
     // the mirror: same accounts, sides swapped
     let mirrored = vec![
-        movements("1000", 250.0, false),
-        movements("4000", 250.0, true),
+        movements("1000", "250.0", false),
+        movements("4000", "250.0", true),
     ];
     let accepted = check_reversal(&original, &mirrored);
     assert!(accepted.valid, "{accepted:?}");
 
     // a different amount is not a reversal, it is a second entry wearing the same accounts
     let wrong_amount = vec![
-        movements("1000", 240.0, false),
-        movements("4000", 240.0, true),
+        movements("1000", "240.0", false),
+        movements("4000", "240.0", true),
     ];
     assert!(!check_reversal(&original, &wrong_amount).valid);
 
     // an account the original did not touch is not a reversal either
     let extra_account = vec![
-        movements("1000", 250.0, false),
-        movements("4000", 250.0, true),
-        movements("5000", 1.0, true),
+        movements("1000", "250.0", false),
+        movements("4000", "250.0", true),
+        movements("5000", "1.0", true),
     ];
     assert!(!check_reversal(&original, &extra_account).valid);
 
     // a partial mirror - one account flipped, one not - is the tempting one, and it is refused
     let half = vec![
-        movements("1000", 250.0, false),
-        movements("4000", 250.0, false),
+        movements("1000", "250.0", false),
+        movements("4000", "250.0", false),
     ];
     assert!(!check_reversal(&original, &half).valid);
 }
@@ -247,23 +263,23 @@ fn a_reversal_nets_the_original_to_zero() {
     let accounts = ["1000".to_string(), "4000".to_string(), "5000".to_string()];
     // an entry moving three accounts: 250 out of the bank, 150 of it revenue and 100 of it an expense correction
     let original = vec![
-        movements("1000", 250.0, true),
-        movements("4000", 150.0, false),
-        movements("5000", 100.0, false),
+        movements("1000", "250.0", true),
+        movements("4000", "150.0", false),
+        movements("5000", "100.0", false),
     ];
     let reversal: Vec<AccountMovement> = original
         .iter()
         .map(|move_| AccountMovement {
             account: move_.account.clone(),
-            debit: move_.credit,
-            credit: move_.debit,
+            debit: move_.credit.clone(),
+            credit: move_.debit.clone(),
         })
         .collect();
     // flattening a written entry and its mirror must give the same shape back
     let written = vec![
-        JournalLine::new(250.0, 0.0),
-        JournalLine::new(0.0, 150.0),
-        JournalLine::new(0.0, 100.0),
+        JournalLine::new(m("250.0"), m("0.0")),
+        JournalLine::new(m("0.0"), m("150.0")),
+        JournalLine::new(m("0.0"), m("100.0")),
     ];
     assert_eq!(flatten_lines(&written, &accounts), original);
 
@@ -276,11 +292,7 @@ fn a_reversal_nets_the_original_to_zero() {
             .chain(reversal.iter())
             .filter(|move_| &move_.account == account)
             .fold(Money::zero(), |running, move_| {
-                if move_.debit > 0.0 {
-                    running + Money::from_f64_shortest(move_.debit).expect("an amount")
-                } else {
-                    running - Money::from_f64_shortest(move_.credit).expect("an amount")
-                }
+                running.plus(&move_.debit).minus(&move_.credit)
             });
         assert_eq!(net, Money::zero(), "account {account} nets to {net}");
     }
@@ -373,11 +385,7 @@ fn the_hash_chain_breaks_when_a_posted_line_is_altered() {
 
 #[test]
 fn an_exact_comparison_refuses_a_difference_a_float_would_swallow() {
-    // 0.1 + 0.2 against 0.3 is the classic float trap: the doubles do not add up
-    let floats_do_not_agree = 0.1_f64 + 0.2_f64 != 0.3_f64;
-    assert!(floats_do_not_agree, "the trap this test exists to show");
-
-    // the exact path has no such trouble
+    // 0.1 + 0.2 against 0.3 is the classic trap: in binary fractions the two do not add up to the third
     let exact = validate_money_lines(&[
         (Money::parse("0.1").expect("an amount"), Money::zero()),
         (Money::parse("0.2").expect("an amount"), Money::zero()),
@@ -745,7 +753,7 @@ fn exercise_depreciation_recovery(store: &(impl vimbai_store::Graph + Sync)) {
     let scope = BookScope::new("depreciation-writer", "asset-book");
     chart::seed_opening_chart(store, &scope, "business").unwrap();
     let rows = Records::new(store, DEPRECIATION_ENTRY);
-    for (asset, amount) in [("asset-a", "30"), ("asset-b", "0"), ("asset-c", "60")] {
+    for (asset, amount) in [("asset-a", "30"), ("asset-b", "-1"), ("asset-c", "60")] {
         rows.create(
             &scope,
             &json!({
@@ -949,11 +957,12 @@ fn exercise_initial_accrual(store: &(impl vimbai_store::Graph + Sync)) {
 
     let scope = BookScope::new("writer", "initial-accrual");
     chart::seed_opening_chart(store, &scope, "business").unwrap();
-    let currency = if document_currency::book_currency(store, &scope) == "JPY" {
-        "EUR"
-    } else {
-        "JPY"
-    };
+    let currency =
+        if document_currency::book_currency(store, &scope).expect("the Book's money") == "JPY" {
+            "EUR"
+        } else {
+            "JPY"
+        };
     let request = json!({
         "period": "2026-11", "amount": "12345678901234567890.000001",
         "currency": currency, "exchange_rate": "2", "expense_account": "6100",

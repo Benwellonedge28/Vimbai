@@ -1,3 +1,11 @@
+# conversion/conversion_policy.rs
+
+## As built, 2026-12-27
+
+This section describes the current code. Everything below it is the earlier design; where it says no Rust file exists, it is out of date.
+
+There is no Rust file for this page: it would hold nothing of its own. See `conversion/engine.rs`. A conversion is exact, so there is no policy to choose and nothing to report about rounding.
+
 <!-- Units conversion policy contract; planned design only, no implementation claimed. -->
 
 # Ownership

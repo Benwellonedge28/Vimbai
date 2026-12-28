@@ -1,4 +1,4 @@
-Worked for 49s
+**Status:** design specification. It is not evidence that anything described here is implemented. **Start with "How the two halves fit together", the last section.**
 
 ### VIMBAI — Universal Economic Events Infrastructure
 
@@ -95,7 +95,7 @@ rust/crates/common/
 
 * The existing `common/src/ledger.rs`, Money, identity and temporal foundations must be preserved and reconciled rather than duplicated.
 
-[Verified common directory at the pinned repository commit](https://github.com/Benwellonedge28/Vimbai/tree/c46b748b2e433428bcc80b7a6454d3401802418d/rust/crates/common?utm_source=chatgpt.com).
+[Verified common directory at the pinned repository commit](https://github.com/Benwellonedge28/Vimbai/tree/c46b748b2e433428bcc80b7a6454d3401802418d/rust/crates/common).
 
 ### 1.3 Existing implementation findings
 
@@ -116,17 +116,17 @@ The actual source of `common/src/ledger.rs`, `common/src/ids.rs`, `common/src/li
 
 The design is grounded in the following inspected files:
 
-* [Common ledger helpers](https://github.com/Benwellonedge28/Vimbai/blob/c46b748b2e433428bcc80b7a6454d3401802418d/rust/crates/common/src/ledger.rs?utm_source=chatgpt.com)
+* [Common ledger helpers](https://github.com/Benwellonedge28/Vimbai/blob/c46b748b2e433428bcc80b7a6454d3401802418d/rust/crates/common/src/ledger.rs)
 
-* [Common identity helpers](https://github.com/Benwellonedge28/Vimbai/blob/c46b748b2e433428bcc80b7a6454d3401802418d/rust/crates/common/src/ids.rs?utm_source=chatgpt.com)
+* [Common identity helpers](https://github.com/Benwellonedge28/Vimbai/blob/c46b748b2e433428bcc80b7a6454d3401802418d/rust/crates/common/src/ids.rs)
 
-* [Common public interface](https://github.com/Benwellonedge28/Vimbai/blob/c46b748b2e433428bcc80b7a6454d3401802418d/rust/crates/common/src/lib.rs?utm_source=chatgpt.com)
+* [Common public interface](https://github.com/Benwellonedge28/Vimbai/blob/c46b748b2e433428bcc80b7a6454d3401802418d/rust/crates/common/src/lib.rs)
 
-* [Ledger Core public interface](https://github.com/Benwellonedge28/Vimbai/blob/c46b748b2e433428bcc80b7a6454d3401802418d/rust/crates/kernel/ledger-core/src/lib.rs?utm_source=chatgpt.com)
+* [Ledger Core public interface](https://github.com/Benwellonedge28/Vimbai/blob/c46b748b2e433428bcc80b7a6454d3401802418d/rust/crates/kernel/ledger-core/src/lib.rs)
 
-* [Actuarial design](https://github.com/Benwellonedge28/Vimbai/blob/c46b748b2e433428bcc80b7a6454d3401802418d/rust/crates/common/actuarial/ACTUARIAL-DESIGN.md?utm_source=chatgpt.com)
+* [Actuarial design](https://github.com/Benwellonedge28/Vimbai/blob/c46b748b2e433428bcc80b7a6454d3401802418d/rust/crates/common/actuarial/ACTUARIAL-DESIGN.md)
 
-* [Repository engineering constitution](https://github.com/Benwellonedge28/Vimbai/blob/c46b748b2e433428bcc80b7a6454d3401802418d/AGENTS.md?utm_source=chatgpt.com)
+* [Repository engineering constitution](https://github.com/Benwellonedge28/Vimbai/blob/c46b748b2e433428bcc80b7a6454d3401802418d/AGENTS.md)
 
 The repository constitution requires complete discovery before normative specification approval. Accordingly, this document is a proposed architectural specification pending the remaining governance and consumer audits.
 
@@ -3003,3 +3003,47 @@ Archived requirements retained below as proposed design, not runtime or coverage
 ### Rev141: Economic Events file-level contracts
 
 [Acceptance and implementation gates](ECONOMIC-EVENTS-ACCEPTANCE-141.md): all 546 mapped Rust targets have colocated companion designs. Existing Common and platform behavior is preserved; runtime acceptance is NotRun.
+
+---
+
+## Reconciled requirements
+
+This design has a second half: [RECONCILED-REQUIREMENTS.md](RECONCILED-REQUIREMENTS.md). Read both before implementing. This file governs scope, file paths and module layout; the second half adds requirements, interfaces and acceptance cases. A binding ADR outranks both. Where the two halves disagree and no ADR settles it, record the conflict and stop.
+
+
+---
+
+## How the two halves fit together
+
+Compared on 2026-12-26. This section settles where this design and [RECONCILED-REQUIREMENTS.md](RECONCILED-REQUIREMENTS.md) differ. Read it
+first: where it speaks, it governs both. The rules shared by all sixteen specialists are in
+[COMMON-DESIGN.md](../COMMON-DESIGN.md), under "Rules for the sixteen specialists".
+
+### Where each requirement goes
+
+This design's file layout stands. The other half names some files that are not in it. Each such requirement (FC) goes to the files on the
+right, under `src/`, and is not a file to create. The first file listed holds the function; the others hold the types and checks it uses.
+
+| Requirement | Named in the other half as | Belongs to |
+| --- | --- | --- |
+| FC-295 | `effects/references.rs` | `effects/economic_effect.rs`, `effects/effect_validation.rs` |
+| FC-297 | `evidence/provenance.rs` | `provenance/source_reference.rs`, `evidence/evidence_reference.rs`, `integrity/integrity_evidence.rs` |
+| FC-299 | `facts/resources.rs` | `resources/resource_quantity.rs`, `effects/resource_effect.rs` |
+| FC-301 | `identity/occurrence.rs` | `identity/event_id.rs`, `identity/event_namespace.rs`, `corrections/duplicate_resolution.rs` |
+| FC-303 | `relationships/causality.rs` | `relationships/causal_relationship.rs` |
+| FC-305 | `taxonomy/kinds.rs` | `registry/event_type_registry.rs`, `classification/classification_version.rs`, `identity/event_type_id.rs` |
+| FC-308 | `temporal/occurrence.rs` | `temporal/occurrence_time.rs`, `temporal/knowledge_time.rs`, `temporal/temporal_validation.rs` |
+
+### Decisions
+
+| Question | Decision |
+| --- | --- |
+| Same event twice | Same id and same content is a repeat. Same id and different content is a conflict, and both are kept. Storage keeps ids unique, not this crate |
+| Correcting an event | A correction is a new event that points to the old one. It does not reverse a journal |
+| Missing amount | Different from zero. Old records that turned one into the other are set aside for review |
+
+### Still open
+
+- Old records with amounts that defaulted to zero need a migration plan from Accounting.
+
+No test named in this design has been run.

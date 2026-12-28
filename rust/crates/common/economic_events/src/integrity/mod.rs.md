@@ -1,6 +1,6 @@
 # Ownership
 
-This file owns the integrity module surface contract in Economic Events `integrity`. Planned Rust target: `src/integrity/mod.rs`. See pinned [Economic Events design](../../ECONOMIC-EVENTS-DESIGN.md) at source line 1010. This is not an implemented target at the pin.
+This file owns the integrity module surface contract in Economic Events `integrity`. Planned Rust target: `src/integrity/mod.rs`. See pinned [Economic Events design](../../ECONOMIC-EVENTS-DESIGN.md) at source line 1018. This is not an implemented target at the pin.
 
 Exact planned placement: [pinned master](../../ECONOMIC-EVENTS-DESIGN.md) at source line 1018; design contract only, not source implementation or execution assertion.
 

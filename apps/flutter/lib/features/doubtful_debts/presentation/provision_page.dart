@@ -12,6 +12,7 @@
 // screen repeats what it did.
 import 'package:flutter/material.dart';
 
+import 'package:vimbai_mobile_client/core/api/amount.dart';
 import 'package:vimbai_mobile_client/core/widgets/could_not_read.dart';
 import 'package:vimbai_mobile_client/features/doubtful_debts/data/doubtful_debts_posting.dart';
 
@@ -93,16 +94,16 @@ class _ProvisionPageState extends State<ProvisionPage> {
     if (typed.isEmpty) {
       return 'Say what the provision should stand at in money, as 450.00.';
     }
-    final figure = double.tryParse(typed);
+    final figure = ExactAmount.tryParse(typed);
     if (figure == null) {
       return 'That is not a figure the books can carry. Say it as 450.00.';
     }
-    if (figure <= 0) {
+    if (figure <= ExactAmount.zero) {
       return 'A provision has to be more than nothing. If nothing is doubtful, say so by lowering it to the figure it now stands at.';
     }
     if (_ladder.standing.trim().isNotEmpty) {
-      final standing = double.tryParse(_ladder.standing.trim());
-      if (standing != null && (standing - figure).abs() < 0.000001) {
+      final standing = ExactAmount.tryParse(_ladder.standing.trim());
+      if (standing == figure) {
         return 'The provision already stands at ${_ladder.standing}. An adjustment has to change the estimate.';
       }
     }

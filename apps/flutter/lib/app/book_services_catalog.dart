@@ -5,6 +5,8 @@
 // show exactly the services that fit the active Book.
 import 'package:flutter/material.dart';
 
+import 'package:vimbai_mobile_client/features/other_calendars/presentation/other_calendars_page.dart';
+import 'package:vimbai_mobile_client/features/time_zone/presentation/time_zone_page.dart';
 import 'package:vimbai_mobile_client/features/aged_payables/presentation/aged_payables_page.dart';
 import 'package:vimbai_mobile_client/features/aged_receivables/presentation/aged_receivables_page.dart';
 import 'package:vimbai_mobile_client/features/bank_reconciliation/presentation/bank_reconciliation_page.dart';
@@ -60,6 +62,9 @@ import 'package:vimbai_mobile_client/features/integrity/presentation/ledger_inte
 import 'package:vimbai_mobile_client/features/accounting/presentation/general_ledger_page.dart';
 import 'package:vimbai_mobile_client/features/accounting/presentation/trial_balance_page.dart';
 import 'package:vimbai_mobile_client/features/year_end/presentation/close_the_year_page.dart';
+import 'package:vimbai_mobile_client/features/repeating_entries/presentation/repeating_entries_page.dart';
+import 'package:vimbai_mobile_client/features/working_days/presentation/working_days_page.dart';
+import 'package:vimbai_mobile_client/features/year_end/presentation/when_the_year_starts_page.dart';
 
 /// One service entry available to a Book type.
 class BookServiceEntry {
@@ -453,6 +458,36 @@ List<BookServiceEntry> servicesForTier(String tier) {
           description: 'The year\'s profit moved to the owners\' equity',
           icon: Icons.event_available_outlined,
           page: (context) => const CloseTheYearPage(),
+        ),
+        BookServiceEntry(
+          title: 'When your year starts',
+          description: '1 January, or any other day',
+          icon: Icons.edit_calendar_outlined,
+          page: (context) => const WhenTheYearStartsPage(),
+        ),
+        BookServiceEntry(
+          title: 'What comes back by itself',
+          description: 'The rent, and anything else you pay again and again',
+          icon: Icons.event_repeat_outlined,
+          page: (context) => const RepeatingEntriesPage(),
+        ),
+        BookServiceEntry(
+          title: 'Where your business is',
+          description: 'Your time zone: when your day starts and month ends',
+          icon: Icons.public_outlined,
+          page: (context) => const TimeZonePage(),
+        ),
+        BookServiceEntry(
+          title: 'A day in other calendars',
+          description: 'Ethiopian, Islamic, Hebrew, Persian and more',
+          icon: Icons.calendar_view_month_outlined,
+          page: (context) => const OtherCalendarsPage(),
+        ),
+        BookServiceEntry(
+          title: 'Working days and holidays',
+          description: 'The days you work and the holidays you keep',
+          icon: Icons.date_range_outlined,
+          page: (context) => const WorkingDaysPage(),
         ),
         BookServiceEntry(
           title: 'Stock that is not what the books say',

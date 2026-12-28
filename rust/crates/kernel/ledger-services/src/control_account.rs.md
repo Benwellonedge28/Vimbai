@@ -1,5 +1,15 @@
 # control_account.rs design contract
 
+## As built, 2026-12-26
+
+This section describes the current code. Everything below it is the earlier design; where it says no Rust file exists, it is out of date.
+
+Errors found when a control account is compared with its ledger.
+
+| Rule | Where it is tested |
+| --- | --- |
+| The summary adds up every error, and a variance that cannot be read is an error | `the_summary_adds_up_every_error_and_refuses_a_variance_it_cannot_read` |
+
 **Contract:** TRUST6-113 · **Owner lane:** Ledger Services · **Status:** Proposed · **Acceptance:** NotRun
 
 **Source:** [Pinned Rust file](https://github.com/Benwellonedge28/Vimbai/blob/ddae2b599eecf9032955ce2d6fa2698e358ccd1d/rust/crates/kernel/ledger-services/src/control_account.rs). Pinned path verified. Not a full source, call-site, profile, or runtime review.

@@ -17,7 +17,7 @@
 use serde_json::{json, Value};
 
 use vimbai_common::Money;
-use vimbai_store::amounts::wire;
+use vimbai_store::amounts::{amount_on, wire};
 use vimbai_store::query::query_page;
 use vimbai_store::read::{field, money, optional, refused, text};
 use vimbai_store::write::remember;
@@ -53,7 +53,7 @@ fn checked(instrument_type: &str) -> Result<&str, StoreError> {
 /// What the instrument costs, risks and needs on paper.
 fn result(record: &Value) -> Result<Value, StoreError> {
     let instrument_type = field(record, "instrument_type").to_string();
-    let amount = Money::parse(field(record, "amount")).unwrap_or_else(|_| Money::zero());
+    let amount = amount_on(record, "amount")?;
     let fee = amount.times(&fee_rate(&instrument_type).unwrap_or_else(Money::zero));
 
     let low = Money::parse("100000").unwrap_or_else(|_| Money::zero());

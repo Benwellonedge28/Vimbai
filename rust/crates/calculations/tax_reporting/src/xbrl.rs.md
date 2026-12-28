@@ -1,5 +1,15 @@
 # XBRL concept presence check
 
+## As built, 2026-12-26
+
+This section describes the current code. Everything below it is the earlier design; where it says no Rust file exists, it is out of date.
+
+The figures of a tax filing in the XBRL form. The values are exact decimals, written as text.
+
+| Rule | Where it is tested |
+| --- | --- |
+| Five figures have to be there; a missing one is named | `xbrl_validation_matches_the_service`, `a_complete_xbrl_filing_validates` |
+
 Pinned source: [rust/crates/calculations/tax_reporting/src/xbrl.rs](https://github.com/Benwellonedge28/Vimbai/blob/ddae2b599eecf9032955ce2d6fa2698e358ccd1d/rust/crates/calculations/tax_reporting/src/xbrl.rs). Git blob `515166d5e1e9c22819026608681c3b5b5666d953`.
 
 **Observed at the pin.** generate assembles supplied concepts plus caller stamp, validating required concept presence and error-derived status.

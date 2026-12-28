@@ -46,8 +46,7 @@ fn concurrent_writers_produce_an_exact_total() {
         .iter()
         .map(|row| stored_amount(row, "amount").expect("an amount"))
         .collect();
-    let expected =
-        Money::from_f64_shortest((run.threads * run.per_thread) as f64).expect("a total");
+    let expected = Money::from_u64((run.threads * run.per_thread) as u64);
     assert_eq!(total(&amounts), expected);
 }
 

@@ -1,3 +1,11 @@
+# time_scales/mod.rs
+
+## As built, 2026-12-27
+
+This section describes the current code. Everything below it is the earlier design; where it says no Rust file exists, it is out of date.
+
+Not built. Nothing in the books needs a second to be told from a leap second.
+
 # Ownership
 
 This file owns the time scales module surface contract in Calendar `time_scales`. Planned Rust target: `src/time_scales/mod.rs`. See pinned [Calendar design](../../CALENDAR-DESIGN.md) at source line 564. This target is not implemented at the pin.

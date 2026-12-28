@@ -3,7 +3,12 @@
 use serde::{Deserialize, Serialize};
 use serde_json::{json, Value};
 
-use vimbai_common::numbers::round_dp;
+use vimbai_common::Money;
+
+/// So many hundredths.
+fn percent(of: i64) -> Money {
+    Money::from_i64(of).over(&Money::from_i64(100))
+}
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize)]
 #[serde(rename_all = "lowercase")]
@@ -25,12 +30,12 @@ impl DeficiencyLevel {
     }
 
     /// Bands: none at zero, deficiency to 5%, significant to 10%, material above.
-    pub fn from_exception_rate(rate: f64) -> DeficiencyLevel {
-        if rate == 0.0 {
+    pub fn from_exception_rate(rate: &Money) -> DeficiencyLevel {
+        if rate.is_zero() {
             DeficiencyLevel::None
-        } else if rate <= 0.05 {
+        } else if *rate <= percent(5) {
             DeficiencyLevel::Deficiency
-        } else if rate <= 0.10 {
+        } else if *rate <= percent(10) {
             DeficiencyLevel::Significant
         } else {
             DeficiencyLevel::Material
@@ -72,11 +77,11 @@ impl Control {
         self
     }
 
-    fn exception_rate(&self) -> f64 {
+    fn exception_rate(&self) -> Money {
         if self.test_sample_size != 0 {
-            self.exceptions_found as f64 / self.test_sample_size as f64
+            Money::from_i64(self.exceptions_found).over(&Money::from_i64(self.test_sample_size))
         } else {
-            0.0
+            Money::zero()
         }
     }
 }
@@ -128,7 +133,8 @@ pub fn test(request: &TestingRequest) -> TestingResult {
 
     for control in &request.controls {
         let rate = control.exception_rate();
-        let level = DeficiencyLevel::from_exception_rate(rate);
+        let level = DeficiencyLevel::from_exception_rate(&rate);
+        let shown = rate.times(&Money::from_i64(100)).to_fixed(1);
         match level {
             DeficiencyLevel::None => effective += 1,
             DeficiencyLevel::Deficiency => deficient += 1,
@@ -146,7 +152,7 @@ pub fn test(request: &TestingRequest) -> TestingResult {
                 "control_id": control.id,
                 "control_name": control.name,
                 "deficiency_level": level.value(),
-                "exception_rate": round_dp(rate * 100.0, 1),
+                "exception_rate": shown,
                 "recommended_action": format!(
                     "Redesign {} - increase sample testing frequency",
                     control.name
@@ -162,7 +168,7 @@ pub fn test(request: &TestingRequest) -> TestingResult {
             // "exceptions" and "effective" are the names the service published;
             // the diagnostic pair stays alongside them rather than replacing them.
             "exceptions": control.exceptions_found,
-            "exception_rate": round_dp(rate * 100.0, 1),
+            "exception_rate": shown,
             "deficiency_level": level.value(),
             "effective": level == DeficiencyLevel::None,
             "remediation_needed": level != DeficiencyLevel::None,

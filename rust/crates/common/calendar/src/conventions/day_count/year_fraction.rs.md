@@ -1,3 +1,15 @@
+# conventions/day_count/year_fraction.rs
+
+## As built, 2026-12-27
+
+This section describes the current code. Everything below it is the earlier design; where it says no Rust file exists, it is out of date.
+
+A part of a year as two whole numbers, shortened.
+
+| Rule | Where it is tested |
+| --- | --- |
+| Parts are added exactly | `parts_of_a_year_are_added_exactly` |
+
 <!-- Calendar year fraction contract; planned design only, no implementation claimed. -->
 
 # Ownership

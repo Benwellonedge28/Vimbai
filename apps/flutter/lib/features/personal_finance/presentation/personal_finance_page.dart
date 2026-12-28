@@ -305,7 +305,7 @@ class _PersonalFinancePageState extends State<PersonalFinancePage> {
           title: Text(d['name']),
           subtitle: Text(
             'Balance ${s['balance']} - pay ${s['scheduled_monthly_payment']}/mo'
-            ' - ${s['months_remaining']} months left',
+            ' - ${s['months_remaining'] == null ? 'this payment never pays it off' : '${s['months_remaining']} months left'}',
           ),
           trailing: TextButton(
             onPressed: () => _payDebt(d['id'] as String, d['name'] as String),
@@ -386,12 +386,17 @@ class _PersonalFinancePageState extends State<PersonalFinancePage> {
                 _say('Principal must be a number, such as 5000');
                 return;
               }
+              final yearly = ExactAmount.tryParse(rate.text);
+              if (yearly == null) {
+                _say('Annual rate must be a number, such as 12.5');
+                return;
+              }
               Navigator.pop(ctx);
               _pf
                   .createDebt(
                     name: name.text,
                     principal: typed,
-                    annualRate: double.tryParse(rate.text) ?? 0,
+                    annualRate: yearly,
                     termMonths: int.tryParse(term.text) ?? 1,
                     startedAt: DateTime.now().toIso8601String().substring(
                       0,
@@ -436,7 +441,7 @@ class _PersonalFinancePageState extends State<PersonalFinancePage> {
                   itemCount: invs.length,
                   itemBuilder: (ctx, i) {
                     final iv = invs[i];
-                    final gain = iv['unrealized_gain'] as num? ?? 0;
+                    final gain = ExactAmount.fromJson(iv['unrealized_gain']);
                     return ListTile(
                       leading: const Icon(Icons.trending_up),
                       title: Text(iv['name']),
@@ -447,7 +452,9 @@ class _PersonalFinancePageState extends State<PersonalFinancePage> {
                       trailing: Text(
                         '$gain',
                         style: TextStyle(
-                          color: gain >= 0 ? Colors.green : Colors.red,
+                          color: gain >= ExactAmount.zero
+                              ? Colors.green
+                              : Colors.red,
                           fontWeight: FontWeight.bold,
                         ),
                       ),
@@ -494,11 +501,16 @@ class _PersonalFinancePageState extends State<PersonalFinancePage> {
                 _say('Price must be a number, such as 12.50');
                 return;
               }
+              final held = ExactAmount.tryParse(units.text);
+              if (held == null) {
+                _say('Units must be a number, such as 10');
+                return;
+              }
               Navigator.pop(ctx);
               _pf
                   .createInvestment(
                     name: name.text,
-                    initialUnits: double.tryParse(units.text) ?? 0,
+                    initialUnits: held,
                     initialPrice: typed,
                   )
                   .then((_) => _reload());

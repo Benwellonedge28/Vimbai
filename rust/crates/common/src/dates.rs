@@ -11,6 +11,9 @@
 //! day part is taken and the days are counted from it. A date that cannot be read has no day, so a caller
 //! can tell a missing date from the epoch rather than being handed a silent zero.
 
+use crate::temporal::{date_on_day, day_number, days_in_month, read_date, CivilDate, DatePeriod};
+use crate::Money;
+
 /// The calendar month written in a business date, with the day and time ignored.
 pub fn month_of(date: &str) -> Option<String> {
     let date = date.trim();
@@ -32,18 +35,70 @@ pub fn month_of(date: &str) -> Option<String> {
     Some(format!("{year}-{month}"))
 }
 
-/// The day part of a date written `YYYY-MM-DD...`, as a count of days from 1970-01-01.
-pub fn day_of(value: &str) -> Option<i64> {
-    let text = value.trim();
-    let date = text.get(..10)?;
-    let mut parts = date.split('-');
-    let year: i64 = parts.next()?.parse().ok()?;
-    let month: i64 = parts.next()?.parse().ok()?;
-    let day: i64 = parts.next()?.parse().ok()?;
-    if !(1..=12).contains(&month) || !(1..=31).contains(&day) {
-        return None;
+/// The days of a period that is closed as one: `2026-11` for a whole month, or `2026-07-15/2026-08-14`.
+///
+/// Every period has one name, so a whole month is not read when its two days are written. A period is never longer than 31 days.
+pub fn period_days(period: &str) -> Option<DatePeriod> {
+    let days = match period.split_once('/') {
+        None => {
+            let first = read_date(&format!("{period}-01")).ok()?;
+            let last = days_in_month(first.year(), first.month()).ok()?;
+            let last = CivilDate::new(first.year(), first.month(), last).ok()?;
+            DatePeriod::new(first, last).ok()?
+        }
+        Some((first, last)) => {
+            DatePeriod::new(read_date(first).ok()?, read_date(last).ok()?).ok()?
+        }
+    };
+    (days.days() <= 31 && period_name(days) == period).then_some(days)
+}
+
+/// The month whose last day is in a period, such as June in 15 June to 14 July.
+pub fn month_ending_in(days: DatePeriod) -> Option<String> {
+    let (first, last) = (days.first(), days.last());
+    let end = days_in_month(first.year(), first.month()).ok()?;
+    let end = CivilDate::new(first.year(), first.month(), end).ok()?;
+    (end <= last).then(|| format!("{:04}-{:02}", first.year(), first.month()))
+}
+
+/// The name [`period_days`] reads.
+pub fn period_name(days: DatePeriod) -> String {
+    let (first, last) = (days.first(), days.last());
+    let month = (first.year(), first.month());
+    let whole = first.day() == 1
+        && month == (last.year(), last.month())
+        && days_in_month(month.0, month.1) == Ok(last.day());
+    if whole {
+        format!("{:04}-{:02}", month.0, month.1)
+    } else {
+        format!("{first}/{last}")
     }
-    Some(civil_day(year, month, day))
+}
+
+/// The day part of a date written `YYYY-MM-DD...`, as a count of days from 1970-01-01. A day the calendar does not have, such as
+/// 31 February, is not a date. Until 2026-12-27 it was read as a day early in March.
+pub fn day_of(value: &str) -> Option<i64> {
+    let day = read_date(value.trim().get(..10)?).ok()?;
+    Some(day.day_number())
+}
+
+/// The day a date or a moment was written on: `2026-01-31` of `2026-01-31T23:59:00`. Anything shorter is itself.
+pub fn day_part(value: &str) -> &str {
+    let text = value.trim();
+    text.get(..10).unwrap_or(text)
+}
+
+/// Whether a record is dated on the first day of a period or later.
+///
+/// A date is compared with a day, never with a moment. One caller sends `2026-11-01`, another `2026-11-01T00:00:00.000`, and as
+/// plain text the second is later than a sale of the first of November, which was then left out of its own month.
+pub fn on_or_after(date: &str, first: &str) -> bool {
+    day_part(date) >= day_part(first)
+}
+
+/// Whether a record is dated on the last day of a period or earlier, whatever the time of day.
+pub fn on_or_before(date: &str, last: &str) -> bool {
+    day_part(date) <= day_part(last)
 }
 
 /// Days from `earlier` to `later`, both written as dates. Negative when `later` is the first of the two.
@@ -55,25 +110,7 @@ pub fn days_between(later: &str, earlier: &str) -> Option<i64> {
 ///
 /// The inverse of [`day_of`], so a due date thirty days out can be written down rather than only measured.
 pub fn date_of(days: i64) -> String {
-    let shifted = days + 719_468;
-    let era = if shifted >= 0 {
-        shifted
-    } else {
-        shifted - 146_096
-    } / 146_097;
-    let day_of_era = shifted - era * 146_097;
-    let year_of_era =
-        (day_of_era - day_of_era / 1_460 + day_of_era / 36_524 - day_of_era / 146_096) / 365;
-    let year = year_of_era + era * 400;
-    let day_of_year = day_of_era - (365 * year_of_era + year_of_era / 4 - year_of_era / 100);
-    let month_from_march = (5 * day_of_year + 2) / 153;
-    let day = day_of_year - (153 * month_from_march + 2) / 5 + 1;
-    let month = if month_from_march < 10 {
-        month_from_march + 3
-    } else {
-        month_from_march - 9
-    };
-    let year = if month <= 2 { year + 1 } else { year };
+    let (year, month, day) = date_on_day(days);
     format!("{year:04}-{month:02}-{day:02}")
 }
 
@@ -82,20 +119,56 @@ pub fn date_after(date: &str, days: i64) -> Option<String> {
     Some(date_of(day_of(date)? + days))
 }
 
-/// The same day arithmetic the calendar uses, in closed form (no leap-year tables to get wrong).
-fn civil_day(year: i64, month: i64, day: i64) -> i64 {
-    let year = if month <= 2 { year - 1 } else { year };
-    let era = if year >= 0 { year } else { year - 399 } / 400;
-    let year_of_era = year - era * 400;
-    let month_from_march = (month + 9) % 12;
-    let day_of_year = (153 * month_from_march + 2) / 5 + day - 1;
-    let day_of_era = year_of_era * 365 + year_of_era / 4 - year_of_era / 100 + day_of_year;
-    era * 146_097 + day_of_era - 719_468
+/// The years from the start of the day `first` to the end of the day `last`: three from 2024-01-01 to 2026-12-31. A part of
+/// a year is counted in the days of that year. None have passed when `last` is before `first`.
+pub fn years_through(first: &str, last: &str) -> Option<Money> {
+    let (start, end) = (day_of(first)?, day_of(last)? + 1);
+    if end <= start {
+        return Some(Money::zero());
+    }
+    let (year, month, day) = date_on_day(start);
+    let birthday = |after: i64| day_number(year + after, month, day);
+    let mut whole = date_on_day(end).0 - year;
+    if birthday(whole) > end {
+        whole -= 1;
+    }
+    let days = Money::from_i64(end - birthday(whole));
+    let of = Money::from_i64(birthday(whole + 1) - birthday(whole));
+    Some(Money::from_i64(whole).plus(&days.over(&of)))
 }
 
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn a_period_holds_its_first_and_its_last_day_however_they_are_written() {
+        for first in [
+            "2026-11-01",
+            "2026-11-01T00:00:00.000",
+            "2026-11-01T09:30:00Z",
+        ] {
+            assert!(on_or_after("2026-11-01", first), "{first}");
+            assert!(on_or_after("2026-11-01T00:00:00", first), "{first}");
+            assert!(!on_or_after("2026-10-31T23:59:59", first), "{first}");
+        }
+        for last in ["2026-11-30", "2026-11-30T00:00:00.000"] {
+            assert!(on_or_before("2026-11-30T17:45:00", last), "{last}");
+            assert!(on_or_before("2026-11-30", last), "{last}");
+            assert!(!on_or_before("2026-12-01", last), "{last}");
+        }
+        assert_eq!(day_part(" 2026-11 "), "2026-11");
+    }
+
+    #[test]
+    fn years_are_counted_from_birthday_to_birthday() {
+        let years = |first, last| years_through(first, last).map(|years| years.to_fixed(4));
+        assert_eq!(years("2024-01-01", "2026-12-31").unwrap(), "3.0000");
+        assert_eq!(years("2025-07-01", "2026-12-31").unwrap(), "1.5041"); // 184 of 365 days
+        assert_eq!(years("2024-02-29", "2025-02-28").unwrap(), "1.0000");
+        assert_eq!(years("2026-05-01", "2026-04-30").unwrap(), "0.0000");
+        assert_eq!(years("soon", "2026-04-30"), None);
+    }
 
     #[test]
     fn days_are_counted_the_way_a_calendar_counts_them() {
@@ -129,6 +202,10 @@ mod tests {
         assert_eq!(day_of(""), None);
         assert_eq!(day_of("not a date"), None);
         assert_eq!(day_of("2026-13-01"), None);
+        assert_eq!(day_of("2026-02-31"), None);
+        assert_eq!(day_of("2026-02-29"), None);
+        assert_eq!(day_of("2026-04-31"), None);
+        assert_eq!(day_of("+026-04-30"), None);
     }
 }
 
@@ -146,20 +223,32 @@ mod tests {
 pub fn instant_of(value: &str) -> Option<f64> {
     let text = value.trim();
     if let Ok(seconds) = text.parse::<f64>() {
-        return Some(seconds);
+        return seconds.is_finite().then_some(seconds);
     }
     let day = day_of(text)?;
     let behind = text.get(10..).unwrap_or("").trim_start_matches(['T', ' ']);
     // an offset is honoured rather than ignored: +02:00 is two hours EARLIER in UTC
-    let (clock, offset) = split_offset(behind);
+    let (clock, offset) = split_offset(behind)?;
     let mut parts = clock.split(':');
-    let hours: i64 = parts.next().unwrap_or("0").trim().parse().unwrap_or(0);
-    let minutes: i64 = parts.next().unwrap_or("0").trim().parse().unwrap_or(0);
-    let seconds: f64 = parts.next().unwrap_or("0").trim().parse().unwrap_or(0.0);
-    if !(0..=24).contains(&hours) || !(0..=59).contains(&minutes) {
+    // a part that is left out is nought; one that is no number makes the whole moment unreadable
+    let mut part = || match parts.next().map(str::trim) {
+        None | Some("") => Some(0.0),
+        Some(written) => written.parse::<f64>().ok(),
+    };
+    let (hours, minutes, seconds) = (part()?, part()?, part()?);
+    let whole = |number: f64| number.fract() == 0.0;
+    if !whole(hours) || !whole(minutes) || parts.next().is_some() {
         return None;
     }
-    Some(day as f64 * 86_400.0 + (hours * 3_600 + minutes * 60) as f64 + seconds - offset as f64)
+    if !(0.0..60.0).contains(&minutes) || !(0.0..61.0).contains(&seconds) {
+        return None;
+    }
+    let into_day = hours * 3_600.0 + minutes * 60.0 + seconds;
+    // 24:00:00 is the end of the day
+    if !(0.0..24.0).contains(&hours) && into_day != 86_400.0 {
+        return None;
+    }
+    Some(day as f64 * 86_400.0 + into_day - offset as f64)
 }
 
 /// The first instant of the month after the one `seconds` falls in, as epoch seconds.
@@ -204,24 +293,33 @@ pub fn month_before(seconds: f64) -> String {
     }
 }
 
-/// The clock part and the offset behind it, in seconds.
-fn split_offset(behind: &str) -> (&str, i64) {
+/// The clock part and the offset behind it, in seconds; nothing when there is an offset that cannot be read.
+fn split_offset(behind: &str) -> Option<(&str, i64)> {
     let trimmed = behind.trim_end_matches('Z');
     let Some(at) = trimmed.rfind(['+', '-']) else {
-        return (trimmed, 0);
+        return Some((trimmed, 0));
     };
-    // a lone date has no offset, and a negative sign that starts the text is not one either
-    if at == 0 {
-        return (trimmed, 0);
+    let (clock, tail) = trimmed.split_at(at);
+    let (sign, written) = match tail.strip_prefix('-') {
+        Some(written) => (-1, written),
+        None => (1, tail.get(1..)?),
+    };
+    let (hours, minutes) = written
+        .split_once(':')
+        .or_else(|| written.split_at_checked(2))?;
+    let number = |part: &str| part.trim().parse::<u32>().ok().map(i64::from);
+    let (hours, minutes) = (
+        number(hours)?,
+        if minutes.is_empty() {
+            0
+        } else {
+            number(minutes)?
+        },
+    );
+    if hours > 23 || minutes > 59 {
+        return None;
     }
-    let offset = trimmed.get(at..).and_then(|tail| {
-        let (hours, minutes) = tail.get(1..)?.split_once(':')?;
-        let hours: i64 = hours.trim().parse().ok()?;
-        let minutes: i64 = minutes.trim().parse().ok()?;
-        let sign = if tail.starts_with('-') { -1 } else { 1 };
-        Some(sign * (hours * 3_600 + minutes * 60))
-    });
-    (trimmed.get(..at).unwrap_or(trimmed), offset.unwrap_or(0))
+    Some((clock, sign * (hours * 3_600 + minutes * 60)))
 }
 
 #[cfg(test)]
@@ -247,6 +345,20 @@ mod instant_tests {
         // a moment that cannot be read has no instant
         assert_eq!(instant_of("not a date"), None);
         assert_eq!(instant_of("2026-13-13"), None);
+        for unreadable in [
+            "NaN",
+            "inf",
+            "2026-11-13T9h30",
+            "2026-11-13T09:xx:00Z",
+            "2026-11-13T09:75:00Z",
+            "2026-11-13T25:00:00Z",
+            "2026-11-13T09:00:00+soon",
+            "2026-02-31T09:00:00Z",
+        ] {
+            assert_eq!(instant_of(unreadable), None, "{unreadable}");
+        }
+        assert_eq!(instant_of("1970-01-01T02:00:00+0200"), Some(0.0));
+        assert_eq!(instant_of("1970-01-01T24:00:00Z"), Some(86_400.0));
     }
 }
 
@@ -281,6 +393,44 @@ mod written_tests {
         // and it reads back to itself
         for seconds in [0.0, 1_000.0, 1_790_000_000.0] {
             assert_eq!(instant_of(&written_at(seconds)), Some(seconds));
+        }
+    }
+}
+
+#[cfg(test)]
+mod period_tests {
+    use super::*;
+
+    #[test]
+    fn a_period_has_one_name() {
+        for name in [
+            "2026-11",
+            "2028-02",
+            "2026-07-15/2026-08-14",
+            "2027-08-01/2027-08-14",
+            "2026-12-31/2027-01-30",
+        ] {
+            let days = period_days(name).expect("a period");
+            assert_eq!(period_name(days), name);
+        }
+        let ending = |name| month_ending_in(period_days(name).expect("a period"));
+        assert_eq!(ending("2026-11").as_deref(), Some("2026-11"));
+        assert_eq!(ending("2026-06-15/2026-07-14").as_deref(), Some("2026-06"));
+        assert_eq!(ending("2027-08-01/2027-08-14"), None);
+        for wrong in [
+            "2026",
+            "2026-13",
+            "26-11",
+            "",
+            "2026-11-01/2026-11-30",
+            "2026-08-14/2026-07-15",
+            "2026-07-15/2026-08-15",
+            "2026-07-15",
+            "2026-07-15/",
+            "2026-02-30/2026-03-01",
+            " 2026-11",
+        ] {
+            assert_eq!(period_days(wrong), None, "{wrong}");
         }
     }
 }

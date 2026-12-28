@@ -1,3 +1,11 @@
+# diagnostics/integrity_status.rs
+
+## As built, 2026-12-27
+
+This section describes the current code. Everything below it is the earlier design; where it says no Rust file exists, it is out of date.
+
+There is no Rust file for this page: it would hold nothing of its own. `GET /currencies/register` tells the number and the identity of the list in use; number 0 is the built-in one.
+
 <!-- Currency integrity status contract; planned design only, no implementation claimed. -->
 
 # Ownership

@@ -1,3 +1,11 @@
+# encoding/mod.rs
+
+## As built, 2026-12-26
+
+This section describes the current code. Everything below it is the earlier design; where it says no Rust file exists, it is out of date.
+
+Declares `binary`, `canonical` and `structured`. In the program only the hexadecimal digits are used so far, through `src/hash.rs`.
+
 # Ownership
 
 This file owns the planned `src/encoding/mod.rs` responsibility in the [Common design](../../COMMON-DESIGN.md). Provide exact shared codecs with explicit version and absence semantics, not database wire ownership or transport policy.

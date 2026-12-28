@@ -1,6 +1,6 @@
 # Ownership
 
-This file owns the expected deaths contract in Actuarial `mortality`. Planned Rust target: `src/mortality/expected_deaths.rs`. See pinned [Actuarial design](../../ACTUARIAL-DESIGN.md) at source line 474. This is not an implemented target at the pin.
+This file owns the expected deaths contract in Actuarial `mortality`. Planned Rust target: `src/mortality/expected_deaths.rs`. See pinned [Actuarial design](../../ACTUARIAL-DESIGN.md) at source line 486. This is not an implemented target at the pin.
 
 Exact planned placement: [pinned master](../../ACTUARIAL-DESIGN.md) at source line 486; design contract only, not source implementation or execution assertion.
 

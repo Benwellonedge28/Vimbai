@@ -196,9 +196,9 @@ pub fn buyback<G: Graph + ?Sized>(
 
 /// `/summary`: how far each class has been used, and what it has raised and cost.
 pub fn summary<G: Graph + ?Sized>(graph: &G, scope: &BookScope) -> Result<Value, StoreError> {
-    let classes = Records::new(graph, SHARE_CLASS).list(scope, 1000)?;
-    let issuances = Records::new(graph, SHARE_ISSUANCE).list(scope, 1000)?;
-    let buybacks = Records::new(graph, SHARE_BUYBACK).list(scope, 1000)?;
+    let classes = Records::new(graph, SHARE_CLASS).every_newest_first(scope)?;
+    let issuances = Records::new(graph, SHARE_ISSUANCE).every_newest_first(scope)?;
+    let buybacks = Records::new(graph, SHARE_BUYBACK).every_newest_first(scope)?;
 
     let mut authorized = 0_i64;
     let mut issued = 0_i64;
@@ -372,5 +372,17 @@ mod tests {
         assert_eq!(answer["total_buyback_cost"], json!("250.250000"));
         assert_eq!(answer["by_class"][0]["available"], json!(600));
         assert_eq!(answer["by_class"][1]["available"], json!(0));
+    }
+
+    #[test]
+    fn what_the_shares_raised_is_added_up_to_the_last_issue() {
+        let graph = vimbai_store::fake::MemoryGraph::new();
+        for _ in 0..1005 {
+            let row =
+                json!({"share_class_id": "c-1", "total_proceeds": "1.00", "shares_issued": 1});
+            vimbai_store::write::remember(&graph, &scope(), SHARE_ISSUANCE, row).expect("kept");
+        }
+        let added = summary(&graph, &scope()).expect("added up");
+        assert!(added.to_string().contains("\"1005.000000\""), "{added}");
     }
 }

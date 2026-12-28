@@ -67,4 +67,42 @@ void main() {
       findsNothing,
     );
   });
+
+  testWidgets('a member is not added at an amount nobody could read', (
+    tester,
+  ) async {
+    final posted = <Uri>[];
+    GroupSavingsService.instance.useClient(
+      MockClient((request) async {
+        if (request.method == 'POST') posted.add(request.url);
+        final list = request.url.path.split('/').last;
+        final body = request.method == 'GET' && list != 'g1' ? '[]' : '{}';
+        return http.Response(
+          body,
+          200,
+          headers: {'content-type': 'application/json'},
+        );
+      }),
+    );
+    await tester.pumpWidget(
+      const MaterialApp(home: GroupDetailPage(groupId: 'g1')),
+    );
+    await tester.pumpAndSettle();
+
+    Future<void> add(String amount) async {
+      await tester.tap(find.byIcon(Icons.person_add));
+      await tester.pumpAndSettle();
+      await tester.enterText(find.byType(TextField).at(0), 'Tendai');
+      await tester.enterText(find.byType(TextField).at(2), amount);
+      await tester.tap(find.text('Add'));
+      await tester.pumpAndSettle();
+    }
+
+    await add('1,000');
+    expect(posted, isEmpty);
+    expect(find.textContaining('Nobody was added'), findsOneWidget);
+
+    await add('');
+    expect(posted.single.queryParameters['contribution_amount'], '0.000000');
+  });
 }

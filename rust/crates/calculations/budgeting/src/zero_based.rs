@@ -6,47 +6,56 @@
 
 use serde::{Deserialize, Serialize};
 use serde_json::Value;
+use vimbai_common::money::two_places;
+use vimbai_common::Money;
+
+use crate::{figure, percent_of, text};
 
 #[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct ExpenseItem {
     pub item_id: String,
     pub description: String,
     pub department: String,
-    pub requested_amount: f64,
+    pub requested_amount: Money,
     #[serde(default)]
     pub justification: String,
     pub mandatory: bool,
 }
 
-#[derive(Debug, Clone, Serialize, Deserialize)]
+#[derive(Debug, Clone, Serialize)]
 pub struct PrioritizedItem {
     pub item_id: String,
     pub description: String,
     pub department: String,
-    pub requested_amount: f64,
-    pub priority_score: f64,
+    #[serde(serialize_with = "two_places")]
+    pub requested_amount: Money,
+    pub priority_score: Money,
     pub funded: bool,
-    pub funded_amount: f64,
+    #[serde(serialize_with = "two_places")]
+    pub funded_amount: Money,
 }
 
 #[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct ZeroBasedRequest {
     pub company_id: String,
     pub budget_year: String,
-    pub total_available: f64,
+    pub total_available: Money,
     pub expense_items: Vec<ExpenseItem>,
 }
 
-#[derive(Debug, Clone, Serialize, Deserialize)]
+#[derive(Debug, Clone, Serialize)]
 pub struct ZeroBasedResult {
     pub company_id: String,
     pub budget_year: String,
-    pub total_available: f64,
-    pub total_requested: f64,
+    #[serde(serialize_with = "two_places")]
+    pub total_available: Money,
+    #[serde(serialize_with = "two_places")]
+    pub total_requested: Money,
     pub funded_items: Vec<PrioritizedItem>,
     pub unfunded_items: Vec<PrioritizedItem>,
     /// % of items (not value) funded.
-    pub funding_coverage: f64,
+    #[serde(serialize_with = "two_places")]
+    pub funding_coverage: Money,
 }
 
 /// Zero-based budget (zero-based-budget-service `/prepare`).
@@ -58,43 +67,37 @@ pub fn prepare_zero_based_budget(req: &ZeroBasedRequest) -> ZeroBasedResult {
             item_id: item.item_id.clone(),
             description: item.description.clone(),
             department: item.department.clone(),
-            requested_amount: item.requested_amount,
-            priority_score: if item.mandatory { 100.0 } else { 50.0 },
+            requested_amount: item.requested_amount.clone(),
+            priority_score: Money::from_i64(if item.mandatory { 100 } else { 50 }),
             funded: false,
-            funded_amount: 0.0,
+            funded_amount: Money::zero(),
         })
         .collect();
     // Stable descending sort (Python's sort on priority_score, reverse)
-    prioritized.sort_by(|a, b| {
-        b.priority_score
-            .partial_cmp(&a.priority_score)
-            .unwrap_or(std::cmp::Ordering::Equal)
-    });
+    prioritized.sort_by(|a, b| b.priority_score.cmp(&a.priority_score));
 
-    let mut remaining = req.total_available;
+    let mut remaining = req.total_available.clone();
     let mut funded = Vec::new();
     let mut unfunded = Vec::new();
     for mut item in prioritized {
         if item.requested_amount <= remaining {
             item.funded = true;
-            item.funded_amount = item.requested_amount;
-            remaining -= item.requested_amount;
+            item.funded_amount = item.requested_amount.clone();
+            remaining = remaining.minus(&item.requested_amount);
             funded.push(item);
         } else {
             unfunded.push(item);
         }
     }
-    let total_items = req.expense_items.len();
     ZeroBasedResult {
         company_id: req.company_id.clone(),
         budget_year: req.budget_year.clone(),
-        total_available: req.total_available,
-        total_requested: req.expense_items.iter().map(|i| i.requested_amount).sum(),
-        funding_coverage: if total_items > 0 {
-            funded.len() as f64 / total_items as f64 * 100.0
-        } else {
-            0.0
-        },
+        total_available: req.total_available.clone(),
+        total_requested: Money::sum(req.expense_items.iter().map(|i| &i.requested_amount)),
+        funding_coverage: percent_of(
+            &Money::from_u64(funded.len() as u64),
+            &Money::from_u64(req.expense_items.len() as u64),
+        ),
         funded_items: funded,
         unfunded_items: unfunded,
     }
@@ -104,60 +107,23 @@ pub fn prepare_zero_based_budget(req: &ZeroBasedRequest) -> ZeroBasedResult {
 ///
 /// `funding_coverage` is part of the service's answer, so it is passed through untouched.
 pub fn prepare_from_json(payload: &Value) -> Result<Value, String> {
-    let items: Vec<ExpenseItem> = payload
-        .get("expense_items")
-        .and_then(Value::as_array)
-        .map(|rows| {
-            rows.iter()
-                .map(|item| ExpenseItem {
-                    item_id: item
-                        .get("item_id")
-                        .and_then(Value::as_str)
-                        .unwrap_or_default()
-                        .to_string(),
-                    description: item
-                        .get("description")
-                        .and_then(Value::as_str)
-                        .unwrap_or_default()
-                        .to_string(),
-                    department: item
-                        .get("department")
-                        .and_then(Value::as_str)
-                        .unwrap_or_default()
-                        .to_string(),
-                    requested_amount: item
-                        .get("requested_amount")
-                        .and_then(Value::as_f64)
-                        .unwrap_or(0.0),
-                    justification: item
-                        .get("justification")
-                        .and_then(Value::as_str)
-                        .unwrap_or_default()
-                        .to_string(),
-                    mandatory: item
-                        .get("mandatory")
-                        .and_then(Value::as_bool)
-                        .unwrap_or(false),
-                })
-                .collect()
+    let rows = payload.get("expense_items").and_then(Value::as_array);
+    let items = rows.into_iter().flatten().map(|item| {
+        let mandatory = item.get("mandatory").and_then(Value::as_bool);
+        Ok(ExpenseItem {
+            item_id: text(item, "item_id"),
+            description: text(item, "description"),
+            department: text(item, "department"),
+            requested_amount: figure(item, "requested_amount")?,
+            justification: text(item, "justification"),
+            mandatory: mandatory.unwrap_or(false),
         })
-        .unwrap_or_default();
+    });
     let request = ZeroBasedRequest {
-        company_id: payload
-            .get("company_id")
-            .and_then(Value::as_str)
-            .unwrap_or_default()
-            .to_string(),
-        budget_year: payload
-            .get("budget_year")
-            .and_then(Value::as_str)
-            .unwrap_or_default()
-            .to_string(),
-        total_available: payload
-            .get("total_available")
-            .and_then(Value::as_f64)
-            .unwrap_or(0.0),
-        expense_items: items,
+        company_id: text(payload, "company_id"),
+        budget_year: text(payload, "budget_year"),
+        total_available: figure(payload, "total_available")?,
+        expense_items: items.collect::<Result<_, String>>()?,
     };
     serde_json::to_value(prepare_zero_based_budget(&request))
         .map_err(|error| format!("could not serialise: {error}"))
@@ -167,7 +133,11 @@ pub fn prepare_from_json(payload: &Value) -> Result<Value, String> {
 mod tests {
     use super::*;
 
-    fn item(id: &str, amount: f64, mandatory: bool) -> ExpenseItem {
+    fn m(text: &str) -> Money {
+        Money::parse(text).expect("an amount")
+    }
+
+    fn item(id: &str, amount: Money, mandatory: bool) -> ExpenseItem {
         ExpenseItem {
             item_id: id.into(),
             description: format!("Item {id}"),
@@ -183,27 +153,27 @@ mod tests {
         let req = ZeroBasedRequest {
             company_id: "c1".into(),
             budget_year: "2027".into(),
-            total_available: 1500.0,
+            total_available: m("1500"),
             expense_items: vec![
-                item("a", 600.0, false),
-                item("b", 800.0, true),
-                item("c", 900.0, true),
+                item("a", m("600"), false),
+                item("b", m("800"), true),
+                item("c", m("900"), true),
             ],
         };
         let r = prepare_zero_based_budget(&req);
         // Order: b (800, mandatory), c (900, mandatory), a (600, discretionary).
         // b funded (700 left); c does not fit; a then fits (100 left).
         assert_eq!(r.funded_items[0].item_id, "b");
-        assert_eq!(r.funded_items[0].priority_score, 100.0);
+        assert_eq!(r.funded_items[0].priority_score, m("100"));
         assert_eq!(r.funded_items[1].item_id, "a");
-        assert_eq!(r.funded_items[1].priority_score, 50.0);
-        assert_eq!(r.funded_items[1].funded_amount, 600.0);
+        assert_eq!(r.funded_items[1].priority_score, m("50"));
+        assert_eq!(r.funded_items[1].funded_amount, m("600"));
         assert_eq!(r.unfunded_items.len(), 1);
         assert_eq!(r.unfunded_items[0].item_id, "c");
         assert!(!r.unfunded_items[0].funded);
-        assert_eq!(r.total_requested, 2300.0);
+        assert_eq!(r.total_requested, m("2300"));
         // coverage is % of ITEMS funded, not value
-        assert_eq!(r.funding_coverage, 2.0 / 3.0 * 100.0);
+        assert_eq!(r.funding_coverage.round(2), m("66.67"));
     }
 
     #[test]
@@ -211,11 +181,11 @@ mod tests {
         let req = ZeroBasedRequest {
             company_id: "c1".into(),
             budget_year: "2027".into(),
-            total_available: 1000.0,
+            total_available: m("1000"),
             expense_items: vec![],
         };
         let r = prepare_zero_based_budget(&req);
-        assert_eq!(r.funding_coverage, 0.0);
-        assert_eq!(r.total_requested, 0.0);
+        assert_eq!(r.funding_coverage, m("0"));
+        assert_eq!(r.total_requested, m("0"));
     }
 }

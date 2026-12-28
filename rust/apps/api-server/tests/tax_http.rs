@@ -434,7 +434,7 @@ async fn the_compliance_summary_answers_the_score_and_the_deadlines() {
     )
     .await;
     assert_eq!(status, StatusCode::OK, "{body}");
-    assert_eq!(body["compliance_score"], json!(50.0));
+    assert_eq!(body["compliance_score"], json!("50.00"));
     assert_eq!(body["total_obligations"], json!(2));
     assert_eq!(
         body["upcoming_deadlines"][0]["obligation_id"],
@@ -472,7 +472,7 @@ async fn a_plan_answers_the_projection_recommendations_and_roi() {
         body["recommended_strategies"],
         json!(["Accelerate deductions"])
     );
-    assert_eq!(body["strategies"][0]["roi"], json!(4.0));
+    assert_eq!(body["strategies"][0]["roi"], json!("4.00"));
 }
 
 #[tokio::test]

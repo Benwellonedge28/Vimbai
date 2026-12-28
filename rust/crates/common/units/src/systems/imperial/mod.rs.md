@@ -1,3 +1,11 @@
+# systems/imperial/mod.rs
+
+## As built, 2026-12-27
+
+This section describes the current code. Everything below it is the earlier design; where it says no Rust file exists, it is out of date.
+
+Declares the files of this folder. It holds no logic.
+
 # Ownership
 
 This file owns **systems / imperial public surface** for `units/systems/imperial`. Planned target `src/systems/imperial/mod.rs` appears in the [pinned design](../../../UNITS-DESIGN.md) at source line 481; no existing source is replaced.

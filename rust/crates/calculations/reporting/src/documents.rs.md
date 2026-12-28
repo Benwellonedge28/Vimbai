@@ -1,5 +1,19 @@
 # Document totals and formatting
 
+## As built, 2026-12-26
+
+This section describes the current code. Everything below it is the earlier design; where it says no Rust file exists, it is out of date.
+
+The totals of an invoice, a quote, a receipt or a statement. Addresses `business-documents-generate` and `business-documents-generate-batch`.
+
+| Rule | Where it is tested |
+| --- | --- |
+| Tax is charged for each line, and the totals are rounded once at the end | `tax_is_charged_for_each_line_and_added_up_before_rounding` |
+| A missing quantity is one, and a missing price is nothing | `a_missing_quantity_is_one_and_a_missing_price_is_nothing` |
+| A price that cannot be read is refused. It was billed at nothing before | `a_price_that_cannot_be_read_is_refused_and_a_large_one_is_whole` |
+| A document has the id it was sent with, or none | `a_document_has_the_id_it_was_sent_with` |
+| A batch is of one company | `a_batch_stamps_every_document_with_its_company` |
+
 Pinned source: [rust/crates/calculations/reporting/src/documents.rs](https://github.com/Benwellonedge28/Vimbai/blob/ddae2b599eecf9032955ce2d6fa2698e358ccd1d/rust/crates/calculations/reporting/src/documents.rs). Git blob `1a19d03fa390860bda89553f746a5072b5e8e886`.
 
 **Observed at the pin.** generate and generate_batch round displayed lines but compute subtotal/tax/grand totals from unrounded figures; missing quantity one and price or rate zero; caller supplies ID.

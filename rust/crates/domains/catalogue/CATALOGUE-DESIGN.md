@@ -1,4 +1,4 @@
-Worked for 49s
+**Status:** design specification. It is not evidence that anything described here is implemented.
 
 ### VIMBAI CATALOGUE
 
@@ -39,7 +39,7 @@ Verified commit:
 
 `f1c986c3db58cab7b3984a85fa336ecb95f750d6`
 
-[View the pinned Vimbai repository](https://github.com/Benwellonedge28/Vimbai/tree/f1c986c3db58cab7b3984a85fa336ecb95f750d6?utm_source=chatgpt.com)
+[View the pinned Vimbai repository](https://github.com/Benwellonedge28/Vimbai/tree/f1c986c3db58cab7b3984a85fa336ecb95f750d6)
 
 The requested directory was checked:
 

@@ -190,14 +190,16 @@ async fn the_plan_and_the_formal_report_are_answered_from_the_callers_figures() 
         .call(
             Method::POST,
             "/planning/plan",
-            json!({"audit_id": "A-1", "company_id": "co-1", "fiscal_year": 2026, "prior_year_findings": []}),
+            json!({"audit_id": "A-1", "company_id": "co-1", "fiscal_year": 2026, "prior_year_findings": [],
+                   "materiality_benchmark": "1000000", "overall_materiality_percentage": "50",
+                   "performance_materiality_percentage": "75"}),
         )
         .await;
     assert_eq!(status, StatusCode::OK, "{plan}");
     assert_eq!(plan["overall_risk"], json!("low"));
     assert_eq!(
         plan["materiality"]["performance_materiality"],
-        json!(375000.0)
+        json!("375000.00")
     );
 
     let (status, report) = book
@@ -240,7 +242,7 @@ async fn the_compliance_assessments_are_answered() {
     assert_eq!(status, StatusCode::OK, "{monitored}");
     assert_eq!(
         monitored["compliance_summary"]["compliance_rate"],
-        json!(50.0)
+        json!("50.00")
     );
     assert_eq!(monitored["critical_issues"], json!(["No consent log"]));
 
@@ -266,7 +268,7 @@ async fn the_compliance_assessments_are_answered() {
         )
         .await;
     assert_eq!(status, StatusCode::OK, "{gdpr}");
-    assert_eq!(gdpr["compliance_score"], json!(0.7));
+    assert_eq!(gdpr["compliance_score"], json!("0.70"));
 }
 
 #[tokio::test]

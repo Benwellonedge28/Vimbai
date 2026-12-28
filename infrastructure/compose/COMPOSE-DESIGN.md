@@ -1,6 +1,6 @@
-No more neo4j in Vimbai. 
+**Status:** design specification. It is not evidence that anything described here is implemented.
 
-Worked for 1m 3s
+**Database authority:** [ADR-007](../../docs/decisions/ADR-007-data-storage.md) governs. PostgreSQL is the deployment system of record; no new feature is built on Neo4j. Neo4j appears below only as the state of the current `compose.yaml` and as a migration source.
 
 ### VIMBAI COMPOSE INFRASTRUCTURE
 

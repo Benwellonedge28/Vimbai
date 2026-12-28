@@ -1,4 +1,4 @@
-Worked for 2m 49s
+**Status:** design specification. It is not evidence that anything described here is implemented.
 
 ### VIMBAI — Universal Risk Management Infrastructure
 
@@ -64,7 +64,7 @@ Unlike Treasury, there is currently no dedicated `domains/risk/` crate at the in
 
 However, Vimbai already contains risk functionality distributed across several existing crates. The correct approach is to consolidate domain-level risk management while preserving and reusing existing calculation engines.
 
-[View the inspected repository snapshot](https://github.com/Benwellonedge28/Vimbai/tree/b350bb366a14547c743e6f13b1bedc31b8998d5f/rust/crates?utm_source=chatgpt.com)
+[View the inspected repository snapshot](https://github.com/Benwellonedge28/Vimbai/tree/b350bb366a14547c743e6f13b1bedc31b8998d5f/rust/crates)
 
 ### 2.1 Verified existing risk calculation structure
 

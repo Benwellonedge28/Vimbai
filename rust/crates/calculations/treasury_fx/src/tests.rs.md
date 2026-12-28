@@ -1,5 +1,15 @@
 # Treasury compatibility test suite
 
+## As built, 2026-12-27
+
+This section describes the current code. Everything below it is the earlier design; where it says no Rust file exists, it is out of date.
+
+| Rule | Where it is tested |
+| --- | --- |
+| Decimal places of currencies that are not in the list | `a_currency_missing_from_the_list_has_its_own_places_and_an_unknown_one_is_refused` |
+
+The tests over the whole crate. Those of the options, the forecast, the forwards and the payments are in their own files.
+
 Pinned source: [rust/crates/calculations/treasury_fx/src/tests.rs](https://github.com/Benwellonedge28/Vimbai/blob/ddae2b599eecf9032955ce2d6fa2698e358ccd1d/rust/crates/calculations/treasury_fx/src/tests.rs). Git blob `641c10c83a4cd16d1c6c5447357ccb374f75b328`.
 
 **Observed at the pin.** Parity fixtures cover conversion paths, target scale, rounding ties, legacy latest rate despite date, translation and hedge quirks.

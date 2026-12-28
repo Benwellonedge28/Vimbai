@@ -4,20 +4,20 @@ Counts unique repository paths with existing companions or new file baselines. T
 
 | Exact source path and companion | Blob SHA | Review level | Profile |
 |---|---|---|---|
-| [.github/dependabot.yml](../docs/trust-ci/dependabot.yml.md) | `9e34fdc87b8efd671f6cde830c38cac5b5ac0b67` | Tree verified; profile baseline | CI/workflow |
-| [.github/workflows/cd-production.yml](../docs/trust-ci/workflows/cd-production.yml.md) | `2cc32c419b14c332994d193ca188509a45883159` | Tree verified; profile baseline | CI/workflow |
-| [.github/workflows/cd-rollback.yml](../docs/trust-ci/workflows/cd-rollback.yml.md) | `74a3edd261f762ca6cef1e497818355f885df08f` | Tree verified; profile baseline | CI/workflow |
-| [.github/workflows/cd-staging.yml](../docs/trust-ci/workflows/cd-staging.yml.md) | `c5f14247fcbb00f757ea5c4a7938ac4bcfb0648b` | Tree verified; profile baseline | CI/workflow |
-| [.github/workflows/ci-main.yml](../docs/trust-ci/workflows/ci-main.yml.md) | `2eb54441c96cbe2806419e20522654f15f862eb8` | Tree verified; profile baseline | CI/workflow |
-| [.github/workflows/docker-publish.yml](../docs/trust-ci/workflows/docker-publish.yml.md) | `68b04fcaf990f6b3674bfa24bed9d976c7d8bfc1` | Tree verified; profile baseline | CI/workflow |
-| [.github/workflows/documentation-import.yml](../docs/trust-ci/workflows/documentation-import.yml.md) | `baa8fc3d4a9ae3aa23d4bd7eb001a94b8a9e92b5` | Source-read this batch | CI/workflow |
-| [.github/workflows/iac-validate.yml](../docs/trust-ci/workflows/iac-validate.yml.md) | `0df40127d5d691f16be1d3398c134ee246da8646` | Source-read this batch | CI/workflow |
-| [.github/workflows/library-ci.yml](../docs/trust-ci/workflows/library-ci.yml.md) | `9557cf5f6560d355cb7c1198d3c6c91735ff92e8` | Source-read this batch | CI/workflow |
-| [.github/workflows/observability.yml](../docs/trust-ci/workflows/observability.yml.md) | `96afb5d2f0d160e323170f080df7aea1a3649e1c` | Source-read this batch | CI/workflow |
-| [.github/workflows/registry-cleanup.yml](../docs/trust-ci/workflows/registry-cleanup.yml.md) | `abcee637dc776409d2a44bb6023d9f0d0db92cfa` | Tree verified; profile baseline | CI/workflow |
-| [.github/workflows/release-automation.yml](../docs/trust-ci/workflows/release-automation.yml.md) | `301ea02579807803a4e8bc0109c621d9a6370e98` | Source-read this batch | CI/workflow |
-| [.github/workflows/repo-management.yml](../docs/trust-ci/workflows/repo-management.yml.md) | `efc72632ff679b39e05ff62efccc6ff0026823bd` | Tree verified; profile baseline | CI/workflow |
-| [.github/workflows/security-scan.yml](../docs/trust-ci/workflows/security-scan.yml.md) | `af91a2350f5bc7f2be8fa9205154766fea22a381` | Tree verified; profile baseline | CI/workflow |
+| [.github/dependabot.yml](../.github/dependabot.yml.md) | `9e34fdc87b8efd671f6cde830c38cac5b5ac0b67` | Tree verified; profile baseline | CI/workflow |
+| [.github/workflows/cd-production.yml](../.github/workflows/cd-production.yml.md) | `2cc32c419b14c332994d193ca188509a45883159` | Tree verified; profile baseline | CI/workflow |
+| [.github/workflows/cd-rollback.yml](../.github/workflows/cd-rollback.yml.md) | `74a3edd261f762ca6cef1e497818355f885df08f` | Tree verified; profile baseline | CI/workflow |
+| [.github/workflows/cd-staging.yml](../.github/workflows/cd-staging.yml.md) | `c5f14247fcbb00f757ea5c4a7938ac4bcfb0648b` | Tree verified; profile baseline | CI/workflow |
+| [.github/workflows/ci-main.yml](../.github/workflows/ci-main.yml.md) | `2eb54441c96cbe2806419e20522654f15f862eb8` | Tree verified; profile baseline | CI/workflow |
+| [.github/workflows/docker-publish.yml](../.github/workflows/docker-publish.yml.md) | `68b04fcaf990f6b3674bfa24bed9d976c7d8bfc1` | Tree verified; profile baseline | CI/workflow |
+| [.github/workflows/documentation-import.yml](../.github/workflows/documentation-import.yml.md) | `baa8fc3d4a9ae3aa23d4bd7eb001a94b8a9e92b5` | Source-read this batch | CI/workflow |
+| [.github/workflows/iac-validate.yml](../.github/workflows/iac-validate.yml.md) | `0df40127d5d691f16be1d3398c134ee246da8646` | Source-read this batch | CI/workflow |
+| [.github/workflows/library-ci.yml](../.github/workflows/library-ci.yml.md) | `9557cf5f6560d355cb7c1198d3c6c91735ff92e8` | Source-read this batch | CI/workflow |
+| [.github/workflows/observability.yml](../.github/workflows/observability.yml.md) | `96afb5d2f0d160e323170f080df7aea1a3649e1c` | Source-read this batch | CI/workflow |
+| [.github/workflows/registry-cleanup.yml](../.github/workflows/registry-cleanup.yml.md) | `abcee637dc776409d2a44bb6023d9f0d0db92cfa` | Tree verified; profile baseline | CI/workflow |
+| [.github/workflows/release-automation.yml](../.github/workflows/release-automation.yml.md) | `301ea02579807803a4e8bc0109c621d9a6370e98` | Source-read this batch | CI/workflow |
+| [.github/workflows/repo-management.yml](../.github/workflows/repo-management.yml.md) | `efc72632ff679b39e05ff62efccc6ff0026823bd` | Tree verified; profile baseline | CI/workflow |
+| [.github/workflows/security-scan.yml](../.github/workflows/security-scan.yml.md) | `af91a2350f5bc7f2be8fa9205154766fea22a381` | Tree verified; profile baseline | CI/workflow |
 | [apps/flutter/analysis_options.yaml](../apps/flutter/analysis_options.yaml.md) | `c8d80f287f247783457b6abd7d359b788ebc1ca2` | Tree verified; profile baseline | Native/package Flutter |
 | [apps/flutter/android/app/build.gradle.kts](../apps/flutter/android/app/build.gradle.kts.md) | `c9e8662fbbc748f93845b2634844308184ef7801` | Tree verified; profile baseline | Native/package Flutter |
 | [apps/flutter/android/app/src/debug/AndroidManifest.xml](../apps/flutter/android/app/src/debug/AndroidManifest.xml.md) | `399f6981d5d35475eb18e6068ae67cdd7c731978` | Tree verified; profile baseline | Native/package Flutter |

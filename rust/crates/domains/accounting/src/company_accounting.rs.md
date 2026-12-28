@@ -1,5 +1,16 @@
 # company_accounting.rs design contract
 
+## As built, 2026-12-27
+
+This section describes the current code. Everything below it is the earlier design; where it says no Rust file exists, it is out of date.
+
+A company's shares, reserves and statements.
+
+| Rule | Where it is tested |
+| --- | --- |
+| A period holds its whole first and last day, however the caller writes them. Until 2026-12-27 dates were compared as text, and an entry of the first or last day could be left out | `a_period_holds_its_first_and_its_last_day_however_they_are_written` in `rust/crates/common/src/dates.rs` |
+| A holding is worked out from the shares themselves, exactly, with two places, over all holders and not only the first 1,000 | `the_shareholder_register_prints_its_percentages` in `rust/apps/api-server/tests/records_http.rs` |
+
 **Contract:** TRUST7-039 · **Owner lane:** Accounting · **Status:** Proposed · **Acceptance:** NotRun
 
 **Source:** [Pinned Rust file](https://github.com/Benwellonedge28/Vimbai/blob/ddae2b599eecf9032955ce2d6fa2698e358ccd1d/rust/crates/domains/accounting/src/company_accounting.rs). Pinned path verified. Not a full source, call-site, profile, or runtime review.

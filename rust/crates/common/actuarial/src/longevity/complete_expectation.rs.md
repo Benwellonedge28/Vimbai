@@ -1,6 +1,6 @@
 # Ownership
 
-This file owns the complete expectation contract in Actuarial `longevity`. Planned Rust target: `src/longevity/complete_expectation.rs`. See pinned [Actuarial design](../../ACTUARIAL-DESIGN.md) at source line 516. This is not an implemented target at the pin.
+This file owns the complete expectation contract in Actuarial `longevity`. Planned Rust target: `src/longevity/complete_expectation.rs`. See pinned [Actuarial design](../../ACTUARIAL-DESIGN.md) at source line 528. This is not an implemented target at the pin.
 
 Exact planned placement: [pinned master](../../ACTUARIAL-DESIGN.md) at source line 528; design contract only, not source implementation or execution assertion.
 

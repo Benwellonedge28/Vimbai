@@ -1,5 +1,11 @@
 # Ratios and statements facade
 
+## As built, 2026-12-26
+
+This section describes the current code. Everything below it is the earlier design; where it says no Rust file exists, it is out of date.
+
+Ten files in exact decimals; amounts and ratios are answered as text. Every calculator is used under the name of its file and has an address in the engine. The three files that were second copies are at their living copy, and their pages say where.
+
 Pinned source: [rust/crates/calculations/ratios_statements/src/lib.rs](https://github.com/Benwellonedge28/Vimbai/blob/ddae2b599eecf9032955ce2d6fa2698e358ccd1d/rust/crates/calculations/ratios_statements/src/lib.rs). Git blob `f3edc1c6d0a2f3bf43921097db029662ba82cef5`.
 
 **Observed at the pin.** Forbids unsafe_code, exposes 15 modules and typed exports, delegates management/ratio/trial balance JSON. Comments describe consolidation queued despite public module.

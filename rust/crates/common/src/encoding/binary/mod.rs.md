@@ -1,3 +1,11 @@
+# encoding/binary/mod.rs
+
+## As built, 2026-12-26
+
+This section describes the current code. Everything below it is the earlier design; where it says no Rust file exists, it is out of date.
+
+Declares `hexadecimal` and `base64`. Their rules and tests are on their own pages.
+
 # Ownership
 
 This file owns the planned `src/encoding/binary/mod.rs` responsibility in the [Common design](../../../COMMON-DESIGN.md). Expose supported byte encodings with explicit variants and decode limits, without treating bytes as UTF-8 text.

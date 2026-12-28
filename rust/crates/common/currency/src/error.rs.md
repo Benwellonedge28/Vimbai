@@ -1,3 +1,17 @@
+# error.rs
+
+## As built, 2026-12-27
+
+This section describes the current code. Everything below it is the earlier design; where it says no Rust file exists, it is out of date.
+
+The failures of this crate, each with a fixed code for other programs. An unknown currency, an unknown number of decimal places and a code for something other than money are three different errors.
+
+| Rule | Where it is tested |
+| --- | --- |
+| An unknown currency is an error and never has two decimal places | `each_currency_has_its_own_places_and_an_unknown_one_has_none` in `registry/lookup.rs` |
+| A note or coin that is not valid has its own code, `currency.invalid_denomination` | `a_note_worth_nothing_or_told_twice_is_refused` in `registry/builder.rs` |
+| `currency.invalid_update` says why a newer list cannot be used | `a_file_for_another_program_or_of_another_kind_is_refused` in `updates/verification.rs` |
+
 # Ownership
 
 This file owns the error contract for Currency `src`. The planned target `src/error.rs` appears in the [pinned master](../CURRENCY-DESIGN.md) at pinned source line 245.

@@ -1,6 +1,7 @@
 # ADR-003: Modular platform, one crate per business domain
 
-*Status:* accepted, 2026-11-14.
+*Status:* accepted, 2026-11-14. Item 2 amended by [ADR-019](ADR-019-specialist-common-crates.md), 2026-12-26: specialist crates
+live under `common/`, and `runtime` is a `platform/` crate.
 
 ## Context
 

@@ -1,5 +1,11 @@
 # kyc.rs
 
+## As built, 2026-12-27
+
+This section describes the current code. Everything below it is the earlier design; where it says no Rust file exists, it is out of date.
+
+A yearly income is kept and answered as text with every digit. One that cannot be read is refused; one nobody gave is null.
+
 **Contract:** TRUST5-036 · **Status:** Proposed · **Acceptance:** NotRun
 
 **Source:** [Pinned Rust subject](https://github.com/Benwellonedge28/Vimbai/blob/ddae2b599eecf9032955ce2d6fa2698e358ccd1d/rust/crates/domains/identity/src/kyc.rs) · [Governing master](https://github.com/Benwellonedge28/Vimbai/blob/ddae2b599eecf9032955ce2d6fa2698e358ccd1d/rust/crates/domains/identity/DOMAINS-IDENTITY-DESIGN.md).

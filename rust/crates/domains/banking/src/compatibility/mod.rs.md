@@ -8,7 +8,7 @@ This file does not own custody, payment initiation, funds transfers, financial i
 
 # Invariants
 
-Preserve original legacy states and IDs. No fake balances, unconfirmed completion, or inferred fraud may be promoted from a label. A signal remains non-executing; ambiguous migration is stopped. Expose declared child interfaces: `balance_diagnostic.rs`, `banking_diagnostic.rs`, `connection_diagnostic.rs`, `deprecation.rs`, `diagnostic_redaction.rs`, `import_diagnostic.rs`, `legacy_bank_feed_api.rs`, `legacy_currency_api.rs`, `legacy_integration_api.rs`, `legacy_reconciliation_api.rs`, `legacy_record_mapping.rs`, `legacy_relationship_api.rs`, `legacy_status_mapping.rs`, `matching_diagnostic.rs`, `migration_diagnostic.rs`, `reconciliation_diagnostic.rs`, `schema_compatibility.rs`, `statement_diagnostic.rs`. Import is inert and cannot approve or move money.
+Preserve original legacy states and IDs. No fake balances, unconfirmed completion, or inferred fraud may be promoted from a label. A signal remains non-executing; ambiguous migration is stopped. Expose declared child interfaces: `deprecation.rs`, `legacy_bank_feed_api.rs`, `legacy_currency_api.rs`, `legacy_integration_api.rs`, `legacy_reconciliation_api.rs`, `legacy_record_mapping.rs`, `legacy_relationship_api.rs`, `legacy_status_mapping.rs`, `schema_compatibility.rs`. Import is inert and cannot approve or move money.
 
 # Integration
 

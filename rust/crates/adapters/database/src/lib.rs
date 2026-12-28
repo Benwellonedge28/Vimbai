@@ -384,6 +384,12 @@ pub const PREPAYMENT: RecordKind = RecordKind::new("Prepayment", "OWNS_PREPAYMEN
 /// A month's wages: what it cost, what was withheld, what the staff are owed, and the entry that posted it.
 pub const PAYROLL_RUN: RecordKind = RecordKind::new("PayrollRun", "OWNS_PAYROLL_RUN");
 
+/// A pay run: who is paid for a month and what each takes home, from draft until its `PAYROLL_RUN` is in the books.
+pub const PAY_RUN: RecordKind = RecordKind::new("PayRun", "OWNS_PAY_RUN");
+
+/// What a pay run was before each move, and who moved it.
+pub const PAY_RUN_REVISION: RecordKind = RecordKind::new("PayRunRevision", "OWNS_PAY_RUN_REVISION");
+
 /// The posting of an estimate of what customers will not pay: the figure it was raised to, what stood before, and the entry
 /// that moved it. The estimate itself is the receivables domain's `DOUBTFUL_PROVISION`; this is the journal that puts one
 /// into the books, so the two are named apart rather than one standing in for the other.
@@ -398,6 +404,15 @@ pub const YEAR_END_CLOSE: RecordKind = RecordKind::new("YearEndClose", "OWNS_YEA
 /// What a count found the stock to be: the item, which way it went, and the entry that posted it.
 pub const STOCK_ADJUSTMENT: RecordKind =
     RecordKind::new("StockAdjustment", "OWNS_STOCK_ADJUSTMENT");
+
+/// Something a business keeps in stock: the unit it is counted in, its packages, and how much there is.
+pub const INVENTORY_ITEM: RecordKind = RecordKind::new("InventoryItem", "OWNS_INVENTORY_ITEM");
+/// Stock that came in or went out. It is written together with the new figure of its item and never changed.
+pub const INVENTORY_MOVEMENT: RecordKind =
+    RecordKind::new("InventoryMovement", "OWNS_INVENTORY_MOVEMENT");
+/// What an item was before its packages were changed.
+pub const INVENTORY_ITEM_REVISION: RecordKind =
+    RecordKind::new("InventoryItemRevision", "OWNS_INVENTORY_ITEM_REVISION");
 
 /// A debt the business has given up on: who owed it, what it came to, and the entry that took it out of the books.
 pub const BAD_DEBT: RecordKind = RecordKind::new("BadDebt", "OWNS_BAD_DEBT");
@@ -1116,6 +1131,13 @@ pub fn verify_journal_reversal(
     Ok(())
 }
 
+/// The day an entry is dated, when it has one.
+fn journal_day(props: &Value) -> Option<&str> {
+    let date = props.get("entry_date").and_then(Value::as_str)?;
+    vimbai_common::dates::month_of(date)?;
+    Some(vimbai_common::dates::day_part(date))
+}
+
 fn journal_month(props: &Value) -> Option<String> {
     props
         .get("entry_date")
@@ -1123,7 +1145,8 @@ fn journal_month(props: &Value) -> Option<String> {
         .and_then(vimbai_common::dates::month_of)
 }
 
-fn closes_month(kind: RecordKind, props: &Value) -> Option<&str> {
+/// What a close would lock, such as `2026-11` or `2026-07-15/2026-08-14`.
+fn closes_period(kind: RecordKind, props: &Value) -> Option<&str> {
     if kind != CLOSED_PERIOD || !read::field(props, "reopened_on").is_empty() {
         return None;
     }
@@ -1131,9 +1154,9 @@ fn closes_month(kind: RecordKind, props: &Value) -> Option<&str> {
     (!period.is_empty()).then_some(period)
 }
 
-fn journal_period_closed(month: &str) -> StoreError {
+fn journal_period_closed(period: &str) -> StoreError {
     StoreError::Conflict(format!(
-        "{month} is closed; the requested write cannot be committed."
+        "{period} is closed; the requested write cannot be committed."
     ))
 }
 
@@ -1164,6 +1187,20 @@ pub const JOURNAL_DRAFT: RecordKind = RecordKind::new("JournalDraft", "OWNS_JOUR
 pub const CLOSED_PERIOD: RecordKind = RecordKind::new("ClosedPeriod", "OWNS_CLOSED_PERIOD");
 
 /// The records accounting-standards-service owns.
+/// An invoice to a customer.
+pub const INVOICE: RecordKind = RecordKind::new("Invoice", "OWNS_INVOICE");
+/// A change of the money a Book keeps. Written once and never altered.
+pub const BOOK_CURRENCY_CHANGE: RecordKind =
+    RecordKind::new("BookCurrencyChange", "OWNS_BOOK_CURRENCY_CHANGE");
+/// When the financial years of a Book start, and every change of it. Written once and never altered.
+pub const BOOK_YEAR_CHANGE: RecordKind = RecordKind::new("BookYearChange", "OWNS_BOOK_YEAR_CHANGE");
+/// The days a business works: a week, a holiday, or a day it opens all the same.
+pub const BOOK_WORKING_DAYS: RecordKind =
+    RecordKind::new("BookWorkingDays", "OWNS_BOOK_WORKING_DAYS");
+/// Where a Book keeps its clock: each time zone it said, newest last.
+pub const BOOK_TIME_ZONE: RecordKind = RecordKind::new("BookTimeZone", "OWNS_BOOK_TIME_ZONE");
+/// An entry that comes back by itself, such as the rent of every month.
+pub const REPEATING_ENTRY: RecordKind = RecordKind::new("RepeatingEntry", "OWNS_REPEATING_ENTRY");
 pub const STANDARDS_CONFIG: RecordKind =
     RecordKind::new("StandardsConfig", "OWNS_STANDARDS_CONFIG");
 pub const ACCOUNT_MAPPING: RecordKind = RecordKind::new("AccountMapping", "OWNS_ACCOUNT_MAPPING");
@@ -1589,6 +1626,17 @@ pub trait Graph {
     fn all_edges(&self) -> Result<Vec<(String, String, String)>, StoreError> {
         Err(StoreError::Graph(
             "this store does not report its edges, so its records cannot be moved faithfully"
+                .into(),
+        ))
+    }
+
+    /// The name of every kind this store holds at least one record of.
+    ///
+    /// A dump asks this rather than trusting its own list, so a kind it has never heard of stops the move instead of
+    /// being left behind. The default refuses for the reason `all_edges` does.
+    fn kinds_held(&self) -> Result<Vec<String>, StoreError> {
+        Err(StoreError::Graph(
+            "this store does not say what kinds it holds, so its records cannot be moved faithfully"
                 .into(),
         ))
     }
@@ -2867,8 +2915,7 @@ impl<'a, G: Graph + ?Sized> Records<'a, G> {
             .to_owned();
         let held = children
             .iter()
-            .enumerate()
-            .map(|(index, line)| self.child_fields(scope, line, &id, parent_key, index))
+            .map(|line| self.child_fields(scope, line, &id, parent_key))
             .collect::<Result<Vec<Value>, StoreError>>()?;
         Ok((Value::Object(props), held))
     }
@@ -2895,6 +2942,16 @@ impl<'a, G: Graph + ?Sized> Records<'a, G> {
             .store_list_with_children(self.kind, scope, limit, child)
     }
 
+    /// Every record of this Book with the children it owns, newest first. For whoever adds up, as [`Records::every`] is.
+    pub fn every_with_children(
+        &self,
+        scope: &BookScope,
+        child: RecordKind,
+    ) -> Result<Vec<Value>, StoreError> {
+        self.graph
+            .store_list_with_children(self.kind, scope, u32::MAX as usize, child)
+    }
+
     pub fn get(&self, scope: &BookScope, id: &str) -> Result<Value, StoreError> {
         self.graph.store_get(self.kind, scope, id)
     }
@@ -2909,6 +2966,21 @@ impl<'a, G: Graph + ?Sized> Records<'a, G> {
             return Ok(None);
         }
         self.graph.store_find(self.kind, property, token)
+    }
+
+    /// Every record of this kind in the Book, in the order they were written. For whoever adds up: `list` stops at its limit
+    /// and says nothing about what it left out. It is one read, so nothing changes half-way, and a cursor on the scope is
+    /// ignored, because a total from a page is wrong.
+    pub fn every(&self, scope: &BookScope) -> Result<Vec<Value>, StoreError> {
+        let mut rows = self.every_newest_first(scope)?;
+        rows.reverse();
+        Ok(rows)
+    }
+
+    /// The same as [`Records::every`], the other way round: for a listing that is also added up.
+    pub fn every_newest_first(&self, scope: &BookScope) -> Result<Vec<Value>, StoreError> {
+        // more than any store can hold in memory
+        self.graph.store_list(self.kind, scope, u32::MAX as usize)
     }
 
     pub fn list(&self, scope: &BookScope, limit: usize) -> Result<Vec<Value>, StoreError> {
@@ -3025,7 +3097,7 @@ impl<'a, G: Graph + ?Sized> Records<'a, G> {
             .get("id")
             .and_then(Value::as_str)
             .map(str::to_owned)
-            .unwrap_or_else(|| uuid_like(&scope.book_id, props.len()));
+            .unwrap_or_else(uuid_like);
         props.insert("id".into(), json!(id));
         stamped(&mut props);
         Ok(props)
@@ -3038,7 +3110,6 @@ impl<'a, G: Graph + ?Sized> Records<'a, G> {
         line: &Value,
         parent_id: &str,
         parent_key: &str,
-        index: usize,
     ) -> Result<Value, StoreError> {
         let mut child_props = line
             .as_object()
@@ -3051,7 +3122,7 @@ impl<'a, G: Graph + ?Sized> Records<'a, G> {
         }
         child_props.insert("user_id".into(), json!(scope.user_id));
         child_props.insert("book_id".into(), json!(scope.book_id));
-        child_props.insert("id".into(), json!(uuid_like(&scope.book_id, index)));
+        child_props.insert("id".into(), json!(uuid_like()));
         child_props.insert(parent_key.to_string(), json!(parent_id));
         Ok(Value::Object(child_props))
     }
@@ -3104,10 +3175,8 @@ pub fn shareholder_record(payload: &Value) -> Value {
             .unwrap_or("individual"),
         "share_class": payload.get("share_class").and_then(Value::as_str).unwrap_or("ordinary"),
         "shares_held": payload.get("shares_held").and_then(Value::as_i64).unwrap_or_default(),
-        "percentage_holding": payload
-            .get("percentage_holding")
-            .and_then(Value::as_f64)
-            .unwrap_or_default(),
+        // worked out from the shares once the holder is on the register
+        "percentage_holding": Value::Null,
         "registration_date": payload
             .get("registration_date")
             .and_then(Value::as_str)
@@ -3535,29 +3604,23 @@ impl<'a, G: Graph + ?Sized> PlatformRecords<'a, G> {
 /// Handed to a caller that has to stamp something over the record's own id before writing it - a hash chain vouches for
 /// the id it was taken over, so an entry stamped over a placeholder and then given a different id by the store verifies as
 /// tampered. One rule for the id, here, rather than a second one beside it.
-pub fn minted_id(book_id: &str) -> String {
-    uuid_like(book_id, 0)
+pub fn minted_id() -> String {
+    uuid_like()
 }
 
-/// An id is unique by what made it, not by the clock.
+/// An id says when it was made, and ends in random digits that nobody can work out.
 ///
-/// The clock alone cannot carry this. Its resolution is coarse enough for two threads writing at once to read the same
-/// value, and the store then refuses the second record with a uniqueness error - a write lost for a reason that has
-/// nothing to do with the data. This was not theoretical: eight writers on one device collided inside a quarter second.
-///
-/// So three things are mixed, and each answers a way the others fail:
-/// - a counter that only ever goes up, which makes two ids minted in the same instant differ;
-/// - the clock, in nanoseconds, which keeps ids apart across restarts of the same process;
-/// - a seed the operating system hands out once per process, which keeps them apart across devices and processes
-///   writing the same Book, where two counters both start at zero and the clock can agree.
-///
-/// The value is well mixed rather than added together, and the count is also carried in the clear, so two ids can only be
-/// equal if the same process minted them at the same count - which it cannot.
-fn uuid_like(book_id: &str, salt: usize) -> String {
+/// - The clock comes first, in nanoseconds. Record timestamps are kept to the second, so two entries posted inside one second
+///   carry the same one, and the ledger falls back to the id to say which came first.
+/// - A counter comes second. A coarse clock gives two threads the same instant, and eight writers on one device once collided
+///   inside a quarter second.
+/// - Eighty bits from the operating system come last. They keep two devices apart that write the same Book at the same instant
+///   with counters that both began at zero. Until 2026-12-27 this was thirty-two bits, mixed from the clock and a seed.
+fn uuid_like() -> String {
     use std::sync::atomic::{AtomicU64, Ordering};
     use std::time::{SystemTime, UNIX_EPOCH};
 
-    /// Every id this process has minted, so a coarse clock cannot repeat one.
+    /// Every id this process has minted, so a coarse clock cannot put two in the wrong order.
     static MINTED: AtomicU64 = AtomicU64::new(0);
 
     let nanos = SystemTime::now()
@@ -3565,38 +3628,16 @@ fn uuid_like(book_id: &str, salt: usize) -> String {
         .map(|d| d.as_nanos())
         .unwrap_or(0);
     let count = MINTED.fetch_add(1, Ordering::Relaxed);
-    mixed_id(book_id, salt, nanos, count)
+    laid_out(
+        nanos,
+        count,
+        &vimbai_common::primitives::identifiers::random_hex(10),
+    )
 }
 
-/// The value the clock and the count produce together, with both handed in.
-///
-/// Split out from [`uuid_like`] so the property that matters can be asserted without waiting for a coarse clock to turn
-/// up on the machine running the test: the same instant, written twice, is two ids.
-///
-/// The two parts are laid out rather than added together, and the order of the layout is deliberate: the clock first,
-/// the count second, the seed-mixed remainder last. Record timestamps are kept to the second, so two entries posted
-/// inside one second carry the same one, and the ledger falls back to the id to say which came first. An id whose
-/// digits ascend with the moment it was minted keeps that fallback honest; a well-mixed id alone would put the two in
-/// an order of its own choosing, and the ledger would report a chain that is whole as broken.
-fn mixed_id(book_id: &str, salt: usize, nanos: u128, count: u64) -> String {
-    use std::collections::hash_map::RandomState;
-    use std::hash::{BuildHasher, Hash, Hasher};
-    use std::sync::OnceLock;
-
-    /// The seed the operating system gave this process, asked for once rather than on every id.
-    static SEED: OnceLock<RandomState> = OnceLock::new();
-
-    let mut hasher = SEED.get_or_init(RandomState::new).build_hasher();
-    book_id.hash(&mut hasher);
-    nanos.hash(&mut hasher);
-    count.hash(&mut hasher);
-    salt.hash(&mut hasher);
-    // clock, then count, then the part the seed mixed in: two devices writing the same instant and their own first
-    // record still differ, and the first two parts keep ids in the order they were minted
-    format!(
-        "{nanos:016x}{count:010x}{mixed:010x}",
-        mixed = hasher.finish() as u32 as u64
-    )
+/// The three parts, one after the other, so that ids ascend in the order they were made.
+fn laid_out(nanos: u128, count: u64, random: &str) -> String {
+    format!("{nanos:016x}{count:010x}{random}")
 }
 
 #[cfg(test)]
@@ -3611,30 +3652,29 @@ mod tests {
         // is the only thing that differs, and it must be enough.
         use std::collections::HashSet;
 
-        let ids: Vec<String> = (0..1000)
-            .map(|count| mixed_id("book-1", 4, 1_700_000_000_000_000_000, count))
-            .collect();
-        let distinct: HashSet<&String> = ids.iter().collect();
+        let made = |random: &str| -> Vec<String> {
+            (0..1000)
+                .map(|count| laid_out(1_700_000_000_000_000_000, count, random))
+                .collect()
+        };
+        let mut ids: HashSet<String> = made("00000000000000000000").into_iter().collect();
         assert_eq!(
-            distinct.len(),
             ids.len(),
+            1000,
             "two records minted the same id in one instant"
         );
-        // and it is still a function of what it was given, not of when it ran
-        assert_eq!(
-            mixed_id("book-1", 4, 1_700_000_000_000_000_000, 7),
-            mixed_id("book-1", 4, 1_700_000_000_000_000_000, 7)
-        );
-        // a different Book or a different salt is a different id
-        assert_ne!(
-            mixed_id("book-1", 4, 1_700_000_000_000_000_000, 7),
-            mixed_id("book-2", 4, 1_700_000_000_000_000_000, 7)
-        );
-        // and they ascend with the order they were minted in, which is what the ledger leans on: record timestamps
-        // are kept to the second, so two entries posted inside one second are told apart by their ids
+        // another device at the same instant with the same counts is told apart by the random part alone
+        ids.extend(made("00000000000000000001"));
+        assert_eq!(ids.len(), 2000, "two devices minted the same id");
+        // they ascend with the order they were made in, whatever the random part is, which is what the ledger leans on: record
+        // timestamps are kept to the second, so two entries posted inside one second are told apart by their ids
         let ordered: Vec<String> = (0..50)
-            .map(|count| mixed_id("book-1", 4, 1_700_000_000_000_000_000, count))
+            .map(|count| {
+                let random = vimbai_common::primitives::identifiers::random_hex(10);
+                laid_out(1_700_000_000_000_000_000, count, &random)
+            })
             .collect();
+        assert!(minted_id() > ordered[49]);
         let mut sorted = ordered.clone();
         sorted.sort();
         assert_eq!(
@@ -3656,7 +3696,7 @@ mod tests {
         for _ in 0..8 {
             let minted = Arc::clone(&minted);
             hands.push(std::thread::spawn(move || {
-                let mine: Vec<String> = (0..200).map(|_| minted_id("book-1")).collect();
+                let mine: Vec<String> = (0..200).map(|_| minted_id()).collect();
                 minted.lock().expect("the list").extend(mine);
             }));
         }

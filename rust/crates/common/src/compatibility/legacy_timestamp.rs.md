@@ -1,3 +1,14 @@
+# compatibility/legacy_timestamp.rs
+
+## As built, 2026-12-26
+
+This section describes the current code. Everything below it is the earlier design; where it says no Rust file exists, it is out of date.
+
+| Rule | Where it is tested |
+| --- | --- |
+| Old seconds give exactly the moment that was printed | `old_seconds_give_exactly_the_moment_that_was_printed` |
+| An offset comes from the caller, and one that contradicts the text is refused | `an_offset_comes_from_the_caller_and_never_from_nowhere` |
+
 <!-- Common legacy timestamp contract; planned design only, no implementation claimed. -->
 
 # Ownership

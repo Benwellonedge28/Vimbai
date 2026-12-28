@@ -1,3 +1,16 @@
+# primitives/versions/representation.rs
+
+## As built, 2026-12-26
+
+This section describes the current code. Everything below it is the earlier design; where it says no Rust file exists, it is out of date.
+
+A version is counted (3), dotted (1.4.2) or a label (a commit). It always says what it is a version of.
+
+| Rule | Where it is tested |
+| --- | --- |
+| A dotted version is written one way only, in whole numbers | `a_dotted_version_is_read_one_way_only` |
+| One read from a file is checked | `a_version_in_a_file_is_checked_when_it_is_read` |
+
 <!-- Common representation contract; planned design only, no implementation claimed. -->
 
 # Ownership

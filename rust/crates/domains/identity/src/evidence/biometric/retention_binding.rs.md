@@ -55,7 +55,7 @@ Proposed synthetic case ID145-7536 — NotRun: Mock category E1 references reten
 
 Predecessor SHA-256: `57d0709cf9759f4754eb48859a0fb51c5a833a708b70f0f7bc58fd5d1fa4940f`.
 Exact canonical source companion: `rust/crates/domains/identity/src/evidence/biometric/retention_binding.rs.md` (revised master line 581).
-Proposal basis: `rust/crates/domains/identity/DOMAINS-IDENTITY-DESIGN.md` lines 581,2753,2779, `rust/crates/domains/identity/IDENTITY-DESIGN.md` named roles: rust/crates/domains/identity/src/biometric_evidence/deletion_binding.rs (1277). Both original master documents remain source references. This supplement proposes a documentary contract; owner approval, compatibility review and actual implementation remain separate.
+Proposal basis: `rust/crates/domains/identity/DOMAINS-IDENTITY-DESIGN.md` lines 581,2753,2779, `rust/crates/domains/identity/DOMAINS-IDENTITY-DESIGN.md` named roles: rust/crates/domains/identity/src/biometric_evidence/deletion_binding.rs (1277). Both original master documents remain source references. This supplement proposes a documentary contract; owner approval, compatibility review and actual implementation remain separate.
 
 ### Ownership
 

@@ -1,5 +1,13 @@
 # Partnership allocations and goodwill
 
+## As built, 2026-12-26
+
+This section describes the current code. Everything below it is the earlier design; where it says no Rust file exists, it is out of date.
+
+Moved on 2026-12-26 to where the same sums already were, in exact decimals: sharing a profit to
+[group_accounting/src/partnership.rs](../../group_accounting/src/partnership.rs.md), and buyout and goodwill to
+[group_accounting/src/buyout.rs](../../group_accounting/src/buyout.rs.md). Goodwill for part of a year, which only this file could do, went with them.
+
 Pinned source: [rust/crates/calculations/equity_payroll/src/partnership.rs](https://github.com/Benwellonedge28/Vimbai/blob/ddae2b599eecf9032955ce2d6fa2698e358ccd1d/rust/crates/calculations/equity_payroll/src/partnership.rs). Git blob `dc559c9cb2edcde097a255ebd9caef322c4e2dd2`.
 
 **Observed at the pin.** partner_buyout compares payable/payment and allocates adjustments by remaining shares; goodwill uses super-profit times years; allocate_profit deducts salary/interest then floors residual.

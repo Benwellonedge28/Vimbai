@@ -1,4 +1,4 @@
-Worked for 1m 5s
+**Status:** design specification. It is not evidence that anything described here is implemented.
 
 ### VIMBAI INVOICING
 
@@ -26,7 +26,7 @@ I inspected the actual Vimbai repository using the Repository Manager.
 
 Verified commit: `c4c53bb435d4a6158ea76d0c167b5d67fb6a2357`
 
-[View the existing invoicing crate](https://github.com/Benwellonedge28/Vimbai/tree/c4c53bb435d4a6158ea76d0c167b5d67fb6a2357/rust/crates/domains/invoicing?utm_source=chatgpt.com).
+[View the existing invoicing crate](https://github.com/Benwellonedge28/Vimbai/tree/c4c53bb435d4a6158ea76d0c167b5d67fb6a2357/rust/crates/domains/invoicing).
 
 ### 1.1 Existing directory structure
 

@@ -44,6 +44,10 @@ safe half of this decision and it is what the tests prove. The other half - crea
 posting to it in one act - is a change to every posting path and needs the measure work beside it so a
 provisional account is visible where a person will look for it. `docs/ROADMAP.md` carries it as open work.
 
+**First step built, 2026-12-26.** Depreciation is the first posting that opens its own accounts: *Depreciation* and *Accumulated Depreciation*, with the
+number, type and name the business chart gives them, or the next free number in the band, marked provisional. Accumulated depreciation stands beside a
+control account but is not one: the asset register states its figure, and the engine writes it nowhere else. Every other purpose is still refused.
+
 ## What this forbids
 
 - A person being asked for an account number in order to record a fact.

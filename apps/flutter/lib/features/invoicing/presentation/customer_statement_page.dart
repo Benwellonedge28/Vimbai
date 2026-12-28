@@ -8,6 +8,7 @@ import 'package:flutter/material.dart';
 
 import 'package:vimbai_mobile_client/core/widgets/could_not_read.dart';
 import 'package:vimbai_mobile_client/features/invoicing/data/invoicing_service.dart';
+import 'package:vimbai_mobile_client/core/widgets/whole_amount.dart';
 
 class CustomerStatementPage extends StatefulWidget {
   const CustomerStatementPage({
@@ -150,9 +151,11 @@ class _CustomerStatementPageState extends State<CustomerStatementPage> {
                 style: TextStyle(fontWeight: FontWeight.bold),
               ),
             ),
-            Text(
-              statement.closing.toDecimalString(),
-              style: const TextStyle(fontWeight: FontWeight.bold),
+            WholeAmount(
+              child: Text(
+                statement.closing.toDecimalString(),
+                style: const TextStyle(fontWeight: FontWeight.bold),
+              ),
             ),
           ],
         ),
@@ -195,11 +198,13 @@ class _CustomerStatementPageState extends State<CustomerStatementPage> {
             ),
           ),
           const SizedBox(width: 8),
-          Text(
-            money,
-            style: TextStyle(
-              fontWeight: FontWeight.w600,
-              color: line.charge.isZero ? Colors.green.shade800 : null,
+          WholeAmount(
+            child: Text(
+              money,
+              style: TextStyle(
+                fontWeight: FontWeight.w600,
+                color: line.charge.isZero ? Colors.green.shade800 : null,
+              ),
             ),
           ),
         ],

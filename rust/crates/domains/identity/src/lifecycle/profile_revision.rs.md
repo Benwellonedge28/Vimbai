@@ -1,6 +1,8 @@
+> **Do not create this Rust file.** It comes from the earlier identity design. [`lifecycle/revisions/revision.rs`](revisions/revision.rs.md) does this job and must also meet the requirements below.
+
 # Ownership
 
-This file owns the design of lifecycle profile edition attribution at the exact planned owner-local path `src/lifecycle/profile_revision.rs`. Documentary source: `rust/crates/domains/identity/IDENTITY-DESIGN.md` line 1680. This is an abstract record-reference/evidence interface specification; it does not implement operations.
+This file owns the design of lifecycle profile edition attribution at the exact planned owner-local path `src/lifecycle/profile_revision.rs`. Documentary source: `rust/crates/domains/identity/DOMAINS-IDENTITY-DESIGN.md` line 4814. This is an abstract record-reference/evidence interface specification; it does not implement operations.
 
 # Does not own
 

@@ -1,5 +1,19 @@
 # Segment threshold estimates
 
+## As built, 2026-12-26
+
+This section describes the current code. Everything below it is the earlier design; where it says no Rust file exists, it is out of date.
+
+The report on the parts of a business. Address `segment-reporting-report`.
+
+| Rule | Where it is tested |
+| --- | --- |
+| A tenth of the revenue, the results or the assets is enough | `a_tenth_of_anything_is_enough` |
+| A profit is compared with all profits or all losses, whichever is more. It was with what was left of the two before | `a_profit_is_compared_with_the_profits_or_the_losses` |
+| Those reported need three quarters of the revenue from customers; one without its own figures is not reported | `those_reported_need_three_quarters_of_the_customers` |
+| The segments add up to the whole, to the last digit | `the_segments_add_up_to_the_whole` |
+| A figure that is not there is refused | `a_figure_that_is_not_there_is_refused` |
+
 Pinned source: [rust/crates/calculations/ifrs/src/segments.rs](https://github.com/Benwellonedge28/Vimbai/blob/ddae2b599eecf9032955ce2d6fa2698e358ccd1d/rust/crates/calculations/ifrs/src/segments.rs). Git blob `cc6160b0b0c092810d3e26cfb75b457c64f3bb1f`.
 
 **Observed at the pin.** report_segments tests inclusive 10 percent revenue/absolute profit relative to net total/asset and reconciles supplied rows.

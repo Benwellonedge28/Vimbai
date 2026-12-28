@@ -1,5 +1,15 @@
 # fund_accounting.rs design contract
 
+## As built, 2026-12-26
+
+This section describes the current code. Everything below it is the earlier design; where it says no Rust file exists, it is out of date.
+
+Funds held for a purpose.
+
+| Rule | Where it is tested |
+| --- | --- |
+| The totals add up every fund | Not tested in this file; the reading itself is tested in the database part |
+
 **Batch 065 implementation handoff reconciliation.** Existing fund records and transfers retain their legacy semantics; the proposed restricted-capacity calculation requires independent basis and authority. See [operation contracts](../../../../../review/BATCH-065-OPERATION-INDEX.md) and [acceptance method](../../../../../review/BATCH-065-ACCEPTANCE-METHOD.md). Existing master requirements remain intact. No runtime verification performed.
 
 **Contract:** TRUST7-046 · **Owner lane:** Accounting · **Status:** Proposed · **Acceptance:** NotRun

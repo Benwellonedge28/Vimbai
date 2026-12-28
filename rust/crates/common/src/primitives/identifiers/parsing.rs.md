@@ -1,3 +1,14 @@
+# primitives/identifiers/parsing.rs
+
+## As built, 2026-12-26
+
+This section describes the current code. Everything below it is the earlier design; where it says no Rust file exists, it is out of date.
+
+| Rule | Where it is tested |
+| --- | --- |
+| A UUID is lower case. Capitals are accepted only when the caller expects older keys | `capitals_are_accepted_only_where_older_keys_are_expected` |
+| A misshapen key is refused, not repaired | `a_misshapen_key_is_refused_not_repaired` |
+
 <!-- Common parsing contract; planned design only, no implementation claimed. -->
 
 # Ownership

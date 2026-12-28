@@ -1,3 +1,11 @@
+# conversion/graph/path.rs
+
+## As built, 2026-12-27
+
+This section describes the current code. Everything below it is the earlier design; where it says no Rust file exists, it is out of date.
+
+There is no Rust file for this page: it would hold nothing of its own. Every unit has one size in the basic units of its dimensions, so there is one way between any two and no graph to check; see `conversion/engine.rs`.
+
 <!-- Units path contract; planned design only, no implementation claimed. -->
 
 # Ownership

@@ -207,10 +207,15 @@ pub fn fund_transactions(
         .filter(|row| match (&from, &to) {
             (Some(from), Some(to)) => {
                 let at = field(row, "transaction_date");
-                at >= from.as_str() && at <= to.as_str()
+                vimbai_common::dates::on_or_after(at, from)
+                    && vimbai_common::dates::on_or_before(at, to)
             }
-            (Some(from), None) => field(row, "transaction_date") >= from.as_str(),
-            (None, Some(to)) => field(row, "transaction_date") <= to.as_str(),
+            (Some(from), None) => {
+                vimbai_common::dates::on_or_after(field(row, "transaction_date"), from.as_str())
+            }
+            (None, Some(to)) => {
+                vimbai_common::dates::on_or_before(field(row, "transaction_date"), to.as_str())
+            }
             (None, None) => true,
         })
         .collect();
@@ -448,7 +453,7 @@ pub fn create_donor(
     if let Some(object) = recorded.as_object_mut() {
         object.insert(
             "total_donated".into(),
-            wire(&money_or_nothing(payload, "total_donated").unwrap_or_else(|_| Money::zero())),
+            wire(&money_or_nothing(payload, "total_donated")?),
         );
     }
     remember(graph, scope, NPO_DONOR, recorded)
@@ -722,10 +727,15 @@ pub fn list_volunteer_records(
         .filter(|row| match (&from, &to) {
             (Some(from), Some(to)) => {
                 let at = field(row, "volunteer_date");
-                at >= from.as_str() && at <= to.as_str()
+                vimbai_common::dates::on_or_after(at, from)
+                    && vimbai_common::dates::on_or_before(at, to)
             }
-            (Some(from), None) => field(row, "volunteer_date") >= from.as_str(),
-            (None, Some(to)) => field(row, "volunteer_date") <= to.as_str(),
+            (Some(from), None) => {
+                vimbai_common::dates::on_or_after(field(row, "volunteer_date"), from.as_str())
+            }
+            (None, Some(to)) => {
+                vimbai_common::dates::on_or_before(field(row, "volunteer_date"), to.as_str())
+            }
             (None, None) => true,
         })
         .collect();

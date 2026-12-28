@@ -128,7 +128,7 @@ fn the_pending_stub_counts_in_metrics_but_never_completes() {
     assert_eq!(metrics.running_tasks, 1);
     assert_eq!(metrics.total_executions, 2);
     assert_eq!(metrics.completed_executions, 0);
-    assert_eq!(metrics.success_rate, 0.0);
+    assert_eq!(metrics.success_rate, json!("0.00"));
 
     engine
         .complete_execution(
@@ -141,7 +141,7 @@ fn the_pending_stub_counts_in_metrics_but_never_completes() {
     let after = engine.metrics();
     assert_eq!(after.running_tasks, 0);
     assert_eq!(after.completed_executions, 1);
-    assert_eq!(after.success_rate, 0.5); // one stub will never finish
+    assert_eq!(after.success_rate, json!("50.00")); // one stub will never finish
     assert_eq!(
         after.to_json(),
         json!({
@@ -151,7 +151,7 @@ fn the_pending_stub_counts_in_metrics_but_never_completes() {
             "total_executions": 2,
             "completed_executions": 1,
             "failed_executions": 0,
-            "success_rate": 0.5,
+            "success_rate": "50.00",
         })
     );
 }

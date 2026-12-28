@@ -1,3 +1,16 @@
+# civil/month.rs
+
+## As built, 2026-12-27
+
+This section describes the current code. Everything below it is the earlier design; where it says no Rust file exists, it is out of date.
+
+One month of one year, written `2026-07`.
+
+| Rule | Where it is tested |
+| --- | --- |
+| Months are read, counted and written, and nothing else is read as one | `months_are_read_counted_and_written` |
+| A month ends on its own last day | `a_month_ends_on_its_own_last_day` |
+
 <!-- Calendar month contract; planned design only, no implementation claimed. -->
 
 # Ownership

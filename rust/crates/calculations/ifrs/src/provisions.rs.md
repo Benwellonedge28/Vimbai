@@ -1,5 +1,19 @@
 # Provision heuristic
 
+## As built, 2026-12-26
+
+This section describes the current code. Everything below it is the earlier design; where it says no Rust file exists, it is out of date.
+
+Possible payments. Address `provisions-contingencies-assess`.
+
+| Rule | Where it is tested |
+| --- | --- |
+| A likely payment is booked at its best estimate, and an unlikely one is told; `movement` is what the books have to change | `a_likely_payment_is_booked_and_an_unlikely_one_is_told` |
+| One nobody judged is not booked. It was before | `a_payment_nobody_judged_is_not_booked` |
+| A legal claim without legal advice has to be looked at. The answer was not used before | `a_claim_needs_legal_advice` |
+| Contingencies and taxes are added up | `contingencies_and_taxes_are_added_up` |
+| An amount that cannot be read, or is below zero, is refused. It was zero before | `an_amount_that_cannot_be_read_is_refused` |
+
 Pinned source: [rust/crates/calculations/ifrs/src/provisions.rs](https://github.com/Benwellonedge28/Vimbai/blob/ddae2b599eecf9032955ce2d6fa2698e358ccd1d/rust/crates/calculations/ifrs/src/provisions.rs). Git blob `140f822d28e5d63cfabd14fa4b9180ca62b10f48`.
 
 **Observed at the pin.** assess recognizes positive estimate under probable flag default true; message object when no unrecognized entries; legal advice field not used as independent disclosure verification.

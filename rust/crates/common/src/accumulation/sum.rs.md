@@ -1,3 +1,14 @@
+# accumulation/sum.rs
+
+## As built, 2026-12-26
+
+This section describes the current code. Everything below it is the earlier design; where it says no Rust file exists, it is out of date.
+
+| Rule | Where it is tested |
+| --- | --- |
+| No values add up to zero, but a missing value makes the total unknown | `nothing_adds_up_to_zero_but_something_missing_does_not` |
+| A total is exact and in one unit | `a_total_is_exact_and_in_one_unit` |
+
 <!-- Common sum contract; planned design only, no implementation claimed. -->
 
 # Ownership

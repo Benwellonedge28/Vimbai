@@ -1,4 +1,4 @@
-Worked for 51s
+**Status:** design specification. It is not evidence that anything described here is implemented.
 
 ### VIMBAI — Universal Pension and Retirement Infrastructure
 
@@ -28,7 +28,7 @@ I inspected the repository through the Repository Manager, including all three p
 | Target design readiness | D4                                                                      |
 | Deployment              | Offline, mobile, desktop, self-hosted, cloud, distributed and federated |
 
-[Inspect the verified repository snapshot](https://github.com/Benwellonedge28/Vimbai/tree/14082a193b1a5dabb83f7cbe768c62e02fbed801/rust/crates/domains?utm_source=chatgpt.com).
+[Inspect the verified repository snapshot](https://github.com/Benwellonedge28/Vimbai/tree/14082a193b1a5dabb83f7cbe768c62e02fbed801/rust/crates/domains).
 
 The inspected domain directory contains 291 entries. There is currently no standalone `domains/pensions/` directory in that snapshot.
 

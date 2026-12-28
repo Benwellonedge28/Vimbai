@@ -1,3 +1,11 @@
+# intervals/containment.rs
+
+## As built, 2026-12-27
+
+This section describes the current code. Everything below it is the earlier design; where it says no Rust file exists, it is out of date.
+
+There is no Rust file for this page: it would hold nothing of its own. It is `DatePeriod` in `vimbai_common::temporal`.
+
 <!-- Calendar containment contract; planned design only, no implementation claimed. -->
 
 # Ownership

@@ -1,5 +1,21 @@
 # Liquidity projection and stress estimates
 
+## As built, 2026-12-26
+
+This section describes the current code. Everything below it is the earlier design; where it says no Rust file exists, it is out of date.
+
+Is there enough cash. Addresses `liquidity-forecast`, `liquidity-analyze` and `liquidity-risk-analyze`.
+
+| Rule | Where it is tested |
+| --- | --- |
+| The days are put in order, and a `net` that does not fit is refused | `cash_is_followed_day_by_day` |
+| How long the money lasts, with and without the credit | `how_long_the_money_lasts_with_and_without_the_credit` |
+| A loss of revenue is a part of the revenue; the runway is null when the rest still covers the costs | `a_loss_of_revenue_is_part_of_the_revenue` |
+| The coverage ratio, with what comes in up to three quarters of what goes out, and the mismatch of each time | `a_bank_shows_what_covers_a_bad_month` |
+| `expected_inflows` and a known time are needed | `a_bank_has_to_say_when_and_what_comes_in` |
+
+Open, for the owner: the funding ratio takes 95% of all liabilities as safe and half of all assets as in need of it. Basel III has a table by kind.
+
 Pinned source: [rust/crates/calculations/treasury_fx/src/liquidity.rs](https://github.com/Benwellonedge28/Vimbai/blob/ddae2b599eecf9032955ce2d6fa2698e358ccd1d/rust/crates/calculations/treasury_fx/src/liquidity.rs). Git blob `c4619a27b81ae5e3ae56d01096d4a00ac450396c`.
 
 **Observed at the pin.** forecast_liquidity tracks running cash and floor alerts; analyze_liquidity ratios guard denominators, models facilities and revenue stress using costs.

@@ -1,160 +1,218 @@
-#![forbid(unsafe_code)]
-//! Lifecycle costing, ported from lifecycle-costing-service
-//! (`/models`, `/compare`).
+//! What something costs from the day it is planned to the day it is thrown away.
 
-use serde::{Deserialize, Serialize};
-use vimbai_common::py_round2;
+use serde::Deserialize;
+use serde_json::{json, Value};
+use vimbai_capital_valuation::time_value::{annuity, periods, worth_today, MOST_PERIODS};
+use vimbai_common::figures::{as_sent, ratio, read, text, text_or_null};
+use vimbai_common::Money;
 
-#[derive(Debug, Clone, Serialize, Deserialize)]
-pub struct LifecyclePhase {
-    pub phase: String,
+#[derive(Debug, Clone, Deserialize)]
+struct Phase {
+    phase: String,
     #[serde(default)]
-    pub description: String,
+    description: String,
     #[serde(default)]
-    pub duration_years: i64,
+    duration_years: Money,
     #[serde(default)]
-    pub annual_cost: f64,
+    annual_cost: Money,
     #[serde(default)]
-    pub one_time_cost: f64,
+    one_time_cost: Money,
 }
 
-#[derive(Debug, Clone, Serialize, Deserialize)]
-pub struct LifecycleCostModel {
-    pub asset_name: String,
-    pub description: String,
-    pub phases: Vec<LifecyclePhase>,
-    pub total_lifecycle_cost: f64,
-    pub annual_equivalent_cost: f64,
-    pub discount_rate: f64,
+#[derive(Debug, Clone, Deserialize)]
+struct Model {
+    asset_name: String,
+    #[serde(default)]
+    description: String,
+    phases: Vec<Phase>,
 }
 
-/// Build a lifecycle cost model (lifecycle-costing-service `/models`):
-/// `total = Σ(one_time + annual × duration)`;
-/// `annual_equivalent = total / total_duration` (0 when no phases).
-pub fn create_model(
-    asset_name: &str,
-    description: &str,
-    discount_rate: f64,
-    phases: Vec<LifecyclePhase>,
-) -> LifecycleCostModel {
-    let mut total = 0.0;
-    let mut total_duration = 0.0;
-    for p in &phases {
-        total += p.one_time_cost + (p.annual_cost * p.duration_years as f64);
-        total_duration += p.duration_years as f64;
+struct Cost {
+    total: Money,
+    years: u32,
+    /// Both need a discount rate.
+    today: Option<Money>,
+    each_year: Option<Money>,
+}
+
+/// The phases follow each other. A one-time cost is paid when its phase begins, and a yearly one at the end of each year.
+fn cost(model: &Model, rate: Option<&Money>) -> Result<Cost, String> {
+    let named = |why: String| format!("{}: {why}", model.asset_name);
+    let mut years = 0;
+    let mut total = Money::zero();
+    let mut today = Money::zero();
+    for phase in &model.phases {
+        let lasts = periods(&phase.duration_years, "duration_years").map_err(named)?;
+        total = total
+            .plus(&phase.one_time_cost)
+            .plus(&phase.annual_cost.times(&phase.duration_years));
+        if let Some(rate) = rate {
+            let at_its_start = phase
+                .annual_cost
+                .times(&annuity(rate, lasts).map_err(named)?)
+                .plus(&phase.one_time_cost);
+            today = today.plus(&worth_today(&at_its_start, rate, years).map_err(named)?);
+        }
+        years += lasts;
+        if years > MOST_PERIODS {
+            return Err(named(format!(
+                "at most {MOST_PERIODS} years can be counted"
+            )));
+        }
     }
-    let annual_equiv = if total_duration > 0.0 {
-        total / total_duration
-    } else {
-        0.0
+    let each_year = match rate {
+        Some(rate) => ratio(&today, &annuity(rate, years).map_err(named)?),
+        None => None,
     };
-    LifecycleCostModel {
-        asset_name: asset_name.to_string(),
-        description: description.to_string(),
-        phases,
-        total_lifecycle_cost: total,
-        annual_equivalent_cost: py_round2(annual_equiv),
-        discount_rate,
-    }
+    Ok(Cost {
+        total,
+        years,
+        today: rate.map(|_| today),
+        each_year,
+    })
 }
 
-#[derive(Debug, Clone, Serialize, Deserialize)]
-pub struct LifecycleComparisonEntry {
-    pub model_index: usize,
-    pub asset_name: String,
-    pub total_lifecycle_cost: f64,
-    pub annual_equivalent_cost: f64,
-}
-
-#[derive(Debug, Clone, Serialize, Deserialize)]
-pub struct LifecycleComparison {
-    pub comparison: Vec<LifecycleComparisonEntry>,
-    /// Index of the lowest-total-cost model (None when empty).
-    pub lowest_cost_model: Option<usize>,
-}
-
-/// Compare lifecycle models (lifecycle-costing-service `/compare`).
-/// Ties pick the first model (Python `min` keeps the first minimum).
-pub fn compare_models(models: &[LifecycleCostModel], indices: &[usize]) -> LifecycleComparison {
-    let picked: Vec<(usize, &LifecycleCostModel)> = indices
+fn answer(model: &Model, cost: &Cost, rate: Option<&Money>) -> Value {
+    let phases: Vec<Value> = model
+        .phases
         .iter()
-        .copied()
-        .filter_map(|i| models.get(i).map(|m| (i, m)))
-        .collect();
-    let comparison = picked
-        .iter()
-        .map(|(i, m)| LifecycleComparisonEntry {
-            model_index: *i,
-            asset_name: m.asset_name.clone(),
-            total_lifecycle_cost: m.total_lifecycle_cost,
-            annual_equivalent_cost: m.annual_equivalent_cost,
+        .map(|phase| {
+            json!({
+                "phase": phase.phase,
+                "description": phase.description,
+                "duration_years": phase.duration_years.to_fixed(0),
+                "annual_cost": as_sent(&phase.annual_cost),
+                "one_time_cost": as_sent(&phase.one_time_cost),
+            })
         })
         .collect();
-    let lowest_cost_model = picked
-        .iter()
-        .min_by(|a, b| {
-            a.1.total_lifecycle_cost
-                .partial_cmp(&b.1.total_lifecycle_cost)
-                .unwrap_or(std::cmp::Ordering::Equal)
-        })
-        .map(|(i, _)| *i);
-    LifecycleComparison {
-        comparison,
-        lowest_cost_model,
+    let years = Money::from_u64(u64::from(cost.years));
+    json!({
+        "asset_name": model.asset_name,
+        "description": model.description,
+        "phases": phases,
+        "years": cost.years,
+        "total_lifecycle_cost": text(&cost.total, 2),
+        "average_annual_cost": text_or_null(ratio(&cost.total, &years).as_ref(), 2),
+        "discount_rate": rate.map(Money::to_every_place),
+        "present_cost": text_or_null(cost.today.as_ref(), 2),
+        "annual_equivalent_cost": text_or_null(cost.each_year.as_ref(), 2),
+        "missing_figures": if rate.is_none() { vec!["discount_rate"] } else { vec![] },
+    })
+}
+
+#[derive(Debug, Clone, Deserialize)]
+struct One {
+    #[serde(flatten)]
+    model: Model,
+    discount_rate: Option<Money>,
+}
+
+/// All it costs, what that is worth today, and the same amount every year that is worth as much.
+///
+/// Until 2026-12-27 the rate was read and not used, and the yearly amount was the total over the years.
+pub fn calculate_from_json(payload: &Value) -> Result<Value, String> {
+    let request: One = read(payload)?;
+    let rate = request.discount_rate.as_ref();
+    Ok(answer(&request.model, &cost(&request.model, rate)?, rate))
+}
+
+#[derive(Debug, Clone, Deserialize)]
+struct Several {
+    models: Vec<Model>,
+    discount_rate: Money,
+}
+
+/// Several things that do the same work. The cheapest is the one that costs the least each year, because one that is
+/// replaced sooner costs less in all without being cheaper. The first of two that cost the same is taken.
+pub fn compare_from_json(payload: &Value) -> Result<Value, String> {
+    let request: Several = read(payload)?;
+    let rate = Some(&request.discount_rate);
+    let mut rows = Vec::with_capacity(request.models.len());
+    let mut cheapest: Option<(usize, Money)> = None;
+    for (index, model) in request.models.iter().enumerate() {
+        let cost = cost(model, rate)?;
+        if let Some(each_year) = &cost.each_year {
+            if cheapest.as_ref().is_none_or(|(_, least)| each_year < least) {
+                cheapest = Some((index, each_year.clone()));
+            }
+        }
+        rows.push(json!({
+            "model_index": index,
+            "asset_name": model.asset_name,
+            "years": cost.years,
+            "total_lifecycle_cost": text(&cost.total, 2),
+            "present_cost": text_or_null(cost.today.as_ref(), 2),
+            "annual_equivalent_cost": text_or_null(cost.each_year.as_ref(), 2),
+        }));
     }
+    Ok(json!({
+        "comparison": rows,
+        "lowest_cost_model": cheapest.map(|(index, _)| index),
+    }))
 }
 
 #[cfg(test)]
 mod tests {
     use super::*;
 
-    fn phases() -> Vec<LifecyclePhase> {
-        vec![
-            LifecyclePhase {
-                phase: "acquisition".into(),
-                description: String::new(),
-                duration_years: 1,
-                annual_cost: 5000.0,
-                one_time_cost: 100000.0,
-            },
-            LifecyclePhase {
-                phase: "operation".into(),
-                description: String::new(),
-                duration_years: 10,
-                annual_cost: 20000.0,
-                one_time_cost: 0.0,
-            },
-        ]
+    fn machine(price: i64, years: i64, yearly: i64) -> Value {
+        json!({"asset_name": "Machine", "phases": [
+            {"phase": "buying", "one_time_cost": price},
+            {"phase": "use", "duration_years": years, "annual_cost": yearly},
+            {"phase": "disposal", "one_time_cost": 121}
+        ]})
     }
 
     #[test]
-    fn model_totals() {
-        let m = create_model("Machine A", "desc", 0.1, phases());
-        // 105000 + 200000 = 305000; duration 11 -> 27727.27...
-        assert_eq!(m.total_lifecycle_cost, 305000.0);
-        assert_eq!(m.annual_equivalent_cost, py_round2(305000.0 / 11.0));
+    fn money_later_costs_less_today() {
+        let mut asked = machine(1000, 2, 210);
+        asked["discount_rate"] = json!("0.1");
+        let answer = calculate_from_json(&asked).unwrap();
+        assert_eq!(answer["total_lifecycle_cost"], json!("1541.00"));
+        assert_eq!(answer["average_annual_cost"], json!("770.50"));
+        // 1000 + 210/1.1 + 210/1.21 + 121/1.21, and that over 1/1.1 + 1/1.21
+        assert_eq!(answer["present_cost"], json!("1464.46"));
+        assert_eq!(answer["annual_equivalent_cost"], json!("843.81"));
     }
 
     #[test]
-    fn empty_model() {
-        let m = create_model("X", "", 0.1, vec![]);
-        assert_eq!(m.total_lifecycle_cost, 0.0);
-        assert_eq!(m.annual_equivalent_cost, 0.0);
+    fn without_a_rate_only_the_total_is_known() {
+        let answer = calculate_from_json(&machine(1000, 2, 210)).unwrap();
+        assert_eq!(answer["total_lifecycle_cost"], json!("1541.00"));
+        assert_eq!(answer["annual_equivalent_cost"], Value::Null);
+        assert_eq!(answer["missing_figures"], json!(["discount_rate"]));
     }
 
     #[test]
-    fn compare_picks_lowest() {
-        let a = create_model("A", "", 0.1, phases());
-        let mut cheaper = phases();
-        cheaper[1].annual_cost = 10000.0;
-        let b = create_model("B", "", 0.1, cheaper);
-        let models = vec![a, b];
-        let c = compare_models(&models, &[0, 1]);
-        assert_eq!(c.comparison.len(), 2);
-        assert_eq!(c.lowest_cost_model, Some(1));
-        // out-of-range index ignored
-        let partial = compare_models(&models, &[0, 5]);
-        assert_eq!(partial.comparison.len(), 1);
-        assert_eq!(partial.lowest_cost_model, Some(0));
+    fn what_lasts_longer_can_be_cheaper() {
+        let answer = compare_from_json(&json!({
+            "discount_rate": 0, "models": [machine(1000, 2, 100), machine(1500, 5, 100)]
+        }))
+        .unwrap();
+        assert_eq!(
+            answer["comparison"][0]["total_lifecycle_cost"],
+            json!("1321.00")
+        );
+        assert_eq!(
+            answer["comparison"][0]["annual_equivalent_cost"],
+            json!("660.50")
+        );
+        assert_eq!(
+            answer["comparison"][1]["annual_equivalent_cost"],
+            json!("424.20")
+        );
+        assert_eq!(answer["lowest_cost_model"], json!(1));
+    }
+
+    #[test]
+    fn something_that_lasts_no_time_has_no_cost_a_year() {
+        let answer = calculate_from_json(
+            &json!({"asset_name": "Idea", "phases": [], "discount_rate": "0.1"}),
+        )
+        .unwrap();
+        assert_eq!(answer["average_annual_cost"], Value::Null);
+        assert_eq!(answer["annual_equivalent_cost"], Value::Null);
+        assert!(calculate_from_json(&machine(1, -1, 1)).is_err());
     }
 }

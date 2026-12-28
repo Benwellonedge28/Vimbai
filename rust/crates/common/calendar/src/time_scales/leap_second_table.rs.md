@@ -1,3 +1,11 @@
+# time_scales/leap_second_table.rs
+
+## As built, 2026-12-27
+
+This section describes the current code. Everything below it is the earlier design; where it says no Rust file exists, it is out of date.
+
+Not built. Nothing in the books needs a second to be told from a leap second.
+
 <!-- Calendar leap second table contract; planned design only, no implementation claimed. -->
 
 # Ownership

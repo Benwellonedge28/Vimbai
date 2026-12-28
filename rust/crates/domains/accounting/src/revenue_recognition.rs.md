@@ -1,5 +1,15 @@
 # revenue_recognition.rs design contract
 
+## As built, 2026-12-26
+
+This section describes the current code. Everything below it is the earlier design; where it says no Rust file exists, it is out of date.
+
+Income taken into the books over the life of a contract.
+
+| Rule | Where it is tested |
+| --- | --- |
+| The summary adds up every contract | Not tested in this file; the reading itself is tested in the database part |
+
 **Batch 067 implementation handoff reconciliation.** Retain legacy omitted-amount and allocation semantics; don't call recognition on receipt, application or refund unless separately authorized earned-performance evidence qualifies. See [operation contracts](../../../../../review/BATCH-067-OPERATION-INDEX.md) and [acceptance method](../../../../../review/BATCH-067-ACCEPTANCE-METHOD.md). Existing master requirements remain intact. No runtime verification performed.
 
 **Contract:** TRUST7-051 · **Owner lane:** Accounting · **Status:** Proposed · **Acceptance:** NotRun

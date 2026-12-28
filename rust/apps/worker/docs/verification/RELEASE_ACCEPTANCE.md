@@ -2,7 +2,7 @@
 
 This file owns the proposed documentary boundary for Worker acceptance inventory and result provenance. Exact master path: `rust/apps/worker/docs/verification/RELEASE_ACCEPTANCE.md`.
 
-Source: [WORKER-DESIGN.md](../../WORKER-DESIGN.md) line 3387, SHA-256 `5fe091c9213070eadec2968738d39f03ecca24fb6969e50a6175a7737feaf60e`. Preview pin ad1ab92eba34d692aa4ab992876ee5d7a72c7b52 with 136, 138 and current 139 documentary overlays. This file is an inert design only.
+Source: [WORKER-DESIGN.md](../../WORKER-DESIGN.md) line 3387, SHA-256 `07ba95d2a2b7d5d2a31626f14c08742d30716dfdede727d7539684d8c514042c`. Preview pin ad1ab92eba34d692aa4ab992876ee5d7a72c7b52 with 136, 138 and current 139 documentary overlays. This file is an inert design only.
 
 # Does not own
 

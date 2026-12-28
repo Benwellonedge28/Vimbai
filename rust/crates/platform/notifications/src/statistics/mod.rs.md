@@ -1,6 +1,6 @@
 # Ownership
 
-This file owns the statistics module surface contract for Notifications `statistics`. The planned target `src/statistics/mod.rs` appears in the [pinned master](../../NOTIFICATIONS-DESIGN.md) at source line 2547.
+This file owns the statistics module surface contract for Notifications `statistics`. The planned target `src/statistics/mod.rs` appears in the [pinned master](../../NOTIFICATIONS-DESIGN.md) at source line 2532.
 
 Exact planned location: [pinned master](../../NOTIFICATIONS-DESIGN.md) line 2532; design only, not implementation or execution evidence.
 

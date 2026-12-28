@@ -1,3 +1,6 @@
+> **Do not create this Rust file.** `src/invariants/double_entry/balance.rs` does this job ([specification](../../invariants/double_entry/balance.rs.md)). Every requirement below applies there. Reason:
+> [LEDGER-DESIGN.md](../../../LEDGER-DESIGN.md), "How the two halves fit together".
+
 # Ownership
 
 This file owns the validation / financial / double entry financial integrity contract over supplied exact records and independently supplied immutable evidence.

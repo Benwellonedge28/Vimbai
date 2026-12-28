@@ -1,6 +1,8 @@
+> **Do not create this Rust file.** It comes from the earlier identity design. [`lifecycle/transitions/registration.rs`](transitions/registration.rs.md) does this job and must also meet the requirements below.
+
 # Ownership
 
-This file owns the proposed typed domain identity reference interface of `registration` at `src/lifecycle/registration.rs`. Exact architecture: `rust/crates/domains/identity/IDENTITY-DESIGN.md` line 1678; pinned master verified against f92f21c. RegistrationObservation {record_kind_ref, request_ref, source_scope_ref, reported_state}
+This file owns the proposed typed domain identity reference interface of `registration` at `src/lifecycle/registration.rs`. Exact architecture: `rust/crates/domains/identity/DOMAINS-IDENTITY-DESIGN.md` line 4812; pinned master verified against f92f21c. RegistrationObservation {record_kind_ref, request_ref, source_scope_ref, reported_state}
 
 # Does not own
 

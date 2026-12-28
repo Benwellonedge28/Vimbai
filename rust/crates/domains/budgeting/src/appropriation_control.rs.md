@@ -1,5 +1,18 @@
 # appropriation_control.rs design contract
 
+## As built, 2026-12-27
+
+This section describes the current code. Everything below it is the earlier design; where it says no Rust file exists, it is out of date.
+
+What a department may spend, what it has committed and what it has spent.
+
+| Rule | Where it is tested |
+| --- | --- |
+| What is left is what was approved, less what is committed, less what is spent | `spending_past_the_commitment_shows_in_what_is_left` |
+| Spending more than was committed takes the rest out of what is left. Until 2026-12-27 the commitment went below nothing, so the overspending did not show | `spending_past_the_commitment_shows_in_what_is_left` |
+| More cannot be released than is committed, and more cannot come back than was spent | `spending_past_the_commitment_shows_in_what_is_left` |
+| Amounts follow a change of the Book's money | `petty_cash_and_appropriations_carry_on_in_the_new_money` in `rust/apps/api-server/tests/money_of_the_book_http.rs` |
+
 **Contract:** TRUST7-063 · **Owner lane:** Consumer-facing adapters and domains · **Status:** Proposed · **Acceptance:** NotRun
 
 **Source:** [Pinned Rust file](https://github.com/Benwellonedge28/Vimbai/blob/ddae2b599eecf9032955ce2d6fa2698e358ccd1d/rust/crates/domains/budgeting/src/appropriation_control.rs). Pinned path verified. Not a full source, call-site, profile, or runtime review.

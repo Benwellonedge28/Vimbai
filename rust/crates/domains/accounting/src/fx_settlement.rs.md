@@ -1,5 +1,11 @@
 # fx_settlement.rs design contract
 
+## As built, 2026-12-27
+
+This section describes the current code. Everything below it is the earlier design; where it says no Rust file exists, it is out of date.
+
+A part payment clears its share, rounded to the places of the Book's currency, and the money received is rounded to them too. The share itself is tested for yen and dinars in `fx_balances.rs`; the tests in this file use two places.
+
 **Contract:** TRUST6-032 · **Owner lane:** Accounting · **Status:** Proposed · **Acceptance:** NotRun
 
 **Source:** [Pinned Rust file](https://github.com/Benwellonedge28/Vimbai/blob/ddae2b599eecf9032955ce2d6fa2698e358ccd1d/rust/crates/domains/accounting/src/fx_settlement.rs). Pinned path verified. Not a full source, call-site, profile, or runtime review.
@@ -86,3 +92,7 @@ Document/application IDs, currency pair, applied and remaining units, carrying/s
 ### Testing
 
 **Proposed; NotRun.** EUR 100 carried as USD 110 settles EUR 40 for USD 48; consume USD 44, record USD 4 gain for receivable and retain EUR 60/USD 66 without double application.
+
+## Part payments, as built on 2026-12-26
+
+`settlement_figures` accepts `units_already_paid` and takes the carrying value a payment clears from `fx_balances::cleared_by`. Covered by unit tests in the Rust file.

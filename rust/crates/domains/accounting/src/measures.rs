@@ -26,7 +26,7 @@ use std::collections::BTreeMap;
 
 use serde_json::{json, Value};
 use vimbai_common::Money;
-use vimbai_store::amounts::wire;
+use vimbai_store::amounts::{amount, wire};
 use vimbai_store::read::{field, refused, text};
 use vimbai_store::{BookScope, Graph, RecordKind, Records, StoreError};
 
@@ -340,15 +340,11 @@ fn read(
                     )))
                 }
             };
-            Ok(Read::Money(
-                Money::parse(field(&answer, "total_balance_due")).unwrap_or_else(|_| Money::zero()),
-            ))
+            Ok(Read::Money(amount(&answer, "total_balance_due")?))
         }
         "tax" => {
             let answer = tax_ledger::tax_ledger(graph, scope, &json!({"from": from, "to": to}))?;
-            Ok(Read::Money(
-                Money::parse(field(&answer["totals"], "closing")).unwrap_or_else(|_| Money::zero()),
-            ))
+            Ok(Read::Money(amount(&answer["totals"], "closing")?))
         }
         "entries" => {
             let wanted = text(row, "status");
@@ -475,7 +471,9 @@ pub fn list_measures<G: Graph + ?Sized>(
 ) -> Result<Value, StoreError> {
     let (from, to) = window(query)?;
     let chart = chart_of(graph, scope)?;
-    let rows = Records::new(graph, MEASURE).list(scope, 5000)?;
+    // a measure may read one that was there when it was written, so they are worked out oldest first
+    let mut rows = Records::new(graph, MEASURE).list(scope, 5000)?;
+    rows.reverse();
 
     // a measure that is a difference or a share reads other measures, so the plain ones are worked out first
     let mut worked: BTreeMap<String, Money> = BTreeMap::new();

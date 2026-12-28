@@ -72,7 +72,7 @@ async fn a_metric_places_a_figure_and_keeps_its_peers() {
     )
     .await;
     assert_eq!(status, StatusCode::OK, "{placed}");
-    assert_eq!(placed["percentile_rank"], json!(62.5));
+    assert_eq!(placed["percentile_rank"], json!("62.50"));
     assert_eq!(placed["rating"], json!("above_average"));
     assert_eq!(placed["period"], json!("2026-Q1"));
     let (_, listed) = call(
@@ -104,17 +104,14 @@ async fn a_metric_places_a_figure_and_keeps_its_peers() {
         json!({"metric_id": metric_id, "organization_value": 60.0, "period": "2026-Q2"}),
     )
     .await;
-    assert!(
-        ahead["percentile_rank"].as_f64().unwrap_or(0.0) > 100.0,
-        "{ahead}"
-    );
+    assert_eq!(ahead["percentile_rank"], json!("125.00"), "{ahead}");
     assert_eq!(ahead["rating"], json!("top_quartile"));
 
     // the results listing keeps the trailing slice
     let (_, results) = call(&router, Method::GET, "/results?limit=1", json!({})).await;
     let results = results.as_array().expect("results");
     assert_eq!(results.len(), 1);
-    assert_eq!(results[0]["organization_value"], json!(60.0));
+    assert_eq!(results[0]["organization_value"], json!("60.00"));
 
     // a peer figure is accepted before its metric is written down here, and read back by metric and period
     let (status, peer) = call(

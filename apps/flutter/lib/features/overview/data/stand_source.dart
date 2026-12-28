@@ -12,6 +12,7 @@ import 'package:vimbai_mobile_client/features/accounting/data/accounting_api_ser
 import 'package:vimbai_mobile_client/features/cashbook/data/cashbook_service.dart';
 import 'package:vimbai_mobile_client/features/invoicing/data/invoicing_service.dart';
 import 'package:vimbai_mobile_client/features/payables/data/payables_service.dart';
+import 'package:vimbai_mobile_client/features/year_end/data/financial_year.dart';
 
 /// What the "Where you stand" page needs from the Book.
 abstract class WhereYouStandSource {
@@ -24,7 +25,10 @@ abstract class WhereYouStandSource {
   /// What the business still has to pay its suppliers.
   Future<ExactAmount> youOwe();
 
-  /// What the Book has made since the first day of the year, before drawings.
+  /// The financial year today is in, which need not start in January.
+  Future<FinancialYear> thisYear();
+
+  /// What the Book has made since the first day of that year, before drawings.
   Future<ExactAmount> profitThisYear();
 }
 
@@ -35,18 +39,24 @@ class BookStandSource implements WhereYouStandSource {
     InvoicingService? invoicing,
     PayablesService? payables,
     AccountingApiService? accounting,
+    YearOf? yearOf,
     DateTime? today,
   }) : _cashBook = cashBook ?? CashBookService(),
        _invoicing = invoicing ?? InvoicingService.instance,
        _payables = payables ?? PayablesService.instance,
        _accounting = accounting ?? AccountingApiService(),
+       _yearOf = yearOf ?? FinancialYearService.instance.yearOf,
        _today = today ?? DateTime.now();
 
   final CashBookService _cashBook;
   final InvoicingService _invoicing;
   final PayablesService _payables;
   final AccountingApiService _accounting;
+  final YearOf _yearOf;
   final DateTime _today;
+
+  @override
+  Future<FinancialYear> thisYear() => _yearOf(_today);
 
   @override
   Future<ExactAmount> moneyHeld() async {
@@ -69,8 +79,8 @@ class BookStandSource implements WhereYouStandSource {
 
   @override
   Future<ExactAmount> profitThisYear() async {
-    final start = DateTime(_today.year);
-    final statement = await _accounting.getIncomeStatement(start, _today);
+    final year = await thisYear();
+    final statement = await _accounting.getIncomeStatement(year.first, _today);
     return statement.netIncome;
   }
 }

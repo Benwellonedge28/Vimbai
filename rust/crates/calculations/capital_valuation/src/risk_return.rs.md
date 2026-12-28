@@ -1,5 +1,20 @@
 # Risk-return heuristics
 
+## As built, 2026-12-26
+
+This section describes the current code. Everything below it is the earlier design; where it says no Rust file exists, it is out of date.
+
+Address `risk-return-analyze`, new on 2026-12-26.
+
+| Rule | Where it is tested |
+| --- | --- |
+| Return, movement and the ratios of an asset | `what_an_asset_earned_for_its_risk` |
+| The risk of all together is that of what they earned together (B103-26-A) | `assets_that_move_against_each_other_have_no_risk_together` |
+| Other dates or fewer returns are refused (B103-26-B) | `returns_from_other_dates_are_refused` |
+| Without returns there is no risk to show | `without_returns_there_is_no_risk_to_show` |
+
+There is no efficient frontier: nothing here looks for one. The four fixed points are gone.
+
 Pinned source: [rust/crates/calculations/capital_valuation/src/risk_return.rs](https://github.com/Benwellonedge28/Vimbai/blob/ddae2b599eecf9032955ce2d6fa2698e358ccd1d/rust/crates/calculations/capital_valuation/src/risk_return.rs). Git blob `9b5f20ebf552e2078fbb0f23fd6b337e19ac8190`.
 
 **Observed at the pin.** analyze_risk_return uses population statistics, downside variance or full fallback, mean deviation times .8, fixed frontier and information ratio alpha/.1.

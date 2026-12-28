@@ -14,3 +14,8 @@ path = "src/main.rs"
 [dependencies]
 vimbai_store = { path = "../../crates/adapters/database" }
 serde_json = { workspace = true }
+
+[dev-dependencies]
+vimbai_service_accounting = { path = "../../crates/domains/accounting" }
+vimbai_service_payroll = { path = "../../crates/domains/payroll" }
+vimbai_test_support = { path = "../../tests/support" }

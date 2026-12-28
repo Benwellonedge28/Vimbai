@@ -1,6 +1,6 @@
 # Ownership
 
-This file owns the proposed test-only contract for sync-server test-support facade over the exact named independent fixture modules at `rust/apps/sync-server/tests/support/mod.rs` (companion design only). Exact [master](../../SYNC-SERVER-DESIGN.md) line 3309, SHA-256 `a0be27eba5e98fe3b6de1d64d289cdbf4a1f0999ecb3e1c344f79d9e08027156`; reviewed main f92f21c4bca020860b7ecc05f7cb6133a3fa2a87 and previous documentary overlays.
+This file owns the proposed test-only contract for sync-server test-support facade over the exact named independent fixture modules at `rust/apps/sync-server/tests/support/mod.rs` (companion design only). Exact [master](../../SYNC-SERVER-DESIGN.md) line 3309, SHA-256 `0d2a4250fbf62b83d992094edfe148887c6567a091652facdd700a7b94d87014`; reviewed main f92f21c4bca020860b7ecc05f7cb6133a3fa2a87 and previous documentary overlays.
 
 Exact direct child design closure: every named master companion is present in the composed preview or in this package. Retain these links as target-specific prerequisites:
 

@@ -1,8 +1,8 @@
-Worked for 1m 2s
+**Status:** design specification. It is not evidence that anything described here is implemented.
 
 ### Vimbai Monetization Crate — Comprehensive System Design
 
-Architecture: Universal, modular, extensible, offline-first commercial infrastructure Repository: [Benwellonedge28/Vimbai](https://github.com/Benwellonedge28/Vimbai?utm_source=chatgpt.com) Design status: Proposed architecture; implementation and repository reconciliation required Language: Safe Rust, following the existing Rust 2021 workspace
+Architecture: Universal, modular, extensible, offline-first commercial infrastructure Repository: [Benwellonedge28/Vimbai](https://github.com/Benwellonedge28/Vimbai) Design status: Proposed architecture; implementation and repository reconciliation required Language: Safe Rust, following the existing Rust 2021 workspace
 
 ### 1\. Repository inspection
 

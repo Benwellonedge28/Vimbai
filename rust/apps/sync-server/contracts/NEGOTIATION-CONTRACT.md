@@ -2,7 +2,7 @@
 
 This file owns the proposed documentary boundary for Sync Server reported interface version pair and compatibility evidence. Exact master path: `rust/apps/sync-server/contracts/NEGOTIATION-CONTRACT.md`.
 
-Source: [SYNC-SERVER-DESIGN.md](../SYNC-SERVER-DESIGN.md) line 2964, SHA-256 `a0be27eba5e98fe3b6de1d64d289cdbf4a1f0999ecb3e1c344f79d9e08027156`. Preview pin f92f21c4bca020860b7ecc05f7cb6133a3fa2a87 with 136, 138, 139, 140 documentary overlays. This file is an inert design only.
+Source: [SYNC-SERVER-DESIGN.md](../SYNC-SERVER-DESIGN.md) line 2964, SHA-256 `0d2a4250fbf62b83d992094edfe148887c6567a091652facdd700a7b94d87014`. Preview pin f92f21c4bca020860b7ecc05f7cb6133a3fa2a87 with 136, 138, 139, 140 documentary overlays. This file is an inert design only.
 
 # Does not own
 

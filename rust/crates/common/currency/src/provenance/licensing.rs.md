@@ -1,3 +1,11 @@
+# provenance/licensing.rs
+
+## As built, 2026-12-27
+
+This section describes the current code. Everything below it is the earlier design; where it says no Rust file exists, it is out of date.
+
+Not built. The table is Vimbai's own. Whether the official ISO 4217 list may be used is an open question for the owner, in `docs/architecture/design-readiness-register.md`.
+
 <!-- Currency licensing contract; planned design only, no implementation claimed. -->
 
 # Ownership

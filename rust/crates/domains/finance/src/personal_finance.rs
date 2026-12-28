@@ -22,7 +22,7 @@
 use serde_json::{json, Value};
 
 use vimbai_common::Money;
-use vimbai_store::amounts::wire;
+use vimbai_store::amounts::{amount_on, wire};
 use vimbai_store::query::query_page;
 use vimbai_store::read::{decimal, field, optional, refused, text};
 use vimbai_store::write::remember;
@@ -31,7 +31,7 @@ use vimbai_store::{
     PERSONAL_RECURRING, PERSONAL_TRADE,
 };
 
-use crate::personal_dates::{advance, parse_date, parse_moment};
+use crate::personal_dates::{months_after, next_due, parse_date, parse_moment};
 
 const FREQUENCIES: &[&str] = &["weekly", "monthly", "quarterly", "yearly"];
 
@@ -78,8 +78,8 @@ pub fn create_recurring(
             "frequency must be one of weekly, monthly, quarterly or yearly",
         ));
     }
-    let next_due = text(payload, "next_due");
-    if parse_date(&next_due).is_none() {
+    let first_due = text(payload, "next_due");
+    if parse_date(&first_due).is_none() {
         return Err(refused("next_due must be an ISO date"));
     }
 
@@ -93,7 +93,9 @@ pub fn create_recurring(
             "amount": wire(&amount_of(payload, "amount")?),
             "currency": or_default(payload, "currency", "USD"),
             "frequency": frequency,
-            "next_due": next_due,
+            "next_due": first_due,
+            // the day everything after it is counted from
+            "since": first_due,
             "auto_record": payload.get("auto_record").and_then(Value::as_bool).unwrap_or(false),
             "active": true,
             "last_run": "",
@@ -181,6 +183,9 @@ pub fn update_recurring(
                 "frequency must be one of weekly, monthly, quarterly or yearly",
             ));
         }
+        if frequency != field(&existing, "frequency") {
+            change.insert("since".into(), json!(field(&existing, "next_due")));
+        }
         change.insert("frequency".into(), json!(frequency));
     }
     if let Some(next_due) = payload.get("next_due").filter(|value| !value.is_null()) {
@@ -188,6 +193,7 @@ pub fn update_recurring(
         if parse_date(&next_due).is_none() {
             return Err(refused("next_due must be an ISO date"));
         }
+        change.insert("since".into(), json!(next_due));
         change.insert("next_due".into(), json!(next_due));
     }
     for key in ["description", "currency"] {
@@ -229,13 +235,18 @@ pub fn run_recurring(
     if parse_date(&today).is_none() {
         return Err(refused("today must be an ISO date"));
     }
-    let next_due = advance(field(&item, "next_due"), field(&item, "frequency"))
+    let due = field(&item, "next_due");
+    let since = match field(&item, "since") {
+        "" => due,
+        since => since,
+    };
+    let next_due = next_due(since, due, field(&item, "frequency"))
         .ok_or_else(|| refused("next_due must be an ISO date"))?;
 
     Records::new(graph, PERSONAL_RECURRING).update(
         scope,
         recurring_id,
-        &json!({"last_run": today, "next_due": next_due}),
+        &json!({"last_run": today, "next_due": next_due, "since": since}),
     )?;
 
     Ok(json!({
@@ -260,20 +271,34 @@ fn scheduled_payment(principal: &Money, annual_rate: &Money, term_months: i64) -
     if monthly_rate.is_zero() || monthly_rate.is_negative() {
         return principal.over(&months);
     }
-    // p * r / (1 - (1 + r) ^ -n), worked in a float because it is the one place a power is needed, then handed back
-    // to the exact arithmetic at the cent.
-    let rate = monthly_rate.to_f64_lossy();
-    let power = (1.0 + rate).powi(-(term_months.max(1) as i32));
-    let factor = principal.to_f64_lossy() * rate / (1.0 - power);
-    Money::from_f64_shortest(factor)
-        .map(|value| value.round(2))
-        .unwrap_or_else(|_| principal.over(&months))
+    // p * r / (1 - (1 + r) ^ -n), rounded once, at the cent
+    let one = Money::from_i64(1);
+    let discount = shrinking_power(&one.over(&one.plus(&monthly_rate)), term_months.max(1));
+    principal
+        .times(&monthly_rate)
+        .over(&one.minus(&discount))
+        .round(2)
+}
+
+/// A number below one raised to a whole power, held to forty decimal places so that a long term cannot grow it without end.
+fn shrinking_power(base: &Money, exponent: i64) -> Money {
+    let mut result = Money::from_i64(1);
+    let mut square = base.clone();
+    let mut left = exponent;
+    while left > 0 {
+        if left & 1 == 1 {
+            result = result.times(&square).round(40);
+        }
+        square = square.times(&square).round(40);
+        left >>= 1;
+    }
+    result
 }
 
 /// The debt after replaying its payments: interest accrues daily and only the rest of a payment reduces the principal.
 fn debt_state(debt: &Value, payments: &[Value], today: &str) -> Result<Value, StoreError> {
-    let principal = Money::parse(field(debt, "principal")).unwrap_or_else(|_| Money::zero());
-    let annual_rate = Money::parse(field(debt, "annual_rate")).unwrap_or_else(|_| Money::zero());
+    let principal = amount_on(debt, "principal")?;
+    let annual_rate = amount_on(debt, "annual_rate")?;
     let term = field(debt, "term_months").parse::<i64>().unwrap_or(0);
     let daily_rate = annual_rate.over(&hundred()).over(&Money::from_i64(365));
 
@@ -286,15 +311,15 @@ fn debt_state(debt: &Value, payments: &[Value], today: &str) -> Result<Value, St
     ordered.sort_by(|one, two| field(one, "paid_at").cmp(field(two, "paid_at")));
 
     for payment in &ordered {
-        let paid = Money::parse(field(payment, "amount")).unwrap_or_else(|_| Money::zero());
+        let paid = amount_on(payment, "amount")?;
         let paid_at = parse_moment(field(payment, "paid_at"));
         let days = match (paid_at, since) {
-            (Some(then), Some(from)) => ((then - from) as f64 / 86_400.0).max(0.0),
-            _ => 0.0,
+            (Some(then), Some(from)) => Money::from_i64(then - from)
+                .max_zero()
+                .over(&Money::from_i64(86_400)),
+            _ => Money::zero(),
         };
-        let interest = balance
-            .times(&daily_rate)
-            .times(&Money::from_f64_shortest(days).unwrap_or_else(|_| Money::zero()));
+        let interest = balance.times(&daily_rate).times(&days);
         let principal_part = payment_principal(&paid, &interest);
         balance = balance.minus(&principal_part);
         if balance.is_negative() {
@@ -312,24 +337,18 @@ fn debt_state(debt: &Value, payments: &[Value], today: &str) -> Result<Value, St
     }
 
     let scheduled = scheduled_payment(&principal, &annual_rate, term);
-    let months_left = if scheduled.is_zero() || scheduled.is_negative() {
-        Money::zero()
-    } else {
-        balance.over(&scheduled)
-    };
-    let months_left = months_left.round(1);
-
-    let payoff = parse_date(today).map(|days| {
-        let offset = (30.5 * months_left.to_f64_lossy()).round() as i64;
-        crate::personal_dates::format_date(days + offset)
-    });
+    let ahead = months_ahead(&balance, &scheduled.round(2), &annual_rate);
+    let payoff = ahead
+        .as_ref()
+        .and_then(|months| months_after(today, i64::try_from(months.len()).ok()?));
 
     Ok(json!({
         "balance": wire(&balance.round(2)),
         "scheduled_monthly_payment": wire(&scheduled.round(2)),
         "total_paid": wire(&total_paid.round(2)),
         "total_interest_paid": wire(&total_interest.round(2)),
-        "months_remaining": wire(&months_left),
+        // null when the payment does not even cover the interest, because it then never ends
+        "months_remaining": ahead.map(|months| months.len()),
         "projected_payoff": payoff,
         "payments_recorded": ordered.len(),
     }))
@@ -512,6 +531,47 @@ pub fn add_payment(
     }))
 }
 
+/// One month of paying a debt off.
+struct MonthAhead {
+    interest: Money,
+    principal: Money,
+    balance: Money,
+}
+
+/// Every month until nothing is owed. Nothing when the payment never ends it, or not within a hundred years.
+fn months_ahead(owed: &Money, payment: &Money, annual_rate: &Money) -> Option<Vec<MonthAhead>> {
+    let monthly_rate = annual_rate.over(&hundred()).over(&Money::from_i64(12));
+    let almost_nothing = Money::parse("0.005").unwrap_or_else(|_| Money::zero());
+    let mut balance = owed.clone();
+    let mut months = Vec::new();
+    // a payment is rounded to a cent, so by the end up to half a cent a month is left over, with its interest. The last payment
+    // clears that, and it is not one more month
+    let half_a_cent = Money::parse("0.005").unwrap_or_else(|_| Money::zero());
+    let mut left_by_rounding = Money::zero();
+    while balance > almost_nothing {
+        // more digits than these change no cent, and would make the sums long
+        let interest = balance.times(&monthly_rate).round(20);
+        let mut principal = payment.minus(&interest);
+        left_by_rounding = left_by_rounding
+            .plus(&left_by_rounding.times(&monthly_rate))
+            .plus(&half_a_cent)
+            .round(20);
+        if principal > Money::zero() && balance.minus(&principal) <= left_by_rounding {
+            principal = balance.clone();
+        }
+        if principal <= Money::zero() || months.len() == 1_200 {
+            return None;
+        }
+        balance = balance.minus(&principal);
+        months.push(MonthAhead {
+            interest,
+            principal,
+            balance: balance.clone(),
+        });
+    }
+    Some(months)
+}
+
 /// `GET /debts/{debt_id}/schedule`: the months ahead at the scheduled payment.
 pub fn debt_schedule(
     graph: &(impl Graph + ?Sized),
@@ -523,37 +583,23 @@ pub fn debt_schedule(
     let payments = payments_of(graph, scope, debt_id)?;
     let state = debt_state(&debt, &payments, &text(query, "today"))?;
 
-    let mut balance = Money::parse(field(&state, "balance")).unwrap_or_else(|_| Money::zero());
-    let payment =
-        Money::parse(field(&state, "scheduled_monthly_payment")).unwrap_or_else(|_| Money::zero());
-    let annual_rate = Money::parse(field(&debt, "annual_rate")).unwrap_or_else(|_| Money::zero());
-    let monthly_rate = annual_rate.over(&hundred()).over(&Money::from_i64(12));
-    let almost_nothing = Money::parse("0.005").unwrap_or_else(|_| Money::zero());
-    let carried = balance.clone();
+    let balance = amount_on(&state, "balance")?;
+    let payment = amount_on(&state, "scheduled_monthly_payment")?;
+    let annual_rate = amount_on(&debt, "annual_rate")?;
+    let ahead = months_ahead(&balance, &payment, &annual_rate).ok_or_else(|| {
+        refused("The payment is too small: at this rate the debt never ends, or not within a hundred years")
+    })?;
 
-    let mut schedule = Vec::new();
     let mut total_interest = Money::zero();
-    let mut month = 0;
-    while balance.as_decimal() > almost_nothing.as_decimal() && month < 1200 {
-        month += 1;
-        let interest = balance.times(&monthly_rate);
-        let mut principal_part = payment.minus(&interest);
-        if principal_part.as_decimal() > balance.as_decimal() {
-            principal_part = balance.clone();
-        }
-        if principal_part.is_negative() || principal_part.is_zero() {
-            return Err(refused(
-                "Payment too small to cover interest - debt never ends",
-            ));
-        }
-        balance = balance.minus(&principal_part);
-        total_interest = total_interest.plus(&interest);
+    let mut schedule = Vec::with_capacity(ahead.len());
+    for (month, one) in (1..).zip(&ahead) {
+        total_interest = total_interest.plus(&one.interest);
         schedule.push(json!({
             "month": month,
-            "payment": wire(&interest.plus(&principal_part).round(2)),
-            "interest": wire(&interest.round(2)),
-            "principal": wire(&principal_part.round(2)),
-            "balance": wire(&balance.round(2)),
+            "payment": wire(&one.interest.plus(&one.principal).round(2)),
+            "interest": wire(&one.interest.round(2)),
+            "principal": wire(&one.principal.round(2)),
+            "balance": wire(&one.balance.round(2)),
         }));
     }
 
@@ -562,7 +608,7 @@ pub fn debt_schedule(
         "monthly_payment": field(&state, "scheduled_monthly_payment"),
         "months": schedule.len(),
         "total_interest_remaining": wire(&total_interest.round(2)),
-        "total_remaining": wire(&carried.plus(&total_interest).round(2)),
+        "total_remaining": wire(&balance.plus(&total_interest).round(2)),
         "schedule": schedule,
     }))
 }
@@ -635,8 +681,8 @@ pub fn add_trade(
     let price = positive(payload, "price")?;
     let traded_at = text(payload, "traded_at");
 
-    let held = Money::parse(field(&investment, "units")).unwrap_or_else(|_| Money::zero());
-    let avg_cost = Money::parse(field(&investment, "avg_cost")).unwrap_or_else(|_| Money::zero());
+    let held = amount_on(&investment, "units")?;
+    let avg_cost = amount_on(&investment, "avg_cost")?;
 
     let (new_units, new_avg, proceeds, realised) = if side == "buy" {
         let total_units = held.plus(&units);
@@ -781,7 +827,7 @@ mod tests {
         ]);
         let answer =
             run_recurring(&graph, &scope(), "r-1", &json!({"today": "2026-01-31"})).expect("ran");
-        // the 31st is held at the 28th so February is not skipped
+        // February has no 31st, and is not skipped
         assert_eq!(answer["next_due"], json!("2026-02-28"));
         assert_eq!(answer["recorded"]["occurred_on"], json!("2026-01-31"));
         assert_eq!(answer["recorded"]["description"], json!("Fibre"));
@@ -806,6 +852,20 @@ mod tests {
         // with no rate it is simply the principal spread over the months
         let free = scheduled_payment(&Money::parse("1200").unwrap(), &Money::zero(), 12);
         assert_eq!(free.to_fixed(2), "100.00");
+        // a principal of twenty-four digits keeps its cents: 88.848788678... for each thousand, times 10^21
+        let large = scheduled_payment(
+            &Money::parse("1000000000000000000000000").unwrap(),
+            &Money::parse("12").unwrap(),
+            12,
+        );
+        assert_eq!(large.to_fixed(2), "88848788678341707339987.83");
+        // an absurd term is answered at once: only the interest is ever paid
+        let forever = scheduled_payment(
+            &Money::parse("1000").unwrap(),
+            &Money::parse("12").unwrap(),
+            i64::MAX,
+        );
+        assert_eq!(forever.to_fixed(2), "10.00");
     }
 
     #[test]
@@ -865,13 +925,29 @@ mod tests {
         assert_eq!(answer["months"], json!(12));
         assert_eq!(answer["monthly_payment"], json!("88.850000"));
         // the year of a 1000 loan at 12% costs about 66 in interest
-        let interest: f64 = answer["total_interest_remaining"]
-            .as_str()
-            .unwrap()
-            .parse()
-            .expect("an amount");
-        assert!((60.0..70.0).contains(&interest), "interest was {interest}");
+        let interest = Money::from_json(&answer["total_interest_remaining"]).expect("an amount");
+        assert!(
+            interest > Money::from_i64(60) && interest < Money::from_i64(70),
+            "interest was {interest}"
+        );
         assert_eq!(answer["schedule"][11]["balance"], json!("0.000000"));
+    }
+
+    #[test]
+    fn the_months_left_count_the_interest_that_is_still_to_come() {
+        // 5000 at 24% over three years is 196.16 a month: 36 months, and not the 25.5 that 5000 / 196.16 is
+        let state = debt_state(&debt("5000", "24", "36"), &[], "2026-01-31").expect("state");
+        assert_eq!(state["scheduled_monthly_payment"], json!("196.160000"));
+        assert_eq!(state["months_remaining"], json!(36));
+        assert_eq!(state["projected_payoff"], json!("2029-01-31"));
+        let zero = debt_state(&debt("0", "24", "36"), &[], "2026-01-31").expect("state");
+        assert_eq!(zero["months_remaining"], json!(0));
+        assert!(months_ahead(
+            &Money::from_i64(1000),
+            &Money::from_i64(10),
+            &Money::from_i64(12)
+        )
+        .is_none());
     }
 
     #[test]

@@ -1,4 +1,4 @@
-Worked for 44s
+**Status:** design specification. It is not evidence that anything described here is implemented. **Start with "How the two halves fit together", the last section.**
 
 ### VIMBAI — Universal Standards Infrastructure
 
@@ -69,7 +69,7 @@ All seven previously discussed specialist common foundation design documents are
 
 The `common/standards/` directory does not yet exist in the inspected commit. The seven preceding specialist directories contain design documents rather than independent Rust implementations.
 
-[Inspect the verified common directory](https://github.com/Benwellonedge28/Vimbai/tree/f2e462d77dde04feb2930b63aeaa8e8ac1982336/rust/crates/common?utm_source=chatgpt.com).
+[Inspect the verified common directory](https://github.com/Benwellonedge28/Vimbai/tree/f2e462d77dde04feb2930b63aeaa8e8ac1982336/rust/crates/common).
 
 ### 1.2 Verified existing standards-related implementation
 
@@ -122,17 +122,17 @@ The Standards design must preserve these principles.
 
 Repository evidence:
 
-* [Accounting standards implementation](https://github.com/Benwellonedge28/Vimbai/blob/f2e462d77dde04feb2930b63aeaa8e8ac1982336/rust/crates/domains/accounting/src/standards.rs?utm_source=chatgpt.com)
+* [Accounting standards implementation](https://github.com/Benwellonedge28/Vimbai/blob/f2e462d77dde04feb2930b63aeaa8e8ac1982336/rust/crates/domains/accounting/src/standards.rs)
 
-* [Accounting standards catalogue](https://github.com/Benwellonedge28/Vimbai/blob/f2e462d77dde04feb2930b63aeaa8e8ac1982336/rust/crates/domains/accounting/assets/accounting-standards.json?utm_source=chatgpt.com)
+* [Accounting standards catalogue](https://github.com/Benwellonedge28/Vimbai/blob/f2e462d77dde04feb2930b63aeaa8e8ac1982336/rust/crates/domains/accounting/assets/accounting-standards.json)
 
-* [ISO currency implementation](https://github.com/Benwellonedge28/Vimbai/blob/f2e462d77dde04feb2930b63aeaa8e8ac1982336/rust/crates/common/src/iso_currencies.rs?utm_source=chatgpt.com)
+* [ISO currency implementation](https://github.com/Benwellonedge28/Vimbai/blob/f2e462d77dde04feb2930b63aeaa8e8ac1982336/rust/crates/common/src/iso_currencies.rs)
 
-* [Workspace manifest](https://github.com/Benwellonedge28/Vimbai/blob/f2e462d77dde04feb2930b63aeaa8e8ac1982336/rust/Cargo.toml?utm_source=chatgpt.com)
+* [Workspace manifest](https://github.com/Benwellonedge28/Vimbai/blob/f2e462d77dde04feb2930b63aeaa8e8ac1982336/rust/Cargo.toml)
 
-* [Ledger Core](https://github.com/Benwellonedge28/Vimbai/blob/f2e462d77dde04feb2930b63aeaa8e8ac1982336/rust/crates/kernel/ledger-core/src/lib.rs?utm_source=chatgpt.com)
+* [Ledger Core](https://github.com/Benwellonedge28/Vimbai/blob/f2e462d77dde04feb2930b63aeaa8e8ac1982336/rust/crates/kernel/ledger-core/src/lib.rs)
 
-* [Repository engineering constitution](https://github.com/Benwellonedge28/Vimbai/blob/f2e462d77dde04feb2930b63aeaa8e8ac1982336/AGENTS.md?utm_source=chatgpt.com)
+* [Repository engineering constitution](https://github.com/Benwellonedge28/Vimbai/blob/f2e462d77dde04feb2930b63aeaa8e8ac1982336/AGENTS.md)
 
 ### 2\. Institutional purpose
 
@@ -2890,3 +2890,57 @@ Archived requirements retained below as proposed design, not runtime or coverage
 ### Rev172: Standards file-level implementation readiness
 
 The pinned map contains 507 Rust paths. This overlay adds 507 scoped colocated contracts and preserves original source and design content. [Acceptance and compatibility](STANDARDS-ACCEPTANCE-172.md) documents the qualified boundary; new acceptance is NotRun. All identified mapped paths are now covered. This area remains design-only. No source or workflow changed.
+
+---
+
+## Reconciled requirements
+
+This design has a second half: [RECONCILED-REQUIREMENTS.md](RECONCILED-REQUIREMENTS.md). Read both before implementing. This file governs scope, file paths and module layout; the second half adds requirements, interfaces and acceptance cases. A binding ADR outranks both. Where the two halves disagree and no ADR settles it, record the conflict and stop.
+
+
+---
+
+## How the two halves fit together
+
+Compared on 2026-12-26. This section settles where this design and [RECONCILED-REQUIREMENTS.md](RECONCILED-REQUIREMENTS.md) differ. Read it
+first: where it speaks, it governs both. The rules shared by all sixteen specialists are in
+[COMMON-DESIGN.md](../COMMON-DESIGN.md), under "Rules for the sixteen specialists".
+
+### Where each requirement goes
+
+This design's file layout stands. The other half names some files that are not in it. Each such requirement (FC) goes to the files on the
+right, under `src/`, and is not a file to create. The first file listed holds the function; the others hold the types and checks it uses.
+
+| Requirement | Named in the other half as | Belongs to |
+| --- | --- | --- |
+| FC-223 | `adoption/jurisdiction.rs` | `adoption/adoption_record.rs`, `adoption/adoption_scope.rs`, `adoption/adoption_authority.rs` |
+| FC-226 | `editions/validity.rs` | `editions/edition_resolution.rs`, `historical/effective_period.rs` |
+| FC-227 | `identity/issuers.rs` | `authorities/issuing_body.rs`, `identity/authority_id.rs` |
+| FC-230 | `policy/evidence.rs` | `capabilities/requirement_support.rs`, `capabilities/verification_evidence.rs`, `capabilities/supported_scope.rs` |
+| FC-233 | `provisions/references.rs` | `references/clause_reference.rs`, `references/reference_resolution.rs`, `structure/structural_locator.rs` |
+| FC-235 | `registry/validation.rs` | `validation/registry.rs`, `validation/references.rs`, `validation/validation_report.rs` |
+| FC-237 | `relationships/supersession.rs` | `relationships/supersedes.rs`, `relationships/replaces.rs`, `lifecycle/replacement.rs` |
+
+### Decisions
+
+| Question | Decision |
+| --- | --- |
+| Compliance results | FC-230 is evidence of what Vimbai supports, so it goes to `capabilities/`. Whether a set of books complies is decided by Compliance and Accounting |
+| Published, adopted and applicable | Three separate facts. None implies the next |
+| Requirement with no test evidence | "Unverified", never "pass" |
+
+### One definition each
+
+These pairs share a name and would define the same thing twice. The file on the left defines it. The one on the right uses it and adds only
+what its own folder needs.
+
+| Defines | Uses |
+| --- | --- |
+| `definitions/document_reference.rs` | `interoperability/document_reference.rs` |
+| `authorities/jurisdiction_reference.rs` | `national/jurisdiction_reference.rs` |
+
+### Still open
+
+- Standards texts are copyright. Only references may be stored until permission is given.
+
+No test named in this design has been run.

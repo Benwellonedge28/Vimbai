@@ -1,5 +1,19 @@
 # Payment-discount optimization model
 
+## As built, 2026-12-26
+
+This section describes the current code. Everything below it is the earlier design; where it says no Rust file exists, it is out of date.
+
+Which invoices to pay early for the discount. Address `payment-optimization`.
+
+| Rule | Where it is tested |
+| --- | --- |
+| A discount is taken when it earns more in a year than money costs. The rule was the other way round | `a_discount_that_earns_more_than_money_costs_is_taken` |
+| `cost_of_money` can be sent; it is 20% otherwise | `what_money_costs_can_be_sent` |
+| The same cash is used once, for the best discount first | `the_same_cash_is_used_once_and_for_the_best_discount` |
+| A discount above the amount is refused | `a_discount_above_the_amount_is_refused` |
+| Totals are exact, and without a discount there is no part of it | `a_portfolio_of_huge_invoices_totals_exactly`, `no_payments_is_no_division` |
+
 Pinned source: [rust/crates/calculations/treasury_fx/src/payment_optimization.rs](https://github.com/Benwellonedge28/Vimbai/blob/ddae2b599eecf9032955ce2d6fa2698e358ccd1d/rust/crates/calculations/treasury_fx/src/payment_optimization.rs). Git blob `3b99e7a4c9a16c6dda399c370fb576949efc1791`.
 
 **Observed at the pin.** evaluate uses Money and tests annualized cost below20 percent plus cash available; forgone opportunity remains in available discount total.

@@ -30,6 +30,7 @@ use std::collections::BTreeMap;
 use serde_json::{json, Value};
 
 use vimbai_common::hash::sha256_hex;
+use vimbai_common::Money;
 use vimbai_store::read::{field, flag, optional, or_default, refused, text, whole};
 use vimbai_store::{BookScope, Graph, RecordKind, Records, StoreError};
 
@@ -415,8 +416,13 @@ pub fn search_documents(
                     .any(|held| tags.contains(held))
         })
         .filter(|document| {
-            (from.is_empty() || field(document, "created_at") >= from.as_str())
-                && (to.is_empty() || field(document, "created_at") <= to.as_str())
+            (from.is_empty()
+                || vimbai_common::dates::on_or_after(field(document, "created_at"), from.as_str()))
+                && (to.is_empty()
+                    || vimbai_common::dates::on_or_before(
+                        field(document, "created_at"),
+                        to.as_str(),
+                    ))
         })
         .filter(|document| {
             linked_type.is_empty() || field(document, "linked_entity_type") == linked_type
@@ -543,11 +549,11 @@ pub fn documents_held_counted(
             .or_insert(0) += 1;
         total_size += i64::from(whole(document, "file_size"));
     }
-    let megabytes = format!("{:.2}", total_size as f64 / (1024.0 * 1024.0));
+    let megabytes = Money::from_i64(total_size).over(&Money::from_i64(1024 * 1024));
     Ok(json!({
         "total_documents": live.len(),
         "total_size_bytes": total_size,
-        "total_size_mb": serde_json::from_str::<Value>(&megabytes).unwrap_or(json!(0)),
+        "total_size_mb": megabytes.to_fixed(2),
         "by_type": by_type,
         "by_status": by_status,
     }))
@@ -783,7 +789,7 @@ mod tests {
         assert_eq!(counted["by_type"]["invoice"], json!(1));
         assert_eq!(counted["by_status"]["uploaded"], json!(2));
         // three bytes of content, which is nothing in megabytes
-        assert_eq!(counted["total_size_mb"], json!(0.0));
+        assert_eq!(counted["total_size_mb"], json!("0.00"));
     }
 
     #[test]

@@ -1,4 +1,4 @@
-Worked for 31s
+**Status:** design specification. It is not evidence that anything described here is implemented.
 
 ### VIMBAI — Universal Treasury Infrastructure
 
@@ -55,7 +55,7 @@ Unlike the previously proposed Investment and Liabilities crates, Treasury alrea
 
 The objective is therefore to strengthen, restructure and expand the existing implementation, preserving its functionality while eliminating architectural duplication and correcting inherited limitations.
 
-[View the inspected Treasury repository snapshot](https://github.com/Benwellonedge28/Vimbai/tree/2dcb66069ad1ee8e09803612b4d431f584951465/rust/crates/domains/treasury?utm_source=chatgpt.com)
+[View the inspected Treasury repository snapshot](https://github.com/Benwellonedge28/Vimbai/tree/2dcb66069ad1ee8e09803612b4d431f584951465/rust/crates/domains/treasury)
 
 ### 1.1 Verified existing directory structure
 

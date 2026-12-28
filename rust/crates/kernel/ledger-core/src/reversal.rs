@@ -61,8 +61,8 @@ pub enum ReversalError {
     /// An account's reversal movement is not the exact mirror.
     NotMirrored {
         account: String,
-        original: f64,
-        reversal: f64,
+        original: Money,
+        reversal: Money,
     },
     /// Nothing to reverse.
     EmptyOriginal,
@@ -72,8 +72,8 @@ pub enum ReversalError {
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
 pub struct AccountMovement {
     pub account: String,
-    pub debit: f64,
-    pub credit: f64,
+    pub debit: Money,
+    pub credit: Money,
 }
 
 /// Result of checking a reversal against its original.
@@ -121,13 +121,11 @@ pub fn check_reversal(original: &[AccountMovement], reversal: &[AccountMovement]
             None => continue, // already reported via AccountSetDiffers
         };
         // Exact mirror: reversal debits what the original credited.
-        let mirrored_debit = (o.credit - r.debit).abs() < 1e-9;
-        let mirrored_credit = (o.debit - r.credit).abs() < 1e-9;
-        if !mirrored_debit || !mirrored_credit {
+        if o.credit != r.debit || o.debit != r.credit {
             errors.push(ReversalError::NotMirrored {
                 account: o.account.clone(),
-                original: o.debit - o.credit,
-                reversal: r.debit - r.credit,
+                original: o.debit.minus(&o.credit),
+                reversal: r.debit.minus(&r.credit),
             });
         }
     }
@@ -141,12 +139,12 @@ pub fn check_reversal(original: &[AccountMovement], reversal: &[AccountMovement]
 /// Flattens journal lines (which may share accounts) into one
 /// `AccountMovement` per account, summing each side.
 pub fn flatten_lines(lines: &[JournalLine], accounts: &[String]) -> Vec<AccountMovement> {
-    let mut per_account: BTreeMap<String, (f64, f64)> = BTreeMap::new();
+    let mut per_account: BTreeMap<String, (Money, Money)> = BTreeMap::new();
     for (i, line) in lines.iter().enumerate() {
         let account = accounts.get(i).cloned().unwrap_or_default();
-        let e = per_account.entry(account).or_insert((0.0, 0.0));
-        e.0 += line.debit;
-        e.1 += line.credit;
+        let e = per_account.entry(account).or_default();
+        e.0 = e.0.plus(&line.debit);
+        e.1 = e.1.plus(&line.credit);
     }
     per_account
         .into_iter()
@@ -161,6 +159,32 @@ pub fn flatten_lines(lines: &[JournalLine], accounts: &[String]) -> Vec<AccountM
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    fn m(text: &str) -> Money {
+        Money::parse(text).expect("an amount")
+    }
+
+    fn moved(account: &str, debit: &str, credit: &str) -> AccountMovement {
+        AccountMovement {
+            account: account.into(),
+            debit: m(debit),
+            credit: m(credit),
+        }
+    }
+
+    #[test]
+    fn the_smallest_difference_is_not_a_mirror() {
+        let wrote = [moved("cash", "9007199254740993.01", "0")];
+        assert!(check_reversal(&wrote, &[moved("cash", "0", "9007199254740993.01")]).valid);
+        assert!(!check_reversal(&wrote, &[moved("cash", "0", "9007199254740993.02")]).valid);
+        assert!(
+            !check_reversal(
+                &[moved("cash", "1", "0")],
+                &[moved("cash", "0", "1.0000000001")]
+            )
+            .valid
+        );
+    }
 
     #[test]
     fn exact_mirror_checks_precision_and_multiplicity() {
@@ -183,70 +207,26 @@ mod tests {
     }
 
     fn original() -> Vec<AccountMovement> {
-        vec![
-            AccountMovement {
-                account: "1010".into(),
-                debit: 100.0,
-                credit: 0.0,
-            },
-            AccountMovement {
-                account: "4000".into(),
-                debit: 0.0,
-                credit: 100.0,
-            },
-        ]
+        vec![moved("1010", "100.0", "0.0"), moved("4000", "0.0", "100.0")]
     }
 
     #[test]
     fn accepts_exact_mirror() {
-        let reversal = vec![
-            AccountMovement {
-                account: "1010".into(),
-                debit: 0.0,
-                credit: 100.0,
-            },
-            AccountMovement {
-                account: "4000".into(),
-                debit: 100.0,
-                credit: 0.0,
-            },
-        ];
+        let reversal = vec![moved("1010", "0.0", "100.0"), moved("4000", "100.0", "0.0")];
         let r = check_reversal(&original(), &reversal);
         assert!(r.valid);
     }
 
     #[test]
     fn accepts_mirror_regardless_of_order() {
-        let reversal = vec![
-            AccountMovement {
-                account: "4000".into(),
-                debit: 100.0,
-                credit: 0.0,
-            },
-            AccountMovement {
-                account: "1010".into(),
-                debit: 0.0,
-                credit: 100.0,
-            },
-        ];
+        let reversal = vec![moved("4000", "100.0", "0.0"), moved("1010", "0.0", "100.0")];
         let r = check_reversal(&original(), &reversal);
         assert!(r.valid);
     }
 
     #[test]
     fn rejects_wrong_amount() {
-        let reversal = vec![
-            AccountMovement {
-                account: "1010".into(),
-                debit: 0.0,
-                credit: 99.0,
-            },
-            AccountMovement {
-                account: "4000".into(),
-                debit: 100.0,
-                credit: 0.0,
-            },
-        ];
+        let reversal = vec![moved("1010", "0.0", "99.0"), moved("4000", "100.0", "0.0")];
         let r = check_reversal(&original(), &reversal);
         assert!(!r.valid);
         assert!(matches!(r.errors[0], ReversalError::NotMirrored { .. }));
@@ -254,29 +234,14 @@ mod tests {
 
     #[test]
     fn rejects_direction_not_swapped() {
-        let reversal = vec![
-            AccountMovement {
-                account: "1010".into(),
-                debit: 100.0,
-                credit: 0.0,
-            },
-            AccountMovement {
-                account: "4000".into(),
-                debit: 0.0,
-                credit: 100.0,
-            },
-        ];
+        let reversal = vec![moved("1010", "100.0", "0.0"), moved("4000", "0.0", "100.0")];
         let r = check_reversal(&original(), &reversal);
         assert!(!r.valid);
     }
 
     #[test]
     fn rejects_account_set_change() {
-        let reversal = vec![AccountMovement {
-            account: "1010".into(),
-            debit: 0.0,
-            credit: 100.0,
-        }];
+        let reversal = vec![moved("1010", "0.0", "100.0")];
         let r = check_reversal(&original(), &reversal);
         assert!(!r.valid);
         assert!(matches!(
@@ -295,28 +260,14 @@ mod tests {
     #[test]
     fn flatten_sums_shared_accounts() {
         let lines = [
-            JournalLine::new(50.0, 0.0),
-            JournalLine::new(25.0, 0.0),
-            JournalLine::new(0.0, 75.0),
+            JournalLine::new(m("50.0"), m("0.0")),
+            JournalLine::new(m("25.0"), m("0.0")),
+            JournalLine::new(m("0.0"), m("75.0")),
         ];
         let accounts = vec!["1010".to_string(), "1010".to_string(), "4000".to_string()];
         let flat = flatten_lines(&lines, &accounts);
         assert_eq!(flat.len(), 2);
-        assert_eq!(
-            flat[0],
-            AccountMovement {
-                account: "1010".into(),
-                debit: 75.0,
-                credit: 0.0
-            }
-        );
-        assert_eq!(
-            flat[1],
-            AccountMovement {
-                account: "4000".into(),
-                debit: 0.0,
-                credit: 75.0
-            }
-        );
+        assert_eq!(flat[0], moved("1010", "75.0", "0.0"));
+        assert_eq!(flat[1], moved("4000", "0.0", "75.0"));
     }
 }

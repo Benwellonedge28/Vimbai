@@ -1,3 +1,11 @@
+# conversion/mod.rs
+
+## As built, 2026-12-27
+
+This section describes the current code. Everything below it is the earlier design; where it says no Rust file exists, it is out of date.
+
+There is no Rust file for this page: it would hold nothing of its own. Days are converted between calendars in `systems/calendar_system.rs`.
+
 # Ownership
 
 This file owns the conversion module surface contract in Calendar `conversion`. Planned Rust target: `src/conversion/mod.rs`. See pinned [Calendar design](../../CALENDAR-DESIGN.md) at source line 492. This target is not implemented at the pin.

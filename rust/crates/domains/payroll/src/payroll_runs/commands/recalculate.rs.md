@@ -1,3 +1,6 @@
+> **Do not create this Rust file.** `change` in `revision.rs` does this. Reason and full list: [the folder page](../mod.rs.md). The rest of this page is kept as
+> design history.
+
 <!-- Recalculation cannot replace finalized data; planned design only, no implementation claimed. -->
 
 # Ownership

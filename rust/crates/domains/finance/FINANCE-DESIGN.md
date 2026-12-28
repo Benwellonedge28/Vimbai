@@ -1,4 +1,4 @@
-Worked for 2m 26s
+**Status:** design specification. It is not evidence that anything described here is implemented.
 
 ### VIMBAI FINANCE
 
@@ -52,7 +52,7 @@ rust/crates/domains/finance/
     └── trade_finance.rs
 ```
 
-[View the verified finance crate](https://github.com/Benwellonedge28/Vimbai/tree/a90b1b70a2c5e2d3646785c244199f164c53ceac/rust/crates/domains/finance?utm_source=chatgpt.com).
+[View the verified finance crate](https://github.com/Benwellonedge28/Vimbai/tree/a90b1b70a2c5e2d3646785c244199f164c53ceac/rust/crates/domains/finance).
 
 The existing implementation shall be preserved and progressively reorganised, with explicit responsibility boundaries and migration contracts for each existing source file.
 

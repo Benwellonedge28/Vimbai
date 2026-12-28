@@ -15,11 +15,11 @@
 
 use serde_json::{json, Value};
 
+use vimbai_books::configuration::figures::kept;
 use vimbai_common::Money;
-use vimbai_store::amounts::wire;
+use vimbai_store::amounts::{amount_on, wire};
 use vimbai_store::read::{decimal, field, optional, refused, text};
-use vimbai_store::write::remember;
-use vimbai_store::{BookScope, Graph, Records, StoreError, ACTIVITY, ACTIVITY_BUDGET};
+use vimbai_store::{BookScope, Graph, StoreError, ACTIVITY, ACTIVITY_BUDGET};
 
 fn amount(payload: &Value, key: &str) -> Result<Money, StoreError> {
     Money::parse(&decimal(payload, key, "0"))
@@ -37,10 +37,8 @@ pub fn define_activity(
         return Err(refused("name is required"));
     }
     let rate = amount(payload, "driver_rate")?;
-    remember(
-        graph,
+    kept(graph, ACTIVITY).remember(
         scope,
-        ACTIVITY,
         json!({
             "name": name,
             "description": text(payload, "description"),
@@ -56,9 +54,7 @@ pub fn list_activities(
     graph: &(impl Graph + ?Sized),
     scope: &BookScope,
 ) -> Result<Value, StoreError> {
-    Ok(Value::Array(
-        Records::new(graph, ACTIVITY).list(scope, 2000)?,
-    ))
+    Ok(Value::Array(kept(graph, ACTIVITY).list(scope, 2000)?))
 }
 
 /// `POST /budgets`.
@@ -74,7 +70,7 @@ pub fn create_budget(
     let fiscal_year = text(payload, "fiscal_year");
     let period = text(payload, "period");
 
-    let activities = Records::new(graph, ACTIVITY).list(scope, 2000)?;
+    let activities = kept(graph, ACTIVITY).every_newest_first(scope)?;
     let named = payload
         .get("line_items")
         .and_then(Value::as_array)
@@ -91,8 +87,7 @@ pub fn create_budget(
             .ok_or_else(|| refused(&format!("Activity {activity_id} not found")))?;
 
         let volume = amount(wanted, "expected_driver_volume")?;
-        let rate =
-            Money::parse(&decimal(activity, "driver_rate", "0")).unwrap_or_else(|_| Money::zero());
+        let rate = amount_on(activity, "driver_rate")?;
         let budgeted = volume.times(&rate);
         total = total.plus(&budgeted);
 
@@ -105,10 +100,8 @@ pub fn create_budget(
         }));
     }
 
-    remember(
-        graph,
+    kept(graph, ACTIVITY_BUDGET).remember(
         scope,
-        ACTIVITY_BUDGET,
         json!({
             "name": name,
             "fiscal_year": fiscal_year,
@@ -128,7 +121,7 @@ pub fn list_budgets(
 ) -> Result<Value, StoreError> {
     let wanted = optional(query, "status").unwrap_or_default();
     Ok(Value::Array(
-        Records::new(graph, ACTIVITY_BUDGET)
+        kept(graph, ACTIVITY_BUDGET)
             .list(scope, 2000)?
             .into_iter()
             .filter(|row| wanted.is_empty() || field(row, "status") == wanted)
@@ -141,7 +134,7 @@ fn budget_of(
     scope: &BookScope,
     budget_id: &str,
 ) -> Result<Value, StoreError> {
-    Records::new(graph, ACTIVITY_BUDGET)
+    kept(graph, ACTIVITY_BUDGET)
         .list(scope, 2000)?
         .into_iter()
         .find(|row| field(row, "id") == budget_id)
@@ -164,11 +157,7 @@ pub fn approve_budget(
     budget_id: &str,
 ) -> Result<Value, StoreError> {
     budget_of(graph, scope, budget_id)?;
-    Records::new(graph, ACTIVITY_BUDGET).update(
-        scope,
-        budget_id,
-        &json!({"status": "approved"}),
-    )?;
+    kept(graph, ACTIVITY_BUDGET).update(scope, budget_id, &json!({"status": "approved"}))?;
     Ok(json!({"budget_id": budget_id, "status": "approved"}))
 }
 

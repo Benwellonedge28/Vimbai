@@ -1,5 +1,11 @@
 # File companion: Cargo.toml
 
+## As built, 2026-12-26
+
+This section describes the current code. Everything below it is the earlier design; where it says no Rust file exists, it is out of date.
+
+The crate uses `vimbai_common` for exact amounts, and nothing else of Vimbai's.
+
 **Exact source:** [rust/crates/calculations/equity_payroll/Cargo.toml](https://github.com/Benwellonedge28/Vimbai/blob/ddae2b599eecf9032955ce2d6fa2698e358ccd1d/rust/crates/calculations/equity_payroll/Cargo.toml)
 
 **Git blob:** `a26c44a252215a097019dcf8a05a51e3d74c31c4` · 419 bytes · mode `100644`

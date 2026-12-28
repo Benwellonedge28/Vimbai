@@ -19,7 +19,7 @@ use vimbai_store::{BookScope, Graph, Records, StoreError, CASH_FLOW_STATEMENT};
 /// One activity line, kept as it arrived but with its amount made exact.
 fn normalise_line(line: &Value) -> Result<Value, StoreError> {
     let amount = match line.get("amount") {
-        Some(Value::Number(number)) => Money::from_f64_shortest(number.as_f64().unwrap_or(0.0))
+        Some(Value::Number(number)) => Money::from_number(number)
             .map_err(|error| StoreError::Invalid(format!("amount: {error}")))?,
         Some(Value::String(text)) => {
             Money::parse(text).map_err(|error| StoreError::Invalid(format!("amount: {error}")))?
@@ -148,7 +148,7 @@ pub fn generate<G: Graph + ?Sized>(
     let beginning_cash = match payload.get("beginning_cash") {
         Some(Value::String(text)) => Money::parse(text)
             .map_err(|error| StoreError::Invalid(format!("beginning_cash: {error}")))?,
-        Some(Value::Number(number)) => Money::from_f64_shortest(number.as_f64().unwrap_or(0.0))
+        Some(Value::Number(number)) => Money::from_number(number)
             .map_err(|error| StoreError::Invalid(format!("beginning_cash: {error}")))?,
         _ => Money::zero(),
     };

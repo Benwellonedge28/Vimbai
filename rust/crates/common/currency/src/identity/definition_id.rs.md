@@ -1,3 +1,17 @@
+# identity/definition_id.rs
+
+## As built, 2026-12-27
+
+This section describes the current code. Everything below it is the earlier design; where it says no Rust file exists, it is out of date.
+
+A currency and the edition of its definition, written `iso4217/USD@1`.
+
+| Rule | Where it is tested |
+| --- | --- |
+| Editions count from one | `editions_count_from_one` |
+
+A register holds one edition of each currency. Keeping older editions beside the newest is not built.
+
 <!-- Currency definition id contract; planned design only, no implementation claimed. -->
 
 # Ownership

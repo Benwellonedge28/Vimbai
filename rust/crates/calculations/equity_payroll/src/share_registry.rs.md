@@ -1,5 +1,13 @@
 # Share class and issue estimates
 
+## As built, 2026-12-26
+
+This section describes the current code. Everything below it is the earlier design; where it says no Rust file exists, it is out of date.
+
+Moved on 2026-12-26 to the equity domain, which had the same rules and keeps the records: share classes, issues and buybacks to
+[share_classes.rs](../../../domains/equity/src/share_classes.rs.md), and the entry of an issue to
+[issued_share_capital.rs](../../../domains/equity/src/issued_share_capital.rs.md).
+
 Pinned source: [rust/crates/calculations/equity_payroll/src/share_registry.rs](https://github.com/Benwellonedge28/Vimbai/blob/ddae2b599eecf9032955ce2d6fa2698e358ccd1d/rust/crates/calculations/equity_payroll/src/share_registry.rs). Git blob `3bb255a47a93ff987f530c123a34a3c9ba253135`.
 
 **Observed at the pin.** new_share_class checks voting; issue_shares caps authorized; buyback reduces issued count; capital_summary aggregates; journal helper assumes nominal one.

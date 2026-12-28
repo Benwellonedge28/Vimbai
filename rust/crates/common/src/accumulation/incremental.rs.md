@@ -1,3 +1,15 @@
+# accumulation/incremental.rs
+
+## As built, 2026-12-26
+
+This section describes the current code. Everything below it is the earlier design; where it says no Rust file exists, it is out of date.
+
+| Rule | Where it is tested |
+| --- | --- |
+| Going on after an interruption adds nothing twice | `going_on_after_an_interruption_adds_nothing_twice` |
+| An entry in another unit is refused and changes nothing | `an_entry_in_another_unit_is_refused_and_can_still_be_corrected` |
+| A sequence at its very end has no next place | `a_sequence_at_its_very_end_has_no_next_place` |
+
 <!-- Common incremental contract; planned design only, no implementation claimed. -->
 
 # Ownership

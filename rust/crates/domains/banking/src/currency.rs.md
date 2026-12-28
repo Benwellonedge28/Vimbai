@@ -1,5 +1,26 @@
 # currency.rs design contract
 
+## As built, 2026-12-27
+
+This section describes the current code. Everything below it is the earlier design; where it says no Rust file exists, it is out of date.
+
+Currencies, rates and conversion.
+
+| Rule | Where it is tested |
+| --- | --- |
+| A new Book starts with fifteen currencies and no rates, and a conversion without a rate is refused. A Book from before 2026-12-26 keeps its fifteen rates, marked `default` | `a_new_book_has_no_rates_until_someone_states_one` |
+| A rate has to be above zero, and a currency is worth one of itself | `a_new_book_has_no_rates_until_someone_states_one` |
+| The comparison of a direct with a crossed conversion stops when an amount cannot be read | Not tested in this file; `amount_on` itself is tested in the database part |
+| A period holds its whole first and last day, however the caller writes them. Until 2026-12-27 dates were compared as text, and an entry of the first or last day could be left out | `a_period_holds_its_first_and_its_last_day_however_they_are_written` in `rust/crates/common/src/dates.rs` |
+| Names and decimal places of the world's currencies come from `vimbai_currency`. They cannot be changed; money of the Book's own has to state its places | `changing_the_symbol_leaves_the_rest_and_a_dollar_keeps_its_cents` |
+| Changing one thing leaves the others. Until 2026-12-27 a new symbol emptied the name and set the decimal places to none | same test |
+| The catalogue says what has ended on the day it is asked and what came after | `the_catalogue_says_what_is_no_longer_used_and_what_came_after` |
+| The catalogue says where each money is used today, as what, and who issues it | `the_catalogue_says_where_money_is_used_and_who_issues_it` in `rust/apps/api-server/tests/money_of_the_book_http.rs` |
+| The catalogue tells the notes and coins, the cash steps, how a currency stands today and where old money can be handed in | `the_catalogue_says_what_cash_there_is_and_where_old_money_goes` in `rust/apps/api-server/tests/money_of_the_book_http.rs` |
+| The catalogue tells the sign, other names and digital forms, and a currency added without a sign gets its own | `the_catalogue_tells_signs_and_other_names` in `rust/apps/api-server/tests/money_of_the_book_http.rs` |
+| A money with a `kind` is made by `own_currency.rs` | see that page |
+| `GET /currencies/register` says which list is in use and what is missing in it | `new_money_is_taken_from_a_file_and_a_bad_file_changes_nothing` in `rust/apps/api-server/tests/currency_list_update_http.rs` |
+
 **Contract:** TRUST9-039 · **Owner lane:** Consumer-facing adapters and domains · **Status:** Proposed · **Acceptance:** NotRun
 
 **Source:** [Pinned Rust file](https://github.com/Benwellonedge28/Vimbai/blob/ddae2b599eecf9032955ce2d6fa2698e358ccd1d/rust/crates/domains/banking/src/currency.rs). Pinned path verified. Not a full source, call-site, profile, or runtime review.

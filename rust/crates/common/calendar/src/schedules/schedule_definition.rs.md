@@ -1,3 +1,11 @@
+# schedules/schedule_definition.rs
+
+## As built, 2026-12-27
+
+This section describes the current code. Everything below it is the earlier design; where it says no Rust file exists, it is out of date.
+
+What a contract says about its dates: from when to when, how many months a period has, from which end they are counted, what happens to days left over, where a payment goes on a day of rest, and how many working days after or before.
+
 <!-- Calendar schedule definition contract; planned design only, no implementation claimed. -->
 
 # Ownership

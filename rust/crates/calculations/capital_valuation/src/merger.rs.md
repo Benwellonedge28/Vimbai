@@ -1,5 +1,18 @@
 # Merger compatibility estimates
 
+## As built, 2026-12-26
+
+This section describes the current code. Everything below it is the earlier design; where it says no Rust file exists, it is out of date.
+
+Address `merger-valuation-value`.
+
+| Rule | Where it is tested |
+| --- | --- |
+| Three proxies from the equity, named as such in `basis` (B103-27-A) | `what_to_offer` |
+| The return for one, two and three years needs `exit_values` (B103-27-B) | `a_return_needs_to_know_what_the_target_will_be_worth` |
+| No earnings, no multiple and no praise | `a_target_without_earnings_gives_no_multiple_and_no_praise` |
+| Every digit; a wrong amount is refused | `a_large_target_keeps_its_cents_and_a_wrong_one_is_refused` |
+
 Pinned source: [rust/crates/calculations/capital_valuation/src/merger.rs](https://github.com/Benwellonedge28/Vimbai/blob/ddae2b599eecf9032955ce2d6fa2698e358ccd1d/rust/crates/calculations/capital_valuation/src/merger.rs). Git blob `fa9b217b88cc6006eac5be4487af451f1b3fa4e2`.
 
 **Observed at the pin.** Uses fixed valuation multiples and weights; horizon IRRs scale ratio, accretion compares equity per revenue instead of EPS.

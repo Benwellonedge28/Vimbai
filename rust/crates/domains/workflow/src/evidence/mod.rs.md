@@ -1,6 +1,6 @@
 # Ownership
 
-This file owns the evidence module surface contract for Workflow `evidence`. The planned target `src/evidence/mod.rs` appears in the [pinned master](../../WORKFLOW-DESIGN.md) at source line 2586.
+This file owns the evidence module surface contract for Workflow `evidence`. The planned target `src/evidence/mod.rs` appears in the [pinned master](../../WORKFLOW-DESIGN.md) at source line 2570.
 
 Exact planned location: [pinned master](../../WORKFLOW-DESIGN.md) line 2570; design only, not implementation or execution evidence.
 

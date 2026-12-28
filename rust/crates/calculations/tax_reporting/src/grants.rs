@@ -2,7 +2,8 @@
 
 use serde::Serialize;
 
-use vimbai_common::numbers::{money, python_float};
+use vimbai_common::money::two_places;
+use vimbai_common::Money;
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize)]
 #[serde(rename_all = "snake_case")]
@@ -41,11 +42,11 @@ pub struct GrantRequest {
     pub company_id: String,
     pub grant_name: String,
     pub granting_authority: String,
-    pub grant_amount: f64,
+    pub grant_amount: Money,
     pub grant_type: GrantType,
     pub recognition_method: GrantRecognition,
     pub asset_useful_life: i32,
-    pub related_asset_cost: f64,
+    pub related_asset_cost: Money,
     pub conditions: Vec<String>,
     pub compliance_status: String,
 }
@@ -54,7 +55,7 @@ impl GrantRequest {
     pub fn new(
         company_id: &str,
         grant_name: &str,
-        grant_amount: f64,
+        grant_amount: Money,
         grant_type: GrantType,
     ) -> GrantRequest {
         GrantRequest {
@@ -65,7 +66,7 @@ impl GrantRequest {
             grant_type,
             recognition_method: GrantRecognition::DeferredIncome,
             asset_useful_life: 5,
-            related_asset_cost: 0.0,
+            related_asset_cost: Money::zero(),
             conditions: Vec::new(),
             compliance_status: "compliant".to_string(),
         }
@@ -81,7 +82,7 @@ impl GrantRequest {
         self
     }
 
-    pub fn against_asset(mut self, cost: f64) -> GrantRequest {
+    pub fn against_asset(mut self, cost: Money) -> GrantRequest {
         self.related_asset_cost = cost;
         self
     }
@@ -97,12 +98,16 @@ pub struct GrantResult {
     pub company_id: String,
     pub grant_name: String,
     pub granting_authority: String,
-    pub grant_amount: f64,
+    #[serde(serialize_with = "two_places")]
+    pub grant_amount: Money,
     pub grant_type: String,
     pub recognition_method: String,
-    pub annual_recognition: f64,
-    pub deferred_income_balance: f64,
-    pub annual_amortization: f64,
+    #[serde(serialize_with = "two_places")]
+    pub annual_recognition: Money,
+    #[serde(serialize_with = "two_places")]
+    pub deferred_income_balance: Money,
+    #[serde(serialize_with = "two_places")]
+    pub annual_amortization: Money,
     pub journal_entries: Vec<String>,
     pub disclosure_notes: Vec<String>,
     pub conditions: Vec<String>,
@@ -119,13 +124,17 @@ pub fn recognize(request: &GrantRequest) -> GrantResult {
     let (annual, deferred) = match request.grant_type {
         GrantType::Asset => {
             let annual = if request.asset_useful_life != 0 {
-                request.grant_amount / request.asset_useful_life as f64
+                request
+                    .grant_amount
+                    .over(&Money::from_i64(i64::from(request.asset_useful_life)))
+                    .round(2)
             } else {
-                0.0
+                Money::zero()
             };
-            (annual, request.grant_amount - annual)
+            let deferred = request.grant_amount.minus(&annual);
+            (annual, deferred)
         }
-        GrantType::Income => (request.grant_amount, 0.0),
+        GrantType::Income => (request.grant_amount.clone(), Money::zero()),
     };
 
     let conditions_text = if request.conditions.is_empty() {
@@ -138,18 +147,15 @@ pub fn recognize(request: &GrantRequest) -> GrantResult {
         company_id: request.company_id.clone(),
         grant_name: request.grant_name.clone(),
         granting_authority: request.granting_authority.clone(),
-        grant_amount: money(request.grant_amount),
+        grant_amount: request.grant_amount.clone(),
         grant_type: request.grant_type.value().to_string(),
         recognition_method: request.recognition_method.value().to_string(),
-        annual_recognition: money(annual),
-        deferred_income_balance: money(deferred),
-        annual_amortization: money(annual),
+        annual_recognition: annual.clone(),
+        deferred_income_balance: deferred,
+        annual_amortization: annual,
         journal_entries: vec![
-            format!("Dr Bank {}", python_float(money(request.grant_amount))),
-            format!(
-                "Cr Deferred Income {}",
-                python_float(money(request.grant_amount))
-            ),
+            format!("Dr Bank {}", request.grant_amount.to_fixed(2)),
+            format!("Cr Deferred Income {}", request.grant_amount.to_fixed(2)),
         ],
         disclosure_notes: vec![
             format!(

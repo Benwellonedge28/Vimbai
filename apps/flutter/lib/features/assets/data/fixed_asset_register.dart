@@ -391,31 +391,34 @@ class AssetCategoryTotal {
 /// rather than of a rounded one: a time-based charge divided twice would drift a cent away from what the register takes.
 ExactAmount _share(ExactAmount amount, int parts) {
   if (parts == 0) return ExactAmount.zero;
-  final micros = int.tryParse(amount.digits);
-  if (micros == null) return ExactAmount.zero;
-  final rounded = (micros + parts ~/ 2) ~/ parts;
-  return ExactAmount.micros(amount.isNegative ? -rounded : rounded);
+  if (!amount.isReadable) return amount;
+  return _nearest(amount.micros, BigInt.from(parts), BigInt.one);
 }
 
 /// [amount] for [days] of a [daysInYear] year, rounded to the cent as the engine rounds it.
 ExactAmount _portion(ExactAmount amount, int days, int daysInYear) {
   if (daysInYear == 0) return ExactAmount.zero;
-  final micros = int.tryParse(amount.digits);
-  if (micros == null) return ExactAmount.zero;
-  const int perCent = 10000;
-  final divisor = daysInYear * perCent;
-  final cents = (micros * days + divisor ~/ 2) ~/ divisor;
-  final rounded = cents * perCent;
-  return ExactAmount.micros(amount.isNegative ? -rounded : rounded);
+  if (!amount.isReadable) return amount;
+  return _nearest(
+    amount.micros * BigInt.from(days),
+    BigInt.from(daysInYear),
+    _perCent,
+  );
 }
 
 ExactAmount _divide(ExactAmount amount, int parts) {
   if (parts == 0) return ExactAmount.zero;
-  final micros = int.tryParse(amount.digits);
-  if (micros == null) return ExactAmount.zero;
-  // one cent is 10,000 millionths at this scale
-  const int perCent = 10000;
-  final cents = (micros + parts * perCent ~/ 2) ~/ (parts * perCent);
-  final rounded = cents * perCent;
-  return ExactAmount.micros(amount.isNegative ? -rounded : rounded);
+  if (!amount.isReadable) return amount;
+  return _nearest(amount.micros, BigInt.from(parts), _perCent);
+}
+
+/// One cent is 10,000 millionths.
+final BigInt _perCent = BigInt.from(10000);
+
+/// [micros] over [parts], to the nearest [step] of millionths, a half away from nothing. However large it is.
+ExactAmount _nearest(BigInt micros, BigInt parts, BigInt step) {
+  final divisor = parts * step;
+  final steps = (micros.abs() + divisor ~/ BigInt.two) ~/ divisor;
+  final rounded = steps * step;
+  return ExactAmount.bigMicros(micros.isNegative ? -rounded : rounded);
 }

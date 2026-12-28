@@ -1,5 +1,15 @@
 # File companion: payables_test.dart
 
+## As built, 2026-12-26
+
+This section describes the current code. Everything below it is the earlier design; where it says no Rust file exists, it is out of date.
+
+Tests of the payables service and screen.
+
+| Rule | Where it is tested |
+| --- | --- |
+| A refund is sent for a supplier who was paid too much | `money a supplier pays back can be recorded when they were paid too much` |
+
 **Exact source:** [apps/flutter/test/features/payables/payables_test.dart](https://github.com/Benwellonedge28/Vimbai/blob/ddae2b599eecf9032955ce2d6fa2698e358ccd1d/apps/flutter/test/features/payables/payables_test.dart)
 
 **Git blob:** `f4e96fc5aa6c2451d34626126245bc4a3d488067` · 9359 bytes · mode `100644`

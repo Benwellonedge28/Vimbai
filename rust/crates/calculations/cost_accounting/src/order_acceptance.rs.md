@@ -1,5 +1,21 @@
 # Special order recommendation compatibility
 
+## As built, 2026-12-26
+
+This section describes the current code. Everything below it is the earlier design; where it says no Rust file exists, it is out of date.
+
+Addresses `order-acceptance-analyze` and `order-acceptance-one-time-order`.
+
+| Rule | Where it is tested |
+| --- | --- |
+| An order pays for the fixed costs it adds, in the advice and in the lowest price | `an_order_pays_for_the_fixed_costs_it_adds` |
+| And for the sales it takes the place of | `the_sales_it_takes_the_place_of_count_as_well` |
+| At the lowest price the order changes nothing | `the_lowest_price_is_the_one_that_changes_nothing` |
+| An order of no units is refused | `an_order_of_nothing_is_refused` |
+| `has_spare_capacity` has to be sent | `a_one_time_order_needs_to_know_whether_there_is_room` |
+
+Until 2026-12-27 the added fixed costs were left out of the advice, so an order that lost 1,800 was accepted. The design below asked to keep that; the owner decided otherwise.
+
 Pinned source: [rust/crates/calculations/cost_accounting/src/order_acceptance.rs](https://github.com/Benwellonedge28/Vimbai/blob/ddae2b599eecf9032955ce2d6fa2698e358ccd1d/rust/crates/calculations/cost_accounting/src/order_acceptance.rs). Git blob `f151db1e0840fc9f46ff4a79d712fd5baca3dca2`.
 
 **Observed at the pin.** Incremental fixed cost appears in minimum price but is excluded from recommendation contribution; displaced sales supply opportunity cost, one-time variant treats spare capacity distinctly.

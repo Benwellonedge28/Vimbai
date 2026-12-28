@@ -1,5 +1,12 @@
 # Book-owned chart vocabulary guard
 
+## As built, 2026-12-27
+
+This section describes the current code. Everything below it is the earlier design; where it says no Rust file exists, it is out of date.
+
+The file with the six legal changes of money in `vimbai_currency` is exempt from the check for account numbers, because 1000 is there the number of old units in a new one. The units crate is exempt too:
+"3600" there is the seconds in an hour, and that crate cannot reach an account.
+
 Pinned source: [rust/xtask/src/business_words.rs](https://github.com/Benwellonedge28/Vimbai/blob/ddae2b599eecf9032955ce2d6fa2698e358ccd1d/rust/xtask/src/business_words.rs). Git blob `1cbebc46ca20471d91430919afe8aff924680ead`.
 
 **Observed at the pin.** numbers_by_file detects numeric chart references with the starting chart and STILL_NUMBERED baseline distinguished.

@@ -1,28 +1,63 @@
 #![forbid(unsafe_code)]
-//! The consolidation service's reporting views: intercompany eliminations, NCI,
-//! goodwill on acquisition, currency translation and validation.
+//! The breakdowns beside a consolidated statement: eliminations, the outside owners' share, goodwill on acquisition,
+//! currency translation and validation. The statement itself is in `consolidation.rs`.
 //!
-//! The consolidated statement itself lives in `consolidation.rs`. These are the
-//! breakdowns published beside it, and they carry the same fixed assumptions the
-//! service made: goodwill is measured against a fixed net-asset figure, NCI falls back
-//! to a standard profit and equity when a subsidiary states neither, and the
-//! cumulative translation adjustment is one and a half times the current one. Those
-//! are reproduced, not corrected, because a client reads the figures as published.
+//! Nothing is filled in for the caller. A figure that was not sent leaves the answers that need it `null`, or out, and is
+//! named in `missing_figures`. A check that was not made says so; it does not say that it passed.
+
+use std::collections::BTreeMap;
 
 use serde::Deserialize;
-use serde_json::{json, Value};
-use vimbai_common::py_round2;
+use serde_json::{json, Map, Value};
+use vimbai_common::Money;
+
+use crate::consolidation::{check_percentage, share_of, shown, shown_or_null, MissingFigure};
 
 #[derive(Debug, Clone, Deserialize)]
 struct Subsidiary {
     subsidiary_id: String,
+    #[serde(default)]
     subsidiary_name: String,
     #[serde(default)]
-    ownership_percentage: f64,
+    ownership_percentage: Option<Money>,
     #[serde(default)]
-    non_controlling_interests_percentage: f64,
+    non_controlling_interests_percentage: Option<Money>,
     #[serde(default)]
-    financial_data: std::collections::BTreeMap<String, Value>,
+    financial_data: BTreeMap<String, Option<Money>>,
+}
+
+impl Subsidiary {
+    /// The part of the company that others own: as stated, or else what the group does not own.
+    fn outside_percentage(&self) -> Result<Money, String> {
+        let hundred = Money::from_i64(100);
+        let percentage = match (
+            &self.non_controlling_interests_percentage,
+            &self.ownership_percentage,
+        ) {
+            (Some(stated), _) => stated.clone(),
+            (None, Some(owned)) => hundred.minus(owned),
+            (None, None) => {
+                return Err(format!(
+                    "{} needs an ownership_percentage",
+                    self.subsidiary_id
+                ))
+            }
+        };
+        check_percentage("non_controlling_interests_percentage", &percentage)?;
+        Ok(percentage)
+    }
+
+    /// A figure of this company, noted as missing when it was not sent.
+    fn figure(&self, name: &str, missing: &mut Vec<MissingFigure>) -> Option<Money> {
+        let found = self.financial_data.get(name).cloned().flatten();
+        if found.is_none() {
+            missing.push(MissingFigure {
+                company: self.subsidiary_id.clone(),
+                figure: name.to_string(),
+            });
+        }
+        found
+    }
 }
 
 fn usd() -> String {
@@ -37,7 +72,7 @@ struct Txn {
     parent_party: String,
     #[serde(default)]
     subsidiary_party: String,
-    amount: f64,
+    amount: Money,
     #[serde(default = "usd")]
     currency: String,
     #[serde(default)]
@@ -47,6 +82,7 @@ struct Txn {
 #[derive(Debug, Deserialize)]
 struct ConsolidationBody {
     parent_company_id: String,
+    #[serde(default)]
     period: String,
     #[serde(default)]
     subsidiaries: Vec<Subsidiary>,
@@ -54,137 +90,158 @@ struct ConsolidationBody {
     intercompany_transactions: Vec<Txn>,
 }
 
-fn amount_of(value: &Value) -> f64 {
-    value.as_f64().unwrap_or(0.0)
+fn read<T: serde::de::DeserializeOwned>(payload: &Value) -> Result<T, String> {
+    serde_json::from_value(payload.clone()).map_err(|e| format!("invalid request: {e}"))
 }
 
 /// `/eliminations`: every transaction is eliminated and categorised by type.
 /// A transaction whose type is not one of the known kinds is reported back whole.
 pub fn eliminations(payload: &Value) -> Result<Value, String> {
-    let body: ConsolidationBody =
-        serde_json::from_value(payload.clone()).map_err(|e| format!("invalid request: {e}"))?;
-    let mut total = 0.0;
-    let mut asset = 0.0;
-    let mut liability = 0.0;
-    let mut revenue = 0.0;
-    let mut expense = 0.0;
-    let mut dividend = 0.0;
-    let mut loan = 0.0;
-    let mut management_fee = 0.0;
-    let mut unmatched: Vec<Value> = Vec::new();
-
-    for txn in &body.intercompany_transactions {
-        let amount = txn.amount;
-        total += amount;
-        match txn.transaction_type.as_str() {
-            "receivable" => asset += amount,
-            "payable" => liability += amount,
-            "sale" => revenue += amount,
-            "purchase" => expense += amount,
-            "dividend" => dividend += amount,
-            "loan" => loan += amount,
-            "management_fee" => management_fee += amount,
-            _ => unmatched.push(json!({
-                "transaction_id": txn.transaction_id,
-                "transaction_type": txn.transaction_type,
-                "parent_party": txn.parent_party,
-                "subsidiary_party": txn.subsidiary_party,
-                "amount": txn.amount,
-                "currency": txn.currency,
-                "transaction_date": txn.transaction_date,
-            })),
-        }
-    }
+    let body: ConsolidationBody = read(payload)?;
+    let transactions = &body.intercompany_transactions;
+    let of = |kind: &str| {
+        let amounts = transactions
+            .iter()
+            .filter(|one| one.transaction_type == kind)
+            .map(|one| &one.amount);
+        shown(&Money::sum(amounts))
+    };
+    let known = [
+        "receivable",
+        "payable",
+        "sale",
+        "purchase",
+        "dividend",
+        "loan",
+        "management_fee",
+    ];
+    let unmatched: Vec<Value> = transactions
+        .iter()
+        .filter(|one| !known.contains(&one.transaction_type.as_str()))
+        .map(|one| {
+            json!({
+                "transaction_id": one.transaction_id,
+                "transaction_type": one.transaction_type,
+                "parent_party": one.parent_party,
+                "subsidiary_party": one.subsidiary_party,
+                "amount": one.amount,
+                "currency": one.currency,
+                "transaction_date": one.transaction_date,
+            })
+        })
+        .collect();
 
     Ok(json!({
         "parent_company_id": body.parent_company_id,
         "period": body.period,
-        "total_eliminations": py_round2(total),
-        "asset_eliminations": py_round2(asset),
-        "liability_eliminations": py_round2(liability),
-        "revenue_eliminations": py_round2(revenue),
-        "expense_eliminations": py_round2(expense),
-        "intercompany_dividends": py_round2(dividend),
-        "intercompany_loans": py_round2(loan),
-        "intercompany_management_fees": py_round2(management_fee),
+        "total_eliminations": shown(&Money::sum(transactions.iter().map(|one| &one.amount))),
+        "asset_eliminations": of("receivable"),
+        "liability_eliminations": of("payable"),
+        "revenue_eliminations": of("sale"),
+        "expense_eliminations": of("purchase"),
+        "intercompany_dividends": of("dividend"),
+        "intercompany_loans": of("loan"),
+        "intercompany_management_fees": of("management_fee"),
         "unmatched_transactions": unmatched,
     }))
 }
 
-/// `/nci-calculation`: each subsidiary's share of profit and equity, with a fair
-/// value adjustment of twenty per cent of that equity share.
+/// `/nci-calculation`: the outside owners' share of each subsidiary's profit and equity. When `nci_fair_value` is sent, the
+/// adjustment is what it differs from their share of the equity.
 pub fn nci(payload: &Value) -> Result<Value, String> {
-    let body: ConsolidationBody =
-        serde_json::from_value(payload.clone()).map_err(|e| format!("invalid request: {e}"))?;
-    let mut details = serde_json::Map::new();
-    let mut total_profit = 0.0;
-    let mut total_equity = 0.0;
+    let body: ConsolidationBody = read(payload)?;
+    let mut missing = Vec::new();
+    let mut details = Map::new();
+    let mut total_profit = Some(Money::zero());
+    let mut total_equity = Some(Money::zero());
 
     for sub in &body.subsidiaries {
-        let profit = body_number(&sub.financial_data, "profit", 500_000.0);
-        let equity = body_number(&sub.financial_data, "equity", 2_500_000.0);
-        let percent = sub.non_controlling_interests_percentage;
-        let profit_share = py_round2(profit * (percent / 100.0));
-        let equity_share = py_round2(equity * (percent / 100.0));
-        total_profit += profit_share;
-        total_equity += equity_share;
-        details.insert(
-            sub.subsidiary_id.clone(),
-            json!({
-                "subsidiary_name": sub.subsidiary_name,
-                "nci_percentage": percent,
-                "nci_profit_share": profit_share,
-                "nci_equity_share": equity_share,
-                "nci_fair_value_adjustment": py_round2(equity * (percent / 100.0) * 0.2),
-            }),
-        );
+        let percent = &sub.outside_percentage()?;
+        let mut share = |name: &str| {
+            let amount = sub.figure(name, &mut missing)?;
+            Some(share_of(&amount, percent).round(2))
+        };
+        let profit = share("profit");
+        let equity = share("equity");
+        // the totals are of the rounded shares, so that the page adds up
+        let add = |total: Option<Money>, part: &Option<Money>| Some(total?.plus(part.as_ref()?));
+        total_profit = add(total_profit, &profit);
+        total_equity = add(total_equity, &equity);
+        let mut detail = json!({
+            "subsidiary_name": sub.subsidiary_name,
+            "nci_percentage": percent,
+            "nci_profit_share": shown_or_null(profit.as_ref()),
+            "nci_equity_share": shown_or_null(equity.as_ref()),
+        });
+        let value = sub.financial_data.get("nci_fair_value").cloned().flatten();
+        if let (Some(value), Some(equity)) = (value, &equity) {
+            detail["nci_fair_value_adjustment"] = shown(&value.minus(equity));
+        }
+        details.insert(sub.subsidiary_id.clone(), detail);
     }
 
     Ok(json!({
         "parent_company_id": body.parent_company_id,
         "period": body.period,
         "subsidiary_nci_details": details,
-        "total_nci_profit": py_round2(total_profit),
-        "total_nci_equity": py_round2(total_equity),
+        "total_nci_profit": shown_or_null(total_profit.as_ref()),
+        "total_nci_equity": shown_or_null(total_equity.as_ref()),
+        "missing_figures": missing,
     }))
 }
 
-fn body_number(data: &std::collections::BTreeMap<String, Value>, key: &str, fallback: f64) -> f64 {
-    data.get(key).map(amount_of).unwrap_or(fallback)
-}
-
-/// `/goodwill-calculation`: consideration, NCI at fair value, less net identifiable
-/// assets. A negative result is a bargain purchase and is reported rather than
-/// recognised.
+/// `/goodwill-calculation`: what was paid, and the outside owners' part at fair value, less the net identifiable assets.
+/// These are `consideration_transferred`, `fair_value_nci` and `net_identifiable_assets` in `financial_data`. A negative
+/// result is a bargain purchase and is reported rather than recognised.
 pub fn goodwill_on_acquisition(payload: &Value) -> Result<Value, String> {
-    let body: ConsolidationBody =
-        serde_json::from_value(payload.clone()).map_err(|e| format!("invalid request: {e}"))?;
+    let body: ConsolidationBody = read(payload)?;
+    let mut missing = Vec::new();
     let mut acquisitions = Vec::new();
-    let mut total = 0.0;
+    let mut known = Money::zero();
+    let mut complete = true;
 
     for sub in &body.subsidiaries {
-        let consideration = 6_000_000.0 * (sub.ownership_percentage / 100.0);
-        let fair_value_nci = 1_500_000.0 * (sub.non_controlling_interests_percentage / 100.0);
-        let net_identifiable_assets = 4_500_000.0;
-        let goodwill = consideration + fair_value_nci - net_identifiable_assets;
-        let recognised = if goodwill > 0.0 { goodwill } else { 0.0 };
-        total += recognised;
+        let paid = sub.figure("consideration_transferred", &mut missing);
+        let assets = sub.figure("net_identifiable_assets", &mut missing);
+        // a company owned whole has no outside owners to value
+        let whole = sub.ownership_percentage == Some(Money::from_i64(100));
+        let outside = if whole && !sub.financial_data.contains_key("fair_value_nci") {
+            Some(Money::zero())
+        } else {
+            sub.figure("fair_value_nci", &mut missing)
+        };
+        let goodwill = match (&paid, &outside, &assets) {
+            (Some(paid), Some(outside), Some(assets)) => Some(paid.plus(outside).minus(assets)),
+            _ => None,
+        };
+        let recognised = goodwill.as_ref().map(Money::max_zero);
+        match &recognised {
+            Some(amount) => known = known.plus(amount),
+            None => complete = false,
+        }
         acquisitions.push(json!({
             "subsidiary_id": sub.subsidiary_id,
             "subsidiary_name": sub.subsidiary_name,
-            "consideration_transferred": py_round2(consideration),
-            "fair_value_nci": py_round2(fair_value_nci),
-            "net_identifiable_assets": py_round2(net_identifiable_assets),
-            "goodwill": py_round2(recognised),
-            "bargain_purchase": goodwill < 0.0,
+            "consideration_transferred": shown_or_null(paid.as_ref()),
+            "fair_value_nci": shown_or_null(outside.as_ref()),
+            "net_identifiable_assets": shown_or_null(assets.as_ref()),
+            "goodwill": shown_or_null(recognised.as_ref()),
+            "bargain_purchase": goodwill.as_ref().map(Money::is_negative),
         }));
     }
 
+    // goodwill already found has to be tested, whatever the others turn out to be
+    let test = if known.is_zero() && !complete {
+        Value::Null
+    } else {
+        json!(!known.is_zero())
+    };
     Ok(json!({
         "parent_company_id": body.parent_company_id,
         "acquisitions": acquisitions,
-        "total_goodwill": py_round2(total),
-        "impairment_test_required": total > 0.0,
+        "total_goodwill": shown_or_null(complete.then_some(&known)),
+        "impairment_test_required": test,
+        "missing_figures": missing,
     }))
 }
 
@@ -194,85 +251,164 @@ struct TranslationBody {
     local_currency: String,
     reporting_currency: String,
     #[serde(default)]
-    exchange_rates: std::collections::BTreeMap<String, Value>,
+    exchange_rates: BTreeMap<String, Money>,
+    /// The rates at the start of the period, which the adjustment is measured from.
     #[serde(default)]
-    balances: std::collections::BTreeMap<String, Value>,
+    previous_exchange_rates: BTreeMap<String, Money>,
+    /// The adjustment built up in earlier periods.
+    #[serde(default)]
+    opening_translation_adjustment: Option<Money>,
+    #[serde(default)]
+    balances: BTreeMap<String, Money>,
 }
 
-/// `/currency-translation`: one rate for the local currency is applied to every
-/// balance, and equity balances carry the difference into the translation
-/// adjustment.
-pub fn currency_translation(payload: &Value) -> Result<Value, String> {
-    let body: TranslationBody =
-        serde_json::from_value(payload.clone()).map_err(|e| format!("invalid request: {e}"))?;
-    let rate = body
-        .exchange_rates
-        .get(&body.local_currency)
-        .map(amount_of)
-        .unwrap_or(1.0);
-    let mut translated = serde_json::Map::new();
-    let mut adjustment = 0.0;
-
-    for (account, balance) in &body.balances {
-        let amount = amount_of(balance);
-        translated.insert(account.clone(), json!(py_round2(amount * rate)));
-        if account.to_lowercase().contains("equity") {
-            adjustment += amount * (rate - 1.0);
+impl TranslationBody {
+    /// The rate for the local currency. One currency is always worth one of itself.
+    fn rate(&self, rates: &BTreeMap<String, Money>) -> Result<Option<Money>, String> {
+        match rates.get(&self.local_currency) {
+            Some(rate) if rate.is_zero() || rate.is_negative() => Err(format!(
+                "the exchange rate of {} must be above zero",
+                self.local_currency
+            )),
+            Some(rate) => Ok(Some(rate.clone())),
+            None if self.local_currency == self.reporting_currency => Ok(Some(Money::from_i64(1))),
+            None => Ok(None),
         }
     }
+}
 
+/// `/currency-translation`: one rate for the local currency is applied to every balance. The adjustment is what the change
+/// of the rate since the start of the period did to the equity; without `previous_exchange_rates` it is not known.
+pub fn currency_translation(payload: &Value) -> Result<Value, String> {
+    let body: TranslationBody = read(payload)?;
+    let rate = body
+        .rate(&body.exchange_rates)?
+        .ok_or_else(|| format!("exchange_rates has no rate for {}", body.local_currency))?;
+    let previous = body.rate(&body.previous_exchange_rates)?;
+
+    let translated: Map<String, Value> = body
+        .balances
+        .iter()
+        .map(|(account, balance)| (account.clone(), shown(&balance.times(&rate))))
+        .collect();
+    let equity = body
+        .balances
+        .iter()
+        .filter(|(account, _)| account.to_lowercase().contains("equity"))
+        .map(|(_, balance)| balance);
+    let equity = Money::sum(equity);
+    let adjustment = previous.map(|previous| equity.times(&rate.minus(&previous)));
+    let cumulative = adjustment
+        .as_ref()
+        .zip(body.opening_translation_adjustment.as_ref())
+        .map(|(now, before)| before.plus(now));
+
+    let mut missing = Vec::new();
+    for (known, figure) in [
+        (adjustment.is_some(), "previous_exchange_rates"),
+        (
+            body.opening_translation_adjustment.is_some(),
+            "opening_translation_adjustment",
+        ),
+    ] {
+        if !known {
+            missing.push(MissingFigure {
+                company: body.parent_id.clone(),
+                figure: figure.to_string(),
+            });
+        }
+    }
     Ok(json!({
         "parent_id": body.parent_id,
         "local_currency": body.local_currency,
         "reporting_currency": body.reporting_currency,
         "translated_balances": translated,
-        "translation_adjustment": py_round2(adjustment),
-        "cumulative_translation_adjustment": py_round2(adjustment * 1.5),
+        "translation_adjustment": shown_or_null(adjustment.as_ref()),
+        "cumulative_translation_adjustment": shown_or_null(cumulative.as_ref()),
+        "missing_figures": missing,
     }))
 }
 
 #[derive(Debug, Deserialize)]
 struct ValidationBody {
     parent_id: String,
-    period: String,
-    /// Published by the caller and echoed in the log line only, so it is accepted and
-    /// deliberately unused.
     #[serde(default)]
-    #[allow(dead_code)]
-    entities: Vec<String>,
+    period: String,
     #[serde(default)]
     validation_rules: Vec<String>,
+    #[serde(default)]
+    total_assets: Option<Money>,
+    #[serde(default)]
+    total_liabilities: Option<Money>,
+    #[serde(default)]
+    total_equity: Option<Money>,
+    /// What is left of the balances between the companies after elimination.
+    #[serde(default)]
+    intercompany_remaining: Option<Money>,
 }
 
-/// `/validate`: the caller's rules are echoed back as passed, along with the two
-/// standing checks. Nothing here can fail, which is why it is served as written
-/// rather than tightened into a real balance test.
+/// `/validate`: two checks are made here, when their figures are sent. The caller's own rules are names only, so they are
+/// answered as `not_checked`. The group is valid only when every rule was checked and passed.
 pub fn validate(payload: &Value) -> Result<Value, String> {
-    let body: ValidationBody =
-        serde_json::from_value(payload.clone()).map_err(|e| format!("invalid request: {e}"))?;
-    let mut results: Vec<Value> = body
-        .validation_rules
-        .iter()
-        .map(|rule| json!({ "rule": rule, "status": "passed" }))
-        .collect();
-    results.push(json!({
-        "rule": "balance_sheet_balanced",
-        "status": "passed",
-        "details": "Assets = Liabilities + Equity",
-    }));
-    results.push(json!({
-        "rule": "intercompany_eliminated",
-        "status": "passed",
-        "details": "All intercompany transactions eliminated",
-    }));
+    let body: ValidationBody = read(payload)?;
+    let balanced = match (
+        &body.total_assets,
+        &body.total_liabilities,
+        &body.total_equity,
+    ) {
+        (Some(assets), Some(liabilities), Some(equity)) => {
+            Some(assets.minus(liabilities).minus(equity))
+        }
+        _ => None,
+    };
+    let standing = [
+        (
+            "balance_sheet_balanced",
+            balanced,
+            "Assets = Liabilities + Equity",
+            "total_assets, total_liabilities and total_equity are needed",
+        ),
+        (
+            "intercompany_eliminated",
+            body.intercompany_remaining.clone(),
+            "All intercompany transactions eliminated",
+            "intercompany_remaining is needed",
+        ),
+    ];
+
+    let mut results = Vec::new();
+    let mut warnings = Vec::new();
+    let mut errors = Vec::new();
+    for rule in &body.validation_rules {
+        if standing.iter().any(|(name, ..)| name == rule) {
+            continue;
+        }
+        results.push(json!({ "rule": rule, "status": "not_checked" }));
+        warnings.push(format!("{rule} was not checked"));
+    }
+    for (rule, difference, passed, needed) in standing {
+        let (status, details) = match difference {
+            None => {
+                warnings.push(format!("{rule} was not checked: {needed}"));
+                ("not_checked", needed.to_string())
+            }
+            Some(difference) if difference.is_zero() => ("passed", passed.to_string()),
+            Some(difference) => {
+                let details = format!("differs by {}", difference.to_fixed(2));
+                errors.push(format!("{rule}: {details}"));
+                ("failed", details)
+            }
+        };
+        results.push(json!({ "rule": rule, "status": status, "details": details }));
+    }
 
     Ok(json!({
         "parent_id": body.parent_id,
         "period": body.period,
-        "is_valid": true,
+        "is_valid": warnings.is_empty() && errors.is_empty(),
         "validation_results": results,
-        "warnings": Vec::<String>::new(),
-        "errors": Vec::<String>::new(),
+        "warnings": warnings,
+        "errors": errors,
     }))
 }
 
@@ -302,13 +438,17 @@ pub fn validate_from_json(payload: &Value) -> Result<Value, String> {
 mod tests {
     use super::*;
 
-    fn subsidiary(id: &str, own: f64, nci: f64) -> Value {
+    fn group(financial_data: Value, own: i64, nci: i64) -> Value {
         json!({
-            "subsidiary_id": id,
-            "subsidiary_name": format!("Sub {id}"),
-            "ownership_percentage": own,
-            "non_controlling_interests_percentage": nci,
-            "financial_data": { "profit": 400_000.0, "equity": 1_200_000.0 },
+            "parent_company_id": "p1",
+            "period": "2026",
+            "subsidiaries": [{
+                "subsidiary_id": "s1",
+                "subsidiary_name": "Sub s1",
+                "ownership_percentage": own,
+                "non_controlling_interests_percentage": nci,
+                "financial_data": financial_data,
+            }],
         })
     }
 
@@ -319,14 +459,14 @@ mod tests {
             "period": "2026",
             "intercompany_transactions": [
                 {"transaction_id": "t1", "transaction_type": "sale", "amount": 1000.5},
-                {"transaction_id": "t2", "transaction_type": "dividend", "amount": 250.25},
+                {"transaction_id": "t2", "transaction_type": "dividend", "amount": "250.25"},
                 {"transaction_id": "t3", "transaction_type": "rebate", "amount": 10.0},
             ],
         });
         let answer = eliminations(&payload).expect("eliminations");
-        assert_eq!(answer["total_eliminations"], json!(1260.75));
-        assert_eq!(answer["revenue_eliminations"], json!(1000.5));
-        assert_eq!(answer["intercompany_dividends"], json!(250.25));
+        assert_eq!(answer["total_eliminations"], "1260.75");
+        assert_eq!(answer["revenue_eliminations"], "1000.50");
+        assert_eq!(answer["intercompany_dividends"], "250.25");
         assert_eq!(
             answer["unmatched_transactions"].as_array().unwrap().len(),
             1
@@ -334,79 +474,130 @@ mod tests {
     }
 
     #[test]
-    fn nci_falls_back_to_standard_figures_when_none_are_stated() {
-        let payload = json!({
-            "parent_company_id": "p1",
-            "period": "2026",
-            "subsidiaries": [{
-                "subsidiary_id": "s1",
-                "subsidiary_name": "Sub s1",
-                "non_controlling_interests_percentage": 40.0,
-            }],
-        });
+    fn the_outside_share_is_of_the_figures_sent_and_unknown_without_them() {
+        let sent = json!({"profit": "400000", "equity": "1200000", "nci_fair_value": "500000"});
+        let answer = nci(&group(sent, 60, 40)).expect("nci");
+        let detail = &answer["subsidiary_nci_details"]["s1"];
+        assert_eq!(detail["nci_profit_share"], "160000.00");
+        assert_eq!(detail["nci_equity_share"], "480000.00");
+        assert_eq!(detail["nci_fair_value_adjustment"], "20000.00");
+        assert_eq!(answer["total_nci_equity"], "480000.00");
+        assert_eq!(answer["missing_figures"], json!([]));
+
+        let answer = nci(&group(json!({"profit": 100}), 60, 40)).expect("nci");
+        assert_eq!(answer["total_nci_profit"], "40.00");
+        assert_eq!(answer["total_nci_equity"], Value::Null);
+        assert_eq!(
+            answer["missing_figures"],
+            json!([{"company": "s1", "figure": "equity"}])
+        );
+    }
+
+    #[test]
+    fn the_outside_percentage_is_what_the_group_does_not_own_and_is_never_guessed() {
+        let mut payload = group(json!({"profit": 100, "equity": 1000}), 75, 0);
+        let sub = payload["subsidiaries"][0].as_object_mut().unwrap();
+        sub.remove("non_controlling_interests_percentage");
         let answer = nci(&payload).expect("nci");
+        assert_eq!(answer["total_nci_profit"], "25.00");
+        let sub = payload["subsidiaries"][0].as_object_mut().unwrap();
+        sub.remove("ownership_percentage");
+        assert!(nci(&payload).is_err());
+    }
+
+    #[test]
+    fn goodwill_is_what_was_paid_above_the_net_assets() {
+        let sent = json!({"consideration_transferred": "900000.10", "fair_value_nci": "200000",
+                          "net_identifiable_assets": "1000000"});
+        let answer = goodwill_on_acquisition(&group(sent, 80, 20)).expect("goodwill");
+        assert_eq!(answer["total_goodwill"], "100000.10");
+        assert_eq!(answer["impairment_test_required"], json!(true));
+    }
+
+    #[test]
+    fn goodwill_without_the_price_paid_is_unknown_and_not_a_guess() {
+        let sent = json!({"net_identifiable_assets": "1000000"});
+        let answer = goodwill_on_acquisition(&group(sent, 100, 0)).expect("goodwill");
+        assert_eq!(answer["acquisitions"][0]["goodwill"], Value::Null);
+        assert_eq!(answer["acquisitions"][0]["bargain_purchase"], Value::Null);
+        assert_eq!(answer["total_goodwill"], Value::Null);
+        assert_eq!(answer["impairment_test_required"], Value::Null);
         assert_eq!(
-            answer["subsidiary_nci_details"]["s1"]["nci_profit_share"],
-            json!(200000.0)
+            answer["missing_figures"],
+            json!([{"company": "s1", "figure": "consideration_transferred"}])
         );
-        assert_eq!(
-            answer["subsidiary_nci_details"]["s1"]["nci_equity_share"],
-            json!(1000000.0)
-        );
-        assert_eq!(
-            answer["subsidiary_nci_details"]["s1"]["nci_fair_value_adjustment"],
-            json!(200000.0)
-        );
-        assert_eq!(answer["total_nci_equity"], json!(1000000.0));
     }
 
     #[test]
     fn a_bargain_purchase_is_flagged_and_not_recognised() {
-        let payload = json!({
-            "parent_company_id": "p1",
-            "period": "2026",
-            "subsidiaries": [subsidiary("s1", 50.0, 0.0)],
-        });
-        let answer = goodwill_on_acquisition(&payload).expect("goodwill");
-        let acquisition = &answer["acquisitions"][0];
-        assert_eq!(acquisition["goodwill"], json!(0.0));
-        // 3,000,000 consideration against 4,500,000 of net assets is a bargain, so
-        // nothing is recognised and the flag says why.
-        assert_eq!(acquisition["bargain_purchase"], json!(true));
+        let sent =
+            json!({"consideration_transferred": "3000000", "net_identifiable_assets": "4500000"});
+        let answer = goodwill_on_acquisition(&group(sent, 100, 0)).expect("goodwill");
+        assert_eq!(answer["acquisitions"][0]["goodwill"], "0.00");
+        assert_eq!(answer["acquisitions"][0]["bargain_purchase"], json!(true));
         assert_eq!(answer["impairment_test_required"], json!(false));
     }
 
-    #[test]
-    fn translation_applies_one_rate_and_charges_equity_to_the_adjustment() {
-        let payload = json!({
+    fn translation() -> Value {
+        json!({
             "parent_id": "p1",
             "local_currency": "ZWL",
             "reporting_currency": "USD",
-            "exchange_rates": { "ZWL": 0.5 },
-            "balances": { "cash": 1000.0, "equity": 4000.0 },
-        });
-        let answer = currency_translation(&payload).expect("translation");
-        assert_eq!(answer["translated_balances"]["cash"], json!(500.0));
-        assert_eq!(answer["translated_balances"]["equity"], json!(2000.0));
-        assert_eq!(answer["translation_adjustment"], json!(-2000.0));
-        assert_eq!(answer["cumulative_translation_adjustment"], json!(-3000.0));
+            "exchange_rates": { "ZWL": "0.5" },
+            "balances": { "cash": 1000, "equity": 4000 },
+        })
     }
 
     #[test]
-    fn validation_echoes_the_callers_rules_then_the_standing_checks() {
-        let payload = json!({
-            "parent_id": "p1",
-            "period": "2026",
-            "entities": ["a", "b"],
-            "validation_rules": ["trial_balance"],
+    fn the_translation_adjustment_is_the_change_of_the_rate_on_the_equity() {
+        let mut payload = translation();
+        payload["previous_exchange_rates"] = json!({"ZWL": "0.6"});
+        payload["opening_translation_adjustment"] = json!("-50");
+        let answer = currency_translation(&payload).expect("translation");
+        assert_eq!(answer["translated_balances"]["cash"], "500.00");
+        assert_eq!(answer["translated_balances"]["equity"], "2000.00");
+        // 4,000 at 0.5 is 2,000; at 0.6 it was 2,400
+        assert_eq!(answer["translation_adjustment"], "-400.00");
+        assert_eq!(answer["cumulative_translation_adjustment"], "-450.00");
+    }
+
+    #[test]
+    fn without_the_earlier_rate_the_adjustment_is_unknown_and_without_a_rate_it_is_refused() {
+        let mut payload = translation();
+        let answer = currency_translation(&payload).expect("translation");
+        assert_eq!(answer["translated_balances"]["cash"], "500.00");
+        assert_eq!(answer["translation_adjustment"], Value::Null);
+        assert_eq!(answer["cumulative_translation_adjustment"], Value::Null);
+
+        payload["exchange_rates"] = json!({});
+        assert!(currency_translation(&payload).is_err());
+        payload["exchange_rates"] = json!({"ZWL": 0});
+        assert!(currency_translation(&payload).is_err());
+    }
+
+    #[test]
+    fn a_check_says_what_it_found_and_a_rule_that_was_not_checked_did_not_pass() {
+        let mut payload = json!({
+            "parent_id": "p1", "period": "2026",
+            "total_assets": "100.00", "total_liabilities": "60", "total_equity": "40",
+            "intercompany_remaining": 0,
         });
         let answer = validate(&payload).expect("validate");
         assert_eq!(answer["is_valid"], json!(true));
-        assert_eq!(answer["validation_results"].as_array().unwrap().len(), 3);
-        assert_eq!(
-            answer["validation_results"][0]["rule"],
-            json!("trial_balance")
-        );
-        assert_eq!(answer["errors"].as_array().unwrap().len(), 0);
+
+        payload["total_equity"] = json!("39.99");
+        let answer = validate(&payload).expect("validate");
+        assert_eq!(answer["is_valid"], json!(false));
+        assert_eq!(answer["validation_results"][0]["status"], "failed");
+        assert_eq!(answer["errors"].as_array().unwrap().len(), 1);
+
+        let named =
+            json!({"parent_id": "p1", "period": "2026", "validation_rules": ["trial_balance"]});
+        let answer = validate(&named).expect("validate");
+        assert_eq!(answer["is_valid"], json!(false));
+        assert_eq!(answer["validation_results"][0]["rule"], "trial_balance");
+        for result in answer["validation_results"].as_array().unwrap() {
+            assert_eq!(result["status"], "not_checked");
+        }
     }
 }

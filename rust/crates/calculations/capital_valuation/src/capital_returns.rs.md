@@ -1,5 +1,24 @@
 # Capital and return math
 
+## As built, 2026-12-26
+
+This section describes the current code. Everything below it is the earlier design; where it says no Rust file exists, it is out of date.
+
+Addresses `cost-of-capital-*`, `discount-factor-*`, `discounted-payback`, `accounting-rate-return-*` and `arr-decision`.
+
+| Rule | Where it is tested |
+| --- | --- |
+| Rate and premium, and own and borrowed money together | `what_money_costs` |
+| Simple and compound growth for each year | `how_fast_money_grew` |
+| Factors for one amount, for one each year, and as a table | `factors_for_years_and_rates` |
+| A table of rates has its last rate, and 1,000 at most | `a_table_of_rates_has_its_last_one_and_an_end` |
+| Discounted payback, or what is still missing | `when_later_money_has_paid_it_back` |
+| Average profit over average capital | `what_a_project_returns_by_its_profits` |
+| Projects by their return; those without one are named | `projects_by_their_return` |
+| Accept, reject or neither | `above_below_or_the_same` |
+
+`tax_rate` is a percentage in `cost-of-capital-wacc` and a part of one in `business-valuation-wacc`. Both use the same sum.
+
 Pinned source: [rust/crates/calculations/capital_valuation/src/capital_returns.rs](https://github.com/Benwellonedge28/Vimbai/blob/ddae2b599eecf9032955ce2d6fa2698e358ccd1d/rust/crates/calculations/capital_valuation/src/capital_returns.rs). Git blob `d5d93843ee7974eebc7332d6f4fcbbee648fc9b7`.
 
 **Observed at the pin.** cost_of_capital adds interest and premium; wacc weights equity/after-tax debt; simple and compound guards zero principal and years.

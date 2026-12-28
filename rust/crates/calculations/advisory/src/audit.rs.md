@@ -1,5 +1,21 @@
 # Audit-side advisory calculations
 
+## As built, 2026-12-26
+
+This section describes the current code. Everything below it is the earlier design; where it says no Rust file exists, it is out of date.
+
+Addresses `transfer-pricing-analyze`, `analytical-procedures-analyze` and `internal-control-evaluation`.
+
+| Rule | Where it is tested |
+| --- | --- |
+| A price outside the range is brought to its nearest end, with its sign; the total has no sign | `a_price_outside_the_range_is_brought_to_its_nearest_end` |
+| Five ratios are compared with last year. `operating_margin` is what is left after the expenses; the part they take is `operating_expense_ratio` | `this_year_is_compared_with_the_last` |
+| A change of more than a fifth is a finding | `a_large_change_is_a_finding` |
+| A missing figure is `not_comparable` and lowers the reliance | `a_figure_that_is_missing_cannot_be_as_expected` |
+| A material or significant fault makes the whole ineffective; the advice names the controls | `a_material_fault_makes_the_whole_ineffective` |
+| Another fault is still a fault | `a_small_fault_is_still_a_fault` |
+| A control without a result was not tested, and then nothing is concluded | `a_control_that_was_not_tested_proves_nothing` |
+
 Pinned source: [rust/crates/calculations/advisory/src/audit.rs](https://github.com/Benwellonedge28/Vimbai/blob/ddae2b599eecf9032955ce2d6fa2698e358ccd1d/rust/crates/calculations/advisory/src/audit.rs). Git blob `8364e0472195716af85d98aa84aa1b0e763818f7`.
 
 **Observed at the pin.** Transfer pricing computes range bound minus actual and absolute total; analytical procedures preserve legacy expense ratio label and rounding boundary; controls returns advisory findings.

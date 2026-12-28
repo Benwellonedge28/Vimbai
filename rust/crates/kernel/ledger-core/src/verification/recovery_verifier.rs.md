@@ -1,3 +1,6 @@
+> **Do not create this Rust file.** `src/recovery_contracts/activation_verification.rs` does this job ([specification](../recovery_contracts/activation_verification.rs.md)). Every requirement below applies there. Reason:
+> [LEDGER-DESIGN.md](../../LEDGER-DESIGN.md), "How the two halves fit together".
+
 <!-- Ledger Core recovery verifier; planned design only, no implementation claimed. -->
 
 # Ownership

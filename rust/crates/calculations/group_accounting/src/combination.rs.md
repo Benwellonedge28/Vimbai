@@ -1,5 +1,16 @@
 # Typed combination allocation
 
+## As built, 2026-12-26
+
+This section describes the current code. Everything below it is the earlier design; where it says no Rust file exists, it is out of date.
+
+Sharing the price of a bought company over what it owns and owes. Exact decimals, answered as text with two decimal places; percentages with one.
+
+| Rule | Where it is tested |
+| --- | --- |
+| Net assets, goodwill and each asset's part of all the assets | `acquisition_matches_the_service` |
+| A price below the net assets is a gain and not goodwill | `a_bargain_purchase_reports_a_gain_instead_of_goodwill` |
+
 Pinned source: [rust/crates/calculations/group_accounting/src/combination.rs](https://github.com/Benwellonedge28/Vimbai/blob/ddae2b599eecf9032955ce2d6fa2698e358ccd1d/rust/crates/calculations/group_accounting/src/combination.rs). Git blob `bc794d3c822b38c0acc8dc7467bdc75df08c947e`.
 
 **Observed at the pin.** acquire derives identified net assets, goodwill and nonnegative bargain, conditionally emits allocation goodwill.

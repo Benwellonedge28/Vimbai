@@ -203,3 +203,54 @@ fn the_engine_chooses_postgres_ahead_of_neo4j() {
     std::env::remove_var("VIMBAI_POSTGRES_URL");
     std::env::remove_var("NEO4J_URI");
 }
+
+#[test]
+fn a_pay_run_posted_by_many_at_once_is_one_entry_in_postgres() {
+    let Some(database) = database() else {
+        eprintln!("no VIMBAI_TEST_POSTGRES, so the deployment engine tests skip");
+        return;
+    };
+    let runtime = tokio::runtime::Runtime::new().expect("a runtime");
+    runtime.block_on(async {
+        let store = Arc::new(PostgresGraph::connect(database.dsn(), 8).expect("a deployment store"));
+        let scope = store::BookScope::new("user-1", "book-1");
+        accounting::chart::seed_opening_chart(store.as_ref(), &scope, "business").expect("a chart");
+        let ask = |method: Method, path: String, body: Value| {
+            let store = store.clone();
+            let uri = format!("/accounting/{path}");
+            async move { call(store, "book-1", method, &uri, Some(body)).await }
+        };
+        let (status, run) = ask(
+            Method::POST,
+            "pay-runs".into(),
+            json!({"period": "2026-11", "reference": "PAY 1", "people": [{"name": "Rudo", "items": [
+                {"name": "Salary", "effect": "earning", "amount": "1000.00"},
+                {"name": "Tax", "effect": "deduction", "held_for": "income_tax", "percent": "20"}]}]}),
+        )
+        .await;
+        assert_eq!(status, StatusCode::OK, "{run}");
+        let id = run["id"].as_str().expect("an id").to_string();
+        let approve = json!({"revision": run["revision"]});
+        let (status, answer) = ask(Method::POST, format!("pay-runs/{id}/approve"), approve).await;
+        assert_eq!(status, StatusCode::OK, "{answer}");
+
+        let asked: Vec<_> = (0..6)
+            .map(|_| tokio::spawn(ask(Method::POST, format!("pay-runs/{id}/post"), json!({}))))
+            .collect();
+        for one in asked {
+            let (status, answer) = one.await.expect("a task");
+            // the others are told it is under way, or shown it posted
+            assert!(
+                [StatusCode::OK, StatusCode::CONFLICT].contains(&status),
+                "{status} {answer}"
+            );
+        }
+        let (_, run) = ask(Method::GET, format!("pay-runs/{id}"), json!({})).await;
+        assert_eq!(run["status"], json!("posted"));
+        let entries = store::Records::new(store.as_ref(), store::JOURNAL_ENTRY)
+            .list(&scope, 10)
+            .expect("entries");
+        assert_eq!(entries.len(), 1);
+        assert_eq!(entries[0]["id"], run["journal_entry_id"]);
+    });
+}

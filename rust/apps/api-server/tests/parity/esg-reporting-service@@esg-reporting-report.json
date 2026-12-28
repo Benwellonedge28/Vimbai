@@ -108,9 +108,9 @@
     ],
     "overall_esg_score": 66.67,
     "rating_agency_comparison": {
-      "msci_rating": "A",
-      "cdp_score": "B+",
-      "sustainalytics_risk": "Low"
+      "msci_rating": null,
+      "cdp_score": null,
+      "sustainalytics_risk": null
     },
     "gaps_identified": [
       "Environmental: Carbon intensity target not met",
@@ -122,5 +122,6 @@
       "Improve data collection processes"
     ]
   },
-  "ignore": []
+  "ignore": [],
+  "corrected": "Corrected on 2026-12-26: a rating is the one the caller has from the agency. The Python service gave every company A, B+ and Low."
 }

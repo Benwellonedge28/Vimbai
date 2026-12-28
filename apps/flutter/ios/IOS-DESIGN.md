@@ -1,4 +1,4 @@
-Worked for 1m 20s
+**Status:** design specification. It is not evidence that anything described here is implemented.
 
 ### VIMBAI iOS — COMPREHENSIVE SYSTEM DESIGN
 
@@ -24,7 +24,7 @@ Worked for 1m 20s
 
 ### 1\. Verified repository baseline
 
-I accessed the actual Vimbai repository through the Repository Manager and retrieved the complete recursive inventory of [`apps/flutter/ios/`](https://github.com/Benwellonedge28/Vimbai/tree/e682d7212c3d5471f45b2f9071c227af977be3ca/apps/flutter/ios?utm_source=chatgpt.com).
+I accessed the actual Vimbai repository through the Repository Manager and retrieved the complete recursive inventory of [`apps/flutter/ios/`](https://github.com/Benwellonedge28/Vimbai/tree/e682d7212c3d5471f45b2f9071c227af977be3ca/apps/flutter/ios).
 
 The existing structure includes an Xcode project, Xcode workspace, Flutter build configurations, native Swift application and scene delegates, application assets, storyboards and an existing test target.
 

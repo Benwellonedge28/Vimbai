@@ -2,7 +2,7 @@
 
 **Authored operation contract; synthetic; NotRun.** Mode: read. [Acceptance method](../../BATCH-044-ACCEPTANCE-METHOD.md) · [Pinned source proof](../../BATCH-044-SOURCE-TRACE.md).
 
-**Design owners:** [WORKFLOWS-DESIGN.md](../../../docs/trust-ci/workflows/WORKFLOWS-DESIGN.md) · [GO-GATEWAY-DESIGN.md](../../../gateway/go/GO-GATEWAY-DESIGN.md). **Current source reference:** [cd-production.yml](https://github.com/Benwellonedge28/Vimbai/blob/ddae2b599eecf9032955ce2d6fa2698e358ccd1d/.github/workflows/cd-production.yml) · [cd-rollback.yml](https://github.com/Benwellonedge28/Vimbai/blob/ddae2b599eecf9032955ce2d6fa2698e358ccd1d/.github/workflows/cd-rollback.yml) · [config.go](https://github.com/Benwellonedge28/Vimbai/blob/ddae2b599eecf9032955ce2d6fa2698e358ccd1d/gateway/go/config/config.go).
+**Design owners:** [WORKFLOWS-DESIGN.md](../../../.github/workflows/WORKFLOWS-DESIGN.md) · [GO-GATEWAY-DESIGN.md](../../../gateway/go/GO-GATEWAY-DESIGN.md). **Current source reference:** [cd-production.yml](https://github.com/Benwellonedge28/Vimbai/blob/ddae2b599eecf9032955ce2d6fa2698e358ccd1d/.github/workflows/cd-production.yml) · [cd-rollback.yml](https://github.com/Benwellonedge28/Vimbai/blob/ddae2b599eecf9032955ce2d6fa2698e358ccd1d/.github/workflows/cd-rollback.yml) · [config.go](https://github.com/Benwellonedge28/Vimbai/blob/ddae2b599eecf9032955ce2d6fa2698e358ccd1d/gateway/go/config/config.go).
 
 ## Control fixture
 

@@ -1,4 +1,4 @@
-Worked for 47s
+**Status:** design specification. It is not evidence that anything described here is implemented.
 
 ### VIMBAI PAYMENTS
 
@@ -27,7 +27,7 @@ Verified commit:
 
 `68d22f34f8667b19d9bea887a26350c1241215df`
 
-[View the verified Payments crate](https://github.com/Benwellonedge28/Vimbai/tree/68d22f34f8667b19d9bea887a26350c1241215df/rust/crates/domains/payments?utm_source=chatgpt.com)
+[View the verified Payments crate](https://github.com/Benwellonedge28/Vimbai/tree/68d22f34f8667b19d9bea887a26350c1241215df/rust/crates/domains/payments)
 
 ```text
 rust/crates/domains/payments/

@@ -1,3 +1,15 @@
+# numeric/precision/exactness.rs
+
+## As built, 2026-12-26
+
+This section describes the current code. Everything below it is the earlier design; where it says no Rust file exists, it is out of date.
+
+Says whether a result is exact or was rounded.
+
+| Rule | Where it is tested |
+| --- | --- |
+| A result is never better than what it was made from | `a_result_is_never_better_than_what_it_was_made_from` |
+
 <!-- Common exactness contract; planned design only, no implementation claimed. -->
 
 # Ownership

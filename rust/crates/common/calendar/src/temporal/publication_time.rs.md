@@ -1,3 +1,11 @@
+# temporal/publication_time.rs
+
+## As built, 2026-12-27
+
+This section describes the current code. Everything below it is the earlier design; where it says no Rust file exists, it is out of date.
+
+Not built. Every date in the books is a whole day. A date that is only partly known comes with reading old documents.
+
 <!-- Calendar publication time contract; planned design only, no implementation claimed. -->
 
 # Ownership

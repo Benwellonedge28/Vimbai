@@ -1,3 +1,16 @@
+# holidays/rules/calendar_reference.rs
+
+## As built, 2026-12-27
+
+This section describes the current code. Everything below it is the earlier design; where it says no Rust file exists, it is out of date.
+
+A holiday on a day of another calendar, such as 1 Shawwal or 1 Meskerem, or so many days from it. A common year can have none, one or two.
+
+| Rule | Where it is tested |
+| --- | --- |
+| A holiday follows the other calendar | `a_holiday_follows_the_other_calendar` |
+| A day no year has is refused | `a_day_no_year_has_is_refused` |
+
 <!-- Calendar calendar reference contract; planned design only, no implementation claimed. -->
 
 # Ownership

@@ -1,3 +1,17 @@
+# numeric/decimal/representation.rs
+
+## As built, 2026-12-26
+
+This section describes the current code. Everything below it is the earlier design; where it says no Rust file exists, it is out of date.
+
+`Decimal` is an exact decimal number: its digits and how many of them are decimal places. `Money` holds the same kind of number, so an amount
+crosses between them unchanged.
+
+| Rule | Where it is tested |
+| --- | --- |
+| 1.5 and 1.50 are equal, and each keeps the places it was given | `the_same_value_at_another_scale_is_equal_and_keeps_its_places` |
+| An amount goes in and comes out unchanged, however long | `an_amount_goes_in_and_comes_out_unchanged_however_long` |
+
 <!-- Common representation contract; planned design only, no implementation claimed. -->
 
 # Ownership

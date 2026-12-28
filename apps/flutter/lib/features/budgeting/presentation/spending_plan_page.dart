@@ -14,6 +14,7 @@ import 'package:vimbai_mobile_client/features/accounting/data/accounting_api_ser
 import 'package:vimbai_mobile_client/features/accounting/models/accounting_models.dart';
 import 'package:vimbai_mobile_client/features/budgeting/data/spending_plan.dart';
 import 'package:vimbai_mobile_client/features/budgeting/data/spending_plan_service.dart';
+import 'package:vimbai_mobile_client/core/widgets/whole_amount.dart';
 
 /// One plan, and what the ledger says about it.
 class PlannedAgainst {
@@ -429,12 +430,14 @@ class _PlanDetailPageState extends State<PlanDetailPage> {
             ),
           ),
           const SizedBox(width: 12),
-          Text(
-            line.isOver
-                ? '${line.pastBy.toDecimalString()} over'
-                : '${line.remaining.toDecimalString()} left',
-            style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-              color: line.isOver ? Theme.of(context).colorScheme.error : null,
+          WholeAmount(
+            child: Text(
+              line.isOver
+                  ? '${line.pastBy.toDecimalString()} over'
+                  : '${line.remaining.toDecimalString()} left',
+              style: Theme.of(context).textTheme.bodyMedium?.copyWith(
+                color: line.isOver ? Theme.of(context).colorScheme.error : null,
+              ),
             ),
           ),
         ],

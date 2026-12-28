@@ -2,43 +2,47 @@
 
 use serde::{Deserialize, Serialize};
 
-use vimbai_common::numbers::money;
+use vimbai_common::money::two_places;
+use vimbai_common::Money;
+
+use crate::consolidation::share_of;
 
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
 pub struct Partner {
     pub partner_id: String,
     pub name: String,
-    pub capital_contribution: f64,
-    pub profit_share_pct: f64,
-    pub salary: f64,
-    pub interest_on_capital_rate: f64,
-    pub drawings: f64,
+    pub capital_contribution: Money,
+    pub profit_share_pct: Money,
+    pub salary: Money,
+    /// The yearly rate the partners agreed for this partner. None is made up.
+    pub interest_on_capital_rate: Money,
+    pub drawings: Money,
 }
 
 impl Partner {
     pub fn new(
         partner_id: &str,
         name: &str,
-        capital_contribution: f64,
-        profit_share_pct: f64,
+        capital_contribution: Money,
+        profit_share_pct: Money,
     ) -> Partner {
         Partner {
             partner_id: partner_id.to_string(),
             name: name.to_string(),
             capital_contribution,
             profit_share_pct,
-            salary: 0.0,
-            interest_on_capital_rate: 0.05,
-            drawings: 0.0,
+            salary: Money::zero(),
+            interest_on_capital_rate: Money::zero(),
+            drawings: Money::zero(),
         }
     }
 
-    pub fn with_salary(mut self, salary: f64) -> Partner {
+    pub fn with_salary(mut self, salary: Money) -> Partner {
         self.salary = salary;
         self
     }
 
-    pub fn with_drawings(mut self, drawings: f64) -> Partner {
+    pub fn with_drawings(mut self, drawings: Money) -> Partner {
         self.drawings = drawings;
         self
     }
@@ -49,8 +53,7 @@ pub struct PartnershipRequest {
     pub company_id: String,
     pub period: String,
     pub partners: Vec<Partner>,
-    pub net_profit: f64,
-    pub interest_rate_on_capital: f64,
+    pub net_profit: Money,
 }
 
 impl PartnershipRequest {
@@ -58,19 +61,21 @@ impl PartnershipRequest {
         company_id: &str,
         period: &str,
         partners: Vec<Partner>,
-        net_profit: f64,
+        net_profit: Money,
     ) -> PartnershipRequest {
         PartnershipRequest {
             company_id: company_id.to_string(),
             period: period.to_string(),
             partners,
             net_profit,
-            interest_rate_on_capital: 0.05,
         }
     }
 
-    pub fn at_rate(mut self, rate: f64) -> PartnershipRequest {
-        self.interest_rate_on_capital = rate;
+    /// One rate of interest on capital for every partner.
+    pub fn at_rate(mut self, rate: Money) -> PartnershipRequest {
+        for partner in &mut self.partners {
+            partner.interest_on_capital_rate = rate.clone();
+        }
         self
     }
 }
@@ -79,22 +84,35 @@ impl PartnershipRequest {
 pub struct PartnerAccount {
     pub partner_id: String,
     pub name: String,
-    pub opening_capital: f64,
-    pub salary: f64,
-    pub interest_on_capital: f64,
-    pub profit_share: f64,
-    pub drawings: f64,
-    pub closing_capital: f64,
+    #[serde(serialize_with = "two_places")]
+    pub opening_capital: Money,
+    #[serde(serialize_with = "two_places")]
+    pub salary: Money,
+    #[serde(serialize_with = "two_places")]
+    pub interest_on_capital: Money,
+    #[serde(serialize_with = "two_places")]
+    pub profit_share: Money,
+    #[serde(serialize_with = "two_places")]
+    pub drawings: Money,
+    #[serde(serialize_with = "two_places")]
+    pub closing_capital: Money,
 }
 
 #[derive(Debug, Clone, PartialEq, Serialize)]
 pub struct PartnershipResult {
     pub company_id: String,
     pub period: String,
-    pub total_salary: f64,
-    pub total_interest: f64,
-    pub total_profit_share: f64,
-    pub residual_profit: f64,
+    #[serde(serialize_with = "two_places")]
+    pub total_salary: Money,
+    #[serde(serialize_with = "two_places")]
+    pub total_interest: Money,
+    #[serde(serialize_with = "two_places")]
+    pub total_profit_share: Money,
+    #[serde(serialize_with = "two_places")]
+    pub residual_profit: Money,
+    /// What salaries and interest went over the profit by. No partner has been charged it.
+    #[serde(serialize_with = "two_places")]
+    pub loss_not_shared: Money,
     pub partner_accounts: Vec<PartnerAccount>,
 }
 
@@ -104,54 +122,72 @@ pub struct PartnershipResult {
 /// never allocated a negative share and the drawings still leave capital above
 /// what the accounts would show in reality; and when the shares sum to zero the
 /// split is made equal rather than refused. Both are load-bearing for existing
-/// partner statements, so they stay, labelled.
+/// partner statements, so they stay, labelled, and `loss_not_shared` shows what was left out.
+///
+/// Every amount is rounded to the cent before it is added, and shares of 100% together are split so that they add up to the
+/// residual. A statement therefore adds up from its own lines.
 pub fn allocate(request: &PartnershipRequest) -> PartnershipResult {
-    let total_salary: f64 = request.partners.iter().map(|p| p.salary).sum();
-    let total_interest: f64 = request
-        .partners
+    let partners = &request.partners;
+    let interest: Vec<Money> = partners
         .iter()
-        .map(|p| p.capital_contribution * request.interest_rate_on_capital)
-        .sum();
-    let residual = (request.net_profit - total_salary - total_interest).max(0.0);
-
-    let mut shares: Vec<f64> = request
-        .partners
-        .iter()
-        .map(|p| p.profit_share_pct)
+        .map(|partner| {
+            let rate = &partner.interest_on_capital_rate;
+            partner.capital_contribution.times(rate).round(2)
+        })
         .collect();
-    if shares.iter().sum::<f64>() == 0.0 && !request.partners.is_empty() {
-        let equal = 100.0 / request.partners.len() as f64;
-        shares = vec![equal; request.partners.len()];
-    }
+    let total_salary = Money::sum(partners.iter().map(|partner| &partner.salary));
+    let total_interest = Money::sum(&interest);
+    let left = request
+        .net_profit
+        .minus(&total_salary)
+        .minus(&total_interest)
+        .round(2);
+    let residual = left.clone().max_zero();
 
-    let mut accounts = Vec::with_capacity(request.partners.len());
-    let mut total_profit_share = 0.0;
-    for (partner, share_pct) in request.partners.iter().zip(shares.iter()) {
-        let interest = partner.capital_contribution * request.interest_rate_on_capital;
-        let profit_share = residual * (share_pct / 100.0);
-        total_profit_share += profit_share;
-        accounts.push(PartnerAccount {
+    let weights: Vec<Money> = partners
+        .iter()
+        .map(|partner| partner.profit_share_pct.clone())
+        .collect();
+    let stated = Money::sum(&weights);
+    let whole = stated == Money::from_i64(100) && !weights.iter().any(Money::is_negative);
+    let shares = if stated.is_zero() || whole {
+        residual.allocate(&weights, 2)
+    } else {
+        // shares that do not make a whole are taken as they are, so part of the profit stays unallocated
+        let part = |weight| share_of(&residual, weight).round(2);
+        weights.iter().map(part).collect()
+    };
+    let total_profit_share = Money::sum(&shares);
+
+    let accounts = partners
+        .iter()
+        .zip(interest)
+        .zip(shares)
+        .map(|((partner, interest), profit_share)| PartnerAccount {
             partner_id: partner.partner_id.clone(),
             name: partner.name.clone(),
-            opening_capital: partner.capital_contribution,
-            salary: partner.salary,
-            interest_on_capital: money(interest),
-            profit_share: money(profit_share),
-            drawings: partner.drawings,
-            closing_capital: money(
-                partner.capital_contribution + partner.salary + interest + profit_share
-                    - partner.drawings,
-            ),
-        });
-    }
+            opening_capital: partner.capital_contribution.clone(),
+            salary: partner.salary.clone(),
+            closing_capital: partner
+                .capital_contribution
+                .plus(&partner.salary)
+                .plus(&interest)
+                .plus(&profit_share)
+                .minus(&partner.drawings),
+            interest_on_capital: interest,
+            profit_share,
+            drawings: partner.drawings.clone(),
+        })
+        .collect();
 
     PartnershipResult {
         company_id: request.company_id.clone(),
         period: request.period.clone(),
-        total_salary: money(total_salary),
-        total_interest: money(total_interest),
-        total_profit_share: money(total_profit_share),
-        residual_profit: money(residual),
+        total_salary,
+        total_interest,
+        total_profit_share,
+        residual_profit: residual,
+        loss_not_shared: left.negate().max_zero(),
         partner_accounts: accounts,
     }
 }

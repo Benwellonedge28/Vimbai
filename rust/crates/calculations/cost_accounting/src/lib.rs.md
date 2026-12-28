@@ -1,5 +1,18 @@
 # Cost Accounting export seam
 
+## As built, 2026-12-26
+
+This section describes the current code. Everything below it is the earlier design; where it says no Rust file exists, it is out of date.
+
+What things cost to make, what they should have cost, and what to make with what there is. Rules for every file:
+
+- Amounts are exact decimals, and leave as text.
+- A figure that is needed and was not sent is refused by name. One that cannot be worked out is null.
+- Nothing is divided by zero.
+- These are sums. Nothing is recorded, posted or approved.
+
+Each file answers its own addresses, so there is no `wire.rs` any more. The part a job keeps is saved by `vimbai_service_costing`.
+
 Pinned source: [rust/crates/calculations/cost_accounting/src/lib.rs](https://github.com/Benwellonedge28/Vimbai/blob/ddae2b599eecf9032955ce2d6fa2698e358ccd1d/rust/crates/calculations/cost_accounting/src/lib.rs). Git blob `4350b406470b84ff669dd1e9b13a8e3b1ee76781`.
 
 **Observed at the pin.** Exports catalog of costing formulas and compatibility wire module.

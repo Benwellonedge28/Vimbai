@@ -1,3 +1,12 @@
+# primitives/identifiers/validation.rs
+
+## As built, 2026-12-26
+
+This section describes the current code. Everything below it is the earlier design; where it says no Rust file exists, it is out of date.
+
+A key is visible text on one line, up to 255 bytes, without spaces at the ends. It is tested in `representation.rs`:
+`a_key_is_kept_as_it_is_or_refused`.
+
 <!-- Common validation contract; planned design only, no implementation claimed. -->
 
 # Ownership

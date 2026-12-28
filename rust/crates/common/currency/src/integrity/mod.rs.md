@@ -1,3 +1,11 @@
+# integrity/mod.rs
+
+## As built, 2026-12-27
+
+This section describes the current code. Everything below it is the earlier design; where it says no Rust file exists, it is out of date.
+
+There is no Rust file for this page: it would hold nothing of its own. The identity of a register is a SHA-256 digest of everything in it, in `registry/snapshots/snapshot_id.rs`. A file is checked against it in `updates/verification.rs`.
+
 # Ownership
 
 This file owns the integrity module surface contract for Currency `integrity`. The planned target `src/integrity/mod.rs` appears in the [pinned master](../../CURRENCY-DESIGN.md) at source line 540.

@@ -1,3 +1,11 @@
+# timezones/iana/mod.rs
+
+## As built, 2026-12-27
+
+This section describes the current code. Everything below it is the earlier design; where it says no Rust file exists, it is out of date.
+
+The IANA Time Zone Database as the file `tzdata.zi`, edition 2026f, which is in the public domain. It is the file that IANA publishes, unchanged, so a new edition replaces it as a whole. On 2026-12-27 every change of every zone up to 2037 was compared with the compiled form of the same edition, 119,604 moments, and none differed. That comparison was made once and is not among the tests.
+
 # Ownership
 
 This file owns the timezones / iana module surface contract in Calendar `timezones/iana`. Planned Rust target: `src/timezones/iana/mod.rs`. See pinned [Calendar design](../../../CALENDAR-DESIGN.md) at source line 556. This target is not implemented at the pin.

@@ -1,6 +1,6 @@
 # Ownership
 
-This file owns the eligibility contract for Monetization `promotions`. The planned target `src/promotions/eligibility.rs` appears in the [pinned master](../../MONETIZATION-DESIGN.md) at source line 1552.
+This file owns the eligibility contract for Monetization `promotions`. The planned target `src/promotions/eligibility.rs` appears in the [pinned master](../../MONETIZATION-DESIGN.md) at source line 1540.
 
 # Does not own
 

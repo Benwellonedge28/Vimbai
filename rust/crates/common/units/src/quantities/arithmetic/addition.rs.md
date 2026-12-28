@@ -1,3 +1,16 @@
+# quantities/arithmetic/addition.rs
+
+## As built, 2026-12-27
+
+This section describes the current code. Everything below it is the earlier design; where it says no Rust file exists, it is out of date.
+
+Adding, taking away and sums, exactly. The answer is in the unit of the first.
+
+| Rule | Where it is tested |
+| --- | --- |
+| What fits is added exactly | `quantities_that_fit_are_added_exactly` |
+| What does not fit is refused, and so are degrees Celsius | `what_does_not_fit_is_refused` |
+
 <!-- Units addition contract; planned design only, no implementation claimed. -->
 
 # Ownership

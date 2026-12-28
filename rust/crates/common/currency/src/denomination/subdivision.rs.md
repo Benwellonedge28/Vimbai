@@ -1,3 +1,11 @@
+# denomination/subdivision.rs
+
+## As built, 2026-12-27
+
+This section describes the current code. Everything below it is the earlier design; where it says no Rust file exists, it is out of date.
+
+There is no Rust file for this page: it would hold nothing of its own. How a currency is divided is `MinorUnits` in `precision/minor_units.rs`, in decimal places or in so many parts.
+
 <!-- Currency subdivision contract; planned design only, no implementation claimed. -->
 
 # Ownership

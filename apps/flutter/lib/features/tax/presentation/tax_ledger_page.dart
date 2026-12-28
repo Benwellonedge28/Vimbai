@@ -14,6 +14,7 @@ import 'package:vimbai_mobile_client/core/widgets/could_not_read.dart';
 import 'package:vimbai_mobile_client/features/tax/data/tax_due.dart'
     show monthWindow;
 import 'package:vimbai_mobile_client/features/tax/data/tax_ledger.dart';
+import 'package:vimbai_mobile_client/core/widgets/whole_amount.dart';
 
 class TaxLedgerPage extends StatefulWidget {
   const TaxLedgerPage({super.key, this.service, this.today});
@@ -355,7 +356,9 @@ class _TaxLedgerPageState extends State<TaxLedgerPage> {
                       subtitle: movement.description.trim().isEmpty
                           ? null
                           : Text(movement.description),
-                      trailing: Text(movement.balance.toDecimalString()),
+                      trailing: WholeAmount(
+                        child: Text(movement.balance.toDecimalString()),
+                      ),
                     ),
                 ],
               ),

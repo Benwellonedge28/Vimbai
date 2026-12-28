@@ -1,15 +1,15 @@
 import 'dart:convert';
-import 'package:vimbai_mobile_client/core/api/amount.dart';
 import 'package:vimbai_mobile_client/core/api/api_client.dart';
 import 'package:vimbai_mobile_client/core/local_db/user_local_data.dart';
 import 'package:vimbai_mobile_client/app/config.dart';
+import 'package:vimbai_mobile_client/features/budgeting/data/budget_comparison.dart';
+import 'package:vimbai_mobile_client/features/budgeting/data/financial_ratios_exchange.dart';
 import 'package:vimbai_mobile_client/features/budgeting/models/finance_models.dart';
 import 'package:connectivity_plus/connectivity_plus.dart';
 import 'package:vimbai_mobile_client/core/local_db/database_helper.dart';
 import 'package:uuid/uuid.dart';
 import 'package:vimbai_mobile_client/features/books/data/book_context.dart';
 import 'package:vimbai_mobile_client/features/accounting/data/accounting_api_service.dart';
-import 'package:vimbai_mobile_client/features/accounting/models/accounting_models.dart';
 
 /// Finance service client.
 ///
@@ -128,12 +128,13 @@ class FinanceApiService {
   }
 
   // --- Remote compute: budget variance analysis ---
-  /// Detailed variance analysis for a locally stored budget, computed by
-  /// the budget-service. [actuals] maps item id -> actual amount; items
-  /// without an entry contribute an actual of 0.
+  /// A locally stored budget against what the ledger holds for its period.
+  ///
+  /// The ledger is read here, and the engine does the comparing. A line whose
+  /// account the ledger does not hold comes back in
+  /// [VarianceAnalysisResult.missing]; it is never counted as nothing spent.
   Future<VarianceAnalysisResult> getBudgetVarianceAnalysis(
     String budgetId, {
-    Map<String, ExactAmount> actuals = const {},
     double tolerancePercentage = 5.0,
   }) async {
     final budget = await _dbHelper.getBudget(budgetId);
@@ -141,6 +142,15 @@ class FinanceApiService {
       throw Exception('Budget $budgetId not found.');
     }
     final items = await _dbHelper.getBudgetItemsForBudget(budgetId);
+    final namesAnAccount = items.any(
+      (item) => item.accountNumber.trim().isNotEmpty,
+    );
+    final ledger = namesAnAccount
+        ? await _accounting.getGeneralLedger(
+            startDate: budget.startDate,
+            endDate: budget.endDate,
+          )
+        : null;
 
     final headers = await _getHeaders();
     final response = await _client.post(
@@ -149,17 +159,7 @@ class FinanceApiService {
       body: json.encode({
         'company_id': _companyId,
         'budget_id': budgetId,
-        'actual_results': items
-            .map(
-              (item) => {
-                'account_id': item.accountNumber,
-                'description': item.category,
-                'budget': item.budgetedAmount.toDecimalString(),
-                'actual': (actuals[item.id] ?? ExactAmount.zero)
-                    .toDecimalString(),
-              },
-            )
-            .toList(),
+        'actual_results': budgetComparison(items, ledger),
         'tolerance_percentage': tolerancePercentage,
       }),
     );
@@ -189,145 +189,31 @@ class FinanceApiService {
       endDate,
     );
 
-    // Summed exactly first, and only then turned into the floating-point figure the ratio engine counts in.
-    double sumWhere(List<BalanceSheetItem> items, List<String> keywords) {
-      final c = items.where(
-        (i) => keywords.any((k) => i.category.toLowerCase().contains(k)),
-      );
-      return ExactAmount.sum(c.map((i) => i.amount)).toDoubleLossy();
-    }
-
-    double sumAll(List<IncomeStatementItem> items) =>
-        ExactAmount.sum(items.map((i) => i.amount)).toDoubleLossy();
-
-    final revenue = sumAll(incomeStatement.revenues);
-    final cogs = incomeStatement.expenses
-        .where(
-          (e) =>
-              e.category.toLowerCase().contains('cost of goods') ||
-              e.category.toLowerCase().contains('cogs'),
-        )
-        .map((e) => e.amount)
-        .fold(ExactAmount.zero, (sum, e) => sum + e)
-        .toDoubleLossy();
-
     final headers = await _getHeaders();
     final response = await _client.post(
       Uri.parse('$_ratiosUrl/ratio-analysis-ratios'),
       headers: headers,
-      body: json.encode({
-        'company_id': _companyId,
-        'period': '${endDate.year}-${endDate.month.toString().padLeft(2, '0')}',
-        'balance_sheet': {
-          'current_assets': sumWhere(balanceSheet.assets, const ['current']),
-          'current_liabilities': sumWhere(balanceSheet.liabilities, const [
-            'current',
-          ]),
-          'total_assets': balanceSheet.totalAssets.toDoubleLossy(),
-          'total_debt': ExactAmount.sum(
-            balanceSheet.liabilities.map((i) => i.amount),
-          ).toDoubleLossy(),
-          'total_equity': _equityTotal(balanceSheet),
-          'inventory': sumWhere(balanceSheet.assets, const ['inventory']),
-          'cash': sumWhere(balanceSheet.assets, const ['cash']),
-          'marketable_securities': sumWhere(balanceSheet.assets, const [
-            'marketable',
-            'securit',
-          ]),
-          'accounts_receivable': sumWhere(balanceSheet.assets, const [
-            'receivable',
-          ]),
-          'accounts_payable': sumWhere(balanceSheet.liabilities, const [
-            'payable',
-          ]),
-        },
-        'income_statement': {
-          'revenue': revenue,
-          'net_income': incomeStatement.netIncome.toDoubleLossy(),
-          'cogs': cogs,
-          'interest_expense': incomeStatement.expenses
-              .where((e) => e.category.toLowerCase().contains('interest'))
-              .map((e) => e.amount)
-              .fold(ExactAmount.zero, (sum, e) => sum + e)
-              .toDoubleLossy(),
-        },
-        'cash_flow': <String, double>{},
-      }),
+      body: json.encode(
+        financialRatiosRequest(
+          companyId: _companyId,
+          endDate: endDate,
+          balanceSheet: balanceSheet,
+          incomeStatement: incomeStatement,
+        ),
+      ),
     );
 
     if (response.statusCode == 200) {
-      return _mapRatiosResponse(
+      return financialRatiosReport(
         json.decode(response.body) as Map<String, dynamic>,
-        startDate,
-        endDate,
+        startDate: startDate,
+        endDate: endDate,
       );
     } else {
       throw Exception(
         'Failed to load financial ratios report: ${response.body}',
       );
     }
-  }
-
-  static double _equityTotal(BalanceSheet bs) =>
-      ExactAmount.sum(bs.equity.map((i) => i.amount)).toDoubleLossy();
-
-  FinancialRatiosReport _mapRatiosResponse(
-    Map<String, dynamic> j,
-    DateTime startDate,
-    DateTime endDate,
-  ) {
-    final liquidity =
-        (j['liquidity_ratios'] as Map<String, dynamic>?) ?? const {};
-    final leverage =
-        (j['leverage_ratios'] as Map<String, dynamic>?) ?? const {};
-    final profitability =
-        (j['profitability_ratios'] as Map<String, dynamic>?) ?? const {};
-    final efficiency =
-        (j['efficiency_ratios'] as Map<String, dynamic>?) ?? const {};
-    final valuation =
-        (j['valuation_ratios'] as Map<String, dynamic>?) ?? const {};
-
-    double? pct(num? v) =>
-        v == null ? null : v.toDouble() / 100.0; // backend %, model fraction
-
-    double? d(num? v) => v == null ? null : v.toDouble();
-
-    return FinancialRatiosReport(
-      reportDate: DateTime.now(),
-      startDate: startDate,
-      endDate: endDate,
-      liquidity: LiquidityRatios(
-        currentRatio: d(liquidity['current_ratio']),
-        quickRatio: d(liquidity['quick_ratio']),
-        cashRatio: d(liquidity['cash_ratio']),
-        workingCapital: liquidity['working_capital'] == null
-            ? null
-            : ExactAmount.fromJson(liquidity['working_capital']),
-      ),
-      solvency: SolvencyRatios(
-        debtToEquityRatio: d(leverage['debt_to_equity']),
-        debtToAssetRatio: d(leverage['debt_to_assets']),
-        equityMultiplier: d(leverage['equity_multiplier']),
-        timesInterestEarned: d(leverage['interest_coverage']),
-      ),
-      profitability: ProfitabilityRatios(
-        grossProfitMargin: pct(profitability['gross_margin']),
-        operatingProfitMargin: pct(profitability['operating_margin']),
-        netProfitMargin: pct(profitability['net_margin']),
-        returnOnAssets: pct(profitability['roa']),
-        returnOnEquity: pct(profitability['roe']),
-      ),
-      efficiency: EfficiencyRatios(
-        inventoryTurnover: d(efficiency['inventory_turnover']),
-        accountsReceivableTurnover: d(efficiency['ar_turnover']),
-        accountsPayableTurnover: d(efficiency['ap_turnover']),
-        assetTurnover: d(efficiency['asset_turnover']),
-        daySalesOutstanding: d(efficiency['days_sales_outstanding']),
-      ),
-      marketValue: MarketValueRatios(
-        priceToEarningsRatio: d(valuation['pe_ratio']),
-      ),
-    );
   }
 
   // --- Sync Offline Data ---

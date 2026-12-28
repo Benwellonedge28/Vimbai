@@ -1,3 +1,16 @@
+# fiscal/resolution/year_lookup.rs
+
+## As built, 2026-12-27
+
+This section describes the current code. Everything below it is the earlier design; where it says no Rust file exists, it is out of date.
+
+A year by its name: `2027`, or `2027-03` or `2027-03-05` for the year that ends then.
+
+| Rule | Where it is tested |
+| --- | --- |
+| A year is found by its name, and a name of two years is refused | `a_year_is_found_by_its_name` |
+| A year of weeks is found by the month it ends with | `a_year_of_weeks_is_found_by_the_month_it_ends_with` |
+
 <!-- Calendar year lookup contract; planned design only, no implementation claimed. -->
 
 # Ownership

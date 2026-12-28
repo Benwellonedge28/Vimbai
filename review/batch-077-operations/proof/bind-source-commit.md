@@ -2,7 +2,7 @@
 
 **Design contract, synthetic, NotRun.** [Handoff](../../BATCH-077-RELEASE-QUALIFICATION-HANDOFF.md) · [Source trace](../../BATCH-077-SOURCE-TRACE.md).
 
-**Scope and design owners:** [provenance.md](../../../docs/trust-ci/workflows/docs/releases/provenance.md) · [signing.md](../../../docs/trust-ci/workflows/docs/releases/signing.md) · [retention.md](../../../docs/trust-ci/workflows/docs/releases/retention.md)
+**Scope and design owners:** [provenance.md](../../../.github/workflows/docs/releases/provenance.md) · [signing.md](../../../.github/workflows/docs/releases/signing.md) · [retention.md](../../../.github/workflows/docs/releases/retention.md)
 
 **Typed input / prestate:** RepositoryId, FullCommitSHA, CandidateId
 

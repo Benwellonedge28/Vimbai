@@ -1,3 +1,17 @@
+# custom/custom_unit.rs
+
+## As built, 2026-12-27
+
+This section describes the current code. Everything below it is the earlier design; where it says no Rust file exists, it is out of date.
+
+A unit of one organisation or region, in its own namespace and with a source.
+
+| Rule | Where it is tested |
+| --- | --- |
+| Two markets may each have a basket, and neither is guessed | `two_markets_may_have_their_own_basket_and_neither_is_guessed` |
+| What is only counted becomes nothing else | `what_is_only_counted_becomes_nothing_else` |
+| Nobody can give `kg` another meaning | `known_units_cannot_be_given_another_meaning` |
+
 <!-- Units custom unit contract; planned design only, no implementation claimed. -->
 
 # Ownership

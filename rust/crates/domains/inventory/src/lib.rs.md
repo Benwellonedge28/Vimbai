@@ -1,3 +1,11 @@
+# lib.rs
+
+## As built, 2026-12-27
+
+This section describes the current code. Everything below it is the earlier design; where it says no Rust file exists, it is out of date.
+
+The root of the crate. Only the first part of Inventory exists: items, their units and packages, and movements. The rest of this design follows in phase P23.
+
 # Ownership
 
 This file owns the lib contract for Inventory `src`. The planned target `src/lib.rs` appears in the [pinned master](../INVENTORY-DESIGN.md) at source line 4336.

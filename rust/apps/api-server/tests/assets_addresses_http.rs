@@ -3,7 +3,7 @@
 //!
 //! Both services were pure calculators: they read a request, computed, and answered. Neither owned a record, which is
 //! why their addresses can be served from the engine directly. These tests walk each published address over HTTP, at the
-//! path the gateway forwards, and check the answers against the arithmetic the Python service performed.
+//! path the gateway forwards, and check the answers against the arithmetic.
 
 use axum::body::Body;
 use axum::http::{Method, Request, StatusCode};
@@ -203,6 +203,7 @@ async fn measuring_a_herd_answers_at_the_published_address() {
                         "asset_id": "a1", "asset_name": "Dairy cows", "asset_category": "bearer_biological",
                         "species": "cattle", "quantity": "120", "unit": "head", "age_years": 4,
                         "maturity_status": "mature", "location": "Chinhoyi", "initial_cost": "18000",
+                        "market_price_per_unit": "5000", "costs_to_sell_percentage": "0.05",
                         "acquisition_date": "2024-06-01"
                     }
                 ],
@@ -213,7 +214,7 @@ async fn measuring_a_herd_answers_at_the_published_address() {
         )
         .await;
     assert!(status.is_success(), "{status}: {measured}");
-    // 120 head at an estimated 4750 each after costs of selling, total 570000
+    // 120 head at 5000, less a twentieth for selling, is 4750 each, total 570000
     assert_eq!(
         cents(&measured["total_biological_assets"]),
         57_000_000,
@@ -239,6 +240,8 @@ fn a_property() -> Value {
         "acquisition_cost": "400000",
         "fair_value_last_reporting": "500000",
         "useful_life_years": 40,
+        "accumulated_depreciation": "50000",
+        "fair_value_level": 2,
         "rental_income_annual": "48000",
         "operating_expenses_annual": "14000",
     })
@@ -267,9 +270,9 @@ async fn the_fair_value_model_revalues_a_property() {
         4_000_000,
         "{answer}"
     );
-    // a revaluation gain on investment property goes to other comprehensive income
+    // a change in the value of investment property is profit or loss (IAS 40.35)
     assert_eq!(
-        cents(&answer["fair_value_gain_loss_in_oci"]),
+        cents(&answer["fair_value_gain_loss_in_statement_of_profit_or_loss"]),
         4_000_000,
         "{answer}"
     );
@@ -296,10 +299,9 @@ async fn the_cost_model_charges_depreciation_instead_of_revaluing() {
     assert!(status.is_success(), "{status}: {answer}");
     let carried = &answer["cost_model_depreciations"][0];
     assert_eq!(cents(&carried["cost"]), 40_000_000, "{answer}");
-    assert!(
-        cents(&carried["carrying_amount"]) < 40_000_000,
-        "a depreciated property cannot be carried above its cost: {answer}"
-    );
+    // 50000 written off before and 10000 now
+    assert_eq!(cents(&carried["carrying_amount"]), 34_000_000, "{answer}");
+    assert_eq!(carried["gain_loss_on_disposal"], Value::Null, "{answer}");
     assert_eq!(
         cents(&answer["direct_expenses_including_depreciation"]),
         1_000_000,
@@ -350,7 +352,7 @@ async fn the_disclosure_lists_the_properties_at_their_fair_values() {
         .await;
     assert!(status.is_success(), "{status}: {answer}");
     assert_eq!(answer["total_properties"], 1, "{answer}");
-    assert_eq!(cents(&answer["level_1_fair_value"]), 54_000_000, "{answer}");
+    assert_eq!(cents(&answer["level_2_fair_value"]), 54_000_000, "{answer}");
 }
 
 #[tokio::test]
@@ -363,17 +365,18 @@ async fn the_yields_are_worked_out_from_rent_and_value() {
                 "rental_income_annual": "48000",
                 "current_fair_value": "600000",
                 "capitalization_rate": 8,
+                "operating_expenses_annual": "12000",
             }),
         )
         .await;
     assert!(status.is_success(), "{status}: {answer}");
-    // 48000 on 600000 is an 8% gross yield, and after 30% expenses a 5.6% net yield
-    assert_eq!(answer["gross_yield"].as_f64().unwrap() as i64, 8);
-    assert_eq!(answer["net_yield"].as_f64().unwrap() as i64, 5);
-    // a 48000 rent capitalised at 8% implies 600000 of value
+    // 48000 on 600000 is an 8% gross yield, and after 12000 of costs a 6% net yield
+    assert_eq!(answer["gross_yield"], "8.00");
+    assert_eq!(answer["net_yield"], "6.00");
+    // the 36000 that is left, at 8%, implies 450000 of value
     assert_eq!(
         cents(&answer["market_value_implied"]),
-        60_000_000,
+        45_000_000,
         "{answer}"
     );
 }

@@ -1,3 +1,11 @@
+# updates/recovery.rs
+
+## As built, 2026-12-27
+
+This section describes the current code. Everything below it is the earlier design; where it says no Rust file exists, it is out of date.
+
+There is no Rust file for this page: it would hold nothing of its own. A file that cannot be used leaves the built-in list; see `updates/activation.rs`.
+
 <!-- Currency recovery contract; planned design only, no implementation claimed. -->
 
 # Ownership

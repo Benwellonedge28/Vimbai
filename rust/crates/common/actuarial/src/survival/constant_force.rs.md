@@ -1,6 +1,6 @@
 # Ownership
 
-This file owns the constant force contract in Actuarial `survival`. Planned Rust target: `src/survival/constant_force.rs`. See pinned [Actuarial design](../../ACTUARIAL-DESIGN.md) at source line 507. This is not an implemented target at the pin.
+This file owns the constant force contract in Actuarial `survival`. Planned Rust target: `src/survival/constant_force.rs`. See pinned [Actuarial design](../../ACTUARIAL-DESIGN.md) at source line 519. This is not an implemented target at the pin.
 
 Exact planned placement: [pinned master](../../ACTUARIAL-DESIGN.md) at source line 519; design contract only, not source implementation or execution assertion.
 

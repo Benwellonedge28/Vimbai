@@ -1,3 +1,15 @@
+# prefixes/decimal_prefix.rs
+
+## As built, 2026-12-27
+
+This section describes the current code. Everything below it is the earlier design; where it says no Rust file exists, it is out of date.
+
+The twenty-four decimal prefixes.
+
+| Rule | Where it is tested |
+| --- | --- |
+| They are read by sign and by name | `capitals_matter`, `a_word_can_start_with_two_prefixes` in `prefixes/prefix.rs` |
+
 <!-- Units decimal prefix contract; planned design only, no implementation claimed. -->
 
 # Ownership

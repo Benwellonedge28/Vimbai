@@ -1,3 +1,14 @@
+# accumulation/ordered.rs
+
+## As built, 2026-12-26
+
+This section describes the current code. Everything below it is the earlier design; where it says no Rust file exists, it is out of date.
+
+| Rule | Where it is tested |
+| --- | --- |
+| A tie is an error until the caller says how to break it | `a_tie_is_an_error_until_the_caller_says_how_to_break_it` |
+| Keys can be listed once, as they first came | `keys_are_listed_once_as_they_first_came` |
+
 <!-- Common ordered contract; planned design only, no implementation claimed. -->
 
 # Ownership

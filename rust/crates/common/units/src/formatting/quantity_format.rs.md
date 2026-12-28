@@ -1,3 +1,15 @@
+# formatting/quantity_format.rs
+
+## As built, 2026-12-27
+
+This section describes the current code. Everything below it is the earlier design; where it says no Rust file exists, it is out of date.
+
+A figure in digits. When the digits do not fit it is rounded, and it says so.
+
+| Rule | Where it is tested |
+| --- | --- |
+| Every digit is written, and rounding is said | `every_digit_is_written_and_rounding_is_said` |
+
 <!-- Units quantity format contract; planned design only, no implementation claimed. -->
 
 # Ownership

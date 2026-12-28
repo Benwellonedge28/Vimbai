@@ -1,6 +1,6 @@
 # Ownership
 
-This file owns the dismissal module surface contract for Alerts `dismissal`. The planned target `src/dismissal/mod.rs` appears in the [pinned master](../../ALERTS-DESIGN.md) at source line 1228.
+This file owns the dismissal module surface contract for Alerts `dismissal`. The planned target `src/dismissal/mod.rs` appears in the [pinned master](../../ALERTS-DESIGN.md) at source line 1216.
 
 Exact owning design pin: [rust/crates/platform/alerts/ALERTS-DESIGN.md:1216](https://github.com/Benwellonedge28/Vimbai/blob/3ddb6ac2eac1acbdfc8dfb341b224284709b6a76/rust/crates/platform/alerts/ALERTS-DESIGN.md#L1216).
 

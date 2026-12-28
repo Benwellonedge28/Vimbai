@@ -1,3 +1,15 @@
+# conventions/day_count/thirty_360_us.rs
+
+## As built, 2026-12-27
+
+This section describes the current code. Everything below it is the earlier design; where it says no Rust file exists, it is out of date.
+
+The arithmetic of 30-day months for all five ways, which differ only at the end of a month.
+
+| Rule | Where it is tested |
+| --- | --- |
+| The five ways differ at the ends of months | `months_of_30_days_differ_at_their_ends` in `conventions/day_count/convention.rs` |
+
 <!-- Calendar thirty 360 us contract; planned design only, no implementation claimed. -->
 
 # Ownership

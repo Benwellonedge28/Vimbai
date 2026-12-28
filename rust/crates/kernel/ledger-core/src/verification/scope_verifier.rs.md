@@ -1,3 +1,6 @@
+> **Do not create this Rust file.** `src/invariants/scope/cross_scope.rs` does this job ([specification](../invariants/scope/cross_scope.rs.md)). Every requirement below applies there. Reason:
+> [LEDGER-DESIGN.md](../../LEDGER-DESIGN.md), "How the two halves fit together".
+
 <!-- Ledger Core scope verifier; planned design only, no implementation claimed. -->
 
 # Ownership

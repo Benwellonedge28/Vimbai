@@ -1,8 +1,8 @@
-Worked for 1m 23s
+**Status:** design specification. It is not evidence that anything described here is implemented.
 
 ### Vimbai Native Intelligence — Comprehensive System Design
 
-Repository: [Benwellonedge28/Vimbai](https://github.com/Benwellonedge28/Vimbai?utm_source=chatgpt.com) Architecture: Native, sovereign, distributed, modular intelligence Implementation language: Safe Rust Target design readiness: D4 Deployment: Offline, local, self-hosted, cloud and federated Mandatory external AI dependencies: None
+Repository: [Benwellonedge28/Vimbai](https://github.com/Benwellonedge28/Vimbai) Architecture: Native, sovereign, distributed, modular intelligence Implementation language: Safe Rust Target design readiness: D4 Deployment: Offline, local, self-hosted, cloud and federated Mandatory external AI dependencies: None
 
 ### 1\. Repository baseline
 
@@ -15,7 +15,7 @@ I have accessed Vimbai through the Mukandara Repository Manager and established 
 | Latest commit description | Strengthen ledger posting and prepayment reconciliation |
 | Merged pull request       | #98                                                     |
 
-[Inspect the pinned repository commit](https://github.com/Benwellonedge28/Vimbai/commit/461947fda30397864fff08de38afe3f9a46d7907?utm_source=chatgpt.com)
+[Inspect the pinned repository commit](https://github.com/Benwellonedge28/Vimbai/commit/461947fda30397864fff08de38afe3f9a46d7907)
 
 The intelligence architecture must extend Vimbai's existing accounting, ledger, security and infrastructure capabilities rather than introduce competing implementations.
 
@@ -55,13 +55,13 @@ The workspace manifest does not currently declare a dedicated intelligence crate
 
 Repository references:
 
-* [Rust workspace manifest](https://github.com/Benwellonedge28/Vimbai/blob/461947fda30397864fff08de38afe3f9a46d7907/rust/Cargo.toml?utm_source=chatgpt.com)
+* [Rust workspace manifest](https://github.com/Benwellonedge28/Vimbai/blob/461947fda30397864fff08de38afe3f9a46d7907/rust/Cargo.toml)
 
-* [Repository engineering constitution — AGENTS.md](https://github.com/Benwellonedge28/Vimbai/blob/461947fda30397864fff08de38afe3f9a46d7907/AGENTS.md?utm_source=chatgpt.com)
+* [Repository engineering constitution — AGENTS.md](https://github.com/Benwellonedge28/Vimbai/blob/461947fda30397864fff08de38afe3f9a46d7907/AGENTS.md)
 
-* [Accounting crate](https://github.com/Benwellonedge28/Vimbai/blob/461947fda30397864fff08de38afe3f9a46d7907/rust/crates/domains/accounting/src/lib.rs?utm_source=chatgpt.com)
+* [Accounting crate](https://github.com/Benwellonedge28/Vimbai/blob/461947fda30397864fff08de38afe3f9a46d7907/rust/crates/domains/accounting/src/lib.rs)
 
-* [Trusted ledger kernel](https://github.com/Benwellonedge28/Vimbai/blob/461947fda30397864fff08de38afe3f9a46d7907/rust/crates/kernel/ledger-core/src/lib.rs?utm_source=chatgpt.com)
+* [Trusted ledger kernel](https://github.com/Benwellonedge28/Vimbai/blob/461947fda30397864fff08de38afe3f9a46d7907/rust/crates/kernel/ledger-core/src/lib.rs)
 
 The repository constitution requires dependency-first development, explicit file ownership, complete file-level specifications, roadmap compliance and independent verification. Accordingly, this document is an unclaimed architectural draft, not an approved implementation contract.
 
@@ -95,7 +95,7 @@ The inspected source also establishes several specific integration concerns:
 
 Relevant source references:
 
-[Automation](https://github.com/Benwellonedge28/Vimbai/blob/461947fda30397864fff08de38afe3f9a46d7907/rust/crates/domains/automation/src/lib.rs?utm_source=chatgpt.com) · [Automation hands](https://github.com/Benwellonedge28/Vimbai/blob/461947fda30397864fff08de38afe3f9a46d7907/rust/crates/application/automation-hands/src/lib.rs?utm_source=chatgpt.com) · [Advisory calculations](https://github.com/Benwellonedge28/Vimbai/blob/461947fda30397864fff08de38afe3f9a46d7907/rust/crates/calculations/advisory/src/lib.rs?utm_source=chatgpt.com) · [Roadmap](https://github.com/Benwellonedge28/Vimbai/blob/461947fda30397864fff08de38afe3f9a46d7907/docs/ROADMAP.md?utm_source=chatgpt.com)
+[Automation](https://github.com/Benwellonedge28/Vimbai/blob/461947fda30397864fff08de38afe3f9a46d7907/rust/crates/domains/automation/src/lib.rs) · [Automation hands](https://github.com/Benwellonedge28/Vimbai/blob/461947fda30397864fff08de38afe3f9a46d7907/rust/crates/application/automation-hands/src/lib.rs) · [Advisory calculations](https://github.com/Benwellonedge28/Vimbai/blob/461947fda30397864fff08de38afe3f9a46d7907/rust/crates/calculations/advisory/src/lib.rs) · [Roadmap](https://github.com/Benwellonedge28/Vimbai/blob/461947fda30397864fff08de38afe3f9a46d7907/docs/ROADMAP.md)
 
 ### 2\. Institutional purpose
 

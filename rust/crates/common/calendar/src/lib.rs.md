@@ -1,3 +1,11 @@
+# lib.rs
+
+## As built, 2026-12-27
+
+This section describes the current code. Everything below it is the earlier design; where it says no Rust file exists, it is out of date.
+
+The root of the crate. Two parts of Calendar exist: weeks, months and financial years, then holidays and working days. Their users are the financial year, the working days and the holidays of a Book.
+
 # Ownership
 
 This file owns the lib contract in Calendar `src`. Planned Rust target: `src/lib.rs`. See pinned [Calendar design](../CALENDAR-DESIGN.md) at source line 366. This target is not implemented at the pin.

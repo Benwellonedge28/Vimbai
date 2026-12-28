@@ -1,4 +1,4 @@
-Worked for 1m 13s
+**Status:** design specification. It is not evidence that anything described here is implemented. **Start with "How the two halves fit together", the last section.**
 
 ### VIMBAI — Universal Contracts Infrastructure
 
@@ -95,7 +95,7 @@ rust/crates/common/
 
 * Existing common monetary, identity, temporal and ledger-related source files remain present.
 
-[Verified repository directory at the pinned commit](https://github.com/Benwellonedge28/Vimbai/tree/c629ebf952b49db2e21caa0c94833d78f0afaafc/rust/crates/common?utm_source=chatgpt.com).
+[Verified repository directory at the pinned commit](https://github.com/Benwellonedge28/Vimbai/tree/c629ebf952b49db2e21caa0c94833d78f0afaafc/rust/crates/common).
 
 ### 1.3 Existing contract-related implementation
 
@@ -132,17 +132,17 @@ These weaknesses must be addressed by their respective owning components. They d
 
 ### Repository evidence
 
-* [Construction contract calculations](https://github.com/Benwellonedge28/Vimbai/blob/c629ebf952b49db2e21caa0c94833d78f0afaafc/rust/crates/calculations/advisory/src/contracts.rs?utm_source=chatgpt.com)
+* [Construction contract calculations](https://github.com/Benwellonedge28/Vimbai/blob/c629ebf952b49db2e21caa0c94833d78f0afaafc/rust/crates/calculations/advisory/src/contracts.rs)
 
-* [Partnership agreements](https://github.com/Benwellonedge28/Vimbai/blob/c629ebf952b49db2e21caa0c94833d78f0afaafc/rust/crates/domains/partnerships/src/agreement.rs?utm_source=chatgpt.com)
+* [Partnership agreements](https://github.com/Benwellonedge28/Vimbai/blob/c629ebf952b49db2e21caa0c94833d78f0afaafc/rust/crates/domains/partnerships/src/agreement.rs)
 
-* [Lease management](https://github.com/Benwellonedge28/Vimbai/blob/c629ebf952b49db2e21caa0c94833d78f0afaafc/rust/crates/calculations/ifrs/src/lease_management.rs?utm_source=chatgpt.com)
+* [Lease management](https://github.com/Benwellonedge28/Vimbai/blob/c629ebf952b49db2e21caa0c94833d78f0afaafc/rust/crates/calculations/ifrs/src/lease_management.rs)
 
-* [Insurance claims](https://github.com/Benwellonedge28/Vimbai/blob/c629ebf952b49db2e21caa0c94833d78f0afaafc/rust/crates/domains/finance/src/insurance_claims.rs?utm_source=chatgpt.com)
+* [Insurance claims](https://github.com/Benwellonedge28/Vimbai/blob/c629ebf952b49db2e21caa0c94833d78f0afaafc/rust/crates/domains/finance/src/insurance_claims.rs)
 
-* [Ledger Core](https://github.com/Benwellonedge28/Vimbai/blob/c629ebf952b49db2e21caa0c94833d78f0afaafc/rust/crates/kernel/ledger-core/src/lib.rs?utm_source=chatgpt.com)
+* [Ledger Core](https://github.com/Benwellonedge28/Vimbai/blob/c629ebf952b49db2e21caa0c94833d78f0afaafc/rust/crates/kernel/ledger-core/src/lib.rs)
 
-* [Repository engineering constitution](https://github.com/Benwellonedge28/Vimbai/blob/c629ebf952b49db2e21caa0c94833d78f0afaafc/AGENTS.md?utm_source=chatgpt.com)
+* [Repository engineering constitution](https://github.com/Benwellonedge28/Vimbai/blob/c629ebf952b49db2e21caa0c94833d78f0afaafc/AGENTS.md)
 
 ### 2\. Institutional purpose
 
@@ -3538,3 +3538,61 @@ Archived requirements retained below as proposed design, not runtime or coverage
 ### Rev145: Common Contracts file-level contracts
 
 [Acceptance and implementation gates](COMMON-CONTRACTS-ACCEPTANCE-145.md): all 801 mapped Rust targets have colocated companion designs. Existing Common and Accounting behavior is preserved; runtime acceptance is NotRun.
+
+---
+
+## Reconciled requirements
+
+This design has a second half: [RECONCILED-REQUIREMENTS.md](RECONCILED-REQUIREMENTS.md). Read both before implementing. This file governs scope, file paths and module layout; the second half adds requirements, interfaces and acceptance cases. A binding ADR outranks both. Where the two halves disagree and no ADR settles it, record the conflict and stop.
+
+
+---
+
+## How the two halves fit together
+
+Compared on 2026-12-26. This section settles where this design and [RECONCILED-REQUIREMENTS.md](RECONCILED-REQUIREMENTS.md) differ. Read it
+first: where it speaks, it governs both. The rules shared by all sixteen specialists are in
+[COMMON-DESIGN.md](../COMMON-DESIGN.md), under "Rules for the sixteen specialists".
+
+### Where each requirement goes
+
+This design's file layout stands. The other half names some files that are not in it. Each such requirement (FC) goes to the files on the
+right, under `src/`, and is not a file to create. The first file listed holds the function; the others hold the types and checks it uses.
+
+| Requirement | Named in the other half as | Belongs to |
+| --- | --- | --- |
+| FC-268 | `amendments/lineage.rs` | `historical/amendment_lineage.rs`, `amendments/amendment_validation.rs` |
+| FC-271 | `evidence/validation.rs` | `evidence/evidence_validation.rs`, `evidence/evidence_reference.rs`, `integrity/signature_evidence_reference.rs` |
+| FC-273 | `identity/revisions.rs` | `identity/contract_id.rs`, `identity/contract_revision_id.rs`, `historical/contract_revision.rs` |
+| FC-275 | `terms/consideration.rs` | `consideration/consideration.rs`, `consideration/consideration_validation.rs` |
+| FC-276 | `terms/contingencies.rs` | `conditions/condition_status.rs`, `conditions/condition_evidence.rs`, `contingencies/contingency.rs` |
+| FC-278 | `terms/rights.rs` | `rights/contractual_right.rs`, `obligations/contractual_obligation.rs` |
+| FC-279 | `terms/schedules.rs` | `payment_terms/payment_schedule.rs`, `temporal/schedule_reference.rs` |
+
+### Decisions
+
+| Question | Decision |
+| --- | --- |
+| What this crate is for | The terms themselves. The Contracts domain owns negotiation, approval and performance over time |
+| Two amendments that conflict | Both are kept and the conflict is reported. The order they arrived in does not settle it |
+| Condition with no evidence | "Unresolved". It never switches an obligation on |
+| Quantities | Obligations can be in goods, so this crate may depend on Units. Section 32 of the common design did not list it |
+
+### One definition each
+
+These pairs share a name and would define the same thing twice. The file on the left defines it. The one on the right uses it and adds only
+what its own folder needs.
+
+| Defines | Uses |
+| --- | --- |
+| `evidence/performance_evidence.rs` | `performance/performance_evidence.rs` |
+| `performance/performance_status.rs` | `lifecycle/performance_status.rs` |
+| `options/purchase_option.rs` | `contract_types/leasing/purchase_option.rs` |
+| `options/renewal_option.rs` | `contract_types/leasing/renewal_option.rs` |
+| `termination/termination_terms.rs` | `contract_types/employment/termination_terms.rs` |
+
+### Still open
+
+- No approved list of contract types to build first.
+
+No test named in this design has been run.

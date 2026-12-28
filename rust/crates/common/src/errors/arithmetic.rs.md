@@ -1,3 +1,19 @@
+# errors/arithmetic.rs
+
+## As built, 2026-12-26
+
+This section describes the current code. Everything below it is the earlier design; where it says no Rust file exists, it is out of date.
+
+| Failure | Meaning |
+| --- | --- |
+| `ZeroDenominator` | Division by zero |
+| `Undefined` | No answer exists for this value |
+| `Overflow` | The answer does not fit the type asked for |
+| `Inexact` | The exact answer never ends, and no rounding was named |
+| `NotConverged` | A method stopped without an answer |
+
+Tested by `dividing_by_zero_is_not_the_same_as_not_converging_or_overflowing`, and with all other families in [mod.rs](mod.rs.md).
+
 # Ownership
 
 This file owns the planned `src/errors/arithmetic.rs` responsibility in the [Common design](../../COMMON-DESIGN.md). Represent division by zero, overflow/exhaustion, incompatible units and inexactness distinctly rather than returning zero.

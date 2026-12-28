@@ -12,7 +12,10 @@
 //!
 //! *calculator-catalogue* is the same library's registry, published on `/calculators`: the list of names a caller may run,
 //! built from the same table the runner reads, so the list and the runner cannot disagree about what exists.
+//!
+//! [`financial`] is work that crosses domains: putting an approved pay run into the books.
 
 #![forbid(unsafe_code)]
 
+pub mod financial;
 pub mod realtime;

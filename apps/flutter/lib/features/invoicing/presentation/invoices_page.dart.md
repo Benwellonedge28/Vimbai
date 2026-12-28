@@ -1,5 +1,15 @@
 # File companion: invoices_page.dart
 
+## As built, 2026-12-27
+
+This section describes the current code. Everything below it is the earlier design; where it says no Rust file exists, it is out of date.
+
+Raising an invoice and the list of them.
+
+| Rule | Where it is tested |
+| --- | --- |
+| A due date on a day of rest or a holiday is said, and the next working day is offered. Nothing is moved by itself | "a due date on a day of rest offers the next working day" in `apps/flutter/test/features/invoicing/raise_with_discount_test.dart` |
+
 **Exact source:** [apps/flutter/lib/features/invoicing/presentation/invoices_page.dart](https://github.com/Benwellonedge28/Vimbai/blob/ddae2b599eecf9032955ce2d6fa2698e358ccd1d/apps/flutter/lib/features/invoicing/presentation/invoices_page.dart)
 
 **Git blob:** `cc3147da08785a0763a8e54b3f155dbf77b3cdcd` · 24264 bytes · mode `100644`

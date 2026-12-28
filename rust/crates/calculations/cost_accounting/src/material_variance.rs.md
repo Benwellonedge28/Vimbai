@@ -1,5 +1,18 @@
 # Material variance and rounding
 
+## As built, 2026-12-26
+
+This section describes the current code. Everything below it is the earlier design; where it says no Rust file exists, it is out of date.
+
+Addresses `material-variance-analyze` and `material-variance-several`, new on 2026-12-27.
+
+| Rule | Where it is tested |
+| --- | --- |
+| The part from the price and the part from the use come to the whole | `a_dearer_price_and_more_used` |
+| Several materials; one without a name is `Unknown`, and no difference is `None` | `several_materials_together` |
+
+One cost against another is answered at `standard-cost-variance-analysis`.
+
 Pinned source: [rust/crates/calculations/cost_accounting/src/material_variance.rs](https://github.com/Benwellonedge28/Vimbai/blob/ddae2b599eecf9032955ce2d6fa2698e358ccd1d/rust/crates/calculations/cost_accounting/src/material_variance.rs). Git blob `60fe2562d52c9ca3d66cb11f2c756fabffee7c94`.
 
 **Observed at the pin.** Uses standard minus actual; price uses actual quantity and usage uses standard price; total_check rounds sum of unrounded parts. Simple and full APIs label zero differently.

@@ -484,6 +484,12 @@ paths:
     get:
       operationId: getCurrenciesCatalogue
       responses: { "200": { $ref: "#/components/responses/Answered" }, "401": { $ref: "#/components/responses/Unauthorized" }, "403": { $ref: "#/components/responses/Forbidden" }, "404": { $ref: "#/components/responses/NotFound" }, "422": { $ref: "#/components/responses/Refused" } }
+  /currencies/register:
+    parameters:
+      - $ref: "#/components/parameters/BookId"
+    get:
+      operationId: getCurrenciesRegister
+      responses: { "200": { $ref: "#/components/responses/Answered" }, "401": { $ref: "#/components/responses/Unauthorized" }, "403": { $ref: "#/components/responses/Forbidden" }, "404": { $ref: "#/components/responses/NotFound" }, "422": { $ref: "#/components/responses/Refused" } }
   /currencies/{}:
     parameters:
       - $ref: "#/components/parameters/BookId"

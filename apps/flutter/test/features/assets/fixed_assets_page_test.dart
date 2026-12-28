@@ -334,6 +334,35 @@ void main() {
     );
   });
 
+  testWidgets('a price nobody could read promises no gain and no loss', (
+    tester,
+  ) async {
+    tester.view.physicalSize = const Size(1200, 3000);
+    addTearDown(tester.view.resetPhysicalSize);
+    final fake = _Fake(one: _asset());
+    await tester.pumpWidget(
+      _wrapped(
+        FixedAssetPage(
+          assetId: 'asset-1',
+          service: fake.service,
+          month: '2026-11',
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Record that it is gone'));
+    await tester.pumpAndSettle();
+
+    await tester.enterText(find.byType(TextField).first, '4,000');
+    await tester.pumpAndSettle();
+    expect(find.textContaining('to see the gain or the loss'), findsOneWidget);
+    expect(find.textContaining('will show a'), findsNothing);
+
+    await tester.enterText(find.byType(TextField).first, '100');
+    await tester.pumpAndSettle();
+    expect(find.textContaining('will show a loss'), findsOneWidget);
+  });
+
   testWidgets('an asset already sold offers no charge at all', (tester) async {
     final fake = _Fake(one: _asset(status: 'disposed'));
 

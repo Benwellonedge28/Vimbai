@@ -294,13 +294,21 @@ class _GroupDetailPageState extends State<GroupDetailPage>
       _toast('Enter a member name');
       return;
     }
+    // left empty is no contribution agreed; anything else has to be a figure
+    final typed = amt.text.trim();
+    final amount = typed.isEmpty
+        ? ExactAmount.zero
+        : ExactAmount.tryParse(typed);
+    if (amount == null || amount.isNegative) {
+      _toast('The contribution is not an amount. Nobody was added.');
+      return;
+    }
     try {
       await _gs.addMember(
         widget.groupId,
         name: name.text.trim(),
         phone: phone.text.trim(),
-        contributionAmount:
-            ExactAmount.tryParse(amt.text.trim()) ?? ExactAmount.zero,
+        contributionAmount: amount,
       );
       _toast('Member added');
       _reload();

@@ -1,5 +1,11 @@
 # Historical formula inventory
 
+## As built, 2026-12-26
+
+This section describes the current code. Everything below it is the earlier design; where it says no Rust file exists, it is out of date.
+
+This was a list of sums still to be written, without any code. All of them are written: return and cost of capital in [capital_returns.rs](capital_returns.rs.md) and [valuation.rs](valuation.rs.md), and EVA, CROIC, Du Pont and asset turnover in `vimbai_ratios_statements::investor_metrics`. The file was taken out on 2026-12-26.
+
 Pinned source: [rust/crates/calculations/capital_valuation/src/queued.rs](https://github.com/Benwellonedge28/Vimbai/blob/ddae2b599eecf9032955ce2d6fa2698e358ccd1d/rust/crates/calculations/capital_valuation/src/queued.rs). Git blob `10c4a5d53cee18077cb06dfc71431087c64b7491`.
 
 **Observed at the pin.** Commentary records historical formula families and ownership, without callable calculation.

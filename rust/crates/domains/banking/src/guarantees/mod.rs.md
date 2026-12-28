@@ -8,7 +8,7 @@ This file does not own custody, payment initiation, funds transfers, financial i
 
 # Invariants
 
-Read and record only evidence; initiation, custody, execution and legally binding orders are out of scope. Distinguish authorization, instruction, clearing, booked, reversal and externally verified settlement. FX needs qualified direction and source; initial amount cannot prove conversion. Expose declared child interfaces: `bank_guarantee_reference.rs`, `bill_of_exchange_reference.rs`, `discrepancy_observation.rs`, `documentary_collection_reference.rs`, `financing_status_observation.rs`, `guarantee_beneficiary_reference.rs`, `guarantee_claim_reference.rs`, `guarantee_expiry_reference.rs`, `guarantee_fee_observation.rs`, `guarantee_history.rs`, `guarantee_issuer_reference.rs`, `guarantee_status_observation.rs`, `letter_of_credit_reference.rs`, `settlement_observation.rs`, `trade_document_reference.rs`, `trade_finance_reconciliation.rs`, `trade_finance_relationship.rs`. Import is inert and cannot approve or move money.
+Read and record only evidence; initiation, custody, execution and legally binding orders are out of scope. Distinguish authorization, instruction, clearing, booked, reversal and externally verified settlement. FX needs qualified direction and source; initial amount cannot prove conversion. Expose declared child interfaces: `bank_guarantee_reference.rs`, `guarantee_beneficiary_reference.rs`, `guarantee_claim_reference.rs`, `guarantee_expiry_reference.rs`, `guarantee_fee_observation.rs`, `guarantee_history.rs`, `guarantee_issuer_reference.rs`, `guarantee_status_observation.rs`. Import is inert and cannot approve or move money.
 
 # Integration
 

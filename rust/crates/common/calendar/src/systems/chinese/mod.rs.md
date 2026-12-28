@@ -1,3 +1,11 @@
+# systems/chinese/mod.rs
+
+## As built, 2026-12-27
+
+This section describes the current code. Everything below it is the earlier design; where it says no Rust file exists, it is out of date.
+
+Not built. The Chinese, Korean and Vietnamese calendars follow the sun and the moon as an observatory works them out. They need its published tables, and no source has been chosen.
+
 # Ownership
 
 This file owns the systems / chinese module surface contract in Calendar `systems/chinese`. Planned Rust target: `src/systems/chinese/mod.rs`. See pinned [Calendar design](../../../CALENDAR-DESIGN.md) at source line 445. This target is not implemented at the pin.

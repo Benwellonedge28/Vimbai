@@ -89,6 +89,13 @@ void main() {
       expect(item.headline, contains('1250.00'));
     });
 
+    test('a total nobody could read is not a ledger in order', () {
+      final item = CloseItem.debitsAndCredits(_balance(debits: '1,250.00'));
+      expect(item.verdict, CloseVerdict.couldNotCheck);
+      final suppliers = CloseItem.suppliersControl(_check(control: '395,50'));
+      expect(suppliers.verdict, CloseVerdict.couldNotCheck);
+    });
+
     test('a ledger that does not balance says the gap', () {
       final item = CloseItem.debitsAndCredits(
         _balance(debits: '1300.00', credits: '1250.00', balanced: false),

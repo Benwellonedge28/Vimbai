@@ -1,3 +1,15 @@
+# systems/persian/arithmetic.rs
+
+## As built, 2026-12-27
+
+This section describes the current code. Everything below it is the earlier design; where it says no Rust file exists, it is out of date.
+
+Eight leap years in every thirty-three. The year starts at the spring equinox by law, and the rule gives the same day in the years 1304 to 1500, which are 1925 to 2122. Other years are refused.
+
+| Rule | Where it is tested |
+| --- | --- |
+| Written, and back again | `every_day_comes_back_as_itself` and `one_day_is_written_in_every_calendar` in `systems/calendar_system.rs` |
+
 <!-- Calendar arithmetic contract; planned design only, no implementation claimed. -->
 
 # Ownership

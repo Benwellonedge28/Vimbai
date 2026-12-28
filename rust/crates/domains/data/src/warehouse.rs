@@ -18,7 +18,7 @@
 use serde_json::{json, Value};
 
 use vimbai_common::ids::service_id;
-use vimbai_store::read::{number, refused, text};
+use vimbai_store::read::{refused, text, whole};
 use vimbai_store::{BookScope, Graph, RecordKind, Records, StoreError};
 
 /// A table describing one subject - customers, accounts, periods.
@@ -160,8 +160,8 @@ pub fn loads(graph: &(impl Graph + ?Sized), scope: &BookScope) -> Result<Value, 
 }
 
 /// The row a load reports. Exposed so a caller can see what a table claims without reading the whole record.
-pub fn rows_reported(load_row: &Value) -> f64 {
-    number(load_row, "rows_processed")
+pub fn rows_reported(load_row: &Value) -> u32 {
+    whole(load_row, "rows_processed")
 }
 
 #[cfg(test)]
@@ -252,7 +252,7 @@ mod tests {
         .expect("a load");
         assert_eq!(job["status"], json!("completed"));
         assert_eq!(job["started_at"], job["completed_at"]);
-        assert_eq!(rows_reported(&job), 0.0);
+        assert_eq!(rows_reported(&job), 0);
         assert_eq!(
             loads(&graph, &talked())
                 .expect("loads")

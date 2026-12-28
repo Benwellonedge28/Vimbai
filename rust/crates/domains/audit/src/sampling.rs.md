@@ -1,5 +1,18 @@
 # sampling.rs
 
+## As built, 2026-12-27
+
+This section describes the current code. Everything below it is the earlier design; where it says no Rust file exists, it is out of date.
+
+| Rule | Where it is tested |
+| --- | --- |
+| An attribute sample is the textbook size for a half that may be wrong, rounded up and made smaller for a small population | `an_attribute_sample_is_the_textbook_size` |
+| A value sample grows with the errors that are expected and with a smaller tolerance, and is never below thirty. Until 2026-12-27 it was worked out upside down: more expected errors gave a smaller sample | `a_value_sample_grows_with_the_errors_that_are_expected` |
+| A confidence between two factors takes the higher one | `the_confidence_factor_grows_with_the_confidence` |
+| The margin of error is that of the sample drawn, and the confidence reads 95%, not 9500% | `a_draw_says_what_it_really_found_out` |
+| A stratified draw takes at random from each band, and what one band cannot fill comes from the others | `a_stratified_draw_looks_hardest_at_the_high_risks` |
+| A rate that is missing, unreadable or out of range is refused by name | `a_rate_that_is_missing_or_makes_no_sense_is_refused_by_name` |
+
 **Contract:** TRUST5-009 · **Status:** Proposed · **Acceptance:** NotRun
 
 **Source:** [Pinned Rust subject](https://github.com/Benwellonedge28/Vimbai/blob/ddae2b599eecf9032955ce2d6fa2698e358ccd1d/rust/crates/domains/audit/src/sampling.rs) · [Governing master](https://github.com/Benwellonedge28/Vimbai/blob/ddae2b599eecf9032955ce2d6fa2698e358ccd1d/rust/crates/domains/audit/AUDIT-DESIGN.md).

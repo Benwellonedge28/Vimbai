@@ -8,7 +8,7 @@ This file does not own custody, payment initiation, funds transfers, financial i
 
 # Invariants
 
-Observe only explicit allowed read scopes using approved connectors and no credential exposure. Recheck current permission before refresh or export. Do not call arbitrary destinations or request bank transfers/authorizations from read scopes. Expose declared child interfaces: `account_type_mapping.rs`, `banking_interchange_profile.rs`, `compatibility_assessment.rs`, `evidence_export.rs`, `export_manifest.rs`, `export_request.rs`, `export_validation.rs`, `identifier_mapping.rs`, `outstanding_export.rs`, `provider_mapping.rs`, `reconciliation_export.rs`, `relationship_export.rs`, `schema_reference.rs`, `standard_version_reference.rs`, `statement_export.rs`, `transaction_code_mapping.rs`, `transaction_export.rs`. Import is inert and cannot approve or move money.
+Observe only explicit allowed read scopes using approved connectors and no credential exposure. Recheck current permission before refresh or export. Do not call arbitrary destinations or request bank transfers/authorizations from read scopes. Expose declared child interfaces: `account_type_mapping.rs`, `banking_interchange_profile.rs`, `compatibility_assessment.rs`, `identifier_mapping.rs`, `provider_mapping.rs`, `schema_reference.rs`, `standard_version_reference.rs`, `transaction_code_mapping.rs`. Import is inert and cannot approve or move money.
 
 # Integration
 

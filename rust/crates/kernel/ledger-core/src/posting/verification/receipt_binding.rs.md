@@ -1,3 +1,6 @@
+> **Do not create this Rust file.** `src/transaction/verification/outcome.rs` does this job ([specification](../../transaction/verification/outcome.rs.md)). Every requirement below applies there. Reason:
+> [LEDGER-DESIGN.md](../../../LEDGER-DESIGN.md), "How the two halves fit together".
+
 # Ownership
 
 This file owns the posting / verification / receipt binding financial integrity contract over supplied exact records and independently supplied immutable evidence.

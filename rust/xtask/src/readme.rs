@@ -215,6 +215,79 @@ pub fn roadmap_claims(root: &Path) -> Vec<String> {
     problems
 }
 
+/// Every crate and every master design that part two of the roadmap does not name.
+///
+/// The plan is followed in order, so a part it leaves out is a part nobody builds. A crate, or a folder under `rust/` that holds a
+/// design, is named by its own path. Elsewhere one name covers what lies under it: `regulatory` stands for its hundred designs.
+pub fn roadmap_omissions(root: &Path) -> Vec<String> {
+    let roadmap = std::fs::read_to_string(root.join("docs/ROADMAP.md")).unwrap_or_default();
+    let Some((plan, _)) = roadmap.split_once("\n# Part one") else {
+        return vec![
+            "docs/ROADMAP.md has no part two followed by part one, so nothing says what is built next"
+                .to_string(),
+        ];
+    };
+    let named: std::collections::BTreeSet<String> = plan
+        .split('`')
+        .skip(1)
+        .step_by(2)
+        .map(|name| short_path(name.trim_end_matches('/')).to_string())
+        .collect();
+    let mut parts = std::collections::BTreeSet::new();
+    planned_parts(root, root, &mut parts);
+    if parts.is_empty() {
+        return vec!["no crate and no design was found, so the plan was not checked".to_string()];
+    }
+    parts
+        .into_iter()
+        .filter(|part| {
+            let itself = named.contains(short_path(part));
+            let above = !part.starts_with("rust/")
+                && part
+                    .match_indices('/')
+                    .any(|(at, _)| named.contains(&part[..at]));
+            !itself && !above
+        })
+        .map(|part| format!("docs/ROADMAP.md: part two does not say when `{part}` is built"))
+        .collect()
+}
+
+/// A path as the roadmap writes it: without `rust/crates/`, or without `rust/` for what is not a crate folder.
+fn short_path(path: &str) -> &str {
+    let inside = path.strip_prefix("rust/").unwrap_or(path);
+    inside.strip_prefix("crates/").unwrap_or(inside)
+}
+
+/// The folders that hold a crate or a master design, as paths from the root.
+fn planned_parts(root: &Path, directory: &Path, parts: &mut std::collections::BTreeSet<String>) {
+    let Ok(entries) = std::fs::read_dir(directory) else {
+        return;
+    };
+    for entry in entries.filter_map(Result::ok) {
+        let path = entry.path();
+        let name = entry.file_name().to_string_lossy().to_string();
+        if path.is_dir() {
+            // `review` is history, and the others are built or downloaded rather than written
+            if !matches!(
+                name.as_str(),
+                ".git" | "review" | "target" | "build" | "node_modules" | ".dart_tool"
+            ) {
+                planned_parts(root, &path, parts);
+            }
+            continue;
+        }
+        let a_design = name.ends_with("-DESIGN.md") || name == "RECONCILED-REQUIREMENTS.md";
+        let a_crate = name == "Cargo.toml"
+            && std::fs::read_to_string(&path).is_ok_and(|text| text.contains("[package]"));
+        if !a_design && !a_crate {
+            continue;
+        }
+        if let Ok(relative) = directory.strip_prefix(root) {
+            parts.insert(relative.to_string_lossy().replace('\\', "/"));
+        }
+    }
+}
+
 /// The `| Fact | Value |` rows of the roadmap's status table.
 fn status_rows(roadmap: &str) -> Vec<(String, String, String)> {
     let mut rows = Vec::new();

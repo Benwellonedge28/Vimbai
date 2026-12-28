@@ -1,4 +1,4 @@
-Worked for 1m 28s
+**Status:** design specification. It is not evidence that anything described here is implemented.
 
 ### VIMBAI — Universal Purchases Management Infrastructure
 
@@ -37,7 +37,7 @@ The inspection is pinned to commit:
 a38feae471ea66db0c4b0e54ca6db7250420128c
 ```
 
-[View the inspected repository](https://github.com/Benwellonedge28/Vimbai/tree/a38feae471ea66db0c4b0e54ca6db7250420128c/rust/crates/domains?utm_source=chatgpt.com).
+[View the inspected repository](https://github.com/Benwellonedge28/Vimbai/tree/a38feae471ea66db0c4b0e54ca6db7250420128c/rust/crates/domains).
 
 The complete inventory contains 337 directory and file entries.
 

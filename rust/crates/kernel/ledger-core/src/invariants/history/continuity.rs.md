@@ -1,3 +1,6 @@
+> **Do not create this Rust file.** `src/integrity/history/continuity.rs` does this job ([specification](../../integrity/mod.rs.md)). Every requirement below applies there. Reason:
+> [LEDGER-DESIGN.md](../../../LEDGER-DESIGN.md), "How the two halves fit together".
+
 # Ownership
 
 This file owns the invariants / history / continuity financial integrity contract over supplied exact records and independently supplied immutable evidence.

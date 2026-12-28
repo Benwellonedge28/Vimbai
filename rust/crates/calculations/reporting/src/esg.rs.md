@@ -1,5 +1,19 @@
 # ESG heuristic and placeholder ratings
 
+## As built, 2026-12-26
+
+This section describes the current code. Everything below it is the earlier design; where it says no Rust file exists, it is out of date.
+
+Address `esg-reporting-report`.
+
+| Rule | Where it is tested |
+| --- | --- |
+| Less is better for the environment and more for the other two, unless `lower_is_better` says otherwise | `each_figure_is_judged_in_its_own_direction` |
+| The score counts only figures with a target | `the_score_counts_only_figures_with_a_target` |
+| `agency_ratings` are what the agencies said. Every company was rated A before | `no_agency_rated_a_company_that_did_not_say_so` |
+| Without gaps the advice is to go on | `without_gaps_the_advice_is_to_go_on` |
+| A figure that was not measured is refused | `a_figure_that_was_not_measured_is_refused` |
+
 Pinned source: [rust/crates/calculations/reporting/src/esg.rs](https://github.com/Benwellonedge28/Vimbai/blob/ddae2b599eecf9032955ce2d6fa2698e358ccd1d/rust/crates/calculations/reporting/src/esg.rs). Git blob `527897415fcb92c24903603d7bf4cb9d391a6e22`.
 
 **Observed at the pin.** report tests environmental <= target, other metrics >= target; absent environmental target defaults infinity; aggregates by count and returns fixed agency strings.

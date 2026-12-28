@@ -12,6 +12,7 @@ import 'package:flutter/material.dart';
 import 'package:vimbai_mobile_client/core/api/amount.dart';
 import 'package:vimbai_mobile_client/core/widgets/could_not_read.dart';
 import 'package:vimbai_mobile_client/features/bank_reconciliation/data/bank_reconciliation_service.dart';
+import 'package:vimbai_mobile_client/core/widgets/whole_amount.dart';
 
 class BankReconciliationPage extends StatefulWidget {
   const BankReconciliationPage({super.key, this.service});
@@ -355,11 +356,13 @@ class _BankReconciliationPageState extends State<BankReconciliationPage> {
               ),
             ),
           ),
-          Text(
-            figure?.toDecimalString() ?? raw,
-            style: theme.textTheme.bodyMedium?.copyWith(
-              color: highlight ? theme.colorScheme.error : null,
-              fontWeight: highlight ? FontWeight.w600 : null,
+          WholeAmount(
+            child: Text(
+              figure?.toDecimalString() ?? raw,
+              style: theme.textTheme.bodyMedium?.copyWith(
+                color: highlight ? theme.colorScheme.error : null,
+                fontWeight: highlight ? FontWeight.w600 : null,
+              ),
             ),
           ),
         ],

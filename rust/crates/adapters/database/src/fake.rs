@@ -71,6 +71,14 @@ impl Graph for FakeGraph {
     }
     fn run(&self, statement: crate::Statement<'_>) -> Result<Vec<Value>, StoreError> {
         let (cypher, params) = statement.into_parts();
+        // Nearly every report also asks whether the Book has changed its money or its year. A script is about the other reads, so these
+        // are answered with nothing and not counted. A Book that did change is tested on MemoryGraph.
+        if cypher.contains(crate::BOOK_CURRENCY_CHANGE.label)
+            || cypher.contains(crate::BOOK_YEAR_CHANGE.label)
+            || cypher.contains(crate::BOOK_TIME_ZONE.label)
+        {
+            return Ok(Vec::new());
+        }
         let index = self.seen.borrow().len();
         self.seen.borrow_mut().push((cypher.to_owned(), params));
         let scripts = self.scripts.borrow();
@@ -115,6 +123,17 @@ pub struct Edge {
 pub struct MemoryGraph {
     nodes: Mutex<Vec<Node>>,
     edges: Mutex<Vec<Edge>>,
+}
+
+const NEWEST_FIRST: &str = "ORDER BY x.created_at DESC";
+
+/// The order every store lists in: the latest date first, and of two with one date the one written last.
+fn newest_first(rows: &mut [Value], record: impl Fn(&Value) -> &Value) {
+    rows.reverse();
+    rows.sort_by(|left, right| {
+        let date = |row| crate::read::field(record(row), "created_at");
+        date(right).cmp(date(left))
+    });
 }
 
 /// The label a statement creates, read out of `CREATE (x:Label)`.
@@ -230,14 +249,7 @@ impl MemoryGraph {
             })
             .map(|node| node.props.clone())
             .collect();
-        rows.sort_by_key(|row| {
-            std::cmp::Reverse(
-                row.get("created_at")
-                    .and_then(Value::as_str)
-                    .unwrap_or_default()
-                    .to_string(),
-            )
-        });
+        newest_first(&mut rows, |row| row);
         rows
     }
 }
@@ -534,13 +546,23 @@ impl Graph for MemoryGraph {
                 .get("props")
                 .cloned()
                 .ok_or_else(|| StoreError::Graph("a create with no properties".into()))?;
-            self.nodes
+            let mut nodes = self
+                .nodes
                 .lock()
-                .expect("the memory graph is never poisoned")
-                .push(Node {
-                    label,
-                    props: props.clone(),
-                });
+                .expect("the memory graph is never poisoned");
+            // the databases refuse a second record with the same id, so this store does too
+            let id = props.get("id").filter(|id| !id.is_null());
+            if id.is_some()
+                && nodes
+                    .iter()
+                    .any(|node| node.label == label && node.props.get("id") == id)
+            {
+                return Err(StoreError::Graph("this id is in use already".into()));
+            }
+            nodes.push(Node {
+                label,
+                props: props.clone(),
+            });
             return Ok(vec![json!({ "x": props })]);
         }
 
@@ -673,6 +695,12 @@ impl Graph for MemoryGraph {
                     object.insert("lines".into(), Value::Array(lines));
                 }
                 rows.push(json!({ "x": row }));
+            }
+            if cypher.contains(NEWEST_FIRST) {
+                newest_first(&mut rows, |row| &row["x"]);
+            }
+            if let Some(limit) = params.get("limit").and_then(Value::as_u64) {
+                rows.truncate(limit as usize);
             }
             return Ok(rows);
         }
@@ -815,6 +843,9 @@ impl Graph for MemoryGraph {
                 .map(|index| nodes[*index].props.clone())
                 .collect()
         };
+        if cypher.contains(NEWEST_FIRST) {
+            newest_first(&mut rows, |row| row);
+        }
         let limit = params
             .get("limit")
             .and_then(Value::as_i64)
@@ -824,6 +855,16 @@ impl Graph for MemoryGraph {
             .into_iter()
             .map(|props| json!({ "x": props }))
             .collect())
+    }
+
+    fn kinds_held(&self) -> Result<Vec<String>, StoreError> {
+        let nodes = self
+            .nodes
+            .lock()
+            .expect("the memory graph is never poisoned");
+        let kinds: std::collections::BTreeSet<&String> =
+            nodes.iter().map(|node| &node.label).collect();
+        Ok(kinds.into_iter().cloned().collect())
     }
 
     fn all_edges(&self) -> Result<Vec<(String, String, String)>, StoreError> {
@@ -931,5 +972,22 @@ mod scoping_tests {
             ))
             .expect("a listing");
         assert!(elsewhere.is_empty());
+    }
+
+    #[test]
+    fn a_read_with_children_stops_at_its_limit_as_the_real_stores_do() {
+        let graph = MemoryGraph::new();
+        let scope = crate::BookScope::new("user-1", "book-1");
+        let entries = crate::Records::new(&graph, crate::JOURNAL_ENTRY);
+        for _ in 0..3 {
+            let line = [json!({"account_number": "1000"})];
+            entries
+                .create_with_children(&scope, &json!({}), crate::JOURNAL_LINE, &line, "entry_id")
+                .expect("an entry");
+        }
+        let two = entries.list_with_children(&scope, 2, crate::JOURNAL_LINE);
+        assert_eq!(two.expect("read").len(), 2);
+        let all = entries.every_with_children(&scope, crate::JOURNAL_LINE);
+        assert_eq!(all.expect("read").len(), 3);
     }
 }

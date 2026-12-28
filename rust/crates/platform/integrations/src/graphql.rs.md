@@ -1,5 +1,31 @@
 # graphql.rs design contract
 
+## As built, 2026-12-27
+
+This section describes the current code. Everything below it is the earlier design; where it says no Rust file exists, it is out of date.
+
+| Rule | Where it is tested |
+| --- | --- |
+| An amount written in a query keeps every digit, and `convert_currency` sends amounts back as text | `a_long_amount_is_converted_to_the_last_digit` |
+| The rates are the Book's own. A pair without one is null, and converting it is refused. Until 2026-12-26 six fixed rates were used, and 1 for any other pair | `a_rate_is_answered_where_one_is_known_and_nowhere_else`, `a_conversion_uses_the_books_rate_and_refuses_a_pair_without_one` |
+| Rows are the Book's, with the fields and filters that were asked for | `a_query_answers_the_books_rows_with_the_fields_and_filters_it_asks_for` |
+| A field or an argument that does not exist is refused by name | `what_is_outside_the_schema_is_refused_by_name` |
+| A change is made once or refused, and never only said. A journal entry without a status is a draft, and the answer says so | `a_change_is_made_once_or_refused_and_never_only_said` |
+| A query may go 16 levels deep and ask for 20 fields at once. A deep one used to be able to stop the engine | `a_query_that_goes_too_deep_or_asks_too_much_is_refused` |
+| Letters outside plain English, a dollar sign and a backslash in a text arrive as they were written | `text_comes_through_as_it_was_written` |
+| An empty Book answers nothing made up | `an_empty_book_answers_nothing_made_up` in `rust/apps/api-server/tests/graphql_http.rs` |
+| What is changed here is what is read here, to the last digit | `what_is_changed_here_is_what_is_read_here` in the same file |
+
+A rate is text with every digit it has, since 2026-12-27; it was a JSON number, which keeps about sixteen.
+
+Every field is one or more requests to the engine's own addresses, made as the caller, so the checks of those addresses hold here. Until 2026-12-27 the door answered
+sample rows, passed over its filters, and said a change had succeeded without making it. How the requests are carried is on
+[graphql_door.rs](../../../../apps/api-server/src/graphql_door.rs.md).
+
+An account comes from the chart and its balance from the trial balance; a transaction is a line of a bank feed; a budget's spending comes from the ledger; a
+statement is worked out when it is asked for and has no id. A figure no record holds, such as a fraud score, is null. `create_transaction` is refused,
+because no part of the engine keeps the kind of record it described.
+
 **Contract:** TRUST6-124 · **Owner lane:** Consumer-facing adapters and domains · **Status:** Proposed · **Acceptance:** NotRun
 
 **Source:** [Pinned Rust file](https://github.com/Benwellonedge28/Vimbai/blob/ddae2b599eecf9032955ce2d6fa2698e358ccd1d/rust/crates/platform/integrations/src/graphql.rs). Pinned path verified. Not a full source, call-site, profile, or runtime review.

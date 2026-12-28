@@ -1,6 +1,8 @@
+> **Do not create this Rust file.** It comes from the earlier identity design. [`subjects/collective/community_reference.rs`](community_reference.rs.md) does this job and must also meet the requirements below.
+
 # Ownership
 
-This file owns the design contract for descriptive community economic record shape. The planned source placement is `rust/crates/domains/identity/src/subjects/collective/community.rs`, listed in `rust/crates/domains/identity/IDENTITY-DESIGN.md` at line 441 (12\. Subject management). This companion specifies documentary record semantics only, not active processing or assurance behavior.
+This file owns the design contract for descriptive community economic record shape. The planned source placement is `rust/crates/domains/identity/src/subjects/collective/community.rs`, listed in `rust/crates/domains/identity/DOMAINS-IDENTITY-DESIGN.md` at line 3575 (12\. Subject management). This companion specifies documentary record semantics only, not active processing or assurance behavior.
 
 # Does not own
 

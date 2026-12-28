@@ -39,6 +39,33 @@ Map<String, dynamic> _row({
 };
 
 void main() {
+  test('a charge on an asset of thirty digits is a figure and not nothing', () {
+    const cost = '123456789012345678901234567890.000000';
+    FixedAsset held(String method, {String? rate}) => FixedAsset.fromJson(
+      _row(
+        cost: cost,
+        netBookValue: cost,
+        salvage: '0',
+        method: method,
+        rate: rate,
+      ),
+    );
+    expect(
+      held('straight_line').chargeFor('2026-11').toString(),
+      '2057613150205761315020576131.50',
+    );
+    expect(
+      held('reducing_balance', rate: '12').chargeFor('2026-11').toString(),
+      '1234567890123456789012345678.90',
+    );
+    expect(held('time_based').chargeFor('2026-11').isZero, isFalse);
+  });
+
+  test('a cost nobody could read gives a charge nobody could read', () {
+    final van = FixedAsset.fromJson(_row(cost: '4,500'));
+    expect(van.chargeFor('2026-11').toString(), 'unreadable');
+  });
+
   group('what the register comes to', () {
     test('it is the worth of what is held, not of everything ever bought', () {
       final register = AssetRegister.fromJson([

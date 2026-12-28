@@ -1,5 +1,16 @@
 # Prime cost and direct item categories
 
+## As built, 2026-12-26
+
+This section describes the current code. Everything below it is the earlier design; where it says no Rust file exists, it is out of date.
+
+Addresses `prime-cost-calculate` and `prime-cost-calculate-with-items`.
+
+| Rule | Where it is tested |
+| --- | --- |
+| Material, work and other direct costs together | `the_parts_together` |
+| Items of this product count, whatever their kind is called; an unknown kind is named in `not_counted` | `items_of_this_product_count_whatever_their_kind_is_called` |
+
 Pinned source: [rust/crates/calculations/cost_accounting/src/prime_cost.rs](https://github.com/Benwellonedge28/Vimbai/blob/ddae2b599eecf9032955ce2d6fa2698e358ccd1d/rust/crates/calculations/cost_accounting/src/prime_cost.rs). Git blob `c0dd99a0f1d3be843b3b771c0a55d4e460d51ca5`.
 
 **Observed at the pin.** prime_cost sums material labour expense; prime_cost_from_items groups only direct_material, direct_labor and direct_expense.

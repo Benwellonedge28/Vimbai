@@ -102,6 +102,11 @@
       "target": "rust/crates/domains/analytics"
     },
     {
+      "name": "inventory",
+      "responsibility": "stock by quantity, in any unit it is bought or sold in",
+      "target": "rust/crates/domains/inventory"
+    },
+    {
       "name": "finance",
       "responsibility": "financial management and decision support",
       "target": "rust/crates/domains/finance"
@@ -266,6 +271,7 @@
     "intangible-assets-service": "assets",
     "intercompany-service": "accounting",
     "internal-rate-return-service": "finance",
+    "inventory-service": "inventory",
     "investment-monitoring-service": "finance",
     "investment-property-service": "assets",
     "invoicing-service": "invoicing",

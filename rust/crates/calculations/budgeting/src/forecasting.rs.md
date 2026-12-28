@@ -1,5 +1,17 @@
 # Metric forecasting and uncertainty
 
+## As built, 2026-12-26
+
+This section describes the current code. Everything below it is the earlier design; where it says no Rust file exists, it is out of date.
+
+The next values of a row of figures, from a straight line or a smoothed row. Exact decimals, also for the square root in the band; answers have two decimal places.
+
+| Rule | Where it is tested |
+| --- | --- |
+| Fewer than three values repeat the last one | `short_histories_repeat_the_last_value` |
+| The line is used when it fits well | `a_clean_line_is_fitted_with_its_r_squared` |
+| Otherwise the row is smoothed | `a_noisy_history_falls_back_to_smoothing` |
+
 Pinned source: [rust/crates/calculations/budgeting/src/forecasting.rs](https://github.com/Benwellonedge28/Vimbai/blob/ddae2b599eecf9032955ce2d6fa2698e358ccd1d/rust/crates/calculations/budgeting/src/forecasting.rs). Git blob `54d2d4e35b38306350987b5dce477c9c7f0ca8e9`.
 
 **Observed at the pin.** forecast_metric repeats last value for short series, selects linear when R² clears threshold0.7 else smoothing alpha0.3, and reports 1.96-standard-error bands.

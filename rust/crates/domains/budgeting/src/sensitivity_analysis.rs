@@ -27,7 +27,7 @@ use serde_json::{json, Value};
 
 use vimbai_common::Money;
 use vimbai_store::amounts::wire;
-use vimbai_store::read::text;
+use vimbai_store::read::{refused, text};
 use vimbai_store::write::remember;
 use vimbai_store::{BookScope, Graph, Records, StoreError, SENSITIVITY_ANALYSIS};
 
@@ -89,9 +89,13 @@ pub fn analyze(
         .unwrap_or_else(|| vec![json!(-10), json!(-5), json!(0), json!(5), json!(10)])
         .iter()
         .map(|step| {
-            Money::parse(step.to_string().trim_matches('"')).unwrap_or_else(|_| Money::zero())
+            Money::parse(step.to_string().trim_matches('"')).map_err(|_| {
+                refused(&format!(
+                    "change_steps holds {step}, which is not an amount"
+                ))
+            })
         })
-        .collect();
+        .collect::<Result<_, _>>()?;
 
     let mut results = Vec::new();
     let mut swings: BTreeMap<String, (Money, i64)> = BTreeMap::new();

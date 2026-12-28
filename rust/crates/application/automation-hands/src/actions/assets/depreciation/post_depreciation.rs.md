@@ -1,3 +1,5 @@
+This file is not built. The working `post_depreciation` action is in `src/lib.rs`; its rules and tests are in [lib.rs.md](../../../lib.rs.md) under "As built". Moving it here must keep them.
+
 # Ownership
 
 This file owns the Automation Hands documentary contract for a independent depreciation posting evidence reference. Exact planned file `rust/crates/application/automation-hands/src/actions/assets/depreciation/post_depreciation.rs` is listed in `rust/crates/application/automation-hands/AUTOMATION-HANDS-DESIGN.md` line 747. It describes the administrative intent or externally reported outcome only. Assets retains authority over its business record and result; this action adapter does not implement the operation or make an authoritative decision.

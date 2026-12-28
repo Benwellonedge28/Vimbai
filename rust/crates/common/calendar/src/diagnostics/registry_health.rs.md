@@ -1,3 +1,11 @@
+# diagnostics/registry_health.rs
+
+## As built, 2026-12-27
+
+This section describes the current code. Everything below it is the earlier design; where it says no Rust file exists, it is out of date.
+
+Not built. No official list of holidays or other calendar data is taken from outside. The only outside data, the time zones, comes with the program.
+
 <!-- Calendar registry health contract; planned design only, no implementation claimed. -->
 
 # Ownership

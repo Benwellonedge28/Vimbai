@@ -1,5 +1,17 @@
 # treasury_risk.rs design contract
 
+## As built, 2026-12-27
+
+This section describes the current code. Everything below it is the earlier design; where it says no Rust file exists, it is out of date.
+
+Exposures, scenarios and the risk overview.
+
+| Rule | Where it is tested |
+| --- | --- |
+| The value at risk grows with the square root of the days, taken to 34 digits | `var_over_two_days_scales_by_the_square_root_of_two` |
+| It is for a whole number of days, at least one | `var_refuses_a_holding_period_of_no_days` |
+| The overview adds up every exposure | Not tested in this file; the reading itself is tested in the database part |
+
 **Contract:** TRUST9-111 · **Owner lane:** Consumer-facing adapters and domains · **Status:** Proposed · **Acceptance:** NotRun
 
 **Source:** [Pinned Rust file](https://github.com/Benwellonedge28/Vimbai/blob/ddae2b599eecf9032955ce2d6fa2698e358ccd1d/rust/crates/domains/treasury/src/treasury_risk.rs). Pinned path verified. Not a full source, call-site, profile, or runtime review.

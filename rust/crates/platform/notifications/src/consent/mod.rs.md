@@ -1,6 +1,6 @@
 # Ownership
 
-This file owns the consent module surface contract for Notifications `consent`. The planned target `src/consent/mod.rs` appears in the [pinned master](../../NOTIFICATIONS-DESIGN.md) at source line 1567.
+This file owns the consent module surface contract for Notifications `consent`. The planned target `src/consent/mod.rs` appears in the [pinned master](../../NOTIFICATIONS-DESIGN.md) at source line 1555.
 
 Exact owning design pin: [rust/crates/platform/notifications/NOTIFICATIONS-DESIGN.md:1555](https://github.com/Benwellonedge28/Vimbai/blob/3ddb6ac2eac1acbdfc8dfb341b224284709b6a76/rust/crates/platform/notifications/NOTIFICATIONS-DESIGN.md#L1555).
 
@@ -10,7 +10,7 @@ This file does not own report approval or issuance, Accounting, ledger posting, 
 
 # Invariants
 
-Use current grants and scoped personal preferences, not group labels or legacy copies. Preserve audience and purpose; protected existence indicators and attachment metadata must not leak. Defensive checks use established providers and inert fixtures, no evasion or probe actions. Expose only declared child interfaces: `category_subscription.rs`, `communication_consent.rs`, `communication_eligibility.rs`, `consent_evidence.rs`, `consent_purpose.rs`, `consent_reference.rs`, `consent_scope.rs`, `consent_verification_binding.rs`, `consent_withdrawal_binding.rs`, `mandatory_communication_policy.rs`, `notification_subscription.rs`, `subject_subscription.rs`, `subscription_activation.rs`, `subscription_cancellation.rs`, `subscription_context.rs`, `subscription_history.rs`, `topic_subscription.rs`, `unsubscribe.rs`. Import does not render, publish, transmit or grant access.
+Use current grants and scoped personal preferences, not group labels or legacy copies. Preserve audience and purpose; protected existence indicators and attachment metadata must not leak. Defensive checks use established providers and inert fixtures, no evasion or probe actions. Expose only declared child interfaces: `category_subscription.rs`, `communication_consent.rs`, `communication_eligibility.rs`, `consent_evidence.rs`, `consent_purpose.rs`, `consent_reference.rs`, `consent_scope.rs`, `consent_verification_binding.rs`, `consent_withdrawal_binding.rs`, `mandatory_communication_policy.rs`, `notification_subscription.rs`, `subject_subscription.rs`, `subscription_activation.rs`, `subscription_cancellation.rs`, `subscription_context.rs`, `topic_subscription.rs`, `unsubscribe.rs`. Import does not render, publish, transmit or grant access.
 
 **File-specific invariant:** Consent facade exposes owner-local descriptive purpose, scope and evidence interface families, and keeps recorded preference separate from authority and communication outcome. Direct owner-local child contracts: `communication_consent.rs.md`, `communication_eligibility.rs.md`, `consent_evidence.rs.md`, `consent_purpose.rs.md`, `consent_reference.rs.md`, `consent_scope.rs.md`, `consent_verification_binding.rs.md`, `consent_withdrawal_binding.rs.md`, `mandatory_communication_policy.rs.md`.
 

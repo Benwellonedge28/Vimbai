@@ -1,3 +1,16 @@
+# primitives/versions/comparison.rs
+
+## As built, 2026-12-26
+
+This section describes the current code. Everything below it is the earlier design; where it says no Rust file exists, it is out of date.
+
+Tested in `progression.rs`.
+
+| Rule | Where it is tested |
+| --- | --- |
+| 1.10 is later than 1.9 | `one_point_ten_is_later_than_one_point_nine` |
+| Labels, dotted versions of different lengths and versions of different things have no order | `versions_that_cannot_be_ordered_are_not_guessed_at` |
+
 <!-- Common comparison contract; planned design only, no implementation claimed. -->
 
 # Ownership

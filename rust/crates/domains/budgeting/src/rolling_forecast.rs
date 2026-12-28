@@ -18,7 +18,7 @@
 use serde_json::{json, Value};
 
 use vimbai_common::Money;
-use vimbai_store::amounts::wire;
+use vimbai_store::amounts::{amount_on, wire};
 use vimbai_store::read::{decimal, field, optional, refused, text};
 use vimbai_store::write::remember;
 use vimbai_store::{BookScope, Graph, Records, StoreError, ROLLING_FORECAST};
@@ -210,8 +210,7 @@ pub fn update_actual(
         if field(entry, "period") != period {
             continue;
         }
-        let forecast_value =
-            Money::parse(field(entry, "forecast_value")).unwrap_or_else(|_| Money::zero());
+        let forecast_value = amount_on(entry, "forecast_value")?;
         let difference = actual.minus(&forecast_value);
         if let Some(object) = entry.as_object_mut() {
             object.insert("actual_value".to_string(), json!(wire(&actual)));

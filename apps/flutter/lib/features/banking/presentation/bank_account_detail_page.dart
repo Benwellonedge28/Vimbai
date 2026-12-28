@@ -3,6 +3,7 @@ import 'package:vimbai_mobile_client/core/widgets/could_not_read.dart';
 import 'package:vimbai_mobile_client/features/banking/data/banking_api_service.dart';
 import 'package:vimbai_mobile_client/features/banking/models/banking_models.dart';
 import 'package:intl/intl.dart';
+import 'package:vimbai_mobile_client/core/widgets/whole_amount.dart';
 
 class BankAccountDetailPage extends StatefulWidget {
   final BankConnection connection;
@@ -236,12 +237,14 @@ class _BankAccountDetailPageState extends State<BankAccountDetailPage> {
             trailing: Row(
               mainAxisSize: MainAxisSize.min,
               children: [
-                Text(
-                  // Every digit, in full: a large posting is not rounded to two places on the way out.
-                  '${isCredit ? '+' : '-'}${transaction.amount}',
-                  style: TextStyle(
-                    color: isCredit ? Colors.green : Colors.red,
-                    fontWeight: FontWeight.bold,
+                WholeAmount(
+                  child: Text(
+                    // Every digit, in full: a large posting is not rounded to two places on the way out.
+                    '${isCredit ? '+' : '-'}${transaction.amount}',
+                    style: TextStyle(
+                      color: isCredit ? Colors.green : Colors.red,
+                      fontWeight: FontWeight.bold,
+                    ),
                   ),
                 ),
                 if (!transaction.reconciled)

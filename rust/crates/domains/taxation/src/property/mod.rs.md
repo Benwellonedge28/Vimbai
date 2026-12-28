@@ -8,7 +8,7 @@ This file does not own tax laws, binding legal interpretation, government accept
 
 # Invariants
 
-Do not suggest avoidance, change legal classifications or infer personal eligibility from labels. Record explicitly qualified inputs and separate tax type, period, source, extension and uncertainty. Relief/credit cannot be assumed when evidence is missing. Expose mapped local interfaces: `assessed_value_binding.rs`, `asset_inclusion.rs`, `building_tax.rs`, `land_tax.rs`, `liability_deduction.rs`, `municipal_property_tax.rs`, `property_exemption.rs`, `property_reference.rs`, `property_tax_assessment.rs`, `property_tax_context.rs`, `property_transfer_tax.rs`, `taxable_wealth.rs`, `wealth_exemption.rs`, `wealth_tax_assessment.rs`, `wealth_tax_context.rs`, `wealth_threshold.rs`. Importing them does not activate policy or perform an external action.
+Do not suggest avoidance, change legal classifications or infer personal eligibility from labels. Record explicitly qualified inputs and separate tax type, period, source, extension and uncertainty. Relief/credit cannot be assumed when evidence is missing. Expose mapped local interfaces: `assessed_value_binding.rs`, `building_tax.rs`, `land_tax.rs`, `municipal_property_tax.rs`, `property_exemption.rs`, `property_reference.rs`, `property_tax_assessment.rs`, `property_tax_context.rs`, `property_transfer_tax.rs`. Importing them does not activate policy or perform an external action.
 
 # Integration
 

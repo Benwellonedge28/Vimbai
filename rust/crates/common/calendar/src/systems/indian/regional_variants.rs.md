@@ -1,3 +1,11 @@
+# systems/indian/regional_variants.rs
+
+## As built, 2026-12-27
+
+This section describes the current code. Everything below it is the earlier design; where it says no Rust file exists, it is out of date.
+
+Not built. Vikram Samvat, Bengali and Nepali dates are published by almanacs, which need a source that may be used.
+
 <!-- Calendar regional variants contract; planned design only, no implementation claimed. -->
 
 # Ownership

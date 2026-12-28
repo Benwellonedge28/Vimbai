@@ -6,6 +6,110 @@ Notable changes, newest first. Format follows Keep a Changelog; versions follow 
 
 ### Added
 
+- A business can say where it is, in the app under "Where your business is" and at `/accounting/time-zone`. Its day starts, its month is closed and its
+  rent is posted by the clock of that place. Until now this went by universal time, so a month in New York was closed five hours early.
+- A day can be seen in ten other calendars, such as the Ethiopian and the Islamic one, at `/accounting/calendars/day` and in the app. A holiday can follow
+  one of them. A holiday that follows the moon is shown as expected until its announced day is written down.
+- What comes back by itself, such as the rent, is written down once and posted on its day, in the app under "What comes back by itself" and at
+  `/accounting/repeating-entries`. It comes every so many days, weeks, months or years, can end, can move off a day of rest, can be left out once, and can be
+  stopped. None is posted twice. What cannot be posted waits and says why, and a month is not closed by itself while one of its entries waits.
+- Interest between two days at `/calc/interest-between-dates`, counted the way the contract says: actual/360, actual/365, 30/360 and nine others.
+- A loan can say when it is first paid (`first_payment_date`), and its schedule then has a day for each payment.
+- A business can say which days it works, which holidays it keeps and which days it opens all the same, in the app under "Working days and holidays" and at
+  `/accounting/working-days`. A holiday can be the same date every year, a weekday of a month, so many days from Easter, or one day only, and can move when it
+  falls on a day of rest. An invoice that is due on such a day says so and offers the next working day. No country's list is built in.
+- The financial year of a Book can start on any day of any month, such as 6 April or 31 October, in the app under "When your year starts" and at `/accounting/financial-year`. Closing the year, the
+  balance sheet and "this year" in the app follow it. When it changes, the days left over are a short year or belong to the year before; closed years keep
+  their days. Before, every year was taken to run from January to December. When a year starts on the 15th,
+  the months of the Book are closed from the 15th to the 14th.
+- The balance sheet tells the profit of this year from that of earlier years that are not closed yet.
+- Stock can be kept by quantity at `/inventory`: bought by the carton, drum or bag and sold one by one, by the kilogram or in any unit that fits. Nobody
+  can sell more than there is, a litre becomes a kilogram only when the business says what a litre weighs, and a mistake is taken back without erasing it.
+  It keeps quantities only; it does not change the ledger yet, and there is no app screen yet.
+- A newer list of currencies can be used without a new version of the program: a checked file named in `VIMBAI_CURRENCY_LIST`, made with the tool
+  `currency-list`. A file that is wrong is refused and the built-in list stays. `GET /currencies/register` tells which list is in use.
+- A group can keep a money of its own, such as vouchers, credit between members or hours of work. In the app: "Add a money of your own". The engine also
+  takes digital money, told apart by its network and contract. None of them is given a value in other money until the Book states a rate.
+- The list of currencies tells the sign of each, such as US$ or ZiG, and a currency is found by its sign, by names such as "Renminbi" or "eNaira", and by its
+  French or Portuguese name.
+- A receipt or payment in cash can say what cash changed hands when the total was rounded, as in Canada to five cents. The debt is cleared in full and the
+  difference goes to a new account, "Cash Rounding Differences".
+- A cash box or till is checked by counting the notes and coins; the app works out the total and says how much more or less there is than the books say.
+- The list of currencies tells the notes and coins of seven of them, and where money that has ended, such as the Bulgarian lev, can still be exchanged.
+- The list of currencies says in which countries each one is used today and, for many, who issues it. In the app a currency is found by the name of a
+  country, such as "Namibia".
+- A Book can change the money it keeps at any time, in the app and at `/accounting/book-currency`. What is recorded stays exactly as it was written; reports
+  show it in the new money at the rate given. Assets, stock adjustments, budgets, petty cash and payroll
+  follow it, and what was begun in the old money, such as a pay run or prepaid insurance, is finished in it. A Book with a protected journal cannot do this
+  yet, and shares, costing, treasury and some other registers are not turned.
+- A Book can be opened in the money it keeps. The app asks for it; until now the choice was ignored and every Book kept US dollars.
+- A register of currencies with their decimal places, the day each began or ended, and what replaced it. It has the Caribbean guilder and Zimbabwe Gold,
+  and says that the Bulgarian lev and the Antillean guilder have ended.
+
+### Fixed
+
+- A household bill of the 29th, 30th or 31st moved to the 28th after its first month and stayed there. It now keeps its own day and uses the last day of a
+  shorter month only in that month. Bills that already moved have to be given their day again.
+- A subscription ran for 30, 90 or 365 days, so it ended some days early or late. It now runs for a month, three months or a year, and a cycle that is not
+  known is refused. An upgrade is charged for the days that month really has.
+- The months left of a household debt left out the interest that is still to come, so the debt seemed to end too early.
+- A period chosen under "How am I doing" started on the first of the month, whatever day was chosen. It now starts on that day.
+- Till takings were always rounded to two decimals, and reports from Square and Stripe always divided by a hundred. Both now follow the Book's money, and
+  **a report in another money is refused**.
+- A petty cash fund could not be changed; every attempt was refused.
+- Spending more than was committed from an appropriation did not lower what was left. It does now, and **releasing more than is committed or returning more
+  than was spent is refused**.
+- A budget sent without a currency was labelled as dollars. It is now in the Book's own money, and **a budget in a money the Book never kept is no longer
+  compared one for one**; it is refused by name.
+- Changing the reporting currency in a Book's settings made every old figure be read as the new money. **It now needs `exchange_rate`** or
+  `old_units_for_one` once the Book holds figures.
+- Invoices, foreign documents and journals are rounded to the places their currency has: none for yen, three for Kuwaiti dinars. It was always two.
+  **An amount with a part the currency does not have, and an unknown currency, are refused.** Other parts of the engine still round to two.
+- An invoice with a discount stayed unpaid after what was due had been paid, and what was due did not follow a new total.
+- An entry in the cash book in another currency without a rate was counted one for one. It now needs the rate.
+- Changing the symbol of a currency emptied its name and took its decimal places away.
+- Changing a Book's settings without naming a currency turned it into a dollar Book, and a Book whose settings could not be read was taken for one.
+- The sync server made the secret that signs its tokens from the clock, so it could be worked out. It is now random. A secret made the old way is replaced at
+  the next start, and **people who use that server sign in again**. A secret the operator set is kept.
+- New identifiers are made from the random numbers of the operating system. They were made from the clock. Existing ones do not change.
+- Calculators for selling or buying a company, projects, budgets, tax, going concern, governance, operational losses and audit samples read a figure that was
+  not sent as zero. They now refuse it by name, or answer null where a figure may be left out. **Callers that relied on this have to send the figure.**
+- A customer or supplier transaction that moves money has to have an amount, and a memo no longer changes the balance it is stamped with.
+- 31 February and other days the calendar does not have were read as days of the next month. They are no longer dates.
+- In the app, an amount that was sent and could not be read was shown as 0.00. It now says "unreadable", every total it is part of says so too, and checks that
+  use it say that nothing could be compared. A savings member is no longer added at nothing when the contribution was mistyped.
+- The month's charge on a very large asset was shown as nothing.
+- The GraphQL address answered sample rows for everybody and said that changes had succeeded without making them. It now reads and changes the caller's own
+  Book, through the same addresses and checks the app uses, and refuses what it cannot do.
+- Changing an account deleted it and made a new one with another id. It is now changed where it stands.
+- A sign-in code by text message or email was never sent and was written into the audit record. It now goes to the person through a message gateway the
+  operator sets up, and an engine without one says so. A password reset code goes the same way.
+- A second factor could be replaced by anybody with an open session. It now has to be turned off first, with a code from it or a recovery code.
+- Every amount, rate and percentage in the engine is now worked out in exact decimals, and percentages leave as text with two places. A check in the
+  pipeline fails when a binary fraction comes back. Times in seconds are the only exception.
+- Sharing a cost pool over departments kept nothing: a run deleted its own results. Runs are now kept, headcount and expenses are used when they are
+  the basis, and nothing is shared while a figure is missing. A budget variance is budget less spending, and it was budget less revenue.
+- An audit sample by value got smaller when more errors were expected; it now gets larger. Its report said 9500% confidence for 95%.
+- An audit plan gave every company a materiality of 500,000. It now uses the company's figure and the auditor's percentages, or says what is missing.
+- The ledger reports made up days to collect, days overdue, provision rates and interest. They use what is sent, or say what is missing.
+- A company with no checks, obligations or requirements recorded no longer scores 100% or 0%; it has no score.
+
+- A report left out entries of its first day when the app asked for it, because the app sends a day with a time and the engine compared the two as
+  text. An entry saved with a time on the last day was left out too. Every report and list of a period now compares whole days. This changes the
+  profit statement, the balance sheet, the general ledger, the cash books, the tax reports, expenses, petty cash and bank matching.
+- The profit statement of a new year took last year's sales and costs off this year's, because the entry that closes a year is dated the first of
+  January. That entry, and one that takes it back, no longer counts as trading. The balance sheet and the ledger still show it.
+- The budget comparison in the app compared every line with nothing spent. It now reads the general ledger. A line the ledger has no figure for is
+  named, and the page then gives no totals and does not say that everything is fine. More income than planned is shown as good.
+
+### Added
+
+- `docs/ROADMAP.md` now plans the work from today to the complete design, in phases P15 to P33, with the steps for every part, the proof that ends
+  it, a gate for a first release and a gate for the full one. The first plan is kept below it. `cargo run -p xtask -- roadmap` fails when a crate or
+  a master design is missing from the plan.
+
+### Added
+
 - A Book made by mistake can be taken away. Every other part of a Book is reversible - its name, its members, its roles, an
   entry through a reversal - and the Book itself was not, so somebody who made one by accident or picked the wrong tier kept it
   forever. `DELETE /books/{id}` removes it, and refuses once the Book means anything: a Book that has been posted into holds

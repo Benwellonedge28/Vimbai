@@ -1,3 +1,11 @@
+# identity/mod.rs
+
+## As built, 2026-12-27
+
+This section describes the current code. Everything below it is the earlier design; where it says no Rust file exists, it is out of date.
+
+Declares the parts of a currency's identity. It holds no logic.
+
 # Ownership
 
 This file owns the identity module surface contract for Currency `identity`. The planned target `src/identity/mod.rs` appears in the [pinned master](../../CURRENCY-DESIGN.md) at source line 248.

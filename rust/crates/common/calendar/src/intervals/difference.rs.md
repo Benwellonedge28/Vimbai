@@ -1,3 +1,15 @@
+# intervals/difference.rs
+
+## As built, 2026-12-27
+
+This section describes the current code. Everything below it is the earlier design; where it says no Rust file exists, it is out of date.
+
+The days of a period that none of the others has. Closing a year uses it to see which periods are still open.
+
+| Rule | Where it is tested |
+| --- | --- |
+| What others cover is taken out | `what_others_cover_is_taken_out` |
+
 <!-- Calendar difference contract; planned design only, no implementation claimed. -->
 
 # Ownership

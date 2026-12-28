@@ -1,3 +1,6 @@
+> **Do not create this Rust file.** `src/model/entry.rs` does this job ([specification](../model/entry.rs.md)). Every requirement below applies there. Reason:
+> [LEDGER-DESIGN.md](../../LEDGER-DESIGN.md), "How the two halves fit together".
+
 <!-- Ledger Core entry; planned design only, no implementation claimed. -->
 
 # Ownership

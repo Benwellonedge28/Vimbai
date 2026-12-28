@@ -15,14 +15,10 @@
 use serde_json::{json, Value};
 
 use vimbai_common::Money;
-use vimbai_store::amounts::wire;
-use vimbai_store::read::{decimal, refused, text};
+use vimbai_store::amounts::{amount_on, wire};
+use vimbai_store::read::{refused, text};
 use vimbai_store::write::remember;
 use vimbai_store::{BookScope, Graph, Records, StoreError, DISSOLUTION_REPORT};
-
-fn money(value: &Value, key: &str) -> Money {
-    Money::parse(&decimal(value, key, "0")).unwrap_or_else(|_| Money::zero())
-}
 
 /// `POST /dissolve`.
 pub fn dissolve(
@@ -43,8 +39,8 @@ pub fn dissolve(
         .cloned()
         .unwrap_or_default()
     {
-        let book = money(&asset, "book_value");
-        let sold = money(&asset, "sale_proceeds");
+        let book = amount_on(&asset, "book_value")?;
+        let sold = amount_on(&asset, "sale_proceeds")?;
         let (gain, shortfall) = if sold.minus(&book).is_negative() {
             (Money::zero(), book.minus(&sold))
         } else {
@@ -71,9 +67,9 @@ pub fn dissolve(
         .cloned()
         .unwrap_or_default()
     {
-        let owed = money(&creditor, "amount");
+        let owed = amount_on(&creditor, "amount")?;
         let paid = if creditor.get("paid").is_some() {
-            money(&creditor, "paid")
+            amount_on(&creditor, "paid")?
         } else {
             owed.clone()
         };
@@ -83,7 +79,7 @@ pub fn dissolve(
             "creditor_name": text(&creditor, "name"),
             "amount_owed": wire(&owed),
             "amount_paid": wire(&paid),
-            "discount_received": wire(&money(&creditor, "discount")),
+            "discount_received": wire(&amount_on(&creditor, "discount")?),
         }));
     }
 
@@ -95,16 +91,16 @@ pub fn dissolve(
         .cloned()
         .unwrap_or_default()
     {
-        let due = money(&partner, "capital")
-            .plus(&money(&partner, "current"))
-            .plus(&money(&partner, "share"));
+        let due = amount_on(&partner, "capital")?
+            .plus(&amount_on(&partner, "current")?)
+            .plus(&amount_on(&partner, "share")?);
         owed_to_partners = owed_to_partners.plus(&due);
         claims.push(json!({
             "partner_id": text(&partner, "id"),
             "partner_name": text(&partner, "name"),
-            "capital_balance": wire(&money(&partner, "capital")),
-            "current_account_balance": wire(&money(&partner, "current")),
-            "share_of_profit_loss": wire(&money(&partner, "share")),
+            "capital_balance": wire(&amount_on(&partner, "capital")?),
+            "current_account_balance": wire(&amount_on(&partner, "current")?),
+            "share_of_profit_loss": wire(&amount_on(&partner, "share")?),
             "total_due": wire(&due),
         }));
     }
@@ -227,5 +223,16 @@ mod tests {
     fn a_dissolution_without_a_partnership_is_refused() {
         let graph = FakeGraph::returning(vec![]);
         assert!(dissolve(&graph, &scope(), &json!({"assets": []})).is_err());
+    }
+
+    #[test]
+    fn a_share_that_cannot_be_read_stops_the_dissolution() {
+        let graph = vimbai_store::fake::MemoryGraph::new();
+        let asked = json!({"partnership_id": "p-1", "dissolution_date": "2026-05-01", "reason": "agreement",
+                           "assets": [], "creditors": [],
+                           "partners": [{"id": "p-a", "name": "Ana", "capital": "4OOO"}]});
+        assert!(dissolve(&graph, &scope(), &asked).is_err());
+        let kept = Records::new(&graph, DISSOLUTION_REPORT).every(&scope());
+        assert!(kept.expect("read").is_empty());
     }
 }

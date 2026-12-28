@@ -1,6 +1,6 @@
 # Ownership
 
-This file owns the proposed Sync Server documentary interface for request body schema and payload identity metadata without bytes, at exact planned module `rust/apps/sync-server/src/request/body_binding.rs`. [Owner master](../../SYNC-SERVER-DESIGN.md) line 1026; SHA-256 `a0be27eba5e98fe3b6de1d64d289cdbf4a1f0999ecb3e1c344f79d9e08027156`. Review baseline f92f21c4bca020860b7ecc05f7cb6133a3fa2a87 with prior 136 and 138–144 design overlays.
+This file owns the proposed Sync Server documentary interface for request body schema and payload identity metadata without bytes, at exact planned module `rust/apps/sync-server/src/request/body_binding.rs`. [Owner master](../../SYNC-SERVER-DESIGN.md) line 1026; SHA-256 `0d2a4250fbf62b83d992094edfe148887c6567a091652facdd700a7b94d87014`. Review baseline f92f21c4bca020860b7ecc05f7cb6133a3fa2a87 with prior 136 and 138–144 design overlays.
 
 
 

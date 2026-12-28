@@ -1,3 +1,11 @@
+# cryptography/mod.rs
+
+## As built, 2026-12-26
+
+This section describes the current code. Everything below it is the earlier design; where it says no Rust file exists, it is out of date.
+
+Declares `digest` and `hashing`. No keys, passwords or signatures are handled here. `src/hash.rs` uses it.
+
 # Ownership
 
 This file owns the planned `src/cryptography/mod.rs` responsibility in the [Common design](../../COMMON-DESIGN.md). Expose only established defensive primitives and qualified verification results. No keys, credentials, protocol or policy defaults are owned here.

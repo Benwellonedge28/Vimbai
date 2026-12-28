@@ -1,3 +1,11 @@
+# systems/chinese/leap_month.rs
+
+## As built, 2026-12-27
+
+This section describes the current code. Everything below it is the earlier design; where it says no Rust file exists, it is out of date.
+
+Not built. The Chinese, Korean and Vietnamese calendars follow the sun and the moon as an observatory works them out. They need its published tables, and no source has been chosen.
+
 <!-- Calendar leap month contract; planned design only, no implementation claimed. -->
 
 # Ownership

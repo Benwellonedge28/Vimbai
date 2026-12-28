@@ -1,6 +1,6 @@
 # Ownership
 
-This file owns the proposed typed economic identity interface for `capacity_evidence` at `src/subjects/natural_person/capacity_evidence.rs`. Exact master `rust/crates/domains/identity/IDENTITY-DESIGN.md` line 425, byte-verified against f92f21c4bca020860b7ecc05f7cb6133a3fa2a87. CapacityEvidenceRefDescription {subject_kind_ref, claim_scope_ref, authority_evidence_descriptor_ref?, reported_status}
+This file owns the proposed typed economic identity interface for `capacity_evidence` at `src/subjects/natural_person/capacity_evidence.rs`. Exact master `rust/crates/domains/identity/DOMAINS-IDENTITY-DESIGN.md` line 3559, byte-verified against f92f21c4bca020860b7ecc05f7cb6133a3fa2a87. CapacityEvidenceRefDescription {subject_kind_ref, claim_scope_ref, authority_evidence_descriptor_ref?, reported_status}
 
 # Does not own
 

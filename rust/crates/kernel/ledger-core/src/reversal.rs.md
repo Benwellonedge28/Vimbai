@@ -1,5 +1,14 @@
 # reversal.rs design contract
 
+## As built, 2026-12-27
+
+This section describes the current code. Everything below it is the earlier design; where it says no Rust file exists, it is out of date.
+
+| Rule | Where it is tested |
+| --- | --- |
+| A reversal mirrors the entry to the last digit. It used to pass within a billionth, and large amounts lost their cents | `the_smallest_difference_is_not_a_mirror` |
+| Every line has its mirror, also when an account is used twice | `exact_mirror_checks_precision_and_multiplicity` |
+
 **Contract:** TRUST6-111 · **Owner lane:** Ledger Core · **Status:** Proposed · **Acceptance:** NotRun
 
 **Source:** [Pinned Rust file](https://github.com/Benwellonedge28/Vimbai/blob/ddae2b599eecf9032955ce2d6fa2698e358ccd1d/rust/crates/kernel/ledger-core/src/reversal.rs). Pinned path verified. Not a full source, call-site, profile, or runtime review.

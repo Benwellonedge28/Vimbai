@@ -21,6 +21,24 @@ pub mod service;
 pub mod statutory;
 pub mod transfer_pricing;
 
+use serde_json::Value;
+use vimbai_common::figures::needed as figure;
+use vimbai_common::Money;
+
+/// The figure `key` of every row in the list `list`.
+fn figures(from: &Value, list: &str, key: &str) -> Result<Vec<Money>, String> {
+    let rows = from.get(list).and_then(Value::as_array);
+    rows.into_iter()
+        .flatten()
+        .map(|row| figure(row, key).map_err(|why| format!("{list}: {why}")))
+        .collect()
+}
+
+/// So many hundredths.
+fn hundredths(of: i64) -> Money {
+    Money::from_i64(of).over(&Money::from_i64(100))
+}
+
 pub use capital_gains::{capital_gains_tax, CapitalGainsResult};
 pub use corporate::{
     calculate_progressive_tax, calculate_tax, default_zw_brackets, tax_provision, TaxBracket,
@@ -52,42 +70,32 @@ pub fn statutory_filing_assess_from_json(
 pub fn tax_return_preparation_from_json(
     payload: &serde_json::Value,
 ) -> Result<serde_json::Value, String> {
-    let differences = |key: &str| -> Vec<std::collections::BTreeMap<String, f64>> {
-        payload
-            .get(key)
-            .and_then(|v| v.as_array())
-            .map(|rows| {
-                rows.iter()
-                    .map(|row| {
-                        row.as_object()
-                            .map(|object| {
-                                object
-                                    .iter()
-                                    .filter_map(|(k, v)| {
-                                        v.as_f64().map(|number| (k.clone(), number))
-                                    })
-                                    .collect()
-                            })
-                            .unwrap_or_default()
-                    })
-                    .collect()
-            })
-            .unwrap_or_default()
+    let rows = |list: &str| -> Result<Vec<std::collections::BTreeMap<String, Money>>, String> {
+        let rows = payload.get(list).and_then(Value::as_array);
+        let rows = rows.into_iter().flatten().map(|row| {
+            let mut read = std::collections::BTreeMap::new();
+            // the other fields are words, such as a description
+            for key in [
+                "adjustment",
+                "dtl_assets",
+                "dtl_liabilities",
+                "credit_amount",
+            ] {
+                if row.get(key).is_some() {
+                    let amount = figure(row, key).map_err(|why| format!("{list}: {why}"))?;
+                    read.insert(key.to_string(), amount);
+                }
+            }
+            Ok(read)
+        });
+        rows.collect()
     };
     let fiscal_year = match payload.get("fiscal_year") {
         Some(serde_json::Value::String(text)) => text.parse::<i64>().unwrap_or(0),
         Some(serde_json::Value::Number(number)) => number.as_i64().unwrap_or(0),
         _ => 0,
     };
-    let credits: f64 = payload
-        .get("tax_credits")
-        .and_then(|v| v.as_array())
-        .map(|rows| {
-            rows.iter()
-                .filter_map(|row| row.get("credit_amount").and_then(|v| v.as_f64()))
-                .sum()
-        })
-        .unwrap_or(0.0);
+    let credits = Money::sum(&figures(payload, "tax_credits", "credit_amount")?);
 
     let request = returns::TaxReturnRequest {
         company_id: payload
@@ -96,13 +104,12 @@ pub fn tax_return_preparation_from_json(
             .unwrap_or_default()
             .to_string(),
         fiscal_year,
-        accounting_profit: payload
-            .get("accounting_profit")
-            .and_then(|v| v.as_f64())
-            .unwrap_or(0.0),
-        permanent_differences: differences("permanent_differences"),
-        temporary_differences: differences("temporary_differences"),
-        tax_credits: differences("tax_credits"),
+        accounting_profit: figure(payload, "accounting_profit")?,
+        tax_rate: service::sent_rate(payload, "tax_rate")?
+            .ok_or("tax_rate: send it as a part of one, such as 0.25")?,
+        permanent_differences: rows("permanent_differences")?,
+        temporary_differences: rows("temporary_differences")?,
+        tax_credits: rows("tax_credits")?,
     };
     let result = returns::prepare_tax_return(&request);
     let mut value = serde_json::to_value(&result).map_err(|err| err.to_string())?;
@@ -116,7 +123,7 @@ pub fn tax_return_preparation_from_json(
     );
     object.insert(
         "tax_credits_applied".into(),
-        serde_json::json!(vimbai_common::numbers::round_dp(credits, 2)),
+        serde_json::json!(credits.to_fixed(2)),
     );
     object.insert(
         "return_status".into(),
@@ -147,7 +154,7 @@ pub fn tax_provision_from_json(payload: &serde_json::Value) -> Result<serde_json
 pub fn tax_transfer_pricing_from_json(
     payload: &serde_json::Value,
 ) -> Result<serde_json::Value, String> {
-    service::transfer_pricing(payload)
+    transfer_pricing::assess(payload)
 }
 
 /// `tax-service /compliance`.

@@ -1,4 +1,4 @@
-Worked for 2m 40s
+**Status:** design specification. It is not evidence that anything described here is implemented.
 
 ### VIMBAI — Universal Ownership Infrastructure
 
@@ -41,7 +41,7 @@ The complete crate inventory did not contain a dedicated Ownership crate. Howeve
 
 Consequently, this design must establish a new ownership boundary while preserving and consolidating appropriate existing functionality rather than duplicating it.
 
-[View the inspected repository snapshot](https://github.com/Benwellonedge28/Vimbai/tree/9f270a062f5cb3bed5502d3f562698b96004068e/rust/crates?utm_source=chatgpt.com)
+[View the inspected repository snapshot](https://github.com/Benwellonedge28/Vimbai/tree/9f270a062f5cb3bed5502d3f562698b96004068e/rust/crates)
 
 ### 1.1 Existing ownership-related implementations
 

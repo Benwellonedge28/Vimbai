@@ -1,5 +1,16 @@
 # npo_scale.rs design contract
 
+## As built, 2026-12-26
+
+This section describes the current code. Everything below it is the earlier design; where it says no Rust file exists, it is out of date.
+
+Branches and size bands of a non-profit organisation.
+
+| Rule | Where it is tested |
+| --- | --- |
+| The total of the organisation is head office and every branch | Not tested in this file; `amount_on` itself is tested in the database part |
+| A revenue that cannot be read still puts the organisation in the lowest band, on purpose, so that it always has one | Not tested in this file |
+
 **Contract:** TRUST9-062 · **Owner lane:** Consumer-facing adapters and domains · **Status:** Proposed · **Acceptance:** NotRun
 
 **Source:** [Pinned Rust file](https://github.com/Benwellonedge28/Vimbai/blob/ddae2b599eecf9032955ce2d6fa2698e358ccd1d/rust/crates/domains/npo/src/npo_scale.rs). Pinned path verified. Not a full source, call-site, profile, or runtime review.

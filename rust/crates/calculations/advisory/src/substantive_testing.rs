@@ -3,6 +3,9 @@
 //! Misstatements are decimals: a population of large balances accumulates exactly, so
 //! the total is the sum the auditor can tie out rather than a float's approximation.
 //!
+//! `sample_size` has to be sent, and at most the whole population is tested. Until 2026-12-26 an account passed without
+//! one, when nothing had been tested, and a sample larger than the population made the misstatement smaller.
+//!
 //! Two behaviours are the service's and are kept deliberately:
 //!
 //! * the projection factor is the *population count over sample size*, not the value
@@ -12,7 +15,7 @@
 //!   of the threshold, which is far below the threshold itself.
 
 use serde_json::{json, Value};
-use vimbai_common::money::amount_of as money_of;
+use vimbai_common::figures::{needed, or_nothing};
 use vimbai_common::Money;
 
 const TESTS_PERFORMED: [&str; 8] = [
@@ -36,35 +39,31 @@ pub fn evaluate(payload: &Value) -> Result<Value, String> {
     let sample_size = payload
         .get("sample_size")
         .and_then(Value::as_u64)
-        .unwrap_or(0) as usize;
-    let threshold = money_of(payload.get("misstatement_threshold"))?;
+        .filter(|size| *size > 0 && !population.is_empty())
+        .ok_or("sample_size and population are needed: nothing was tested")?;
+    let sample_size =
+        usize::try_from(sample_size).map_or(population.len(), |size| size.min(population.len()));
+    let threshold = needed(payload, "misstatement_threshold")?;
 
     let mut total = Money::zero();
     let mut exceptions = Vec::new();
 
     for item in population.iter().take(sample_size) {
-        let misstatement = money_of(item.get("misstatement"))?.abs();
+        let misstatement = or_nothing(item, "misstatement")?.abs();
         total = total.plus(&misstatement);
         if misstatement > threshold {
             exceptions.push(json!({
                 "item_id": item.get("item_id").and_then(Value::as_str).unwrap_or(""),
-                "amount": money_of(item.get("amount"))?.to_fixed(2),
+                "amount": item.get("amount").filter(|sent| !sent.is_null()).map(|_| needed(item, "amount")).transpose()?.map(|amount| amount.to_fixed(2)),
                 "misstatement": misstatement.to_fixed(2),
             }));
         }
     }
 
-    // a missing sample size projects at the population's own size, as the service did
-    let factor = if sample_size == 0 {
-        Money::from_i64(1)
-    } else {
-        Money::from_i64(population.len() as i64).over(&Money::from_i64(sample_size as i64))
-    };
-    let projected = total.times(&factor).round(2);
+    let whole = total.times(&Money::from_i64(population.len() as i64));
+    let projected = whole.over(&Money::from_i64(sample_size as i64)).round(2);
 
-    let trigger = threshold
-        .times(&Money::from_i64(1))
-        .over(&Money::from_i64(10));
+    let trigger = threshold.over(&Money::from_i64(10));
     let conclusion = if projected < trigger {
         "unqualified"
     } else {
@@ -147,10 +146,14 @@ mod tests {
     }
 
     #[test]
-    fn a_missing_sample_size_tests_nothing_but_still_projects() {
-        let out = evaluate(&payload(json!([{"misstatement": "5"}]), 0, "10")).unwrap();
-        assert_eq!(out["items_tested"], 0);
-        assert_eq!(out["total_misstatement"], "0.00");
-        assert_eq!(out["conclusion"], "unqualified");
+    fn nothing_tested_is_no_conclusion() {
+        let one = json!([{"misstatement": "5"}]);
+        assert!(evaluate(&payload(one.clone(), 0, "10")).is_err());
+        assert!(evaluate(&payload(json!([]), 3, "10")).is_err());
+        // a sample of four from one item is that one item
+        let out = evaluate(&payload(one, 4, "10")).unwrap();
+        assert_eq!(out["items_tested"], 1);
+        assert_eq!(out["projected_misstatement"], "5.00");
+        assert_eq!(out["conclusion"], "qualified");
     }
 }

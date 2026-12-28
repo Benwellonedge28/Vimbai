@@ -1,4 +1,4 @@
-Worked for 1m 17s
+**Status:** design specification. It is not evidence that anything described here is implemented.
 
 ### VIMBAI — Universal Audit, Assurance, Compliance and Evidence Infrastructure
 
@@ -23,7 +23,7 @@ I accessed the actual Vimbai repository through the Repository Manager and pinne
 1dab628c57291b0ded14b7dccd9f222caa9bb4c5
 ```
 
-[View the actual Audit crate](https://github.com/Benwellonedge28/Vimbai/tree/1dab628c57291b0ded14b7dccd9f222caa9bb4c5/rust/crates/domains/audit?utm_source=chatgpt.com).
+[View the actual Audit crate](https://github.com/Benwellonedge28/Vimbai/tree/1dab628c57291b0ded14b7dccd9f222caa9bb4c5/rust/crates/domains/audit).
 
 ### 1.1 Important repository discovery
 
@@ -40,7 +40,7 @@ ANALYTICS-DESIGN.md
 
 It references `vimbai_service_analytics` and the Analytics directory.
 
-[Inspect the incorrectly placed AUDIT-DESIGN.md](https://github.com/Benwellonedge28/Vimbai/blob/1dab628c57291b0ded14b7dccd9f222caa9bb4c5/rust/crates/domains/audit/AUDIT-DESIGN.md?utm_source=chatgpt.com).
+[Inspect the incorrectly placed AUDIT-DESIGN.md](https://github.com/Benwellonedge28/Vimbai/blob/1dab628c57291b0ded14b7dccd9f222caa9bb4c5/rust/crates/domains/audit/AUDIT-DESIGN.md).
 
 This document is intended to replace that incorrectly placed design after review.
 
@@ -124,7 +124,7 @@ They must not become permanent architectural requirements merely because existin
 
 ### 3.1 Audit sampling
 
-[Actual sampling.rs](https://github.com/Benwellonedge28/Vimbai/blob/1dab628c57291b0ded14b7dccd9f222caa9bb4c5/rust/crates/domains/audit/src/sampling.rs?utm_source=chatgpt.com).
+[Actual sampling.rs](https://github.com/Benwellonedge28/Vimbai/blob/1dab628c57291b0ded14b7dccd9f222caa9bb4c5/rust/crates/domains/audit/src/sampling.rs).
 
 | Existing behaviour                                                    | Required correction                                                                  |
 | --------------------------------------------------------------------- | ------------------------------------------------------------------------------------ |
@@ -147,7 +147,7 @@ These weaknesses are particularly important because incorrect sampling can under
 
 ### 3.2 Audit engagements
 
-[Actual engagement.rs](https://github.com/Benwellonedge28/Vimbai/blob/1dab628c57291b0ded14b7dccd9f222caa9bb4c5/rust/crates/domains/audit/src/engagement.rs?utm_source=chatgpt.com).
+[Actual engagement.rs](https://github.com/Benwellonedge28/Vimbai/blob/1dab628c57291b0ded14b7dccd9f222caa9bb4c5/rust/crates/domains/audit/src/engagement.rs).
 
 | Existing behaviour                                   | Required correction                                                 |
 | ---------------------------------------------------- | ------------------------------------------------------------------- |
@@ -166,7 +166,7 @@ The existing engagement, finding and report functionality shall remain available
 
 ### 3.3 Audit trails and compliance
 
-[Actual compliance.rs](https://github.com/Benwellonedge28/Vimbai/blob/1dab628c57291b0ded14b7dccd9f222caa9bb4c5/rust/crates/domains/audit/src/compliance.rs?utm_source=chatgpt.com).
+[Actual compliance.rs](https://github.com/Benwellonedge28/Vimbai/blob/1dab628c57291b0ded14b7dccd9f222caa9bb4c5/rust/crates/domains/audit/src/compliance.rs).
 
 The inspected implementation already provides:
 

@@ -1,3 +1,11 @@
+# systems/custom/mod.rs
+
+## As built, 2026-12-27
+
+This section describes the current code. Everything below it is the earlier design; where it says no Rust file exists, it is out of date.
+
+Not built. Nobody has asked for a calendar of their own.
+
 # Ownership
 
 This file owns the systems / custom module surface contract in Calendar `systems/custom`. Planned Rust target: `src/systems/custom/mod.rs`. See pinned [Calendar design](../../../CALENDAR-DESIGN.md) at source line 484. This target is not implemented at the pin.

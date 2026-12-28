@@ -7,6 +7,7 @@
 //! dormant.
 
 use serde_json::Value;
+use vimbai_common::Money;
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]
 pub enum Operator {
@@ -102,11 +103,11 @@ fn type_name(value: &Value) -> &'static str {
     }
 }
 
-fn as_number(value: &Value) -> Option<f64> {
+/// A number exactly as it was written, so that a limit of 1000000000000000.01 is not a limit of 1000000000000000.
+fn as_number(value: &Value) -> Option<Money> {
     match value {
-        Value::Number(number) => number.as_f64(),
         // A number that arrived as a string, which JSON often does, still orders.
-        Value::String(text) => text.trim().parse::<f64>().ok(),
+        Value::Number(_) | Value::String(_) => Money::from_json(value).ok(),
         _ => None,
     }
 }
@@ -143,7 +144,7 @@ fn scalar_equals(left: &Value, right: &Value) -> bool {
     }
 }
 
-fn ordered_compare(operator: Operator, left: f64, right: f64) -> bool {
+fn ordered_compare(operator: Operator, left: &Money, right: &Money) -> bool {
     match operator {
         Operator::Gt => left > right,
         Operator::Gte => left >= right,
@@ -209,7 +210,7 @@ pub fn compare(operator: Operator, attribute: &Value, rule_value: &Value) -> Com
         Operator::Ne => matched_if(!scalar_equals(attribute, rule_value)),
         Operator::Gt | Operator::Gte | Operator::Lt | Operator::Lte => {
             match (as_number(attribute), as_number(rule_value)) {
-                (Some(left), Some(right)) => matched_if(ordered_compare(operator, left, right)),
+                (Some(left), Some(right)) => matched_if(ordered_compare(operator, &left, &right)),
                 _ => comparison_type_mismatch(attribute, rule_value),
             }
         }
@@ -251,7 +252,12 @@ pub fn compare(operator: Operator, attribute: &Value, rule_value: &Value) -> Com
                     as_number(&range[1]),
                 ) {
                     (Some(value), Some(low), Some(high)) => {
-                        matched_if(value >= low.min(high) && value <= low.max(high))
+                        let (low, high) = if low <= high {
+                            (low, high)
+                        } else {
+                            (high, low)
+                        };
+                        matched_if(value >= low && value <= high)
                     }
                     _ => comparison_type_mismatch(attribute, rule_value),
                 }

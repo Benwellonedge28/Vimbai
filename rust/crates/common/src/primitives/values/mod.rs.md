@@ -1,3 +1,11 @@
+# primitives/values/mod.rs
+
+## As built, 2026-12-26
+
+This section describes the current code. Everything below it is the earlier design; where it says no Rust file exists, it is out of date.
+
+Declares `presence`, `typed_value` and `comparison`. Their rules and tests are on their own pages.
+
 # Ownership
 
 This file owns the planned `src/primitives/values/mod.rs` responsibility in the [Common design](../../../COMMON-DESIGN.md). Provide shared typed value and presence representation without defaulting missing facts.

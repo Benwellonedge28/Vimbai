@@ -1,5 +1,17 @@
 # invoices.rs design contract
 
+## As built, 2026-12-27
+
+This section describes the current code. Everything below it is the earlier design; where it says no Rust file exists, it is out of date.
+
+| Rule | Where it is tested |
+| --- | --- |
+| Total, discount and payment may only have the decimal places of the invoice's currency. An invoice that names none is in the Book's own | `an_invoice_in_yen_has_no_cents_and_one_in_dinars_has_three_places` |
+| The total may differ from its lines by one smallest unit of the currency, and by nothing in a currency without decimals | same test, for the whole-unit case |
+| An invoice is paid when what is due after the discount is paid. Until 2026-12-27 a discounted invoice stayed unpaid | `a_discounted_invoice_is_paid_when_what_is_due_has_been_paid` |
+| What is due is worked out again when the total or the discount changes. Until 2026-12-27 a new total left it as it was | same test |
+| An invoice says which money it is in (`total_currency`), also when that is the Book's own. An older one that does not is in what the Book kept first | `cash_and_invoices_follow_the_books_money` in `rust/apps/api-server/tests/money_of_the_book_http.rs`; the older one has no test yet |
+
 **Batch 068 implementation handoff reconciliation.** Retain pinned invoice ID, status and cent-tolerance behavior on legacy routes; scheduled drafts do not reuse a legacy issue/post path. See [operation contracts](../../../../../review/BATCH-068-OPERATION-INDEX.md) and [acceptance method](../../../../../review/BATCH-068-ACCEPTANCE-METHOD.md). Existing master requirements remain intact. No runtime verification performed.
 
 **Contract:** TRUST6-042 · **Owner lane:** Consumer-facing adapters and domains · **Status:** Proposed · **Acceptance:** NotRun

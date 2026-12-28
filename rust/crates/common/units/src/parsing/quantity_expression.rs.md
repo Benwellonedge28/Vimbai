@@ -1,3 +1,11 @@
+# parsing/quantity_expression.rs
+
+## As built, 2026-12-27
+
+This section describes the current code. Everything below it is the earlier design; where it says no Rust file exists, it is out of date.
+
+There is no Rust file for this page: it would hold nothing of its own. The figure and the unit are always sent apart; see `quantities/quantity.rs`.
+
 <!-- Units quantity expression contract; planned design only, no implementation claimed. -->
 
 # Ownership

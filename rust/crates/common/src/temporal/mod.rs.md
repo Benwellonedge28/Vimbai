@@ -1,3 +1,12 @@
+# temporal/mod.rs
+
+## As built, 2026-12-26
+
+This section describes the current code. Everything below it is the earlier design; where it says no Rust file exists, it is out of date.
+
+Dates, moments and lengths of time. Nothing in the program uses them yet, except that `src/dates.rs` counts its days here. Working days,
+holidays and day counts belong to the calendar crate.
+
 # Ownership
 
 This file owns the planned `src/temporal/mod.rs` responsibility in the [Common design](../../COMMON-DESIGN.md). Compose civil and instant types, controlled parsing and clock interfaces without scheduling or assigning fiscal policy.

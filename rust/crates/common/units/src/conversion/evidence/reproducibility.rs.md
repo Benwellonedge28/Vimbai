@@ -1,3 +1,11 @@
+# conversion/evidence/reproducibility.rs
+
+## As built, 2026-12-27
+
+This section describes the current code. Everything below it is the earlier design; where it says no Rust file exists, it is out of date.
+
+There is no Rust file for this page: it would hold nothing of its own. A record keeps the figure as it was given and `reference` of its unit, with editions; see `derived/compound_unit.rs`. The conversion can be repeated from them at any time.
+
 <!-- Replaying a historical units calculation; planned design only, no implementation claimed. -->
 
 # Ownership

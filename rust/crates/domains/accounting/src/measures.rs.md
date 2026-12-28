@@ -1,5 +1,15 @@
 # measures.rs design contract
 
+## As built, 2026-12-26
+
+This section describes the current code. Everything below it is the earlier design; where it says no Rust file exists, it is out of date.
+
+The figures a business chose to follow.
+
+| Rule | Where it is tested |
+| --- | --- |
+| A figure of another report that cannot be read is an error; it is not shown as zero | The error itself is not tested here. The figures are, by the tests of this file |
+
 **Contract:** TRUST7-048 · **Owner lane:** Accounting · **Status:** Proposed · **Acceptance:** NotRun
 
 **Source:** [Pinned Rust file](https://github.com/Benwellonedge28/Vimbai/blob/ddae2b599eecf9032955ce2d6fa2698e358ccd1d/rust/crates/domains/accounting/src/measures.rs). Pinned path verified. Not a full source, call-site, profile, or runtime review.

@@ -18,11 +18,11 @@
 
 use serde_json::{json, Value};
 
+use vimbai_books::configuration::figures::kept;
 use vimbai_common::Money;
-use vimbai_store::amounts::wire;
+use vimbai_store::amounts::{amount_on, wire};
 use vimbai_store::read::{decimal, field, optional, refused, text};
-use vimbai_store::write::remember;
-use vimbai_store::{BookScope, Graph, Records, StoreError, ZERO_BASED_PACKAGE};
+use vimbai_store::{BookScope, Graph, StoreError, ZERO_BASED_PACKAGE};
 
 /// The five states a package can be in.
 const STATUSES: &[&str] = &["draft", "submitted", "reviewed", "approved", "rejected"];
@@ -59,12 +59,12 @@ fn item_of(payload: &Value) -> Result<Value, StoreError> {
     }))
 }
 
-fn total_of(items: &[Value]) -> Money {
+fn total_of(items: &[Value]) -> Result<Money, StoreError> {
     let mut total = Money::zero();
     for item in items {
-        total = total.plus(&Money::parse(field(item, "amount")).unwrap_or_else(|_| Money::zero()));
+        total = total.plus(&amount_on(item, "amount")?);
     }
-    total
+    Ok(total)
 }
 
 fn items_of(package: &Value) -> Vec<Value> {
@@ -80,7 +80,7 @@ fn package_of(
     scope: &BookScope,
     package_id: &str,
 ) -> Result<Value, StoreError> {
-    Records::new(graph, ZERO_BASED_PACKAGE)
+    kept(graph, ZERO_BASED_PACKAGE)
         .list(scope, 2000)?
         .into_iter()
         .find(|row| field(row, "id") == package_id)
@@ -106,12 +106,10 @@ pub fn create_package(
     {
         items.push(item_of(&item)?);
     }
-    let total = total_of(&items);
+    let total = total_of(&items)?;
 
-    remember(
-        graph,
+    kept(graph, ZERO_BASED_PACKAGE).remember(
         scope,
-        ZERO_BASED_PACKAGE,
         json!({
             "company_id": text(payload, "company_id"),
             "period": text(payload, "period"),
@@ -139,7 +137,7 @@ pub fn list_packages(
         .unwrap_or_default();
 
     Ok(Value::Array(
-        Records::new(graph, ZERO_BASED_PACKAGE)
+        kept(graph, ZERO_BASED_PACKAGE)
             .list(scope, 2000)?
             .into_iter()
             .filter(|row| field(row, "company_id") == company)
@@ -163,9 +161,9 @@ pub fn add_item(
 
     let mut items = items_of(&package);
     items.push(item);
-    let total = total_of(&items);
+    let total = total_of(&items)?;
 
-    Records::new(graph, ZERO_BASED_PACKAGE).update(
+    kept(graph, ZERO_BASED_PACKAGE).update(
         scope,
         package_id,
         &json!({"items": items, "total_amount": wire(&total)}),
@@ -203,7 +201,7 @@ pub fn update_status(
         checked_status(&asked)?.to_string()
     };
     package_of(graph, scope, package_id)?;
-    Records::new(graph, ZERO_BASED_PACKAGE).update(
+    kept(graph, ZERO_BASED_PACKAGE).update(
         scope,
         package_id,
         &json!({
@@ -231,7 +229,7 @@ pub fn set_item_priority(
     }
     let wanted_status = optional(query, "status").unwrap_or_default();
 
-    let packages = Records::new(graph, ZERO_BASED_PACKAGE);
+    let packages = kept(graph, ZERO_BASED_PACKAGE);
     for package in packages.list(scope, 2000)? {
         let mut items = items_of(&package);
         let mut found = None;
@@ -248,7 +246,7 @@ pub fn set_item_priority(
             }
         }
         if let Some(item) = found {
-            let total = total_of(&items);
+            let total = total_of(&items)?;
             packages.update(
                 scope,
                 field(&package, "id"),
@@ -271,8 +269,8 @@ pub fn summary(
     scope: &BookScope,
     company_id: &str,
 ) -> Result<Value, StoreError> {
-    let packages: Vec<Value> = Records::new(graph, ZERO_BASED_PACKAGE)
-        .list(scope, 2000)?
+    let packages: Vec<Value> = kept(graph, ZERO_BASED_PACKAGE)
+        .every_newest_first(scope)?
         .into_iter()
         .filter(|row| field(row, "company_id") == company_id)
         .collect();
@@ -292,7 +290,7 @@ pub fn summary(
     let mut by_status: Vec<(String, i64)> = Vec::new();
 
     for package in &packages {
-        let amount = Money::parse(field(package, "total_amount")).unwrap_or_else(|_| Money::zero());
+        let amount = amount_on(package, "total_amount")?;
         total = total.plus(&amount);
 
         let department = field(package, "department").to_string();
@@ -516,5 +514,17 @@ mod tests {
         )
         .expect("listed");
         assert_eq!(approved.as_array().unwrap().len(), 1);
+    }
+
+    #[test]
+    fn an_item_whose_amount_cannot_be_read_is_an_error() {
+        let good = json!({"amount": "10.00"});
+        assert_eq!(
+            total_of(std::slice::from_ref(&good))
+                .expect("read")
+                .to_fixed(2),
+            "10.00"
+        );
+        assert!(total_of(&[good, json!({"amount": "1O.00"})]).is_err());
     }
 }

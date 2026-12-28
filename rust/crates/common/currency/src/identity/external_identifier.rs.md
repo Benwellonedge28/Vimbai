@@ -1,3 +1,11 @@
+# identity/external_identifier.rs
+
+## As built, 2026-12-27
+
+This section describes the current code. Everything below it is the earlier design; where it says no Rust file exists, it is out of date.
+
+There is no Rust file for this page: it would hold nothing of its own. The number ISO 4217 gives is in `identity/numeric_code.rs`; no other outside identifier is recorded.
+
 <!-- Currency external identifier contract; planned design only, no implementation claimed. -->
 
 # Ownership

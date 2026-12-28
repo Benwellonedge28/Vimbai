@@ -1,4 +1,4 @@
-Worked for 2m 53s
+**Status:** design specification. It is not evidence that anything described here is implemented.
 
 ### VIMBAI INVENTORY
 
@@ -45,7 +45,7 @@ The repository snapshot inspected is:
 334d4cda4484029fcb7ffbea7570813c8f456b80
 ```
 
-[View the inspected repository](https://github.com/Benwellonedge28/Vimbai/tree/334d4cda4484029fcb7ffbea7570813c8f456b80?utm_source=chatgpt.com)
+[View the inspected repository](https://github.com/Benwellonedge28/Vimbai/tree/334d4cda4484029fcb7ffbea7570813c8f456b80)
 
 The directory request for:
 
@@ -4811,3 +4811,13 @@ Use checked arithmetic, explicit resource budgets and bounded page cursors tied 
 ### Rev160: Inventory file-level implementation readiness
 
 The pinned map contains 1,329 Rust paths. This overlay adds the remaining 1,081 colocated contracts and preserves original source and design content. [Acceptance and compatibility](INVENTORY-ACCEPTANCE-160.md) documents the qualified boundary; new acceptance is NotRun. No source or workflow changed.
+
+## As built, 2026-12-27
+
+Only a first part exists, so that the units crate has a real user: items, the unit each is kept in, its packages, what came in, what
+went out, and taking a mistake back. The pages of those files begin with what was built. Everything else in this design follows in
+phase P23 of the [roadmap](../../../../docs/ROADMAP.md).
+
+- One place for each Book. Warehouses, batches, serial numbers and reservations do not exist yet.
+- No money. A movement does not post to the ledger, and a sale at the till or an invoice does not take stock down yet.
+- `stock-adjustments` in accounting still records what a count is worth in money, apart from this register.

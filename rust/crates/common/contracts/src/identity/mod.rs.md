@@ -1,6 +1,6 @@
 # Ownership
 
-This file owns the identity module surface contract in Common Contracts `identity`. Planned Rust target: `src/identity/mod.rs`. See pinned [Common Contracts design](../../CONTRACTS-DESIGN.md) at source line 421. This is not an implemented target at the pin.
+This file owns the identity module surface contract in Common Contracts `identity`. Planned Rust target: `src/identity/mod.rs`. See pinned [Common Contracts design](../../CONTRACTS-DESIGN.md) at source line 429. This is not an implemented target at the pin.
 
 Exact planned placement: [pinned master](../../CONTRACTS-DESIGN.md) at source line 429; design contract only, not source implementation or execution assertion.
 

@@ -1,5 +1,15 @@
 # disposal_groups.rs design contract
 
+## As built, 2026-12-27
+
+This section describes the current code. Everything below it is the earlier design; where it says no Rust file exists, it is out of date.
+
+Assets held for sale together, and the test of what they would fetch. The rules of the calculation are tested in the file.
+
+| Rule | Where it is tested |
+| --- | --- |
+| Amounts are read and changed in the money the Book keeps now | No test of its own yet; tested in `rust/crates/platform/books/src/configuration/figures.rs` |
+
 **Batch 059 implementation handoff reconciliation.** Group membership, impairment test and sold projection are not individual custody, posting or cash receipts. See [operation contracts](../../../../../review/BATCH-059-OPERATION-INDEX.md) and [acceptance method](../../../../../review/BATCH-059-ACCEPTANCE-METHOD.md). Existing master requirements remain intact. No runtime verification performed.
 
 **Contract:** TRUST8-039 · **Owner lane:** Assets · **Status:** Proposed · **Acceptance:** NotRun

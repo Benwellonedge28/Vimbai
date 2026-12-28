@@ -1,0 +1,176 @@
+{
+  "edition": "1",
+  "cases": [
+    {
+      "id": "ARI-01",
+      "operation": "add",
+      "given": {
+        "a": "0.1",
+        "b": "0.2"
+      },
+      "expected": "0.3"
+    },
+    {
+      "id": "ARI-02",
+      "operation": "add",
+      "given": {
+        "a": "10000000000000000000.01",
+        "b": "0.02"
+      },
+      "expected": "10000000000000000000.03"
+    },
+    {
+      "id": "ARI-03",
+      "operation": "add",
+      "given": {
+        "a": "1000000000000000000000000000000",
+        "b": "0.000000000000000000000000000001"
+      },
+      "expected": "1000000000000000000000000000000.000000000000000000000000000001"
+    },
+    {
+      "id": "ARI-04",
+      "operation": "add",
+      "given": {
+        "a": "-5.50",
+        "b": "5.5"
+      },
+      "expected": "0"
+    },
+    {
+      "id": "ARI-05",
+      "operation": "subtract",
+      "given": {
+        "a": "0.3",
+        "b": "0.1"
+      },
+      "expected": "0.2"
+    },
+    {
+      "id": "ARI-06",
+      "operation": "subtract",
+      "given": {
+        "a": "1",
+        "b": "1.000000000000000000001"
+      },
+      "expected": "-0.000000000000000000001"
+    },
+    {
+      "id": "ARI-07",
+      "operation": "multiply",
+      "given": {
+        "a": "0.1",
+        "b": "0.1"
+      },
+      "expected": "0.01"
+    },
+    {
+      "id": "ARI-08",
+      "operation": "multiply",
+      "given": {
+        "a": "99999999999999999999.99",
+        "b": "99999999999999999999.99"
+      },
+      "expected": "9999999999999999999998000000000000000000.0001"
+    },
+    {
+      "id": "ARI-09",
+      "operation": "multiply",
+      "given": {
+        "a": "-3",
+        "b": "0"
+      },
+      "expected": "0"
+    },
+    {
+      "id": "ARI-10",
+      "operation": "divide",
+      "given": {
+        "a": "1",
+        "b": "3"
+      },
+      "expected": "1/3"
+    },
+    {
+      "id": "ARI-11",
+      "operation": "divide",
+      "given": {
+        "a": "-10",
+        "b": "4"
+      },
+      "expected": "-5/2"
+    },
+    {
+      "id": "ARI-12",
+      "operation": "divide",
+      "given": {
+        "a": "0.3",
+        "b": "0.1"
+      },
+      "expected": "3/1"
+    },
+    {
+      "id": "ARI-13",
+      "operation": "divide",
+      "given": {
+        "a": "1",
+        "b": "0"
+      },
+      "expected": "arithmetic.zero_denominator"
+    },
+    {
+      "id": "ARI-14",
+      "operation": "divide",
+      "given": {
+        "a": "0",
+        "b": "0"
+      },
+      "expected": "arithmetic.zero_denominator"
+    },
+    {
+      "id": "ARI-15",
+      "operation": "compare",
+      "given": {
+        "a": "1.0",
+        "b": "1.000"
+      },
+      "expected": "Equal"
+    },
+    {
+      "id": "ARI-16",
+      "operation": "compare",
+      "given": {
+        "a": "-2",
+        "b": "1"
+      },
+      "expected": "Less"
+    },
+    {
+      "id": "ARI-17",
+      "operation": "compare",
+      "given": {
+        "a": "9007199254740993",
+        "b": "9007199254740992"
+      },
+      "expected": "Greater"
+    },
+    {
+      "id": "ARI-18",
+      "operation": "add_fractions",
+      "given": {
+        "a": "1/3",
+        "b": "2/3"
+      },
+      "expected": "1/1"
+    },
+    {
+      "id": "ARI-19",
+      "operation": "add_fractions",
+      "given": {
+        "a": "1/6",
+        "b": "1/10"
+      },
+      "expected": "4/15"
+    }
+  ]
+}

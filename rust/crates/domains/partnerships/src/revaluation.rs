@@ -15,14 +15,10 @@
 use serde_json::{json, Value};
 
 use vimbai_common::Money;
-use vimbai_store::amounts::wire;
-use vimbai_store::read::{decimal, refused, text};
+use vimbai_store::amounts::{amount_on, wire};
+use vimbai_store::read::{refused, text};
 use vimbai_store::write::remember;
 use vimbai_store::{BookScope, Graph, Records, StoreError, PARTNERSHIP_REVALUATION};
-
-fn money(value: &Value, key: &str) -> Money {
-    Money::parse(&decimal(value, key, "0")).unwrap_or_else(|_| Money::zero())
-}
 
 fn short(id: &str) -> String {
     id.chars().take(8).collect()
@@ -40,7 +36,7 @@ pub fn revalue(
     }
     let on = text(payload, "revaluation_date");
     let treatment = text(payload, "goodwill_treatment");
-    let goodwill = money(payload, "goodwill_amount");
+    let goodwill = amount_on(payload, "goodwill_amount")?;
 
     let mut entries = Vec::new();
     let mut drafts = Vec::new();
@@ -52,8 +48,8 @@ pub fn revalue(
         .cloned()
         .unwrap_or_default()
     {
-        let old = money(&row, "old_value");
-        let new = money(&row, "new_value");
+        let old = amount_on(&row, "old_value")?;
+        let new = amount_on(&row, "new_value")?;
         let code = text(&row, "account_code");
         let name = text(&row, "asset_name");
 

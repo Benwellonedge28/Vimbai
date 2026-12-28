@@ -49,17 +49,14 @@ void main() {
     expect(sent.single['amount'], amount);
   });
 
-  test(
-    'a share price travels as digits, with the units left a count',
-    () async {
-      await PersonalFinanceService.instance.trade(
-        'i1',
-        side: 'buy',
-        units: 10,
-        price: ExactAmount.parse('0.000001'),
-      );
-      expect(sent.single['price'], '0.000001');
-      expect(sent.single['units'], 10);
-    },
-  );
+  test('a share price and the units held both travel as digits', () async {
+    await PersonalFinanceService.instance.trade(
+      'i1',
+      side: 'buy',
+      units: ExactAmount.parse('10.000001'),
+      price: ExactAmount.parse('0.000001'),
+    );
+    expect(sent.single['price'], '0.000001');
+    expect(sent.single['units'], '10.000001');
+  });
 }

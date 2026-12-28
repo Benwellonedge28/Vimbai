@@ -425,7 +425,7 @@ pub fn evaluate_data(
 ) -> Result<Value, StoreError> {
     let data = payload.get("data").cloned().unwrap_or_else(|| json!({}));
     let now = text(payload, "now");
-    let rules = Records::new(graph, RULE).list(scope, 1000)?;
+    let rules = Records::new(graph, RULE).every_newest_first(scope)?;
     let mut raised = Vec::new();
     for rule in &rules {
         if !flag(rule, "enabled") {
@@ -521,8 +521,8 @@ pub fn alerts_counted(
     graph: &(impl Graph + ?Sized),
     scope: &BookScope,
 ) -> Result<Value, StoreError> {
-    let alerts = Records::new(graph, ALERT).list(scope, 1000)?;
-    let rules = Records::new(graph, RULE).list(scope, 1000)?;
+    let alerts = Records::new(graph, ALERT).every_newest_first(scope)?;
+    let rules = Records::new(graph, RULE).every_newest_first(scope)?;
     let mut by_status: BTreeMap<String, i64> = BTreeMap::new();
     let mut by_severity: BTreeMap<String, i64> = BTreeMap::new();
     let mut by_category: BTreeMap<String, i64> = BTreeMap::new();
@@ -869,5 +869,18 @@ mod tests {
 
         let theirs = alerts_counted(&graph, &BookScope::new("user-2", "book-2")).expect("a count");
         assert_eq!(theirs["total_alerts"], json!(0));
+    }
+
+    #[test]
+    fn every_alert_is_counted_past_the_first_thousand() {
+        let graph = MemoryGraph::new();
+        for _ in 0..1005 {
+            Records::new(&graph, ALERT)
+                .create(&scope(), &json!({"status": "active"}))
+                .expect("kept");
+        }
+        let counted = alerts_counted(&graph, &scope()).expect("counted");
+        assert_eq!(counted["total_alerts"], json!(1005));
+        assert_eq!(counted["by_status"]["active"], json!(1005));
     }
 }

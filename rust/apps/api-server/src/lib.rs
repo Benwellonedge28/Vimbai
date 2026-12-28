@@ -30,6 +30,8 @@ mod journal_workflow;
 mod offline_staging;
 mod protected_sharing;
 
+pub mod code_delivery;
+mod graphql_door;
 pub mod idempotency;
 pub mod identity;
 pub mod limits;
@@ -37,6 +39,7 @@ pub mod outbound;
 pub mod pagination;
 pub mod records;
 pub mod service_bank_feed;
+pub mod service_inventory;
 pub mod sockets;
 pub mod tenancy_gate;
 
@@ -47,25 +50,25 @@ pub fn calculators() -> BTreeMap<&'static str, Calculator> {
     let mut map: BTreeMap<&'static str, Calculator> = BTreeMap::new();
     map.insert(
         "internal-control-evaluation",
-        (|payload| Ok(advisory::evaluate_controls(payload))) as Calculator,
+        advisory::audit::controls_from_json as Calculator,
     );
     map.insert("target-costing", cost_accounting::target_cost::evaluate);
     map.insert("divestiture", group_accounting::divestiture::evaluate);
     map.insert(
         "deal-structuring-structure",
-        capital_valuation::deal_structuring_from_json,
+        capital_valuation::corporate_events::deal_from_json,
     );
     map.insert(
         "post-merger-track",
-        capital_valuation::post_merger_from_json,
+        capital_valuation::corporate_events::joining_from_json,
     );
     map.insert(
         "synergy-analysis-analyze",
-        capital_valuation::synergy_analysis_from_json,
+        capital_valuation::corporate_events::gains_from_json,
     );
     map.insert(
         "merger-valuation-value",
-        capital_valuation::merger_from_json,
+        capital_valuation::merger::value_from_json,
     );
     map.insert(
         "scenario-budget-analyze",
@@ -83,87 +86,146 @@ pub fn calculators() -> BTreeMap<&'static str, Calculator> {
         "suspense-error-analyze",
         accounting::suspense::suspense_error_from_json,
     );
-    map.insert("kpi-tracking-track", reporting::kpi_tracking_from_json);
-    map.insert("eps", ratios_statements::eps_from_json);
+    map.insert(
+        "bank-fees-analyze",
+        reporting::analysis::bank_fees_from_json,
+    );
+    map.insert(
+        "interest-coverage-analyze",
+        reporting::analysis::coverage_from_json,
+    );
+    map.insert("annual-report-prepare", reporting::annual::report_from_json);
+    map.insert("financial-report-generate", |payload| {
+        reporting::financial::report_from_json(&dated(payload, "report_date"))
+    });
+    map.insert("management-report-generate", |payload| {
+        reporting::management::report_from_json(&dated(payload, "report_date"))
+    });
+    map.insert("regulatory-report-generate", |payload| {
+        reporting::regulatory::report_from_json(&dated(payload, "prepared_on"))
+    });
+    map.insert("kpi-tracking-track", reporting::analysis::goals_from_json);
+    map.insert("eps", ratios_statements::investor_metrics::eps_from_json);
     map.insert(
         "payroll-accounting-process",
-        equity_payroll::process_payroll_from_json,
+        equity_payroll::payroll_accounting::process_from_json,
     );
+    map.insert("payroll-run", equity_payroll::payroll::run_from_json);
+    map.insert("payroll-taxes", equity_payroll::payroll::taxes_from_json);
     map.insert(
         "business-valuation",
         (|payload| {
-            let mut owned = payload.clone();
-            if owned.get("valuation_date").is_none() {
-                // The service stamped today's date; the calculator stays clockless, so the surface
-                // supplies it. A stored valuation passes its own date and keeps it.
-                let today = chrono::Utc::now()
-                    .date_naive()
-                    .format("%Y-%m-%d")
-                    .to_string();
-                if let Some(object) = owned.as_object_mut() {
-                    object.insert("valuation_date".into(), Value::String(today));
-                }
-            }
-            capital_valuation::value_business_from_json(&owned)
+            capital_valuation::valuation::value_business_from_json(&dated(
+                payload,
+                "valuation_date",
+            ))
         }) as Calculator,
     );
-    map.insert("business-valuation-wacc", capital_valuation::wacc_from_json);
-    map.insert("business-valuation-capm", capital_valuation::capm_from_json);
+    map.insert(
+        "business-valuation-wacc",
+        capital_valuation::valuation::wacc_from_json,
+    );
+    map.insert(
+        "business-valuation-capm",
+        capital_valuation::valuation::capm_from_json,
+    );
     map.insert(
         "business-valuation-precedent-transaction",
-        capital_valuation::precedent_transaction_from_json,
+        capital_valuation::valuation::precedent_transaction_from_json,
     );
     map.insert(
         "business-valuation-book-value",
-        capital_valuation::book_value_from_json,
+        capital_valuation::valuation::book_value_from_json,
     );
     map.insert(
         "financial-statements-prepare",
-        ratios_statements::prepare_statements_from_json,
+        ratios_statements::statements::prepare_from_json,
     );
-    map.insert("ifrs-15-recognize", ifrs::recognize_revenue_from_json);
+    map.insert("ifrs-15-recognize", ifrs::revenue::recognize_from_json);
     map.insert(
         "ifrs-15-variable-consideration",
-        ifrs::variable_consideration_from_json,
+        ifrs::revenue::variable_from_json,
     );
     map.insert(
         "ifrs-15-standalone-selling-price",
-        ifrs::ssp_allocation_from_json,
+        ifrs::revenue::standalone_price_from_json,
     );
     map.insert(
         "ifrs-15-progress-measurement",
-        ifrs::progress_measurement_from_json,
+        ifrs::revenue::progress_from_json,
     );
-    map.insert("ifrs-15-customer-options", ifrs::customer_options_from_json);
-    map.insert("ifrs-15-modification", ifrs::modification_from_json);
-    map.insert("ifrs-2-calculate", ifrs::share_based_calculate_from_json);
+    map.insert("ifrs-15-customer-options", ifrs::revenue::option_from_json);
+    map.insert(
+        "ifrs-15-modification",
+        ifrs::revenue::modification_from_json,
+    );
+    map.insert("ifrs-2-calculate", ifrs::share_based::grants_from_json);
     map.insert(
         "ifrs-2-fair-value-equity-instruments",
-        ifrs::instrument_fair_value_from_json,
+        ifrs::share_based::fair_value_from_json,
     );
     map.insert(
         "ifrs-2-performance-condition",
-        ifrs::performance_condition_from_json,
+        ifrs::share_based::condition_from_json,
     );
-    map.insert("ifrs-2-modification", ifrs::grant_modification_from_json);
+    map.insert(
+        "ifrs-2-modification",
+        ifrs::share_based::modification_from_json,
+    );
     map.insert(
         "ifrs-2-group-transaction",
-        ifrs::group_transaction_from_json,
+        ifrs::share_based::group_from_json,
     );
-    map.insert("ifrs-9-classify", ifrs::classify_from_json);
-    map.insert("ifrs-9-sppi-test", ifrs::sppi_test_from_json);
-    map.insert("ifrs-9-business-model", ifrs::business_model_from_json);
-    map.insert("ifrs-9-ecl-general", ifrs::ecl_general_from_json);
-    map.insert("ifrs-9-ecl-simplified", ifrs::ecl_simplified_from_json);
+    map.insert("ifrs-9-classify", ifrs::instruments::classify_from_json);
+    map.insert(
+        "ifrs-9-sppi-test",
+        ifrs::instruments::principal_and_interest_from_json,
+    );
+    map.insert(
+        "ifrs-9-business-model",
+        ifrs::instruments::business_model_from_json,
+    );
+    map.insert(
+        "ifrs-9-ecl-general",
+        ifrs::instruments::expected_loss_from_json,
+    );
+    map.insert(
+        "ifrs-9-ecl-simplified",
+        ifrs::instruments::customers_loss_from_json,
+    );
     map.insert(
         "ifrs-9-hedge-effectiveness",
-        ifrs::hedge_effectiveness_from_json,
+        ifrs::instruments::hedge_from_json,
     );
     map.insert(
-        "lease-management-calculate",
-        ifrs::lease_calculate_from_json,
+        "ifrs-16-calculate",
+        ifrs::lease_accounting::measure_from_json,
     );
-    map.insert("lease-management-payment", ifrs::lease_payment_from_json);
+    map.insert(
+        "ifrs-16-lease-liability",
+        ifrs::lease_accounting::schedule_from_json,
+    );
+    map.insert(
+        "ifrs-16-renewal-options",
+        ifrs::lease_accounting::extension_from_json,
+    );
+    map.insert(
+        "ifrs-16-variable-lease-payments",
+        ifrs::lease_accounting::variable_from_json,
+    );
+    map.insert(
+        "ifrs-16-sale-leaseback",
+        ifrs::lease_accounting::sale_and_leaseback_from_json,
+    );
+    map.insert("interim-reporting-prepare", ifrs::interim::report_from_json);
+    map.insert(
+        "lease-management-calculate",
+        ifrs::lease_management::measure_from_json,
+    );
+    map.insert(
+        "lease-management-payment",
+        ifrs::lease_management::payment_from_json,
+    );
     map.insert(
         "statutory-filing-assess",
         tax::statutory_filing_assess_from_json,
@@ -174,29 +236,75 @@ pub fn calculators() -> BTreeMap<&'static str, Calculator> {
     );
     map.insert(
         "business-documents-generate",
-        reporting::business_documents_generate_from_json,
+        reporting::documents::document_from_json,
     );
     map.insert(
         "business-documents-generate-batch",
-        reporting::business_documents_generate_batch_from_json,
+        reporting::documents::documents_from_json,
     );
     map.insert(
         "management-accounts-prepare",
-        ratios_statements::management_accounts_from_json,
+        ratios_statements::management_accounts::prepare_from_json,
     );
-    map.insert(
-        "management-dashboard-generate",
-        ratios_statements::management_dashboard_from_json,
-    );
+    map.insert("management-dashboard-generate", |payload| {
+        ratios_statements::management_pack::dashboard_from_json(&dated(payload, "dashboard_date"))
+    });
+    for (name, calculator) in [
+        (
+            "income-statement-prepare",
+            ratios_statements::income_statement::prepare_from_json as Calculator,
+        ),
+        (
+            "working-capital-analyze",
+            ratios_statements::working_capital::analyze_from_json,
+        ),
+        (
+            "working-capital-finance",
+            ratios_statements::working_capital::finance_from_json,
+        ),
+        (
+            "working-capital-factoring",
+            ratios_statements::working_capital::factoring_from_json,
+        ),
+        (
+            "working-capital-optimize",
+            ratios_statements::working_capital::optimize_from_json,
+        ),
+        (
+            "comparative-statements-analyze",
+            ratios_statements::comparative::analyze_from_json,
+        ),
+        (
+            "comparative-statements-horizontal",
+            ratios_statements::comparative::horizontal_from_json,
+        ),
+        (
+            "comparative-statements-trend",
+            ratios_statements::comparative::trend_from_json,
+        ),
+        (
+            "comparative-statements-variance",
+            ratios_statements::comparative::variance_from_json,
+        ),
+        (
+            "comparative-statements-example",
+            ratios_statements::comparative::example_from_json,
+        ),
+    ] {
+        map.insert(name, calculator);
+    }
     map.insert(
         "financial-planning-plan",
-        ratios_statements::financial_planning_from_json,
+        ratios_statements::management_pack::plan_from_json,
     );
     map.insert(
         "operational-risk-assess",
         market_risk::operational_risk_from_json,
     );
-    map.insert("croic", ratios_statements::croic_from_json);
+    map.insert(
+        "croic",
+        ratios_statements::investor_metrics::croic_from_json,
+    );
     map.insert("amortization", assets::amortization_from_json);
     map.insert("depreciation", assets::depreciation_batch_from_json);
     map.insert("depreciation-method", assets::depreciation_method_from_json);
@@ -246,118 +354,115 @@ pub fn calculators() -> BTreeMap<&'static str, Calculator> {
         "inventory-valuation",
         performance_measures::inventory_from_json,
     );
-    map.insert("eva", ratios_statements::eva_from_json);
+    map.insert("eva", ratios_statements::investor_metrics::eva_from_json);
     // the endpoint's own payload: parent figures, nested subsidiary accounts, and
     // the presentation the service published around the consolidated core
     map.insert(
         "consolidation",
         group_accounting::consolidation::consolidate_statement_from_json,
     );
-    map.insert(
-        "options-pricing",
-        market_risk::options::pricing_statement_from_json,
-    );
+    map.insert("options-pricing", market_risk::options::pricing_from_json);
     // the cost-accounting endpoints, each named after the service and the path the
     // service published it on
     map.insert(
         "activity-based-costing-calculate",
-        cost_accounting::wire::abc_calculate_from_json,
+        cost_accounting::activity_based::calculate_from_json,
     );
     map.insert(
         "throughput-accounting-analyze",
-        cost_accounting::wire::throughput_accounting_from_json,
+        cost_accounting::throughput::analyse_from_json,
     );
     map.insert(
         "standard-cost-material-standard",
-        cost_accounting::wire::standard_material_from_json,
+        cost_accounting::standard_cost::material_from_json,
     );
     map.insert(
         "standard-cost-labour-standard",
-        cost_accounting::wire::standard_labour_from_json,
+        cost_accounting::standard_cost::labour_from_json,
     );
     map.insert(
         "standard-cost-overhead-standard",
-        cost_accounting::wire::standard_overhead_from_json,
+        cost_accounting::standard_cost::overhead_from_json,
     );
     map.insert(
         "standard-cost-total-standard",
-        cost_accounting::wire::standard_total_from_json,
+        cost_accounting::standard_cost::total_from_json,
     );
     map.insert(
         "standard-cost-per-unit",
-        cost_accounting::wire::standard_per_unit_from_json,
+        cost_accounting::standard_cost::per_unit_from_json,
     );
     map.insert(
         "standard-cost-variance-analysis",
-        cost_accounting::wire::standard_variance_from_json,
+        cost_accounting::standard_cost::variance_from_json,
     );
     map.insert(
         "actual-cost-material-actual",
-        cost_accounting::wire::actual_material_from_json,
+        cost_accounting::actual_cost::material_from_json,
     );
     map.insert(
         "actual-cost-labour-actual",
-        cost_accounting::wire::actual_labour_from_json,
+        cost_accounting::actual_cost::labour_from_json,
     );
     map.insert(
         "actual-cost-total-actual",
-        cost_accounting::wire::actual_total_from_json,
+        cost_accounting::actual_cost::total_from_json,
     );
     map.insert(
         "actual-cost-compare-to-budget",
-        cost_accounting::wire::actual_compare_budget_from_json,
+        cost_accounting::actual_cost::against_budget_from_json,
     );
     map.insert(
         "actual-cost-variance-breakdown",
-        cost_accounting::wire::actual_variance_from_json,
+        cost_accounting::actual_cost::breakdown_from_json,
     );
     map.insert(
         "budgeted-cost-create",
-        cost_accounting::wire::budget_create_from_json,
+        cost_accounting::budgeted_cost::create_from_json,
     );
     map.insert(
         "budgeted-cost-flexible-budget",
-        cost_accounting::wire::budget_flexible_from_json,
+        cost_accounting::budgeted_cost::flexible_from_json,
     );
     map.insert(
         "budgeted-cost-total-budget",
-        cost_accounting::wire::budget_total_from_json,
+        cost_accounting::budgeted_cost::total_from_json,
     );
     map.insert(
         "budgeted-cost-compare-output",
-        cost_accounting::wire::budget_compare_output_from_json,
+        cost_accounting::budgeted_cost::compare_output_from_json,
     );
     map.insert(
         "budgeted-cost-cost-breakdown",
-        cost_accounting::wire::budget_breakdown_from_json,
+        cost_accounting::budgeted_cost::breakdown_from_json,
     );
     map.insert(
         "prime-cost-calculate",
-        cost_accounting::wire::prime_cost_from_json,
+        cost_accounting::prime_cost::prime_cost_from_json,
     );
     map.insert(
         "prime-cost-calculate-with-items",
-        cost_accounting::wire::prime_cost_from_items_from_json,
+        cost_accounting::prime_cost::from_items_from_json,
     );
     map.insert(
         "cost-centre-summary-generate",
-        cost_accounting::wire::cost_centre_summary_from_json,
+        cost_accounting::cost_centre::summary_from_json,
     );
     map.insert(
         "overhead-apportionment-apportion",
-        cost_accounting::wire::overhead_apportion_from_json,
+        cost_accounting::overhead_apportionment::apportion_from_json,
     );
     map.insert(
         "limiting-factor-analyze",
-        cost_accounting::wire::limiting_factor_analyze_from_json,
+        cost_accounting::limiting_factor::analyse_from_json,
     );
     map.insert(
         "limiting-factor-compare-products",
-        cost_accounting::wire::limiting_factor_compare_from_json,
+        cost_accounting::limiting_factor::compare_from_json,
     );
     map.insert(
         "order-acceptance-analyze",
-        cost_accounting::wire::order_acceptance_from_json,
+        cost_accounting::order_acceptance::analyse_from_json,
     );
     map.insert(
         "consolidation-eliminations",
@@ -428,45 +533,52 @@ pub fn calculators() -> BTreeMap<&'static str, Calculator> {
     );
     map.insert(
         "cost-accounting-job-cost",
-        cost_accounting::wire::cost_accounting_job_cost_from_json,
+        cost_accounting::cost_accounting_core::job_cost_from_json,
     );
     map.insert(
         "cost-accounting-standards",
-        cost_accounting::wire::cost_accounting_standards_from_json,
+        cost_accounting::cost_accounting_core::standards_from_json,
     );
     map.insert(
         "cost-of-capital-calculate",
-        cost_accounting::wire::cost_of_capital_calculate_from_json,
+        cost_accounting::cost_of_capital::cost_of_capital_from_json,
     );
     map.insert(
         "cost-of-capital-from-percent",
-        cost_accounting::wire::cost_of_capital_from_percent_from_json,
+        cost_accounting::cost_of_capital::cost_of_capital_percent_from_json,
     );
     map.insert(
         "cost-of-capital-wacc",
-        cost_accounting::wire::cost_of_capital_wacc_from_json,
+        cost_accounting::cost_of_capital::wacc_from_json,
     );
     map.insert(
         "cost-of-capital-simple-rate",
-        cost_accounting::wire::cost_of_capital_simple_rate_from_json,
+        cost_accounting::cost_of_capital::simple_rate_from_json,
     );
     map.insert(
         "cost-of-capital-compound-rate",
-        cost_accounting::wire::cost_of_capital_compound_rate_from_json,
+        cost_accounting::cost_of_capital::compound_rate_from_json,
+    );
+    map.insert(
+        "interest-between-dates",
+        capital_valuation::interest_dates::interest_between_dates_from_json,
     );
     map.insert(
         "cost-of-capital-list",
-        cost_accounting::wire::cost_of_capital_list_from_json,
+        cost_accounting::cost_of_capital::list_from_json,
     );
     map.insert(
         "order-acceptance-one-time-order",
-        cost_accounting::wire::one_time_order_from_json,
+        cost_accounting::order_acceptance::one_time_from_json,
     );
 
-    map.insert("du-pont", ratios_statements::du_pont_from_json);
+    map.insert(
+        "du-pont",
+        ratios_statements::investor_metrics::du_pont_from_json,
+    );
     map.insert(
         "asset-turnover",
-        ratios_statements::asset_turnover_from_json,
+        ratios_statements::investor_metrics::asset_turnover_from_json,
     );
     map.insert(
         "capital-expenditure-budget",
@@ -476,8 +588,59 @@ pub fn calculators() -> BTreeMap<&'static str, Calculator> {
         "substantive-testing",
         advisory::substantive_testing::evaluate,
     );
-    map.insert("household-finance-analyze", |payload| {
-        Ok(advisory::analyze_household(payload))
+    map.insert(
+        "household-finance-analyze",
+        advisory::studies::household_from_json,
+    );
+    map.insert(
+        "fund-management-analyze",
+        advisory::portfolios::fund_from_json,
+    );
+    map.insert(
+        "investment-portfolio-analyze",
+        advisory::portfolios::portfolio_from_json,
+    );
+    map.insert(
+        "interest-rate-risk-analyze",
+        advisory::portfolios::rates_from_json,
+    );
+    map.insert(
+        "cash-pooling-analyze",
+        advisory::treasury::pooling_from_json,
+    );
+    map.insert(
+        "director-emoluments-analyze",
+        advisory::treasury::emoluments_from_json,
+    );
+    map.insert(
+        "construction-contracts-analyze",
+        advisory::contracts::from_json,
+    );
+    map.insert(
+        "analytical-procedures-analyze",
+        advisory::audit::procedures_from_json,
+    );
+    map.insert(
+        "profitability-index-analyze",
+        advisory::studies::projects_from_json,
+    );
+    map.insert(
+        "share-options-analyze",
+        advisory::studies::share_options_from_json,
+    );
+    map.insert(
+        "related-party-analyze",
+        advisory::studies::related_parties_from_json,
+    );
+    map.insert(
+        "events-after-reporting-analyze",
+        advisory::studies::later_events_from_json,
+    );
+    map.insert("debt-covenants-analyze", |payload| {
+        advisory::treasury::covenants_from_json(&dated(payload, "analysis_date"))
+    });
+    map.insert("transfer-pricing-analyze", |payload| {
+        advisory::audit::transfer_pricing_from_json(&dated(payload, "analysis_date"))
     });
     map.insert(
         "payment-optimization",
@@ -648,108 +811,144 @@ pub fn calculators() -> BTreeMap<&'static str, Calculator> {
         "xbrl",
         (|p| via_seam_today(bridge::assurance::xbrl_json, p)) as Calculator,
     );
-    map.insert("margin-of-safety", (|p| margin_safety(p)) as Calculator);
-    map.insert("arr-decision", (|p| arr_decision(p)) as Calculator);
+    map.insert(
+        "margin-of-safety",
+        cost_accounting::margin_safety::margin_from_json,
+    );
+    map.insert(
+        "arr-decision",
+        capital_valuation::capital_returns::return_decision_from_json,
+    );
     map.insert(
         "discounted-payback",
-        (|p| discounted_payback(p)) as Calculator,
+        capital_valuation::capital_returns::discounted_payback_from_json,
     );
-    map.insert(
-        "treasury-analytics",
-        (|p| treasury_analytics(p)) as Calculator,
-    );
+    map.insert("treasury-analytics", treasury_fx::analytics::from_json);
     map.insert(
         "accounting-rate-return-calculate",
-        (|p| arr_calculate(p)) as Calculator,
+        capital_valuation::capital_returns::accounting_return_from_json,
     );
     map.insert(
         "accounting-rate-return-from-annual-profits",
-        (|p| arr_from_annual_profits(p)) as Calculator,
+        capital_valuation::capital_returns::return_from_profits_from_json,
     );
     map.insert(
         "accounting-rate-return-average-profit",
-        (|p| arr_average_profit(p)) as Calculator,
+        capital_valuation::capital_returns::average_profit_from_json,
     );
     map.insert(
         "accounting-rate-return-average-capital",
-        (|p| arr_average_capital(p)) as Calculator,
+        capital_valuation::capital_returns::average_capital_from_json,
     );
     map.insert(
         "accounting-rate-return-compare",
-        (|p| arr_compare(p)) as Calculator,
+        capital_valuation::capital_returns::compare_returns_from_json,
     );
     map.insert(
         "accounting-rate-return-decision",
-        (|p| arr_decision(p)) as Calculator,
+        capital_valuation::capital_returns::return_decision_from_json,
     );
     map.insert(
         "discount-factor-calculate",
-        (|p| df_calculate(p)) as Calculator,
+        capital_valuation::capital_returns::discount_factor_from_json,
     );
     map.insert(
         "discount-factor-calculate-percent",
-        (|p| df_calculate_percent(p)) as Calculator,
+        capital_valuation::capital_returns::discount_factor_from_json,
     );
     map.insert(
         "discount-factor-annuity-factor",
-        (|p| df_annuity(p)) as Calculator,
+        capital_valuation::capital_returns::annuity_factor_from_json,
     );
     map.insert(
         "discount-factor-annuity-factor-percent",
-        (|p| df_annuity_percent(p)) as Calculator,
+        capital_valuation::capital_returns::annuity_factor_from_json,
     );
-    map.insert("discount-factor-table", (|p| df_table(p)) as Calculator);
+    map.insert(
+        "discount-factor-table",
+        capital_valuation::capital_returns::factor_table_from_json,
+    );
     map.insert(
         "discount-factor-table-range",
-        (|p| df_table_range(p)) as Calculator,
+        capital_valuation::capital_returns::factor_range_from_json,
     );
     map.insert(
         "marginal-costing-contribution",
-        (|p| marginal_contribution(p)) as Calculator,
+        cost_accounting::marginal::contribution_from_json,
     );
     map.insert(
         "marginal-costing-profit-forecast",
-        (|p| marginal_forecast(p)) as Calculator,
+        cost_accounting::marginal::forecast_from_json,
     );
     map.insert(
         "marginal-costing-cost-item",
-        (|p| marginal_cost_item_adapter(p)) as Calculator,
+        cost_accounting::marginal::cost_item_from_json,
     );
     map.insert(
         "marginal-costing-income-statement",
-        (|p| marginal_income_statement_adapter(p)) as Calculator,
+        cost_accounting::marginal::income_statement_from_json,
     );
-    map.insert(
-        "segment-reporting-report",
-        ratios_statements::segment_reporting::report_from_json,
-    );
+    map.insert("segment-reporting-report", ifrs::segments::report_from_json);
     map.insert(
         "interim-reporting-year-to-date",
-        ratios_statements::interim_reporting::year_to_date_from_json,
+        ifrs::interim::year_to_date_from_json,
     );
     map.insert(
         "interim-reporting-effective-tax-rate",
-        ratios_statements::interim_reporting::effective_tax_rate_from_json,
+        ifrs::interim::effective_tax_rate_from_json,
     );
     map.insert(
         "currency-hedging-analyze",
-        (|p| currency_hedging_analyze(p)) as Calculator,
+        treasury_fx::fx_hedging::analyze_from_json,
     );
     map.insert(
         "commodity-hedging-analyze",
-        (|p| commodity_hedging_analyze(p)) as Calculator,
+        treasury_fx::hedging_analytics::commodities_from_json,
     );
     map.insert(
         "futures-hedging-analyze",
-        (|p| futures_hedging_analyze(p)) as Calculator,
+        treasury_fx::hedging_analytics::futures_from_json,
     );
     map.insert(
         "interest-rate-hedging-analyze",
-        (|p| interest_rate_hedging_analyze(p)) as Calculator,
+        treasury_fx::hedging_analytics::interest_from_json,
     );
     map.insert(
         "cross-currency-swap-value",
-        (|p| cross_currency_swap_value(p)) as Calculator,
+        treasury_fx::derivatives::cross_currency_from_json,
+    );
+    map.insert("cash-optimization", treasury_fx::cash::optimize_from_json);
+    map.insert(
+        "bank-reconciliation",
+        treasury_fx::cash::reconcile_from_json,
+    );
+    map.insert("liquidity-ratios", treasury_fx::cash::ratios_from_json);
+    map.insert("cash-flow-forecast", treasury_fx::cash_forecast::from_json);
+    map.insert(
+        "credit-derivatives-analyze",
+        treasury_fx::credit_derivatives::from_json,
+    );
+    map.insert("swap-value", treasury_fx::derivatives::swaps_from_json);
+    map.insert("exotic-derivatives-price", treasury_fx::exotics::from_json);
+    map.insert(
+        "forward-contracts-analyze",
+        treasury_fx::forwards::from_json,
+    );
+    map.insert(
+        "liquidity-forecast",
+        treasury_fx::liquidity::forecast_from_json,
+    );
+    map.insert(
+        "liquidity-analyze",
+        treasury_fx::liquidity::coverage_from_json,
+    );
+    map.insert(
+        "liquidity-risk-analyze",
+        treasury_fx::liquidity::risk_from_json,
+    );
+    map.insert(
+        "treasury-operations-analyze",
+        treasury_fx::operations::from_json,
     );
     map.insert(
         "multi-currency-convert",
@@ -765,25 +964,28 @@ pub fn calculators() -> BTreeMap<&'static str, Calculator> {
     );
     map.insert(
         "foreign-currency-translation-translate",
-        (|p| foreign_currency_translate(p)) as Calculator,
+        treasury_fx::fx_translation::from_json,
     );
     map.insert(
         "provisions-contingencies-assess",
-        ifrs::provisions_assess_from_json,
+        ifrs::provisions::assess_from_json,
     );
     map.insert(
         "acquisition-financing-structure",
-        capital_valuation::acquisition_financing_from_json,
+        capital_valuation::acquisition_financing::structure_from_json,
     );
     map.insert(
         "project-accounting-costs",
-        reporting::project_costs_from_json,
+        reporting::project_accounting::costs_from_json,
     );
     map.insert(
         "project-accounting-budget",
-        reporting::project_budget_from_json,
+        reporting::project_accounting::budget_from_json,
     );
-    map.insert("project-accounting-wip", reporting::project_wip_from_json);
+    map.insert(
+        "project-accounting-wip",
+        reporting::project_accounting::progress_from_json,
+    );
     map.insert(
         "business-combination-acquire",
         group_accounting::business_combination_from_json,
@@ -792,28 +994,25 @@ pub fn calculators() -> BTreeMap<&'static str, Calculator> {
         "audit-evidence-evaluate",
         assurance::audit_evidence_from_json,
     );
-    map.insert("going-concern-assess", assurance::going_concern_from_json);
+    map.insert("going-concern-assess", going_concern);
     map.insert(
         "corporate-governance-assess",
         assurance::corporate_governance_from_json,
     );
     map.insert("due-diligence-assess", assurance::due_diligence_from_json);
-    map.insert("esg-reporting-report", reporting::esg_report_from_json);
-    map.insert(
-        "xbrl-reporting-generate",
-        reporting::xbrl_generate_from_json,
-    );
+    map.insert("esg-reporting-report", reporting::esg::report_from_json);
+    map.insert("xbrl-reporting-generate", reporting::xbrl::filing_from_json);
     map.insert(
         "ratio-analysis-ratios",
-        ratios_statements::ratio_analysis_ratios_from_json,
+        ratios_statements::ratio_analysis::ratios_from_json,
     );
     map.insert(
         "ratio-analysis-peer-comparison",
-        ratios_statements::ratio_analysis_peer_comparison_from_json,
+        ratios_statements::ratio_analysis::peer_comparison_from_json,
     );
     map.insert(
         "ratio-analysis-trend",
-        ratios_statements::ratio_analysis_trend_from_json,
+        ratios_statements::ratio_analysis::trend_from_json,
     );
     map.insert("tax-calculate", tax::tax_calculate_from_json);
     map.insert("tax-provision", tax::tax_provision_from_json);
@@ -821,51 +1020,160 @@ pub fn calculators() -> BTreeMap<&'static str, Calculator> {
     map.insert("tax-compliance", tax::tax_compliance_from_json);
     map.insert(
         "trial-balance-generate",
-        ratios_statements::trial_balance_generate_from_json,
+        ratios_statements::trial_balance::generate_from_json,
     );
     map.insert(
         "trial-balance-from-ledgers",
-        ratios_statements::trial_balance_from_ledgers_from_json,
+        ratios_statements::trial_balance::generate_from_json,
     );
     map.insert(
         "trial-balance-validate",
-        ratios_statements::trial_balance_validate_from_json,
+        ratios_statements::trial_balance::validate_from_json,
     );
     map.insert(
         "trial-balance-classification-summary",
-        ratios_statements::trial_balance_classification_summary_from_json,
+        ratios_statements::trial_balance::classification_summary_from_json,
     );
     map.insert(
         "trial-balance-adjusted",
-        ratios_statements::trial_balance_adjusted_from_json,
+        ratios_statements::trial_balance::adjusted_from_json,
     );
     map.insert(
         "mva-service-calculate",
-        capital_valuation::mva_service_from_json,
+        capital_valuation::growth::market_value_added_from_json,
     );
     map.insert(
         "sustainable-growth-calculate",
-        capital_valuation::sustainable_growth_service_from_json,
+        capital_valuation::growth::sustainable_growth_from_json,
     );
     map.insert(
         "asset-allocation-allocate",
-        capital_valuation::asset_allocation_service_from_json,
+        capital_valuation::allocation::mix_from_json,
     );
     map.insert(
         "project-appraisal-appraise",
-        capital_valuation::project_appraisal_service_from_json,
+        capital_valuation::appraisal::project_from_json,
     );
     map.insert(
         "portfolio-optimization-optimize",
-        capital_valuation::portfolio_optimization_service_from_json,
+        capital_valuation::allocation::portfolio_from_json,
     );
     map.insert(
         "capital-allocation-allocate",
-        capital_valuation::capital_allocation_service_from_json,
+        capital_valuation::capital_budgeting::allocation_from_json,
     );
     map.insert(
         "investment-appraisal-appraise",
-        capital_valuation::investment_appraisal_service_from_json,
+        capital_valuation::appraisal::investments_from_json,
+    );
+    map.insert(
+        "capital-budgeting-analyze",
+        capital_valuation::capital_budgeting::budget_from_json,
+    );
+    map.insert(
+        "risk-return-analyze",
+        capital_valuation::risk_return::analyse_from_json,
+    );
+    map.insert(
+        "time-value-future-value",
+        capital_valuation::time_value::future_value_from_json,
+    );
+    map.insert(
+        "time-value-present-value",
+        capital_valuation::time_value::present_value_from_json,
+    );
+    map.insert(
+        "time-value-simple-interest",
+        capital_valuation::time_value::simple_interest_from_json,
+    );
+    map.insert(
+        "time-value-effective-rate",
+        capital_valuation::time_value::effective_rate_from_json,
+    );
+    map.insert(
+        "time-value-annuity",
+        capital_valuation::time_value::annuity_from_json,
+    );
+    map.insert(
+        "time-value-loan-repayment",
+        capital_valuation::time_value::loan_repayment_from_json,
+    );
+    map.insert(
+        "time-value-cash-flows",
+        capital_valuation::time_value::cash_flows_from_json,
+    );
+    map.insert(
+        "time-value-perpetuity",
+        capital_valuation::time_value::perpetuity_from_json,
+    );
+    map.insert(
+        "margin-of-safety-from-data",
+        cost_accounting::margin_safety::margin_from_data_from_json,
+    );
+    map.insert(
+        "margin-of-safety-target-sales",
+        cost_accounting::margin_safety::sales_for_target_from_json,
+    );
+    map.insert(
+        "equivalent-units-calculate",
+        cost_accounting::equivalent_units::equivalent_units_from_json,
+    );
+    map.insert(
+        "make-or-buy-analyze",
+        cost_accounting::make_or_buy::analyse_from_json,
+    );
+    map.insert(
+        "lifecycle-cost-calculate",
+        cost_accounting::lifecycle::calculate_from_json,
+    );
+    map.insert(
+        "lifecycle-cost-compare",
+        cost_accounting::lifecycle::compare_from_json,
+    );
+    map.insert(
+        "material-variance-analyze",
+        cost_accounting::material_variance::analyse_from_json,
+    );
+    map.insert(
+        "material-variance-several",
+        cost_accounting::material_variance::several_from_json,
+    );
+    map.insert(
+        "overhead-apportionment-batch",
+        cost_accounting::overhead_apportionment::several_from_json,
+    );
+    map.insert(
+        "overhead-variance-analyze",
+        cost_accounting::overhead_variance::analyse_from_json,
+    );
+    map.insert(
+        "overhead-variance-over-or-under",
+        cost_accounting::overhead_variance::over_or_under_from_json,
+    );
+    map.insert(
+        "overhead-variance-capacity",
+        cost_accounting::overhead_variance::capacity_from_json,
+    );
+    map.insert(
+        "overhead-variance-treatment",
+        cost_accounting::overhead_variance::treatment_from_json,
+    );
+    map.insert(
+        "total-production-cost-calculate",
+        cost_accounting::total_production_cost::calculate_from_json,
+    );
+    map.insert(
+        "labour-variance-analyze",
+        variance::labour::labour_from_json,
+    );
+    map.insert(
+        "labour-variance-departments",
+        variance::labour::departments_from_json,
+    );
+    map.insert("sales-variance-analyze", variance::sales::sales_from_json);
+    map.insert(
+        "sales-variance-contribution",
+        variance::sales::contribution_from_json,
     );
     map.insert("cash-budget-prepare", budgeting::cash::prepare_from_json);
     map.insert(
@@ -1135,10 +1443,10 @@ fn merge_request(query: Option<&str>, body: Option<Value>) -> Value {
         if merged.contains_key(key.as_ref()) {
             continue;
         }
-        // query values arrive as text; give the calculator the number the service's
-        // own type annotation would have given it, and plain text otherwise
-        let filled = match value.parse::<f64>() {
-            Ok(number) if value.trim() == number.to_string() => json!(number),
+        // query values arrive as text. A whole number becomes one; an amount with a fraction stays the text it was written as,
+        // which every calculator reads, so that no digit is lost
+        let filled = match value.parse::<i64>() {
+            Ok(number) if value == number.to_string() => json!(number),
             _ => match value.as_ref() {
                 "true" => json!(true),
                 "false" => json!(false),
@@ -1201,8 +1509,41 @@ fn via_seam_today(
     serde_json::from_str(&rendered).map_err(|error| error.to_string())
 }
 
+/// The going concern check, dated today unless the caller says otherwise.
+fn going_concern(payload: &Value) -> Result<Value, String> {
+    assurance::going_concern_from_json(&dated(payload, "assessment_date"))
+}
+
+/// The same question, with today in that field when the caller sent no date.
+fn dated(payload: &Value, field: &str) -> Value {
+    let mut asked = payload.clone();
+    if let Some(fields) = asked.as_object_mut() {
+        let date = fields.entry(field).or_insert(Value::Null);
+        if date.is_null() {
+            *date = Value::String(today());
+        }
+    }
+    asked
+}
+
+/// This moment, as the clock of this computer has it.
+pub(crate) fn moment_now() -> Result<common::temporal::Instant, store::StoreError> {
+    common::clock::unix_microseconds()
+        .and_then(|now| common::temporal::Instant::from_unix_microseconds(now).ok())
+        .ok_or_else(|| store::StoreError::Graph("the clock of this computer gives no day".into()))
+}
+
+/// The day it is for a Book, by its own time zone.
+pub(crate) fn book_day(
+    graph: &(impl store::Graph + ?Sized),
+    scope: &store::BookScope,
+) -> Result<String, store::StoreError> {
+    let day = vimbai_books::configuration::time_zone::day_at(graph, scope, moment_now()?)?;
+    Ok(day.to_string())
+}
+
 /// Today as an ISO date, for the seams that date their own defaults.
-fn today() -> String {
+pub fn today() -> String {
     let seconds = std::time::SystemTime::now()
         .duration_since(std::time::UNIX_EPOCH)
         .map(|elapsed| elapsed.as_secs())
@@ -1228,79 +1569,8 @@ fn civil_from_days(days: i64) -> (i64, u32, u32) {
     } as u32;
     (if month <= 2 { year + 1 } else { year }, month, day)
 }
-/// These four calculations take typed arguments rather than a JSON payload, so they had
-/// no way to answer an HTTP request. Rather than reimplement them, these adapters read
-/// the fields the Python service always sent and call the same maths.
-fn number(payload: &Value, key: &str) -> Result<f64, String> {
-    match payload.get(key) {
-        Some(Value::Number(value)) => value
-            .as_f64()
-            .ok_or_else(|| format!("{key} is not a number")),
-        Some(Value::String(text)) => text
-            .trim()
-            .parse::<f64>()
-            .map_err(|_| format!("{key} is not a number")),
-        Some(other) => Err(format!("{key} is {other}, expected a number")),
-        None => Err(format!("{key} is required")),
-    }
-}
-
-fn number_list(payload: &Value, key: &str) -> Result<Vec<f64>, String> {
-    let items = payload
-        .get(key)
-        .and_then(Value::as_array)
-        .ok_or_else(|| format!("{key} must be a list of numbers"))?;
-    items
-        .iter()
-        .map(|item| match item {
-            Value::Number(value) => value
-                .as_f64()
-                .ok_or_else(|| format!("{key} holds a non-number")),
-            Value::String(text) => text
-                .trim()
-                .parse::<f64>()
-                .map_err(|_| format!("{key} holds a non-number")),
-            _ => Err(format!("{key} holds a non-number")),
-        })
-        .collect()
-}
-
 fn to_value<T: serde::Serialize>(output: &T) -> Result<Value, String> {
     serde_json::to_value(output).map_err(|error| error.to_string())
-}
-
-fn margin_safety(payload: &Value) -> Result<Value, String> {
-    let output = cost_accounting::margin_safety::margin_of_safety(
-        number(payload, "current_output")?,
-        number(payload, "current_revenue")?,
-        number(payload, "break_even_output")?,
-        number(payload, "break_even_revenue")?,
-    );
-    to_value(&output)
-}
-
-fn arr_decision(payload: &Value) -> Result<Value, String> {
-    Ok(capital_valuation::capital_returns::arr_decision(
-        number(payload, "arr")?,
-        number(payload, "target_return")?,
-    ))
-}
-
-fn discounted_payback(payload: &Value) -> Result<Value, String> {
-    let flows = number_list(payload, "cash_flows")?;
-    let output = capital_valuation::capital_returns::discounted_payback(
-        number(payload, "initial_investment")?,
-        &flows,
-        number(payload, "discount_rate")?,
-    );
-    to_value(&output)
-}
-
-fn treasury_analytics(payload: &Value) -> Result<Value, String> {
-    let request: treasury_fx::analytics::TreasuryAnalyticsRequest =
-        serde_json::from_value(payload.clone())
-            .map_err(|error| format!("invalid treasury analytics request: {error}"))?;
-    to_value(&treasury_fx::analytics::analyze_treasury(&request))
 }
 
 #[cfg(test)]
@@ -1328,7 +1598,7 @@ mod typed_adapters {
             }),
         );
         assert!(out.is_object());
-        assert_eq!(out["margin_of_safety_units"], json!(200.0));
+        assert_eq!(out["margin_of_safety_units"], json!("200.00"));
     }
 
     #[test]
@@ -1338,8 +1608,11 @@ mod typed_adapters {
             json!({
                 "company_id": "c-1",
                 "period": "2026-11",
+                "employer_pension_rate": "0.07",
+                "employer_nassa_rate": "0.03",
                 "employees": [
                     {"employee_id": "e-1", "employee_name": "Sam", "gross_salary": "10000.00",
+                     "paye_rate": 0.25, "nassa_rate": 0.03, "pension_rate": 0.05,
                      "medical_aid": "300.00", "other_deductions": "200.00"},
                     {"employee_id": "e-2", "employee_name": "Ada", "gross_salary": "6000.00",
                      "paye_rate": 0.2, "nassa_rate": 0.0, "pension_rate": 0.0}
@@ -1356,18 +1629,57 @@ mod typed_adapters {
         // credited rather than dropping out of the journal
         assert_eq!(out["journal_entries"].as_array().map(Vec::len), Some(9));
         let lines = out["journal_entries"].as_array().expect("lines");
-        let debit: f64 = lines
-            .iter()
-            .map(|line| line["debit"].as_f64().unwrap_or(0.0))
-            .sum();
-        let credit: f64 = lines
-            .iter()
-            .map(|line| line["credit"].as_f64().unwrap_or(0.0))
-            .sum();
-        assert!(
-            (debit - credit).abs() < 0.005,
-            "debits {debit} against credits {credit}"
+        let side = |key: &str| {
+            let amounts: Vec<common::Money> = lines
+                .iter()
+                .map(|line| common::Money::from_json(&line[key]).expect("an amount"))
+                .collect();
+            common::Money::sum(&amounts)
+        };
+        assert_eq!(side("debit"), side("credit"));
+        assert!(!side("debit").is_zero());
+    }
+
+    #[test]
+    fn pay_partners_and_pensions_are_reachable_with_the_callers_rates() {
+        let out = calculate(
+            "payroll-run",
+            json!({"employees": [{"employee_id": "e-1", "gross_pay": "1000.00"}],
+                   "taxes": [{"name": "PAYE", "rate": "0.2"}]}),
         );
+        assert_eq!(out["total_net"], json!("800.00"));
+        let out = calculate(
+            "payroll-taxes",
+            json!({"gross_wages": "1000.00", "taxes": [
+                {"name": "NSSA", "rate": "0.045", "earnings_limit": "700", "paid_by": "employer"}]}),
+        );
+        assert_eq!(out["total_employer_charges"], json!("31.50"));
+
+        for address in ["partnership-goodwill", "partnership-sale-goodwill"] {
+            let entry = calculators()[address];
+            let asked = json!({"company_id": "c-1", "avg_profit": "150",
+                "partners": [{"partner_id": "p1", "capital": "1000", "share_pct": "100"}]});
+            assert!(entry(&asked).is_err(), "{address}");
+            let mut sent = asked;
+            sent["rate"] = json!("0.1");
+            sent["years"] = json!("2.5");
+            assert_eq!(
+                entry(&sent).expect("goodwill")["total_goodwill"],
+                json!("125.00")
+            );
+        }
+        for address in ["pension", "pension-accounting-calculate"] {
+            let mut plan = json!({"company_id": "c-1", "fiscal_year": 2026, "expected_return": "48",
+                "obligation_beginning": "1000", "plan_assets_beginning": "800"});
+            assert_eq!(
+                calculate(address, plan.clone())["actual_return_missing"],
+                json!(true)
+            );
+            plan["actual_return"] = json!("0");
+            let out = calculate(address, plan);
+            assert_eq!(out["plan_assets_end"], json!("800.00"), "{address}");
+            assert_eq!(out["remeasurements"], json!("48.00"), "{address}");
+        }
     }
 
     #[test]
@@ -1407,7 +1719,12 @@ mod typed_adapters {
             }),
         );
         assert!(out["dcf_valuation"]["equity_value"].is_string());
-        assert!(out["dividend_discount_valuation"]["value_per_share"].is_string());
+        // the return and the growth of the dividends come from the caller, and nobody made them up
+        assert!(out["dividend_discount_valuation"].is_null());
+        assert_eq!(
+            out["missing_figures"],
+            json!(["comparables", "required_return", "dividend_growth_rate"])
+        );
         // the surface stamps the date a stored valuation would have supplied itself
         assert!(out["valuation_date"]
             .as_str()
@@ -1419,20 +1736,20 @@ mod typed_adapters {
             json!({"market_cap": "6000000", "total_debt": "2000000",
                    "cost_of_equity": 0.12, "cost_of_debt": 0.08, "tax_rate": 0.25}),
         );
-        assert_eq!(wacc["equity_weight"], json!(0.75));
+        assert_eq!(wacc["equity_weight"], json!("0.750000"));
 
         let capm = calculate(
             "business-valuation-capm",
             json!({"risk_free_rate": 0.05, "market_return": 0.12, "beta": 1.2}),
         );
-        assert!(capm["cost_of_equity"].is_number());
+        assert_eq!(capm["cost_of_equity"], json!("0.134000"));
 
         let precedent = calculate(
             "business-valuation-precedent-transaction",
             json!({"transaction_price": "45000000", "target_ebitda": "5000000",
                    "target_revenue": "30000000", "premium_paid": 0.25}),
         );
-        assert_eq!(precedent["implied_ev_ebitda"], json!(9.0));
+        assert_eq!(precedent["implied_ev_ebitda"], json!("9.0000"));
 
         let book = calculate(
             "business-valuation-book-value",
@@ -1440,7 +1757,7 @@ mod typed_adapters {
                    "total_liabilities": "5000000", "preferred_equity": "500000",
                    "minority_interests": "250000"}),
         );
-        assert_eq!(book["tangible_book_value"], json!("3000000"));
+        assert_eq!(book["tangible_book_value"], json!("3000000.00"));
     }
 
     #[test]
@@ -1463,10 +1780,10 @@ mod typed_adapters {
         );
         assert_eq!(
             out["statements"]["income_statement"]["ebit"],
-            json!("200000")
+            json!("200000.00")
         );
-        assert_eq!(out["key_ratios"]["gross_margin"], json!(40.0));
-        assert_eq!(out["financial_health_score"], json!(93.5));
+        assert_eq!(out["key_ratios"]["gross_margin"], json!("40.00"));
+        assert_eq!(out["financial_health_score"], json!("93.50"));
         assert!(out["recommendations"].as_array().map(Vec::len) == Some(0));
 
         let huge = calculate(
@@ -1476,7 +1793,8 @@ mod typed_adapters {
                 "period": "2026",
                 "balance_sheet": {
                     "current_assets": "123456789012345678901.55",
-                    "current_liabilities": "123456789012345678901.55"
+                    "current_liabilities": "123456789012345678901.55",
+                    "non_current_assets": 0, "non_current_liabilities": 0
                 }
             }),
         );
@@ -1484,7 +1802,58 @@ mod typed_adapters {
             huge["statements"]["balance_sheet"]["total_assets"],
             json!("123456789012345678901.55")
         );
-        assert_eq!(huge["key_ratios"]["current_ratio"], json!(1.0));
+        assert_eq!(huge["key_ratios"]["current_ratio"], json!("1.00"));
+    }
+
+    #[test]
+    fn the_ratio_and_statement_calculators_have_addresses() {
+        let income = calculate(
+            "income-statement-prepare",
+            json!({ "revenue": 100, "cost_of_goods_sold": 60, "operating_expenses": 20, "tax_rate": 0.25 }),
+        );
+        assert_eq!(income["net_income"], "15.00");
+        let company = json!({
+            "current_assets": 5, "current_liabilities": 3, "inventory": 1, "cash": 1, "accounts_receivable": 2,
+            "accounts_payable": 1, "revenue": 12, "cost_of_goods_sold": 9
+        });
+        let working = calculate("working-capital-analyze", company.clone());
+        assert_eq!(working["metrics"]["working_capital"], "2.00");
+        let finance = calculate("working-capital-finance", company);
+        assert_eq!(finance["financing_need"], "0.00");
+        let sold = calculate(
+            "working-capital-factoring",
+            json!({ "invoice_amount": 100_000, "advance_rate": 0.8, "factor_fee_rate": 0.02, "discount_rate": 0.01 }),
+        );
+        assert_eq!(sold["effective_annual_rate"], "23.70");
+        let days = calculate(
+            "working-capital-optimize",
+            json!({ "accounts_receivable": 1, "accounts_payable": 1, "inventory": 1, "revenue": 5, "purchases": 5, "cogs": 5 }),
+        );
+        assert_eq!(days["dso"], "73.0");
+        let example = calculate("comparative-statements-example", json!({}));
+        assert_eq!(example["synthetic"], true);
+        let years = calculate(
+            "comparative-statements-analyze",
+            json!({ "periods": example["periods"] }),
+        );
+        assert_eq!(years["horizontal_analysis"][0]["change"], "500000.00");
+        let line = calculate(
+            "comparative-statements-horizontal",
+            json!({ "current_value": 5, "prior_value": 4 }),
+        );
+        assert_eq!(line["percentage_change"], "25.00");
+        let trend = calculate(
+            "comparative-statements-trend",
+            json!({ "values": [100, 121], "periods": ["a", "b"] }),
+        );
+        assert_eq!(trend["average_growth"], "21.00");
+        let variance = calculate(
+            "comparative-statements-variance",
+            json!({ "items": ["Sales"], "budgeted": [5], "actual": [6] }),
+        );
+        assert_eq!(variance["total_favorable_variance"], "1.00");
+        let dashboard = calculate("management-dashboard-generate", json!({ "metrics": [] }));
+        assert!(dashboard["dashboard_date"].is_string());
     }
 
     #[test]
@@ -1518,9 +1887,9 @@ mod typed_adapters {
             "ifrs-15-variable-consideration",
             json!({"contract_id": "K1", "variable_type": "royalty",
                    "expected_value": "50000", "most_likely_amount": "10",
-                   "constraint_applied": 1.5}),
+                   "constraint_applied": 1}),
         );
-        assert_eq!(variable["constrained_estimate"], json!("50000"));
+        assert_eq!(variable["constrained_estimate"], json!("50000.00"));
 
         let ssp = calculate(
             "ifrs-15-standalone-selling-price",
@@ -1532,28 +1901,29 @@ mod typed_adapters {
 
         let progress = calculate(
             "ifrs-15-progress-measurement",
-            json!({"obligation_id": "units_delivered", "method": "output_methods",
+            json!({"obligation_id": "road", "method": "output_methods",
                    "units_delivered": 30.0, "total_units": 120.0, "costs_incurred": "0",
                    "total_estimated_costs": "0", "resources_consumed": 0.0,
                    "total_resources": 0.0}),
         );
-        assert_eq!(progress["progress_percentage"], json!(25.0));
+        assert_eq!(progress["progress_percentage"], json!("25.00"));
 
         let option = calculate(
             "ifrs-15-customer-options",
             json!({"option_type": "future_purchase", "has_material_right": true,
-                   "standalone_selling_price": "1000", "discount_rate": 0.2,
+                   "standalone_selling_price": "1200", "discount_rate": 0.2, "years_to_exercise": 1,
                    "expected_exercise": 60.0}),
         );
-        assert_eq!(option["present_value"], json!("800.00"));
+        assert_eq!(option["present_value"], json!("1000.00"));
 
         let modification = calculate(
             "ifrs-15-modification",
             json!({"original_contract_id": "K1", "modification_type": "price_change",
                    "original_price": "100000", "new_price": "120000",
-                   "original_progress": 0.4, "modification_date": "2026-05-01"}),
+                   "original_progress": 0.4,
+                   "remaining_goods_distinct": false, "modification_date": "2026-05-01"}),
         );
-        assert_eq!(modification["additional_revenue"], json!("12000.00"));
+        assert_eq!(modification["additional_revenue"], json!("8000.00"));
     }
 
     #[test]
@@ -1576,27 +1946,27 @@ mod typed_adapters {
                 "share_price_at_reporting": "10.00"
             }),
         );
-        assert_eq!(out["equity_settled_expense"], json!("3825.00"));
+        assert_eq!(out["equity_settled_expense"], json!("4500.00"));
         assert_eq!(
             out["equity_settled_vesting"][0]["options_expected_to_vest"],
-            json!(7650)
+            json!(9000)
         );
 
         let fair = calculate(
             "ifrs-2-fair-value-equity-instruments",
-            json!({"option_type": "lookback", "spot_price": "100", "exercise_price": "90",
+            json!({"option_type": "call", "spot_price": "100", "exercise_price": "90",
                    "time_to_expiry": 2.0, "risk_free_rate": 0.05, "volatility": 0.25,
                    "dividend_yield": 0.0}),
         );
-        assert_eq!(fair["adjustment_applied"], json!(1.2));
-        assert!(fair["calculated_fair_value"].is_string());
+        assert_eq!(fair["adjustment_applied"], json!("1.0000"));
+        assert_eq!(fair["calculated_fair_value"], json!("24.0697"));
 
         let perf = calculate(
             "ifrs-2-performance-condition",
             json!({"condition_type": "EPS_growth", "target_metric": 100.0,
                    "current_metric": 60.0, "measurement_period": 1.0}),
         );
-        assert_eq!(perf["expected_achievement_probability"], json!(0.64));
+        assert_eq!(perf["expected_achievement_probability"], json!("0.6000"));
 
         let modification = calculate(
             "ifrs-2-modification",
@@ -1605,12 +1975,13 @@ mod typed_adapters {
                    "new_fair_value": "6.00", "new_options": 10000, "new_vesting_period": 2,
                    "years_elapsed": 5, "cumulative_expense_original": "1.00"}),
         );
-        assert_eq!(modification["catch_up_expense"], json!("14.00"));
+        assert_eq!(modification["catch_up_expense"], json!("59999.00"));
 
         let group = calculate(
             "ifrs-2-group-transaction",
             json!({"parent_equity_settled": "0", "parent_cash_settled": "100000",
-                   "non_controlling_interests": "50000", "transaction_type": "cash_for_equity"}),
+                   "non_controlling_interests": "50000",
+                   "nci_percentage": 5, "transaction_type": "cash_for_equity"}),
         );
         assert_eq!(group["nci_impact"], json!("5000.00"));
         assert_eq!(group["financial_statement_impact"], json!("liability"));
@@ -1649,7 +2020,7 @@ mod typed_adapters {
                    "sales_proceeds": "200000", "total_income": "1000000"}),
         );
         assert_eq!(model["measurement_basis"], json!("FVOCI"));
-        assert_eq!(model["sales_proceeds_ratio"], json!(0.2));
+        assert_eq!(model["sales_proceeds_ratio"], json!("0.2000"));
 
         let general = calculate(
             "ifrs-9-ecl-general",
@@ -1662,19 +2033,58 @@ mod typed_adapters {
         let simplified = calculate(
             "ifrs-9-ecl-simplified",
             json!({"trade_receivables_ageing": [["current", "500000"], ["90_days", "100000"]],
-                   "historical_loss_rates": [["current", 0.005]],
+                   "historical_loss_rates": [["current", 0.005], ["90_days", 0.01]],
                    "forward_looking_adjustment": 0.2}),
         );
         assert_eq!(simplified["total_ecl"], json!("4200.00"));
-        assert_eq!(simplified["age_breakdown"][1]["loss_rate"], json!(0.01));
+        assert_eq!(simplified["age_breakdown"][1]["loss_rate"], json!("0.01"));
 
         let hedge = calculate(
             "ifrs-9-hedge-effectiveness",
             json!({"hedge_type": "cash_flow", "hypothetical_derivative": "1000000",
                    "actual_hedge_instrument": "900000", "regression_correlation": 0.85}),
         );
-        assert_eq!(hedge["hedge_ratio"], json!(0.9));
+        assert_eq!(hedge["hedge_ratio"], json!("0.9000"));
         assert_eq!(hedge["rebalancing_required"], json!(true));
+    }
+
+    #[test]
+    fn ifrs_16_and_the_interim_report_are_reachable() {
+        let lease = json!({"lease_id": "L1", "lease_term_years": 1, "payment_frequency": "annual",
+                           "payment_amount": "1100", "discount_rate": "0.1"});
+        let measured = calculate("ifrs-16-calculate", json!({"leases": [lease]}));
+        assert_eq!(measured["total_lease_liability"], json!("1000.00"));
+        let schedule = calculate(
+            "ifrs-16-lease-liability",
+            json!({"payment_amount": "1100", "number_of_payments": 1, "discount_rate": "0.1",
+                   "payment_frequency": "annual"}),
+        );
+        assert_eq!(schedule["total_interest"], json!("100.00"));
+        let extended = calculate(
+            "ifrs-16-renewal-options",
+            json!({"renewal_option_years": 3, "market_rent_annual": "100",
+                   "current_rent_annual": "80", "economic_incentives": "moderate",
+                   "business_use_intent": "continue"}),
+        );
+        assert_eq!(extended["recommended_lease_term_extension"], json!(3));
+        let variable = calculate(
+            "ifrs-16-variable-lease-payments",
+            json!({"lease_id": "L1", "variable_payment_type": "usage_based", "base_amount": "2",
+                   "usage_measure": "3"}),
+        );
+        assert_eq!(variable["variable_lease_payment"], json!("6.00"));
+        let sold = calculate(
+            "ifrs-16-sale-leaseback",
+            json!({"sale_price": "100", "carrying_amount": "60", "fair_value": "100",
+                   "lease_payment": "50", "lease_term": 1, "discount_rate": "0",
+                   "payment_frequency": "annual", "transfer_is_sale": true}),
+        );
+        assert_eq!(sold["gain_recognized_immediately"], json!("20.00"));
+        let interim = calculate(
+            "interim-reporting-prepare",
+            json!({"company_id": "c-1", "income": {"revenue": "10", "cost_of_sales": "4"}}),
+        );
+        assert_eq!(interim["revenue"]["gross_profit"], json!("6.00"));
     }
 
     #[test]
@@ -1721,6 +2131,203 @@ mod typed_adapters {
     }
 
     #[test]
+    fn the_new_cost_calculators_are_reachable() {
+        for (name, asked, field, answer) in [
+            (
+                "margin-of-safety-from-data",
+                json!({"selling_price": 10, "fixed_costs": 100, "variable_cost_per_unit": 12,
+                "expected_sales_units": 5}),
+                "risk_level",
+                "high",
+            ),
+            (
+                "margin-of-safety-target-sales",
+                json!({"break_even_revenue": 80, "target_mos_percentage": 20}),
+                "required_revenue",
+                "100.00",
+            ),
+            (
+                "equivalent-units-calculate",
+                json!({"method": "fifo", "units_completed": 10, "beginning_wip_units": 10,
+                "beginning_wip_completion_materials": 1, "beginning_wip_completion_conversion": "0.5", "ending_wip_units": 0,
+                "ending_wip_completion_materials": 0, "ending_wip_completion_conversion": 0, "materials_cost_beginning": 40,
+                "materials_cost_added": 0, "conversion_cost_beginning": 10, "conversion_cost_added": 10}),
+                "cost_of_completed",
+                "60.00",
+            ),
+            (
+                "make-or-buy-analyze",
+                json!({"annual_volume": 1, "make_costs": {"direct_materials": 1, "direct_labour": 1,
+                "variable_overhead": 1}, "buy_costs": {"unit_purchase_price": 4}}),
+                "recommendation",
+                "MAKE",
+            ),
+            (
+                "lifecycle-cost-calculate",
+                json!({"asset_name": "a", "phases": [{"phase": "buy", "one_time_cost": 5}]}),
+                "total_lifecycle_cost",
+                "5.00",
+            ),
+            (
+                "material-variance-analyze",
+                json!({"standard_price": 5, "actual_price": 6, "standard_quantity": 10,
+                "actual_quantity": 12}),
+                "price_variance",
+                "-12.00",
+            ),
+            (
+                "material-variance-several",
+                json!({"materials": []}),
+                "total_variance",
+                "0.00",
+            ),
+            (
+                "overhead-variance-analyze",
+                json!({"budgeted_overhead": 100, "actual_overhead": 90, "budgeted_base_units": 10,
+                "actual_base_units": 10}),
+                "total_variance",
+                "10.00",
+            ),
+            (
+                "overhead-variance-over-or-under",
+                json!({"overhead_absorbed": 5, "actual_overhead": 6}),
+                "status",
+                "under_absorbed",
+            ),
+            (
+                "overhead-variance-capacity",
+                json!({"absorption_rate": 5, "budgeted_capacity": 10, "actual_capacity": 8}),
+                "capacity_variance",
+                "-10.00",
+            ),
+            (
+                "overhead-variance-treatment",
+                json!({"over_absorption": 5, "write_off_to_costing": false}),
+                "net_variance",
+                "5.00",
+            ),
+            (
+                "total-production-cost-calculate",
+                json!({"direct_materials": 1, "direct_labor": 1, "units_produced": 2}),
+                "cost_per_unit",
+                "1.0000",
+            ),
+            (
+                "labour-variance-analyze",
+                json!({"standard_rate": 10, "actual_rate": 12, "standard_hours": 5, "actual_hours": 5}),
+                "rate_variance",
+                "-10.00",
+            ),
+            (
+                "labour-variance-departments",
+                json!({"departments": [{"department": "a", "standard_rate": 10, "actual_rate": 12,
+                "standard_hours": 5, "actual_hours": 5, "standard_output": 1, "actual_output": 1}]}),
+                "total_rate_variance",
+                "10.00",
+            ),
+            (
+                "sales-variance-analyze",
+                json!({"items": [{"product": "a", "budgeted_price": 10, "actual_price": 12,
+                "budgeted_volume": 100, "actual_volume": 90}]}),
+                "total_sales_price_variance",
+                "180.00",
+            ),
+            (
+                "sales-variance-contribution",
+                json!({"products": [{"product": "a", "budgeted_volume": 100, "actual_volume": 120,
+                "budgeted_price": 10, "budgeted_cost": 6}]}),
+                "volume_variance",
+                "80.00",
+            ),
+        ] {
+            assert_eq!(calculate(name, asked)[field], json!(answer), "{name}");
+        }
+        let compared = calculate(
+            "lifecycle-cost-compare",
+            json!({"discount_rate": 0, "models": []}),
+        );
+        assert_eq!(compared["lowest_cost_model"], Value::Null);
+        let shared = calculate(
+            "overhead-apportionment-batch",
+            json!({"period": "2026-01", "overheads": [], "cost_centre_data": []}),
+        );
+        assert_eq!(shared["apportionments"], json!([]));
+    }
+
+    #[test]
+    fn projects_risk_and_time_are_reachable() {
+        let budget = calculate(
+            "capital-budgeting-analyze",
+            json!({"cost_of_capital": 0.1, "capital_budget_limit": 100, "projects": [
+                {"id": "a", "initial_investment": 100, "cash_flows": [121]},
+                {"id": "b", "initial_investment": 100, "cash_flows": [132]}]}),
+        );
+        assert_eq!(budget["optimal_portfolio"], json!(["b"]));
+        let risk = calculate(
+            "risk-return-analyze",
+            json!({"benchmark_return": 0.1, "risk_free_rate": 0, "assets": [{"id": "a", "beta": 1}],
+                   "returns_data": [["0.1", "0.3"]]}),
+        );
+        assert_eq!(risk["portfolio_risk"], json!("0.1000"));
+        for (name, asked, field, answer) in [
+            (
+                "future-value",
+                json!({"principal": 100, "rate": 0.1, "years": 2}),
+                "future_value",
+                "121.00",
+            ),
+            (
+                "present-value",
+                json!({"future_value": 121, "rate": 0.1, "years": 2}),
+                "present_value",
+                "100.00",
+            ),
+            (
+                "simple-interest",
+                json!({"principal": 100, "rate": 0.1, "years": 2}),
+                "total_amount",
+                "120.00",
+            ),
+            (
+                "effective-rate",
+                json!({"nominal_rate": 0.2, "compounding_per_year": 2}),
+                "effective_annual_rate",
+                "0.210000",
+            ),
+            (
+                "annuity",
+                json!({"payment": 121, "rate": 0.1, "years": 2}),
+                "present_value_annuity",
+                "210.00",
+            ),
+            (
+                "loan-repayment",
+                json!({"principal": 210, "rate": 0.1, "years": 2}),
+                "annual_repayment",
+                "121.00",
+            ),
+            (
+                "cash-flows",
+                json!({"cash_flows": [110, 121], "rate": 0.1}),
+                "total_present_value",
+                "200.00",
+            ),
+            (
+                "perpetuity",
+                json!({"annual_cash_flow": 10, "rate": 0.1}),
+                "present_value",
+                "100.00",
+            ),
+        ] {
+            assert_eq!(
+                calculate(&format!("time-value-{name}"), asked)[field],
+                json!(answer),
+                "{name}"
+            );
+        }
+    }
+
+    #[test]
     fn merger_valuation_is_reachable_and_exact() {
         let out = calculate(
             "merger-valuation-value",
@@ -1752,7 +2359,8 @@ mod typed_adapters {
             "scenario-budget-analyze",
             json!({"company_id": "acme", "base_revenue": "1000000",
                    "base_expenses": "800000", "worst_case_multiplier": 0.75,
-                   "best_case_multiplier": 1.25}),
+                   "best_case_multiplier": 1.25, "worst_case_expense_multiplier": 0.9,
+                   "best_case_expense_multiplier": 1.1}),
         );
         assert_eq!(scenarios["worst_case"]["profit"], json!("30000.00"));
         assert_eq!(
@@ -1767,7 +2375,8 @@ mod typed_adapters {
                    "depreciation": "30000", "interest_expense": "20000",
                    "other_expenses": "5000", "tax_rate": 0.25}),
         );
-        assert_eq!(pnl["net_income"], json!("138750.00"));
+        // 185000 from trading and 50000 of other income, less a quarter
+        assert_eq!(pnl["net_income"], json!("176250.00"));
         assert_eq!(pnl["ebit"], json!("210000.00"));
 
         let compared = calculate(
@@ -1778,7 +2387,7 @@ mod typed_adapters {
                    "other_expenses": "5000", "tax_rate": 0.25,
                    "previous_revenue": "800000", "previous_net_income": "100000"}),
         );
-        assert_eq!(compared["revenue_change_pct"], json!(12.5));
+        assert_eq!(compared["revenue_change_pct"], json!("12.50"));
 
         let suspense = calculate(
             "suspense-error-analyze",
@@ -1796,7 +2405,7 @@ mod typed_adapters {
             ]}),
         );
         assert_eq!(kpis["kpi_summary"]["on_track"], json!(1));
-        assert_eq!(kpis["kpi_analysis"][0]["achievement"], json!(106.67));
+        assert_eq!(kpis["kpi_analysis"][0]["achievement"], json!("106.67"));
     }
 
     #[test]
@@ -1812,10 +2421,11 @@ mod typed_adapters {
             json!({
                 "initial_investment": 1000.0,
                 "cash_flows": [400.0, 400.0, 400.0],
-                "discount_rate": 10.0
+                "discount_rate": 0.1
             }),
         );
-        assert!(out.is_object());
+        assert!(out["discounted_payback_period"].is_null());
+        assert_eq!(out["total_pv_of_cash_flows"], json!("994.74"));
     }
 
     #[test]
@@ -1838,44 +2448,59 @@ mod typed_adapters {
 }
 
 fn whole(payload: &Value, key: &str) -> Result<i64, String> {
-    Ok(number(payload, key)?.trunc() as i64)
+    let count = exact(payload, key)?;
+    if count != count.truncate() {
+        return Err(format!("{key} must be a whole number"));
+    }
+    count
+        .to_fixed(0)
+        .parse()
+        .map_err(|_| format!("{key} is too large"))
 }
 
-fn optional_number(payload: &Value, key: &str, fallback: f64) -> Result<f64, String> {
-    if payload.get(key).is_none() || payload.get(key) == Some(&Value::Null) {
-        return Ok(fallback);
+/// An amount that has to be there, as a number or as text.
+fn exact(payload: &Value, key: &str) -> Result<common::Money, String> {
+    match payload.get(key) {
+        None | Some(Value::Null) => Err(format!("{key} is required")),
+        given => common::money::amount_of(given).map_err(|why| format!("{key}: {why}")),
     }
-    number(payload, key)
+}
+
+fn exact_list(payload: &Value, key: &str) -> Result<Vec<common::Money>, String> {
+    let items = payload.get(key).and_then(Value::as_array);
+    let items = items.ok_or_else(|| format!("{key} must be a list of numbers"))?;
+    let read = |item| common::money::amount_of(Some(item)).map_err(|why| format!("{key}: {why}"));
+    items.iter().map(read).collect()
 }
 
 fn profit_calculate(payload: &Value) -> Result<Value, String> {
     to_value(&performance_measures::profit::calculate(
-        number(payload, "revenue")?,
-        number(payload, "total_costs")?,
+        exact(payload, "revenue")?,
+        exact(payload, "total_costs")?,
     ))
 }
 
 fn profit_from_cash_flow(payload: &Value) -> Result<Value, String> {
     to_value(&performance_measures::profit::from_cash_flow(
-        number(payload, "cash_inflows")?,
-        number(payload, "cash_outflows")?,
+        exact(payload, "cash_inflows")?,
+        exact(payload, "cash_outflows")?,
     ))
 }
 
 /// An empty year list reports zero rather than refusing, which is what the service does.
 fn profit_average_profit(payload: &Value) -> Result<Value, String> {
-    let profits = number_list(payload, "annual_profits")?;
+    let profits = exact_list(payload, "annual_profits")?;
     Ok(serde_json::json!({
         "annual_profits": profits,
         "number_of_years": profits.len(),
-        "average_profit": performance_measures::profit::average_profit(&profits),
+        "average_profit": performance_measures::profit::average_profit(&profits).to_fixed(2),
     }))
 }
 
 fn profit_average_accounting_profit(payload: &Value) -> Result<Value, String> {
     match performance_measures::profit::average_accounting_profit(
-        number(payload, "total_revenues")?,
-        number(payload, "total_costs")?,
+        exact(payload, "total_revenues")?,
+        exact(payload, "total_costs")?,
         whole(payload, "years")? as i32,
     ) {
         Some(output) => to_value(&output),
@@ -1885,133 +2510,19 @@ fn profit_average_accounting_profit(payload: &Value) -> Result<Value, String> {
 
 fn profit_net_profit(payload: &Value) -> Result<Value, String> {
     to_value(&performance_measures::profit::net_profit_after_tax(
-        number(payload, "revenue")?,
-        number(payload, "costs")?,
-        number(payload, "tax_rate")?,
+        exact(payload, "revenue")?,
+        exact(payload, "costs")?,
+        exact(payload, "tax_rate")?,
     ))
 }
 
 fn profit_compare(payload: &Value) -> Result<Value, String> {
     to_value(&performance_measures::profit::compare_profits(
-        number(payload, "project_a_revenue")?,
-        number(payload, "project_a_costs")?,
-        number(payload, "project_b_revenue")?,
-        number(payload, "project_b_costs")?,
+        exact(payload, "project_a_revenue")?,
+        exact(payload, "project_a_costs")?,
+        exact(payload, "project_b_revenue")?,
+        exact(payload, "project_b_costs")?,
     ))
-}
-
-fn arr_calculate(payload: &Value) -> Result<Value, String> {
-    let output = capital_valuation::capital_returns::accounting_rate_of_return(
-        number(payload, "initial_investment")?,
-        number(payload, "residual_value")?,
-        number(payload, "total_profits")?,
-        whole(payload, "years")?,
-    )?;
-    to_value(&output)
-}
-
-fn arr_from_annual_profits(payload: &Value) -> Result<Value, String> {
-    let profits = number_list(payload, "annual_profits")?;
-    let output = capital_valuation::capital_returns::arr_from_annual_profits(
-        &profits,
-        number(payload, "initial_investment")?,
-        optional_number(payload, "residual_value", 0.0)?,
-    )?;
-    to_value(&output)
-}
-
-fn arr_average_profit(payload: &Value) -> Result<Value, String> {
-    capital_valuation::capital_returns::average_profit(
-        number(payload, "total_profits")?,
-        whole(payload, "years")?,
-    )
-}
-
-fn arr_average_capital(payload: &Value) -> Result<Value, String> {
-    Ok(capital_valuation::capital_returns::average_capital(
-        number(payload, "initial_investment")?,
-        number(payload, "residual_value")?,
-    ))
-}
-
-/// Projects arrive as objects, and the crate ranks them by ARR; a project with no profits
-/// is dropped from the ranking rather than ranked last, which is what the service does.
-fn arr_compare(payload: &Value) -> Result<Value, String> {
-    let projects = payload
-        .get("projects")
-        .and_then(Value::as_array)
-        .ok_or("projects must be a list")?;
-    let mut parsed = Vec::with_capacity(projects.len());
-    for project in projects {
-        let name = project
-            .get("name")
-            .and_then(Value::as_str)
-            .unwrap_or("Unknown")
-            .to_string();
-        parsed.push((
-            name,
-            optional_number(project, "initial_investment", 0.0)?,
-            optional_number(project, "residual_value", 0.0)?,
-            project
-                .get("annual_profits")
-                .map(|_| number_list(project, "annual_profits"))
-                .transpose()?
-                .unwrap_or_default(),
-        ));
-    }
-    to_value(&capital_valuation::capital_returns::arr_comparison(&parsed))
-}
-
-fn df_calculate(payload: &Value) -> Result<Value, String> {
-    to_value(&capital_valuation::capital_returns::discount_factor(
-        number(payload, "rate")?,
-        whole(payload, "years")?,
-    )?)
-}
-
-fn df_calculate_percent(payload: &Value) -> Result<Value, String> {
-    to_value(
-        &capital_valuation::capital_returns::discount_factor_percent(
-            number(payload, "rate_percent")?,
-            whole(payload, "years")?,
-        ),
-    )
-}
-
-fn df_annuity(payload: &Value) -> Result<Value, String> {
-    to_value(&capital_valuation::capital_returns::annuity_factor(
-        number(payload, "rate")?,
-        whole(payload, "years")?,
-    ))
-}
-
-fn df_annuity_percent(payload: &Value) -> Result<Value, String> {
-    to_value(&capital_valuation::capital_returns::annuity_factor_percent(
-        number(payload, "rate_percent")?,
-        whole(payload, "years")?,
-    ))
-}
-
-fn df_table(payload: &Value) -> Result<Value, String> {
-    let years = number_list(payload, "years")?
-        .into_iter()
-        .map(|year| year.trunc() as i64)
-        .collect::<Vec<_>>();
-    to_value(&capital_valuation::capital_returns::discount_factor_table(
-        number(payload, "base_rate")?,
-        &years,
-    ))
-}
-
-fn df_table_range(payload: &Value) -> Result<Value, String> {
-    to_value(
-        &capital_valuation::capital_returns::discount_factor_table_range(
-            number(payload, "rate_start")?,
-            number(payload, "rate_end")?,
-            number(payload, "rate_step")?,
-            whole(payload, "years")?,
-        )?,
-    )
 }
 
 #[cfg(test)]
@@ -2038,10 +2549,10 @@ mod capital_adapters {
                 "years": 3
             }),
         );
-        assert_eq!(out["average_annual_profit"], json!(20000.0));
-        assert_eq!(out["average_investment"], json!(50000.0));
-        assert_eq!(out["arr_percentage"], json!(40.0));
-        assert_eq!(out["arr_decimal"], json!(0.4));
+        assert_eq!(out["average_annual_profit"], json!("20000.00"));
+        assert_eq!(out["average_investment"], json!("50000.00"));
+        assert_eq!(out["arr_percentage"], json!("40.00"));
+        assert_eq!(out["arr_decimal"], json!("0.4000"));
     }
 
     #[test]
@@ -2065,8 +2576,8 @@ mod capital_adapters {
             "discount-factor-table",
             json!({"base_rate": 0.1, "years": [1, 2]}),
         );
-        assert_eq!(out["factors"][0]["discount_factor"], json!(0.909091));
-        assert_eq!(out["factors"][1]["discount_factor"], json!(0.826446));
+        assert_eq!(out["factors"][0]["discount_factor"], json!("0.909091"));
+        assert_eq!(out["factors"][1]["discount_factor"], json!("0.826446"));
     }
 
     #[test]
@@ -2096,84 +2607,6 @@ mod capital_adapters {
     }
 }
 
-fn text(payload: &Value, key: &str) -> Result<String, String> {
-    payload
-        .get(key)
-        .and_then(Value::as_str)
-        .map(|value| value.to_string())
-        .ok_or_else(|| format!("{key} must be a string"))
-}
-
-fn number_map(
-    payload: &Value,
-    key: &str,
-) -> Result<std::collections::BTreeMap<String, f64>, String> {
-    let object = payload
-        .get(key)
-        .and_then(Value::as_object)
-        .ok_or_else(|| format!("{key} must be an object of numbers"))?;
-    let mut parsed = std::collections::BTreeMap::new();
-    for (name, value) in object {
-        let amount = match value {
-            Value::Number(number) => number
-                .as_f64()
-                .ok_or_else(|| format!("{key}.{name} is not a number"))?,
-            Value::String(text) => text
-                .trim()
-                .parse::<f64>()
-                .map_err(|_| format!("{key}.{name} is not a number"))?,
-            _ => return Err(format!("{key}.{name} is not a number")),
-        };
-        parsed.insert(name.clone(), amount);
-    }
-    Ok(parsed)
-}
-
-fn marginal_contribution(payload: &Value) -> Result<Value, String> {
-    let output = cost_accounting::marginal::contribution_analysis(
-        &text(payload, "product_id")?,
-        number(payload, "selling_price")?,
-        number(payload, "variable_cost_per_unit")?,
-        number(payload, "units_sold")?,
-        optional_number(payload, "fixed_costs", 0.0)?,
-    );
-    to_value(&output)
-}
-
-fn marginal_forecast(payload: &Value) -> Result<Value, String> {
-    let output = cost_accounting::marginal::forecast_profit(
-        number(payload, "selling_price")?,
-        number(payload, "variable_cost_per_unit")?,
-        number(payload, "fixed_costs")?,
-        number(payload, "expected_units")?,
-    );
-    to_value(&output)
-}
-
-fn marginal_cost_item_adapter(payload: &Value) -> Result<Value, String> {
-    let output = cost_accounting::marginal::marginal_cost_item(
-        &text(payload, "cost_name")?,
-        &text(payload, "cost_code")?,
-        number(payload, "variable_cost")?,
-        number(payload, "fixed_cost")?,
-        number(payload, "units")?,
-        &text(payload, "cost_driver")?,
-    );
-    to_value(&output)
-}
-
-fn marginal_income_statement_adapter(payload: &Value) -> Result<Value, String> {
-    let variable_costs = number_map(payload, "variable_costs")?;
-    let output = cost_accounting::marginal::marginal_income_statement(
-        &text(payload, "company_id")?,
-        &text(payload, "period")?,
-        number(payload, "sales_revenue")?,
-        &variable_costs,
-        number(payload, "fixed_costs")?,
-    );
-    to_value(&output)
-}
-
 #[cfg(test)]
 mod marginal_adapters {
     use super::*;
@@ -2199,10 +2632,10 @@ mod marginal_adapters {
                 "fixed_costs": 5000.0
             }),
         );
-        assert_eq!(out["contribution_per_unit"], json!(40.0));
-        assert_eq!(out["contribution_margin_ratio"], json!(40.0));
-        assert_eq!(out["total_contribution"], json!(20000.0));
-        assert_eq!(out["profit_from_product"], json!(15000.0));
+        assert_eq!(out["contribution_per_unit"], json!("40.00"));
+        assert_eq!(out["contribution_margin_ratio"], json!("40.00"));
+        assert_eq!(out["total_contribution"], json!("20000.00"));
+        assert_eq!(out["profit_from_product"], json!("15000.00"));
     }
 
     #[test]
@@ -2216,8 +2649,8 @@ mod marginal_adapters {
                 "expected_units": 800.0
             }),
         );
-        assert_eq!(out["total_contribution"], json!(80000.0));
-        assert_eq!(out["forecast_profit"], json!(40000.0));
+        assert_eq!(out["total_contribution"], json!("80000.00"));
+        assert_eq!(out["forecast_profit"], json!("40000.00"));
     }
 
     #[test]
@@ -2231,7 +2664,7 @@ mod marginal_adapters {
                 "expected_units": 5.0
             }),
         );
-        assert_eq!(out["contribution_margin_ratio"], json!(0.0));
+        assert_eq!(out["contribution_margin_ratio"], Value::Null);
     }
 
     #[test]
@@ -2246,10 +2679,13 @@ mod marginal_adapters {
                 "fixed_costs": 20000.0
             }),
         );
-        assert_eq!(out["total_variable_costs"], json!(50000.0));
-        assert_eq!(out["contribution"], json!(50000.0));
-        assert_eq!(out["profit"], json!(30000.0));
-        assert_eq!(out["variable_cost_breakdown"]["materials"], json!(30000.0));
+        assert_eq!(out["total_variable_costs"], json!("50000.00"));
+        assert_eq!(out["contribution"], json!("50000.00"));
+        assert_eq!(out["profit"], json!("30000.00"));
+        assert_eq!(
+            out["variable_cost_breakdown"]["materials"],
+            json!("30000.00")
+        );
     }
 }
 
@@ -2261,40 +2697,6 @@ where
     T: serde::de::DeserializeOwned,
 {
     serde_json::from_value(payload.clone()).map_err(|error| format!("{what}: {error}"))
-}
-
-fn currency_hedging_analyze(payload: &Value) -> Result<Value, String> {
-    let request: treasury_fx::fx_hedging::CurrencyHedgingRequest = hedged(payload, "exposures")?;
-    to_value(&treasury_fx::fx_hedging::analyze_currency_hedge(&request))
-}
-
-fn commodity_hedging_analyze(payload: &Value) -> Result<Value, String> {
-    let request: treasury_fx::hedging_analytics::CommodityHedgingRequest =
-        hedged(payload, "exposures")?;
-    to_value(&treasury_fx::hedging_analytics::analyze_commodity_hedge(
-        &request,
-    ))
-}
-
-fn futures_hedging_analyze(payload: &Value) -> Result<Value, String> {
-    let request: treasury_fx::hedging_analytics::FuturesHedgingRequest =
-        hedged(payload, "positions")?;
-    to_value(&treasury_fx::hedging_analytics::analyze_futures_hedge(
-        &request,
-    ))
-}
-
-fn interest_rate_hedging_analyze(payload: &Value) -> Result<Value, String> {
-    let request: treasury_fx::hedging_analytics::InterestRateHedgingRequest =
-        hedged(payload, "exposures")?;
-    to_value(&treasury_fx::hedging_analytics::analyze_interest_rate_hedge(&request))
-}
-
-fn cross_currency_swap_value(payload: &Value) -> Result<Value, String> {
-    let request: treasury_fx::derivatives::CrossCurrencySwapRequest = hedged(payload, "swaps")?;
-    to_value(&treasury_fx::derivatives::value_cross_currency_swaps(
-        &request,
-    ))
 }
 
 #[cfg(test)]
@@ -2401,7 +2803,7 @@ mod hedging_adapters {
             }),
         );
         assert_eq!(out["position_analysis"].as_array().unwrap().len(), 1);
-        assert!(out["optimal_hedge_ratio"].is_number());
+        assert_eq!(out["optimal_hedge_ratio"], "0.7500");
     }
 
     #[test]
@@ -2438,10 +2840,8 @@ fn multi_currency_convert(payload: &Value) -> Result<Value, String> {
         .conversion_date
         .clone()
         .unwrap_or_else(|| chrono::Utc::now().to_rfc3339());
-    to_value(&treasury_fx::multi_currency::convert_fixed(
-        &request,
-        &converted_at,
-    ))
+    treasury_fx::multi_currency::convert_less_spread(&request, &converted_at)
+        .and_then(|answer| to_value(&answer))
 }
 
 fn multi_currency_hedge(payload: &Value) -> Result<Value, String> {
@@ -2449,18 +2849,13 @@ fn multi_currency_hedge(payload: &Value) -> Result<Value, String> {
     let hedge_id = format!("HEDGE-{}", chrono::Utc::now().format("%Y%m%d%H%M"));
     to_value(&treasury_fx::multi_currency::create_hedge(
         &request, &hedge_id,
-    ))
+    )?)
 }
 
 fn multi_currency_transaction(payload: &Value) -> Result<Value, String> {
     let request: treasury_fx::multi_currency::TransactionRequest =
         hedged(payload, "transaction_id")?;
-    to_value(&treasury_fx::multi_currency::process_transaction(&request))
-}
-
-fn foreign_currency_translate(payload: &Value) -> Result<Value, String> {
-    let request: treasury_fx::fx_translation::TranslationRequest = hedged(payload, "net_assets")?;
-    to_value(&treasury_fx::fx_translation::translate_financials(&request))
+    to_value(&treasury_fx::multi_currency::process_transaction(&request)?)
 }
 
 #[cfg(test)]
@@ -2477,34 +2872,56 @@ mod currency_adapters {
     }
 
     #[test]
-    fn a_known_pair_converts_at_its_table_rate_less_the_spread() {
-        let out = calculate(
-            "multi-currency-convert",
-            json!({
-                "company_id": "c-1",
-                "amount": 1000.0,
-                "from_currency": "USD",
-                "to_currency": "EUR"
-            }),
-        );
-        // 0.91 is the table rate, less the flat 0.2 per cent spread.
-        assert_eq!(out["exchange_rate"], json!(0.91));
-        assert_eq!(out["converted_amount"], json!(908.18));
+    fn a_going_concern_check_is_dated_today_unless_the_caller_says_otherwise() {
+        let mut asked = json!({"company_id": "c-1", "financial_data": {
+            "current_assets": 1, "current_liabilities": 1,
+            "non_current_assets": 0, "non_current_liabilities": 0
+        }});
+        let out = calculate("going-concern-assess", asked.clone());
+        assert_eq!(out["assessment_date"], json!(today()));
+        asked["assessment_date"] = json!("2026-06-30");
+        let out = calculate("going-concern-assess", asked);
+        assert_eq!(out["assessment_date"], json!("2026-06-30"));
     }
 
     #[test]
-    fn an_unknown_pair_converts_at_one_less_the_spread() {
-        let out = calculate(
-            "multi-currency-convert",
-            json!({
-                "company_id": "c-1",
-                "amount": 1000.0,
-                "from_currency": "ZWL",
-                "to_currency": "GBP"
-            }),
-        );
-        assert_eq!(out["exchange_rate"], json!(1.0));
-        assert_eq!(out["converted_amount"], json!(998.0));
+    fn a_report_is_dated_today_unless_it_says_otherwise() {
+        let out = calculate("financial-report-generate", json!({}));
+        assert_eq!(out["report_date"], json!(today()));
+        assert_eq!(out["report_status"], json!("Incomplete"));
+        let asked = json!({"report_type": "aml", "prepared_on": "2026-11-02"});
+        let out = calculate("regulatory-report-generate", asked);
+        assert_eq!(out["submission_deadline"], json!("2026-12-02"));
+        let out = calculate("annual-report-prepare", json!({"fiscal_year": "2026"}));
+        assert_eq!(out["filing_deadlines"]["agm"], json!("2027-06-30"));
+    }
+
+    #[test]
+    fn the_checks_of_the_advisers_have_an_address_and_a_date() {
+        let out = calculate("transfer-pricing-analyze", json!({"transactions": []}));
+        assert_eq!(out["analysis_date"], json!(today()));
+        let fund = json!({"holdings": [{"shares": 1, "price": 5}]});
+        let out = calculate("fund-management-analyze", fund);
+        assert!(out["performance_metrics"]["fund_return"].is_null());
+        let out = calculate("director-emoluments-analyze", json!({"directors": []}));
+        assert_eq!(out["disclosure_compliant"], json!(false));
+    }
+
+    #[test]
+    fn a_conversion_needs_a_rate_and_takes_the_spread_off_it() {
+        let mut asked = json!({
+            "company_id": "c-1",
+            "amount": 1000.0,
+            "from_currency": "USD",
+            "to_currency": "EUR",
+            "exchange_rate": "0.91"
+        });
+        let out = calculate("multi-currency-convert", asked.clone());
+        // 0.91 less the flat 0.2 per cent spread
+        assert_eq!(out["exchange_rate"], json!("0.91"));
+        assert_eq!(out["converted_amount"], json!("908.18"));
+        asked["exchange_rate"] = Value::Null;
+        assert!(calculators()["multi-currency-convert"](&asked).is_err());
     }
 
     #[test]
@@ -2517,15 +2934,17 @@ mod currency_adapters {
                 "currency_pair": "USD/ZWL",
                 "hedge_type": "forward",
                 "tenor": 3,
-                "notional": 100000.0
+                "notional": 100000.0,
+                "strike_rate": "1.08"
             }),
         );
         assert!(out["hedge_id"].as_str().unwrap().starts_with("HEDGE-"));
-        assert_eq!(out["strike_rate"], json!(1.1));
+        assert_eq!(out["strike_rate"], json!("1.08"));
+        assert_eq!(out["premium"], Value::Null);
     }
 
     #[test]
-    fn every_transaction_is_booked_in_usd() {
+    fn a_transaction_is_booked_in_the_currency_that_was_named() {
         let out = calculate(
             "multi-currency-transaction",
             json!({
@@ -2534,16 +2953,17 @@ mod currency_adapters {
                 "amount": 5000.0,
                 "currency": "ZWL",
                 "transaction_type": "purchase",
-                "counterparty_currency": "ZWL"
+                "functional_currency": "USD",
+                "exchange_rate": "0.04"
             }),
         );
-        assert_eq!(out["amount_in_functional"], json!(5000.0));
+        assert_eq!(out["amount_in_functional"], json!("200.00"));
         assert_eq!(out["functional_currency"], json!("USD"));
-        assert_eq!(out["fx_gain_loss"], json!(50.0));
+        assert_eq!(out["fx_gain_loss"], json!("0.00"));
     }
 
     #[test]
-    fn translation_reports_the_same_adjustment_twice() {
+    fn a_foreign_company_is_translated_at_its_doors() {
         let out = calculate(
             "foreign-currency-translation-translate",
             json!({
@@ -2559,11 +2979,9 @@ mod currency_adapters {
                 "income_statement": [{"account": "revenue", "amount": 500.0, "is_monetary": false}]
             }),
         );
-        assert_eq!(
-            out["cumulative_translation_adjustment"],
-            out["exchange_differences"]
-        );
-        assert_eq!(out["cumulative_translation_adjustment"], json!(2000.0));
+        // 1,000 at 30, less the profit of 500 at 28 and the other 500 at 25
+        assert_eq!(out["exchange_differences"], json!("3500.00"));
+        assert_eq!(out["cumulative_translation_adjustment"], json!("3500.00"));
     }
 }
 
@@ -2599,7 +3017,10 @@ mod asset_domain_doors {
             fair_value["total_fair_value_or_carrying_amount"],
             json!("1200.00")
         );
-        assert_eq!(fair_value["fair_value_gain_loss_in_oci"], json!("200.00"));
+        assert_eq!(
+            fair_value["fair_value_gain_loss_in_statement_of_profit_or_loss"],
+            json!("200.00")
+        );
 
         let cost = calculate(
             "investment-property-cost-model",
@@ -2607,7 +3028,7 @@ mod asset_domain_doors {
                 "company_id": "c-1",
                 "reporting_date": "2026-10-31",
                 "properties": [{"property_id": "P1", "property_name": "Block A",
-                                "acquisition_cost": "100000", "fair_value_last_reporting": "1000"}],
+                                "acquisition_cost": "100000", "accumulated_depreciation": "0"}],
                 "depreciation_rate": 0.02
             }),
         );
@@ -2631,7 +3052,8 @@ mod asset_domain_doors {
             "investment-property-fair-value-disclosure",
             json!({
                 "properties": [{"property_id": "P1", "acquisition_cost": "900000",
-                                "fair_value_last_reporting": "20000000"}],
+                                "fair_value_last_reporting": "20000000", "fair_value_level": 3,
+                                "valuation_technique": "Discounted cash flows"}],
                 "current_fair_values": {}
             }),
         );
@@ -2644,10 +3066,10 @@ mod asset_domain_doors {
         let yields = calculate(
             "investment-property-yields",
             json!({"rental_income_annual": "120000", "current_fair_value": "2000000",
-                   "capitalization_rate": 6.0}),
+                   "capitalization_rate": 6.0, "operating_expenses_annual": "36000"}),
         );
-        assert_eq!(yields["gross_yield"], json!(6.0));
-        assert_eq!(yields["net_yield"], json!(4.2));
+        assert_eq!(yields["gross_yield"], json!("6.00"));
+        assert_eq!(yields["net_yield"], json!("4.20"));
     }
 
     #[test]
@@ -2658,7 +3080,8 @@ mod asset_domain_doors {
                 "company_id": "c-1",
                 "reporting_date": "2026-10-31",
                 "assets": [{"asset_id": "A1", "asset_name": "Herd", "asset_category": "bearer_biological",
-                            "quantity": "10", "unit": "head", "maturity_status": "mature"}],
+                            "quantity": "10", "unit": "head", "maturity_status": "mature",
+                            "market_price_per_unit": "5000", "costs_to_sell_percentage": "0.05"}],
                 "transformations": [],
                 "harvests": [{"quantity_harvested": "500", "selling_price_per_unit": "12.50",
                               "costs_to_sell": "300"}]
@@ -2697,7 +3120,7 @@ mod asset_domain_doors {
         let disclosure = calculate(
             "biological-assets-disclosure-template",
             json!({"assets": [{"asset_id": "A1", "asset_category": "bearer_biological",
-                               "location": "Farm A", "quantity": "1"}],
+                               "location": "Farm A", "quantity": "1", "fair_value_level": 3}],
                    "reporting_date": "2026-10-31"}),
         );
         assert_eq!(disclosure["level_3_assets"], json!(1));

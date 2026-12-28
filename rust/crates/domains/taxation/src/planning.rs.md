@@ -1,5 +1,11 @@
 # planning.rs design contract
 
+## As built, 2026-12-27
+
+This section describes the current code. Everything below it is the earlier design; where it says no Rust file exists, it is out of date.
+
+A strategy is recommended when its gain is above its cost. The gain is compared before it is rounded, so a gain of 1.004 times the cost counts, and is shown with two places.
+
 **Contract:** TRUST8-119 · **Owner lane:** Taxation · **Status:** Proposed · **Acceptance:** NotRun
 
 **Source:** [Pinned Rust file](https://github.com/Benwellonedge28/Vimbai/blob/ddae2b599eecf9032955ce2d6fa2698e358ccd1d/rust/crates/domains/taxation/src/planning.rs). Pinned path verified. Not a full source, call-site, profile, or runtime review.

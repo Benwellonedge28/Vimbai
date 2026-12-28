@@ -1,6 +1,6 @@
 # Ownership
 
-This file owns budgeted fixture observation and complete record-set migration evidence. The owner master declares the exact location at [`rust/apps/store-move/STORE-MOVE-DESIGN.md`](../STORE-MOVE-DESIGN.md#L2632). The existing application's implementation-facing baseline is [`rust/apps/store-move/src/lib.rs.md`](../src/lib.rs.md); the related ownership boundary is [`rust/crates/runtime/RUNTIME-DESIGN.md`](../../../crates/runtime/RUNTIME-DESIGN.md). This is a documentary contract for the named resource contract, not a runtime implementation or execution result.
+This file owns budgeted fixture observation and complete record-set migration evidence. The owner master declares the exact location at [`rust/apps/store-move/STORE-MOVE-DESIGN.md`](../STORE-MOVE-DESIGN.md#L2632). The existing application's implementation-facing baseline is [`rust/apps/store-move/src/lib.rs.md`](../src/lib.rs.md); the related ownership boundary is [`rust/crates/platform/runtime/RUNTIME-DESIGN.md`](../../../crates/platform/runtime/RUNTIME-DESIGN.md). This is a documentary contract for the named resource contract, not a runtime implementation or execution result.
 
 # Does not own
 

@@ -1,3 +1,12 @@
+# primitives/mod.rs
+
+## As built, 2026-12-26
+
+This section describes the current code. Everything below it is the earlier design; where it says no Rust file exists, it is out of date.
+
+Identifiers, versions, sequences, ranges and values that know their kind. Nothing in the program uses these files yet; users move over in
+step 6 of the build order in `COMMON-DESIGN.md`.
+
 # Ownership
 
 This file owns the planned `src/primitives/mod.rs` responsibility in the [Common design](../../COMMON-DESIGN.md). Compose immutable primitives with exact semantics and no bookkeeping, control-plane or persistence ownership.

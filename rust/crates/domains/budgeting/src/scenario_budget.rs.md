@@ -1,5 +1,20 @@
 # scenario_budget.rs design contract
 
+## As built, 2026-12-27
+
+This section describes the current code. Everything below it is the earlier design; where it says no Rust file exists, it is out of date.
+
+One budget three ways.
+
+| Rule | Where it is tested |
+| --- | --- |
+| The caller says how far sales and costs move in the bad and the good case. The costs moved a tenth for everybody until 2026-12-27 | `sales_and_costs_move_as_far_as_the_caller_says`, `costs_that_stay_make_a_bad_year_a_loss` |
+| Costs nobody spoke of are named, and that case has no profit | `costs_nobody_spoke_of_are_named_and_not_guessed` |
+| The risk is medium when the cases are further apart than the planned profit | `cases_close_together_are_a_low_risk` |
+| Without sales there is no margin | `without_sales_there_is_no_margin` |
+| Every digit is kept | `a_long_amount_keeps_every_digit` |
+| A figure that cannot be is refused | `a_figure_that_cannot_be_is_refused` |
+
 **Contract:** TRUST8-055 · **Owner lane:** Budgeting · **Status:** Proposed · **Acceptance:** NotRun
 
 **Source:** [Pinned Rust file](https://github.com/Benwellonedge28/Vimbai/blob/ddae2b599eecf9032955ce2d6fa2698e358ccd1d/rust/crates/domains/budgeting/src/scenario_budget.rs). Pinned path verified. Not a full source, call-site, profile, or runtime review.

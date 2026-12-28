@@ -1,6 +1,6 @@
 # Ownership
 
-This file owns the integrity module surface contract for Offline Sync `integrity`. The planned target `src/integrity/mod.rs` appears in the [pinned master](../../OFFLINE-SYNC-DESIGN.md) at source line 1477.
+This file owns the integrity module surface contract for Offline Sync `integrity`. The planned target `src/integrity/mod.rs` appears in the [pinned master](../../OFFLINE-SYNC-DESIGN.md) at source line 1467.
 
 Exact owning design pin: [rust/crates/platform/offline-sync/OFFLINE-SYNC-DESIGN.md:1467](https://github.com/Benwellonedge28/Vimbai/blob/3ddb6ac2eac1acbdfc8dfb341b224284709b6a76/rust/crates/platform/offline-sync/OFFLINE-SYNC-DESIGN.md#L1467).
 
@@ -10,7 +10,7 @@ This file does not own Book profile selection, identity or grant issuance, secur
 
 # Invariants
 
-Verified contents alone cannot activate writers. Preserve unresolved operations and invalidate stale cache after authority changes. Check cross-references before cutover and stage incomplete migrations. Expose only these mapped local interfaces: `application_evidence_verification.rs`, `authority_evidence_verification.rs`, `batch_integrity.rs`, `checkpoint_integrity.rs`, `dependency_verification.rs`, `integrity_failure.rs`, `integrity_validation.rs`, `operation_digest_binding.rs`, `payload_digest_binding.rs`, `provenance_verification.rs`, `signature_verification_binding.rs`, `stream_integrity.rs`, `verification_context.rs`, `verification_result.rs`. Importing the module changes no authority or durable state.
+Verified contents alone cannot activate writers. Preserve unresolved operations and invalidate stale cache after authority changes. Check cross-references before cutover and stage incomplete migrations. Expose only these mapped local interfaces: `application_evidence_verification.rs`, `batch_integrity.rs`, `checkpoint_integrity.rs`, `dependency_verification.rs`, `integrity_failure.rs`, `integrity_validation.rs`, `operation_digest_binding.rs`, `payload_digest_binding.rs`, `provenance_verification.rs`, `signature_verification_binding.rs`, `stream_integrity.rs`, `verification_context.rs`, `verification_result.rs`. Importing the module changes no authority or durable state.
 
 **File-specific invariant:** Expose exactly these owner-local direct contracts: batch_integrity.rs, checkpoint_integrity.rs, integrity_failure.rs, integrity_validation.rs, operation_digest_binding.rs, payload_digest_binding.rs, stream_integrity.rs; complete declaration closure preserves interfaces and scope, not authorization issuance, current membership, execution or owner effect. Direct owner-local child contracts: `batch_integrity.rs.md`, `checkpoint_integrity.rs.md`, `integrity_failure.rs.md`, `integrity_validation.rs.md`, `operation_digest_binding.rs.md`, `payload_digest_binding.rs.md`, `stream_integrity.rs.md`.
 

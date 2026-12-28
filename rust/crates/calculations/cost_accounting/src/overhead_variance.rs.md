@@ -1,5 +1,21 @@
 # Capacity and overhead variance
 
+## As built, 2026-12-26
+
+This section describes the current code. Everything below it is the earlier design; where it says no Rust file exists, it is out of date.
+
+Addresses `overhead-variance-analyze`, `-over-or-under`, `-capacity` and `-treatment`, new on 2026-12-27. This is now the one place for them; [overhead.rs](overhead.rs.md) had a second copy.
+
+| Rule | Where it is tested |
+| --- | --- |
+| Spending and volume come to the whole | `spending_and_volume_come_to_the_whole` |
+| The larger part is the cause | `the_larger_part_is_the_cause` |
+| As planned is neither over nor under | `as_planned_is_neither_over_nor_under` |
+| A rate is needed when no units were planned | `a_rate_is_needed_when_no_units_were_planned` |
+| More or less than was spent | `more_or_less_than_was_spent` |
+| Room that is not used | `room_that_is_not_used` |
+| What to do with the difference; nothing is written off here | `what_to_do_with_the_difference` |
+
 Pinned source: [rust/crates/calculations/cost_accounting/src/overhead_variance.rs](https://github.com/Benwellonedge28/Vimbai/blob/ddae2b599eecf9032955ce2d6fa2698e358ccd1d/rust/crates/calculations/cost_accounting/src/overhead_variance.rs). Git blob `dd6241a2df2478db7a0a88f18e73c5b0f84b5ca8`.
 
 **Observed at the pin.** Capacity uses rate×(actual−budget); comprehensive tracks absorbed−actual and separate spending/volume; adjustment reports net over−under plus treatment label.

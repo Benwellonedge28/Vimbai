@@ -1,467 +1,384 @@
-#![forbid(unsafe_code)]
-//! Operational reporting calculators: bank fee analysis, KPI tracking,
-//! suspense-error analysis and debt-service coverage. Ported from
-//! bank-fee-analysis-service, kpi-tracking-service, suspense-error-service and
-//! times-interest-earned-service.
-//!
-//! These are read-only diagnostics over numbers the caller already has, so they
-//! belong in the safe-Rust workspace rather than in a service each.
-//!
-//! Kept as shipped:
-//!
-//! * Bank fees bucket by category in first-seen order, charge top five by
-//!   amount with a stable sort (ties keep their input order), and only fire
-//!   recommendations past 20% overdraft, 15% FX, 10% maintenance, 2.00 per
-//!   transaction and a 0.5% fee-to-balance ratio.
-//! * KPI achievement is current/target, status bands are 100% and 90%, and the
-//!   alert text quotes the unrounded shortfall.
-//! * Suspense effects double for a wrong original entry and for a complete
-//!   reversal, and are zero for commission, principle and compensating errors,
-//!   which is the exam convention the service encoded.
-//! * Coverage risk is 4.0 for low, 2.0 for medium, and the covenant flags use
-//!   2.5 / 1.25 / 0.25 with a flat 3.0 industry benchmark.
+//! What a bank charges, how a company does against its goals, and how easily it pays its interest.
 
-use indexmap::IndexMap;
-use serde::{Deserialize, Serialize};
-use vimbai_common::{py_round, Money};
+use serde::Deserialize;
+use serde_json::{json, Map, Value};
+use vimbai_common::Money;
 
-/// `#[serde(default)]` on a measure needs a `Money: Default`, which the shared type
-/// does not have; a named zero keeps the published shapes lenient the same way.
-fn zero_amount() -> Money {
-    Money::zero()
+use crate::{hundredths, percent, ratio, read, text, text_or_null};
+
+#[derive(Debug, Clone, Deserialize)]
+struct Charge {
+    #[serde(default)]
+    date: String,
+    #[serde(default)]
+    description: String,
+    amount: Money,
+    #[serde(default)]
+    category: String,
 }
 
-fn r2(v: f64) -> f64 {
-    py_round(v, 2)
+#[derive(Debug, Clone, Deserialize)]
+struct FeesRequest {
+    #[serde(default)]
+    company_id: String,
+    #[serde(default)]
+    period: String,
+    #[serde(default)]
+    bank_name: String,
+    #[serde(default)]
+    charges: Vec<Charge>,
+    #[serde(default)]
+    transaction_volume: u32,
+    #[serde(default)]
+    avg_balance: Money,
 }
 
-fn safe_div(num: f64, den: f64) -> f64 {
-    if den == 0.0 {
-        0.0
-    } else {
-        num / den
+/// What the bank charged, by kind in the order the kinds were sent, with the five largest charges.
+///
+/// The advice comes when more than 20% of it is for being overdrawn, 15% for foreign money or 10% for keeping the account, when
+/// a transaction costs more than 2, or when all of it is more than half a hundredth of the balance.
+pub fn bank_fees_from_json(payload: &Value) -> Result<Value, String> {
+    let request: FeesRequest = read(payload)?;
+    let total = Money::sum(request.charges.iter().map(|charge| &charge.amount));
+    let mut kinds: Vec<(&str, Money)> = Vec::new();
+    for charge in &request.charges {
+        match kinds.iter_mut().find(|kind| kind.0 == charge.category) {
+            Some(kind) => kind.1 = kind.1.plus(&charge.amount),
+            None => kinds.push((&charge.category, charge.amount.clone())),
+        }
     }
-}
+    let each = ratio(
+        &total,
+        &Money::from_i64(i64::from(request.transaction_volume)),
+    );
+    let of_balance = percent(&total, &request.avg_balance);
+    // charges of the same size stay in the order they were sent
+    let mut largest: Vec<&Charge> = request.charges.iter().collect();
+    largest.sort_by(|a, b| b.amount.cmp(&a.amount));
+    largest.truncate(5);
 
-// ------------------------------------------------------- bank fee analysis
-
-#[derive(Debug, Clone, Serialize, Deserialize, PartialEq)]
-pub struct BankCharge {
-    #[serde(default)]
-    pub date: String,
-    #[serde(default)]
-    pub description: String,
-    pub amount: f64,
-    #[serde(default)]
-    pub category: String,
-}
-
-#[derive(Debug, Clone, Serialize, Deserialize, PartialEq)]
-pub struct FeeAnalysisRequest {
-    pub company_id: String,
-    #[serde(default)]
-    pub period: String,
-    #[serde(default)]
-    pub bank_name: String,
-    #[serde(default)]
-    pub charges: Vec<BankCharge>,
-    #[serde(default)]
-    pub transaction_volume: i64,
-    #[serde(default)]
-    pub avg_balance: f64,
-}
-
-#[derive(Debug, Clone, Serialize, Deserialize, PartialEq)]
-pub struct FeeCharge {
-    pub date: String,
-    pub description: String,
-    pub amount: f64,
-    pub category: String,
-}
-
-#[derive(Debug, Clone, Serialize, Deserialize, PartialEq)]
-pub struct FeeAnalysisResult {
-    pub company_id: String,
-    pub period: String,
-    pub bank_name: String,
-    pub total_fees: f64,
-    pub fee_by_category: IndexMap<String, f64>,
-    pub fee_per_transaction: f64,
-    pub fee_ratio_to_balance: f64,
-    pub highest_charges: Vec<FeeCharge>,
-    pub recommendations: Vec<String>,
-}
-
-pub fn analyze_bank_fees(req: &FeeAnalysisRequest) -> FeeAnalysisResult {
-    let total: f64 = req.charges.iter().map(|c| c.amount).sum();
-
-    let mut by_category: IndexMap<String, f64> = IndexMap::new();
-    for charge in &req.charges {
-        *by_category.entry(charge.category.clone()).or_insert(0.0) += charge.amount;
-    }
-
-    let per_txn = if req.transaction_volume == 0 {
-        0.0
-    } else {
-        total / req.transaction_volume as f64
+    let much = |name: &str, limit: i64| {
+        kinds
+            .iter()
+            .any(|(kind, sum)| *kind == name && *sum > total.times(&hundredths(limit)))
     };
-    let ratio = if req.avg_balance == 0.0 {
-        0.0
-    } else {
-        total / req.avg_balance * 100.0
-    };
-
-    // Python's sort is stable, so equal amounts keep their input order.
-    let mut order: Vec<usize> = (0..req.charges.len()).collect();
-    order.sort_by(|&a, &b| {
-        req.charges[b]
-            .amount
-            .partial_cmp(&req.charges[a].amount)
-            .unwrap_or(std::cmp::Ordering::Equal)
-    });
-    let highest_charges: Vec<FeeCharge> = order
-        .into_iter()
-        .take(5)
-        .map(|i| {
-            let c = &req.charges[i];
-            FeeCharge {
-                date: c.date.clone(),
-                description: c.description.clone(),
-                amount: r2(c.amount),
-                category: c.category.clone(),
-            }
-        })
-        .collect();
-
-    let category = |name: &str| by_category.get(name).copied().unwrap_or(0.0);
-
-    let mut recommendations = Vec::new();
-    if category("overdraft") > total * 0.2 {
-        recommendations.push(
+    let mut advice = Vec::new();
+    if much("overdraft", 20) {
+        advice.push(
             "Overdraft fees are significant - consider arranging an overdraft facility".to_string(),
         );
     }
-    if category("foreign_exchange") > total * 0.15 {
-        recommendations.push(
+    if much("foreign_exchange", 15) {
+        advice.push(
             "High FX charges - negotiate better rates or use multi-currency accounts".to_string(),
         );
     }
-    if category("maintenance") > total * 0.1 {
-        recommendations.push(
+    if much("maintenance", 10) {
+        advice.push(
             "Review account maintenance fees - negotiate waivers based on balance levels"
                 .to_string(),
         );
     }
-    if per_txn > 2.0 {
-        recommendations.push(format!(
-            "Fee per transaction ({per_txn:.2}) is high - consider bulk processing"
+    if let Some(each) = each.as_ref().filter(|each| **each > Money::from_i64(2)) {
+        let each = each.to_fixed(2);
+        advice.push(format!(
+            "Fee per transaction ({each}) is high - consider bulk processing"
         ));
     }
-    if ratio > 0.5 {
-        recommendations.push(format!(
-            "Annual fee-to-balance ratio ({ratio:.1}%) is high - switch to lower-cost banking"
+    if let Some(part) = of_balance.as_ref().filter(|part| **part > hundredths(50)) {
+        let part = part.to_fixed(2);
+        advice.push(format!(
+            "Fee-to-balance ratio ({part}%) is high - switch to lower-cost banking"
         ));
     }
-    if recommendations.is_empty() {
-        recommendations.push("Bank fees are within acceptable ranges".to_string());
+    if advice.is_empty() {
+        advice.push("Bank fees are within acceptable ranges".to_string());
     }
-
-    let fee_by_category: IndexMap<String, f64> =
-        by_category.into_iter().map(|(k, v)| (k, r2(v))).collect();
-
-    FeeAnalysisResult {
-        company_id: req.company_id.clone(),
-        period: req.period.clone(),
-        bank_name: req.bank_name.clone(),
-        total_fees: r2(total),
-        fee_by_category,
-        fee_per_transaction: r2(per_txn),
-        fee_ratio_to_balance: r2(ratio),
-        highest_charges,
-        recommendations,
-    }
+    let largest: Vec<Value> = largest
+        .iter()
+        .map(|charge| {
+            json!({
+                "date": charge.date,
+                "description": charge.description,
+                "amount": text(&charge.amount, 2),
+                "category": charge.category,
+            })
+        })
+        .collect();
+    let kinds: Map<String, Value> = kinds
+        .iter()
+        .map(|(kind, sum)| (kind.to_string(), text(sum, 2)))
+        .collect();
+    Ok(json!({
+        "company_id": request.company_id,
+        "period": request.period,
+        "bank_name": request.bank_name,
+        "total_fees": text(&total, 2),
+        "fee_by_category": kinds,
+        "fee_per_transaction": text_or_null(each.as_ref(), 2),
+        "fee_ratio_to_balance": text_or_null(of_balance.as_ref(), 2),
+        "highest_charges": largest,
+        "recommendations": advice,
+    }))
 }
 
-// ----------------------------------------------------------- KPI tracking
-
-#[derive(Debug, Clone, Serialize, Deserialize, PartialEq)]
-pub struct Kpi {
-    pub kpi_id: String,
+#[derive(Debug, Clone, Deserialize)]
+struct Goal {
     #[serde(default)]
-    pub kpi_name: String,
-    pub current_value: Money,
-    pub target: Money,
-    #[serde(default = "zero_amount")]
-    pub previous_value: Money,
+    kpi_id: String,
     #[serde(default)]
-    pub unit: String,
-}
-
-#[derive(Debug, Clone, Serialize, Deserialize, PartialEq)]
-pub struct KpiTrackingRequest {
-    pub company_id: String,
+    kpi_name: String,
+    current_value: Money,
+    target: Money,
     #[serde(default)]
-    pub kpis: Vec<Kpi>,
+    previous_value: Option<Money>,
     #[serde(default)]
-    pub reporting_period: String,
+    unit: String,
+    /// Costs, or customers that leave.
+    #[serde(default)]
+    lower_is_better: bool,
 }
 
-#[derive(Debug, Clone, Serialize, Deserialize, PartialEq)]
-pub struct KpiAnalysis {
-    pub kpi_id: String,
-    pub kpi_name: String,
-    pub current: Money,
-    pub target: Money,
-    pub achievement: f64,
-    pub unit: String,
-    pub status: String,
+#[derive(Debug, Clone, Deserialize)]
+struct GoalsRequest {
+    #[serde(default)]
+    company_id: String,
+    #[serde(default)]
+    reporting_period: String,
+    #[serde(default)]
+    kpis: Vec<Goal>,
 }
 
-#[derive(Debug, Clone, Serialize, Deserialize, PartialEq)]
-pub struct KpiTrend {
-    pub kpi_name: String,
-    pub current: Money,
-    pub previous: Money,
-    pub change: Money,
-    pub change_pct: f64,
-    pub trend: String,
-}
-
-#[derive(Debug, Clone, Serialize, Deserialize, PartialEq)]
-pub struct KpiSummary {
-    pub total_kpis: usize,
-    pub on_track: usize,
-    pub at_risk: usize,
-    pub below_target: usize,
-    pub overall_health: f64,
-}
-
-#[derive(Debug, Clone, Serialize, Deserialize, PartialEq)]
-pub struct KpiTrackingResult {
-    pub company_id: String,
-    pub period: String,
-    pub kpi_summary: KpiSummary,
-    pub kpi_analysis: Vec<KpiAnalysis>,
-    pub trend_analysis: Vec<KpiTrend>,
-    pub alerts: Vec<String>,
-}
-
-pub fn track_kpis(req: &KpiTrackingRequest) -> KpiTrackingResult {
-    let mut kpi_analysis = Vec::new();
-    let mut trend_analysis = Vec::new();
+/// Every goal: how much of it was reached, and whether it is better than last time.
+///
+/// - all of it is on track, from 90% it is at risk, and less is below target. When less is better, it is the target over the
+///   figure;
+/// - a goal of zero has no such part, and is left out of `overall_health`, which is the average of the others;
+/// - without a figure of last time there is no trend.
+///
+/// Until 2026-12-26 a goal without a last figure had grown from zero, one that did not move was declining, and more customers
+/// that leave were an improvement.
+pub fn goals_from_json(payload: &Value) -> Result<Value, String> {
+    let request: GoalsRequest = read(payload)?;
+    let hundred = Money::from_i64(100);
+    let ninety = Money::from_i64(90);
+    let mut lines = Vec::new();
+    let mut trends = Vec::new();
     let mut alerts = Vec::new();
-
-    for kpi in &req.kpis {
-        let achievement = if kpi.target.is_zero() {
-            0.0
+    let mut parts = Vec::new();
+    let (mut good, mut close, mut bad) = (0, 0, 0);
+    for goal in &request.kpis {
+        let (now, target) = (&goal.current_value, &goal.target);
+        let reached = if goal.lower_is_better {
+            percent(target, now)
         } else {
-            kpi.current_value.over(&kpi.target).to_f64_lossy() * 100.0
+            percent(now, target)
         };
-        let change = kpi.current_value.minus(&kpi.previous_value);
-        let change_pct = if kpi.previous_value.is_zero() {
-            0.0
-        } else {
-            change.over(&kpi.previous_value).to_f64_lossy() * 100.0
-        };
-
-        if achievement < 90.0 {
-            alerts.push(format!(
-                "{} below target by {:.1}%",
-                kpi.kpi_name,
-                100.0 - achievement
-            ));
-        }
-
-        kpi_analysis.push(KpiAnalysis {
-            kpi_id: kpi.kpi_id.clone(),
-            kpi_name: kpi.kpi_name.clone(),
-            current: kpi.current_value.round(2),
-            target: kpi.target.round(2),
-            achievement: r2(achievement),
-            unit: kpi.unit.clone(),
-            status: if achievement >= 100.0 {
+        let reached = reached.filter(|_| !target.is_zero());
+        let status = match &reached {
+            None => "No Target",
+            Some(part) if *part >= hundred => {
+                good += 1;
                 "On Track"
-            } else if achievement >= 90.0 {
+            }
+            Some(part) if *part >= ninety => {
+                close += 1;
                 "At Risk"
-            } else {
+            }
+            Some(part) => {
+                bad += 1;
+                let short = hundred.minus(part).to_fixed(1);
+                alerts.push(if goal.lower_is_better {
+                    format!("{} above target", goal.kpi_name)
+                } else {
+                    format!("{} below target by {short}%", goal.kpi_name)
+                });
                 "Below Target"
             }
-            .to_string(),
-        });
+        };
+        lines.push(json!({
+            "kpi_id": goal.kpi_id,
+            "kpi_name": goal.kpi_name,
+            "current": text(now, 2),
+            "target": text(target, 2),
+            "achievement": text_or_null(reached.as_ref(), 2),
+            "unit": goal.unit,
+            "status": status,
+        }));
+        parts.extend(reached);
 
-        trend_analysis.push(KpiTrend {
-            kpi_name: kpi.kpi_name.clone(),
-            current: kpi.current_value.round(2),
-            previous: kpi.previous_value.round(2),
-            change: change.round(2),
-            change_pct: r2(change_pct),
-            trend: if change > Money::zero() {
+        let before = goal.previous_value.as_ref();
+        let change = before.map(|before| now.minus(before));
+        let part = change
+            .as_ref()
+            .zip(before)
+            .and_then(|(by, before)| percent(by, &before.abs()));
+        let trend = change.as_ref().map(|change| {
+            if change.is_zero() {
+                "Unchanged"
+            } else if change.is_negative() == goal.lower_is_better {
                 "Improving"
             } else {
                 "Declining"
             }
-            .to_string(),
         });
+        trends.push(json!({
+            "kpi_name": goal.kpi_name,
+            "current": text(now, 2),
+            "previous": text_or_null(before, 2),
+            "change": text_or_null(change.as_ref(), 2),
+            "change_pct": text_or_null(part.as_ref(), 2),
+            "trend": trend,
+        }));
     }
-
-    let count = |status: &str| kpi_analysis.iter().filter(|k| k.status == status).count();
-    let overall_health = if kpi_analysis.is_empty() {
-        0.0
-    } else {
-        r2(kpi_analysis.iter().map(|k| k.achievement).sum::<f64>() / kpi_analysis.len() as f64)
-    };
-
-    KpiTrackingResult {
-        company_id: req.company_id.clone(),
-        period: req.reporting_period.clone(),
-        kpi_summary: KpiSummary {
-            total_kpis: req.kpis.len(),
-            on_track: count("On Track"),
-            at_risk: count("At Risk"),
-            below_target: count("Below Target"),
-            overall_health,
+    let health = ratio(
+        &Money::sum(parts.iter()),
+        &Money::from_i64(parts.len() as i64),
+    );
+    Ok(json!({
+        "company_id": request.company_id,
+        "period": request.reporting_period,
+        "kpi_summary": {
+            "total_kpis": request.kpis.len(),
+            "on_track": good,
+            "at_risk": close,
+            "below_target": bad,
+            "overall_health": text_or_null(health.as_ref(), 2),
         },
-        kpi_analysis,
-        trend_analysis,
-        alerts,
+        "kpi_analysis": lines,
+        "trend_analysis": trends,
+        "alerts": alerts,
+    }))
+}
+
+/// The least the lender accepts. One that was not sent is the usual one.
+#[derive(Debug, Clone, Deserialize)]
+#[serde(default, deny_unknown_fields)]
+struct Limits {
+    times_interest_earned: Money,
+    debt_service_coverage_ratio: Money,
+    cash_flow_to_debt: Money,
+}
+
+impl Default for Limits {
+    fn default() -> Self {
+        Self {
+            times_interest_earned: hundredths(250),
+            debt_service_coverage_ratio: hundredths(125),
+            cash_flow_to_debt: hundredths(25),
+        }
     }
 }
 
-/// `kpi-tracking-service /track`.
-pub fn kpi_tracking_from_json(payload: &serde_json::Value) -> Result<serde_json::Value, String> {
-    let request: KpiTrackingRequest = serde_json::from_value(payload.clone())
-        .map_err(|error| format!("invalid request: {error}"))?;
-    serde_json::to_value(track_kpis(&request)).map_err(|error| error.to_string())
+#[derive(Debug, Clone, Deserialize)]
+struct CoverageRequest {
+    #[serde(default)]
+    company_id: String,
+    #[serde(default)]
+    period: String,
+    ebit: Money,
+    interest_expense: Money,
+    #[serde(default)]
+    principal_repayment: Money,
+    #[serde(default)]
+    lease_payments: Money,
+    #[serde(default)]
+    operating_cash_flow: Option<Money>,
+    #[serde(default)]
+    total_debt: Option<Money>,
+    #[serde(default)]
+    industry_benchmark: Option<Money>,
+    #[serde(default)]
+    covenant_limits: Limits,
 }
 
-// --------------------------------------------------- debt service coverage
-
-#[derive(Debug, Clone, Serialize, Deserialize, PartialEq)]
-pub struct TieRequest {
-    pub company_id: String,
-    #[serde(default)]
-    pub period: String,
-    pub ebit: f64,
-    pub interest_expense: f64,
-    #[serde(default)]
-    pub principal_repayment: f64,
-    #[serde(default)]
-    pub lease_payments: f64,
-    #[serde(default)]
-    pub operating_cash_flow: f64,
-    #[serde(default)]
-    pub total_debt: f64,
-}
-
-#[derive(Debug, Clone, Serialize, Deserialize, PartialEq)]
-pub struct CoverageMetrics {
-    pub times_interest_earned: f64,
-    pub interest_coverage_ratio: f64,
-    pub debt_service_coverage_ratio: f64,
-    pub fixed_charge_coverage: f64,
-    pub cash_flow_to_debt: f64,
-}
-
-#[derive(Debug, Clone, Serialize, Deserialize, PartialEq)]
-pub struct CovenantCompliance {
-    pub tie_covenant: bool,
-    pub dsr_covenant: bool,
-    pub debt_to_cf: bool,
-}
-
-#[derive(Debug, Clone, Serialize, Deserialize, PartialEq)]
-pub struct TieResult {
-    pub company_id: String,
-    pub period: String,
-    pub coverage_metrics: CoverageMetrics,
-    pub industry_benchmark: f64,
-    pub risk_assessment: String,
-    pub covenant_compliance: CovenantCompliance,
-    pub recommendations: Vec<String>,
-}
-
-pub fn analyze_coverage(req: &TieRequest) -> TieResult {
-    let tie = safe_div(req.ebit, req.interest_expense);
-    let debt_service = req.interest_expense + req.principal_repayment;
-    let dsr = safe_div(req.ebit, debt_service);
-    let fixed_charges = req.interest_expense + req.principal_repayment + req.lease_payments;
-    let fcc = safe_div(req.ebit, fixed_charges);
-    let cf_to_debt = safe_div(req.operating_cash_flow, req.total_debt);
-
-    let risk = if tie >= 4.0 {
-        "low"
-    } else if tie >= 2.0 {
-        "medium"
-    } else {
-        "high"
+/// How many times the profit before interest covers the interest, the interest with the repayments, and those with the leases.
+///
+/// - from 4 times the interest the risk is low, from 2 medium, and below that high;
+/// - with nothing to pay there is no such figure, the condition is met, and the risk is low;
+/// - the condition on the cash is null when the cash or the debt was not sent.
+///
+/// Until 2026-12-26 a company without any interest had a high risk and broke all its conditions.
+pub fn coverage_from_json(payload: &Value) -> Result<Value, String> {
+    let request: CoverageRequest = read(payload)?;
+    let (profit, interest) = (&request.ebit, &request.interest_expense);
+    let owed = [
+        interest,
+        &request.principal_repayment,
+        &request.lease_payments,
+    ];
+    if owed.iter().any(|amount| amount.is_negative()) {
+        return Err("interest, repayments and leases cannot be below zero".to_string());
+    }
+    let service = interest.plus(&request.principal_repayment);
+    let times = ratio(profit, interest);
+    let serviced = ratio(profit, &service);
+    let fixed = ratio(profit, &service.plus(&request.lease_payments));
+    let both = request
+        .operating_cash_flow
+        .as_ref()
+        .zip(request.total_debt.as_ref());
+    let cash = both.and_then(|(cash, debt)| ratio(cash, debt));
+    let met = |figure: &Option<Money>, limit: &Money| {
+        figure.as_ref().is_none_or(|figure| figure >= limit)
     };
-
-    TieResult {
-        company_id: req.company_id.clone(),
-        period: req.period.clone(),
-        coverage_metrics: CoverageMetrics {
-            times_interest_earned: r2(tie),
-            interest_coverage_ratio: r2(tie),
-            debt_service_coverage_ratio: r2(dsr),
-            fixed_charge_coverage: r2(fcc),
-            cash_flow_to_debt: py_round(cf_to_debt, 4),
+    let at_least = |limit: i64| met(&times, &Money::from_i64(limit));
+    let risk = match (at_least(4), at_least(2)) {
+        (true, _) => "low",
+        (_, true) => "medium",
+        _ => "high",
+    };
+    let limits = &request.covenant_limits;
+    Ok(json!({
+        "company_id": request.company_id,
+        "period": request.period,
+        "coverage_metrics": {
+            "times_interest_earned": text_or_null(times.as_ref(), 2),
+            "interest_coverage_ratio": text_or_null(times.as_ref(), 2),
+            "debt_service_coverage_ratio": text_or_null(serviced.as_ref(), 2),
+            "fixed_charge_coverage": text_or_null(fixed.as_ref(), 2),
+            "cash_flow_to_debt": text_or_null(cash.as_ref(), 4),
         },
-        industry_benchmark: 3.0,
-        risk_assessment: risk.to_string(),
-        covenant_compliance: CovenantCompliance {
-            tie_covenant: tie >= 2.5,
-            dsr_covenant: dsr >= 1.25,
-            debt_to_cf: cf_to_debt >= 0.25,
+        "industry_benchmark": request.industry_benchmark,
+        "risk_assessment": risk,
+        "covenant_compliance": {
+            "tie_covenant": met(&times, &limits.times_interest_earned),
+            "dsr_covenant": met(&serviced, &limits.debt_service_coverage_ratio),
+            "debt_to_cf": both.map(|_| met(&cash, &limits.cash_flow_to_debt)),
         },
-        recommendations: vec![
+        "recommendations": [
             if risk == "low" {
-                "Interest coverage is healthy".to_string()
+                "Interest coverage is healthy"
             } else {
-                "Consider debt reduction strategies".to_string()
+                "Consider debt reduction strategies"
             },
-            "Monitor covenant compliance".to_string(),
-            "Review refinancing options for lower interest costs".to_string(),
+            "Monitor covenant compliance",
+            "Review refinancing options for lower interest costs",
         ],
-    }
+    }))
 }
 
 #[cfg(test)]
 mod tests {
     use super::*;
 
-    fn charge(amount: f64, category: &str) -> BankCharge {
-        BankCharge {
-            date: "2026-10-31".to_string(),
-            description: format!("{category} charge"),
-            amount,
-            category: category.to_string(),
-        }
+    fn fees() -> Value {
+        let charge = |amount: i64, kind: &str| json!({ "amount": amount, "category": kind });
+        json!({
+            "company_id": "C1", "transaction_volume": 100, "avg_balance": 50000,
+            "charges": [charge(100, "transaction"), charge(60, "overdraft"), charge(40, "foreign_exchange"),
+                        charge(30, "maintenance"), charge(20, "wire"), charge(10, "transaction")],
+        })
     }
 
     #[test]
-    fn fee_analysis_buckets_and_ranks() {
-        let req = FeeAnalysisRequest {
-            company_id: "C1".to_string(),
-            period: "2026-Q3".to_string(),
-            bank_name: "Bank".to_string(),
-            charges: vec![
-                charge(100.0, "transaction"),
-                charge(60.0, "overdraft"),
-                charge(40.0, "foreign_exchange"),
-                charge(30.0, "maintenance"),
-                charge(20.0, "wire"),
-                charge(10.0, "transaction"),
-            ],
-            transaction_volume: 100,
-            avg_balance: 50_000.0,
-        };
-        let out = analyze_bank_fees(&req);
-        assert_eq!(out.total_fees, 260.0);
-        // insertion order of first appearance
-        let keys: Vec<&String> = out.fee_by_category.keys().collect();
+    fn charges_are_added_up_by_kind() {
+        let out = bank_fees_from_json(&fees()).unwrap();
+        assert_eq!(out["total_fees"], "260.00");
+        let kinds: Vec<&String> = out["fee_by_category"].as_object().unwrap().keys().collect();
         assert_eq!(
-            keys,
-            vec![
+            kinds,
+            [
                 "transaction",
                 "overdraft",
                 "foreign_exchange",
@@ -469,251 +386,145 @@ mod tests {
                 "wire"
             ]
         );
-        assert_eq!(out.fee_by_category["transaction"], 110.0);
-        assert_eq!(out.fee_per_transaction, 2.6);
-        assert_eq!(out.fee_ratio_to_balance, 0.52);
-        // highest five, not six, and largest first
-        assert_eq!(out.highest_charges.len(), 5);
-        assert_eq!(out.highest_charges[0].amount, 100.0);
-        assert_eq!(out.highest_charges[4].amount, 20.0);
-    }
-
-    #[test]
-    fn fee_recommendations_fire_on_thresholds() {
-        let req = FeeAnalysisRequest {
-            company_id: "C1".to_string(),
-            period: String::new(),
-            bank_name: String::new(),
-            charges: vec![
-                charge(100.0, "transaction"),
-                charge(60.0, "overdraft"),
-                charge(40.0, "foreign_exchange"),
-                charge(30.0, "maintenance"),
-                charge(20.0, "wire"),
-                charge(10.0, "transaction"),
-            ],
-            transaction_volume: 100,
-            avg_balance: 50_000.0,
-        };
-        let out = analyze_bank_fees(&req);
-        // 60/260 = 23% overdraft, 40/260 = 15.4% FX, 30/260 = 11.5% maintenance,
-        // 2.60 per transaction, 0.52% of balance: all five fire.
-        assert_eq!(out.recommendations.len(), 5);
+        assert_eq!(out["fee_by_category"]["transaction"], "110.00");
+        assert_eq!(out["fee_per_transaction"], "2.60");
+        assert_eq!(out["fee_ratio_to_balance"], "0.52");
+        assert_eq!(out["highest_charges"].as_array().unwrap().len(), 5);
+        assert_eq!(out["highest_charges"][4]["amount"], "20.00");
+        let advice = out["recommendations"].as_array().unwrap();
+        assert_eq!(advice.len(), 5);
         assert_eq!(
-            out.recommendations[3],
+            advice[3],
             "Fee per transaction (2.60) is high - consider bulk processing"
         );
         assert_eq!(
-            out.recommendations[4],
-            "Annual fee-to-balance ratio (0.5%) is high - switch to lower-cost banking"
+            advice[4],
+            "Fee-to-balance ratio (0.52%) is high - switch to lower-cost banking"
         );
     }
 
     #[test]
-    fn cheap_banking_is_reported_as_acceptable() {
-        let req = FeeAnalysisRequest {
-            company_id: "C1".to_string(),
-            period: String::new(),
-            bank_name: String::new(),
-            charges: vec![charge(10.0, "transaction")],
-            transaction_volume: 100,
-            avg_balance: 100_000.0,
-        };
-        let out = analyze_bank_fees(&req);
+    fn a_cheap_bank_needs_no_advice() {
+        let cheap = json!({ "charges": [{ "amount": 10, "category": "transaction" }], "transaction_volume": 100 });
+        let out = bank_fees_from_json(&cheap).unwrap();
         assert_eq!(
-            out.recommendations,
-            vec!["Bank fees are within acceptable ranges".to_string()]
+            out["recommendations"],
+            json!(["Bank fees are within acceptable ranges"])
         );
-        assert_eq!(out.fee_per_transaction, 0.1);
+        assert_eq!(out["fee_per_transaction"], "0.10");
+        assert!(out["fee_ratio_to_balance"].is_null());
     }
 
-    fn m(text: &str) -> Money {
-        Money::parse(text).expect("amount")
-    }
-
-    fn fixed(amount: &Money) -> String {
-        amount.to_fixed(2)
-    }
-
-    fn kpi(id: &str, name: &str, current: &str, target: &str, previous: &str) -> Kpi {
-        Kpi {
-            kpi_id: id.to_string(),
-            kpi_name: name.to_string(),
-            current_value: m(current),
-            target: m(target),
-            previous_value: m(previous),
-            unit: "%".to_string(),
-        }
+    fn goals(kpis: Value) -> Result<Value, String> {
+        goals_from_json(&json!({ "company_id": "C1", "reporting_period": "2026-10", "kpis": kpis }))
     }
 
     #[test]
-    fn kpi_tracking_matches_the_service() {
-        let req = KpiTrackingRequest {
-            company_id: "C1".to_string(),
-            reporting_period: "2026-10".to_string(),
-            kpis: vec![
-                kpi("K1", "Margin", "32", "30", "28"),
-                kpi("K2", "Growth", "94", "100", "96"),
-                kpi("K3", "Churn", "70", "100", "0"),
-            ],
-        };
-        let out = track_kpis(&req);
-        assert_eq!(out.kpi_analysis[0].status, "On Track");
-        assert_eq!(out.kpi_analysis[0].achievement, 106.67);
-        assert_eq!(fixed(&out.kpi_analysis[0].current), "32.00");
-        assert_eq!(fixed(&out.kpi_analysis[0].target), "30.00");
-        assert_eq!(fixed(&out.trend_analysis[0].change), "4.00");
-        assert_eq!(out.kpi_analysis[1].status, "At Risk");
-        assert_eq!(out.kpi_analysis[2].status, "Below Target");
-        assert_eq!(out.kpi_summary.total_kpis, 3);
-        assert_eq!(out.kpi_summary.on_track, 1);
-        assert_eq!(out.kpi_summary.at_risk, 1);
-        assert_eq!(out.kpi_summary.below_target, 1);
-        // (106.67 + 94 + 70) / 3
-        assert_eq!(out.kpi_summary.overall_health, 90.22);
-        assert_eq!(out.trend_analysis[0].trend, "Improving");
-        assert_eq!(out.trend_analysis[0].change_pct, 14.29);
-        // zero prior value means no percentage change, not infinity
-        assert_eq!(out.trend_analysis[2].change_pct, 0.0);
-        assert_eq!(out.alerts, vec!["Churn below target by 30.0%".to_string()]);
-    }
-
-    #[test]
-    fn a_measure_past_double_precision_keeps_its_digits() {
-        let req = KpiTrackingRequest {
-            company_id: "C1".to_string(),
-            reporting_period: "2026-11".to_string(),
-            kpis: vec![kpi(
-                "K1",
-                "Revenue",
-                "123456789012345678901.55",
-                "123456789012345678901.55",
-                "123456789012345678900.05",
-            )],
-        };
-        let out = track_kpis(&req);
+    fn a_goal_is_reached_or_not() {
+        let out = goals(json!([
+            { "kpi_name": "Margin", "current_value": 32, "target": 30, "previous_value": 28 },
+            { "kpi_name": "Growth", "current_value": 94, "target": 100, "previous_value": 94 },
+            { "kpi_name": "Reach", "current_value": 70, "target": 100 },
+        ]))
+        .unwrap();
+        let first = &out["kpi_analysis"][0];
         assert_eq!(
-            fixed(&out.kpi_analysis[0].current),
-            "123456789012345678901.55"
+            (&first["achievement"], &first["status"]),
+            (&json!("106.67"), &json!("On Track"))
         );
-        // the change is exact, not the nearest double
-        assert_eq!(fixed(&out.trend_analysis[0].change), "1.50");
-        assert_eq!(out.kpi_analysis[0].achievement, 100.0);
-        assert_eq!(out.trend_analysis[0].trend, "Improving");
+        assert_eq!(out["kpi_analysis"][1]["status"], "At Risk");
+        assert_eq!(out["kpi_analysis"][2]["status"], "Below Target");
+        let summary = json!({ "total_kpis": 3, "on_track": 1, "at_risk": 1, "below_target": 1,
+                              "overall_health": "90.22" });
+        assert_eq!(out["kpi_summary"], summary);
+        assert_eq!(out["trend_analysis"][0]["change_pct"], "14.29");
+        assert_eq!(out["trend_analysis"][0]["trend"], "Improving");
+        assert_eq!(out["trend_analysis"][1]["trend"], "Unchanged");
+        assert!(out["trend_analysis"][2]["previous"].is_null());
+        assert!(out["trend_analysis"][2]["trend"].is_null());
+        assert_eq!(out["alerts"], json!(["Reach below target by 30.0%"]));
     }
 
     #[test]
-    fn a_zero_target_or_prior_reports_zero_rather_than_dividing() {
-        let req = KpiTrackingRequest {
-            company_id: "C1".to_string(),
-            reporting_period: "2026-11".to_string(),
-            kpis: vec![kpi("K1", "New line", "50", "0", "0")],
-        };
-        let out = track_kpis(&req);
-        assert_eq!(out.kpi_analysis[0].achievement, 0.0);
-        assert_eq!(out.trend_analysis[0].change_pct, 0.0);
-        assert_eq!(out.kpi_analysis[0].status, "Below Target");
+    fn less_can_be_better() {
+        let out = goals(
+            json!([{ "kpi_name": "Churn", "current_value": 8, "target": 5, "previous_value": 6,
+                                 "lower_is_better": true }]),
+        )
+        .unwrap();
+        assert_eq!(out["kpi_analysis"][0]["achievement"], "62.50");
+        assert_eq!(out["trend_analysis"][0]["trend"], "Declining");
+        assert_eq!(out["alerts"], json!(["Churn above target"]));
     }
 
     #[test]
-    fn the_door_reads_the_published_shape() {
-        let payload = serde_json::json!({
-            "company_id": "C1", "reporting_period": "2026-10",
-            "kpis": [
-                {"kpi_id": "K1", "kpi_name": "Margin", "current_value": "32",
-                 "target": "30", "previous_value": "28", "unit": "%"},
-                {"kpi_id": "K2", "kpi_name": "Growth", "current_value": "94",
-                 "target": "100", "unit": "%"}
-            ]
+    fn a_goal_of_zero_has_no_part() {
+        let out = goals(
+            json!([{ "kpi_name": "New line", "current_value": 50, "target": 0, "previous_value": 0 }]),
+        );
+        let out = out.unwrap();
+        assert!(out["kpi_analysis"][0]["achievement"].is_null());
+        assert_eq!(out["kpi_analysis"][0]["status"], "No Target");
+        assert!(out["kpi_summary"]["overall_health"].is_null());
+        assert!(out["trend_analysis"][0]["change_pct"].is_null());
+    }
+
+    #[test]
+    fn every_digit_of_a_goal_is_kept() {
+        let whole = "123456789012345678901.55";
+        let goal = json!([{ "current_value": whole, "target": whole, "previous_value": "123456789012345678900.05" }]);
+        let out = goals(goal).unwrap();
+        assert_eq!(out["kpi_analysis"][0]["current"], whole);
+        assert_eq!(out["trend_analysis"][0]["change"], "1.50");
+        assert_eq!(out["kpi_analysis"][0]["achievement"], "100.00");
+        assert!(goals(json!([{ "current_value": "lots", "target": 30 }])).is_err());
+    }
+
+    fn loan(changed: Value) -> Value {
+        let mut asked = json!({
+            "company_id": "C1", "ebit": 500, "interest_expense": 100, "principal_repayment": 200,
+            "lease_payments": 100, "operating_cash_flow": 400, "total_debt": 1000,
         });
-        let out = kpi_tracking_from_json(&payload).expect("door");
-        assert_eq!(out["kpi_summary"]["total_kpis"], 2);
-        assert_eq!(out["kpi_analysis"][0]["current"], "32.00");
-        assert_eq!(out["kpi_analysis"][0]["status"], "On Track");
-        // an omitted prior value reads as zero, never as a missing key
-        assert_eq!(out["trend_analysis"][1]["previous"], "0");
+        for (name, value) in changed.as_object().unwrap() {
+            asked[name] = value.clone();
+        }
+        coverage_from_json(&asked).unwrap()
+    }
+
+    #[test]
+    fn the_profit_covers_what_is_to_be_paid() {
+        let out = loan(json!({}));
+        let figures = json!({ "times_interest_earned": "5.00", "interest_coverage_ratio": "5.00",
+                              "debt_service_coverage_ratio": "1.67", "fixed_charge_coverage": "1.25",
+                              "cash_flow_to_debt": "0.4000" });
+        assert_eq!(out["coverage_metrics"], figures);
+        assert_eq!(out["risk_assessment"], "low");
+        let met = json!({ "tie_covenant": true, "dsr_covenant": true, "debt_to_cf": true });
+        assert_eq!(out["covenant_compliance"], met);
+        assert!(out["industry_benchmark"].is_null());
+        let strict = loan(json!({ "covenant_limits": { "times_interest_earned": 6 } }));
+        assert_eq!(strict["covenant_compliance"]["tie_covenant"], false);
+    }
+
+    #[test]
+    fn a_thin_profit_breaks_the_conditions() {
+        let out = loan(json!({ "ebit": 150, "operating_cash_flow": 100 }));
+        assert_eq!(out["risk_assessment"], "high");
+        let met = json!({ "tie_covenant": false, "dsr_covenant": false, "debt_to_cf": false });
+        assert_eq!(out["covenant_compliance"], met);
         assert_eq!(
-            fixed(
-                &track_kpis(&KpiTrackingRequest {
-                    company_id: "C1".to_string(),
-                    reporting_period: "2026-10".to_string(),
-                    kpis: vec![kpi("K2", "Growth", "94", "100", "0")],
-                })
-                .trend_analysis[0]
-                    .previous
-            ),
-            "0.00"
+            out["recommendations"][0],
+            "Consider debt reduction strategies"
         );
-
-        let bad = kpi_tracking_from_json(&serde_json::json!({
-            "company_id": "C1",
-            "kpis": [{"kpi_id": "K1", "current_value": "lots", "target": "30"}]
-        }))
-        .expect_err("refused");
-        assert!(bad.contains("invalid request"), "{bad}");
     }
 
     #[test]
-    fn coverage_metrics_and_covenants() {
-        let req = TieRequest {
-            company_id: "C1".to_string(),
-            period: "FY2026".to_string(),
-            ebit: 500.0,
-            interest_expense: 100.0,
-            principal_repayment: 200.0,
-            lease_payments: 100.0,
-            operating_cash_flow: 400.0,
-            total_debt: 1000.0,
-        };
-        let out = analyze_coverage(&req);
-        assert_eq!(out.coverage_metrics.times_interest_earned, 5.0);
-        assert_eq!(out.coverage_metrics.interest_coverage_ratio, 5.0);
-        assert_eq!(out.coverage_metrics.debt_service_coverage_ratio, 1.67);
-        assert_eq!(out.coverage_metrics.fixed_charge_coverage, 1.25);
-        assert_eq!(out.coverage_metrics.cash_flow_to_debt, 0.4);
-        assert_eq!(out.industry_benchmark, 3.0);
-        assert_eq!(out.risk_assessment, "low");
-        assert!(out.covenant_compliance.tie_covenant);
-        assert!(out.covenant_compliance.dsr_covenant);
-        assert!(out.covenant_compliance.debt_to_cf);
-        assert_eq!(out.recommendations[0], "Interest coverage is healthy");
-    }
-
-    #[test]
-    fn thin_coverage_breaks_covenants() {
-        let req = TieRequest {
-            company_id: "C1".to_string(),
-            period: "FY2026".to_string(),
-            ebit: 150.0,
-            interest_expense: 100.0,
-            principal_repayment: 200.0,
-            lease_payments: 0.0,
-            operating_cash_flow: 100.0,
-            total_debt: 1000.0,
-        };
-        let out = analyze_coverage(&req);
-        assert_eq!(out.risk_assessment, "high");
-        assert!(!out.covenant_compliance.tie_covenant);
-        assert!(!out.covenant_compliance.dsr_covenant);
-        assert_eq!(out.recommendations[0], "Consider debt reduction strategies");
-    }
-
-    #[test]
-    fn zero_interest_reports_zero_coverage() {
-        let req = TieRequest {
-            company_id: "C1".to_string(),
-            period: String::new(),
-            ebit: 100.0,
-            interest_expense: 0.0,
-            principal_repayment: 0.0,
-            lease_payments: 0.0,
-            operating_cash_flow: 0.0,
-            total_debt: 0.0,
-        };
-        let out = analyze_coverage(&req);
-        assert_eq!(out.coverage_metrics.times_interest_earned, 0.0);
-        assert_eq!(out.coverage_metrics.debt_service_coverage_ratio, 0.0);
-        assert_eq!(out.coverage_metrics.cash_flow_to_debt, 0.0);
-        assert_eq!(out.risk_assessment, "high");
+    fn with_nothing_to_pay_there_is_nothing_to_cover() {
+        let out = coverage_from_json(&json!({ "ebit": 100, "interest_expense": 0 })).unwrap();
+        assert!(out["coverage_metrics"]["times_interest_earned"].is_null());
+        assert_eq!(out["risk_assessment"], "low");
+        assert_eq!(out["covenant_compliance"]["tie_covenant"], true);
+        assert!(out["covenant_compliance"]["debt_to_cf"].is_null());
+        assert!(coverage_from_json(&json!({ "ebit": 1, "interest_expense": -1 })).is_err());
     }
 }

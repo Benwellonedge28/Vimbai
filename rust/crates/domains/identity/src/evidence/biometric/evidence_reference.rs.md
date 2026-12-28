@@ -55,7 +55,7 @@ Proposed synthetic case ID145-7533 — NotRun: Mock label E1-v1 category BioRef 
 
 Predecessor SHA-256: `6e6273928710cabe06e460594233d1cf32aae8465625bd3e68d9e22a6cad0d89`.
 Exact canonical source companion: `rust/crates/domains/identity/src/evidence/biometric/evidence_reference.rs.md` (revised master line 576).
-Proposal basis: `rust/crates/domains/identity/DOMAINS-IDENTITY-DESIGN.md` lines 574–581,621,2742,2752,2779, `rust/crates/domains/identity/IDENTITY-DESIGN.md` named roles: rust/crates/domains/identity/src/biometric_evidence/collection_authorisation.rs (1270); rust/crates/domains/identity/src/biometric_evidence/processing_purpose.rs (1271). Both original master documents remain source references. This supplement proposes a documentary contract; owner approval, compatibility review and actual implementation remain separate.
+Proposal basis: `rust/crates/domains/identity/DOMAINS-IDENTITY-DESIGN.md` lines 574–581,621,2742,2752,2779, `rust/crates/domains/identity/DOMAINS-IDENTITY-DESIGN.md` named roles: rust/crates/domains/identity/src/biometric_evidence/collection_authorisation.rs (1270); rust/crates/domains/identity/src/biometric_evidence/processing_purpose.rs (1271). Both original master documents remain source references. This supplement proposes a documentary contract; owner approval, compatibility review and actual implementation remain separate.
 
 ### Ownership
 

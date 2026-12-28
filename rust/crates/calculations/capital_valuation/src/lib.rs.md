@@ -1,5 +1,18 @@
 # Capital valuation exports
 
+## As built, 2026-12-26
+
+This section describes the current code. Everything below it is the earlier design; where it says no Rust file exists, it is out of date.
+
+The doors of what a company, a project or a deal is worth. Every file has its own functions, and nothing is repeated here. Rules for all of them:
+
+- Amounts and rates are exact decimals, and leave as text.
+- A figure nobody sent is not made up. What needs it is null, and its name is in `missing_figures`.
+- Nothing is divided by zero: the ratio is null then.
+- These are sums and no advice. Nothing is recorded and nothing is paid.
+
+Net present value and payback are answered by `vimbai_service_finance`, which finds a rate with [irr.rs](irr.rs.md). A disposal is in `vimbai_group_accounting::divestiture`.
+
 Pinned source: [rust/crates/calculations/capital_valuation/src/lib.rs](https://github.com/Benwellonedge28/Vimbai/blob/ddae2b599eecf9032955ce2d6fa2698e358ccd1d/rust/crates/calculations/capital_valuation/src/lib.rs). Git blob `4dbc7212a3a45fe3286b32faa1c72cab560921b9`.
 
 **Observed at the pin.** Exports budgeting, value, returns, corporate events, liquidity timing and allocation math with financing JSON facade.
@@ -12,6 +25,10 @@ Design only. Runtime evidence: NotRun. See the [pass summary](../../../../../rev
 
 
 ---
+
+| Rule | Where it is tested |
+| --- | --- |
+| Interest between two days | see `interest_dates.rs` |
 
 ## Candidate 103: source-anchored implementation readiness
 

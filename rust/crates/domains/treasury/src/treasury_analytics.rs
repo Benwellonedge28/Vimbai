@@ -5,8 +5,7 @@
 //! a run, so `/kpi/{company_id}` can answer without recalculating: the analysis is stored per
 //! company, latest wins, and only the caller's Book can read it back.
 //!
-//! Amounts are stored as exact strings so a nine-figure treasury survives the round trip, and
-//! the ratios leave as numbers, which is what FastAPI published for the Decimal fields.
+//! Amounts and ratios are stored and answered as exact strings. A figure that could not be worked out is null.
 
 #![forbid(unsafe_code)]
 
@@ -31,25 +30,30 @@ fn request_of(
         short_term_debt: amount_or_zero(payload, "short_term_debt")?,
         total_debt: amount_or_zero(payload, "total_debt")?,
         investments: amount_or_zero(payload, "investments")?,
+        investment_income: match payload.get("investment_income") {
+            None | Some(Value::Null) => None,
+            Some(_) => Some(amount_or_zero(payload, "investment_income")?),
+        },
         fx_exposure: amount_or_zero(payload, "fx_exposure")?,
     })
 }
 
-/// The shape the service answered with: ratios and KPI values as numbers.
-fn response_of(
-    company_id: &str,
-    kpis: &[vimbai_treasury_fx::analytics::TreasuryKpi],
-    cash_adequacy_days: &Money,
-    debt_service_ratio: &Money,
-    investment_yield: &Money,
-    fx_risk_score: &Money,
-) -> Value {
-    let kpis: Vec<Value> = kpis
+/// A figure that could not be worked out is null, in the answer and in the store.
+fn or_null(figure: &Option<Money>) -> Value {
+    figure
+        .as_ref()
+        .map_or(Value::Null, |figure| json!(wire(figure)))
+}
+
+/// The shape the service answered with.
+fn response_of(result: &vimbai_treasury_fx::analytics::TreasuryAnalyticsResult) -> Value {
+    let kpis: Vec<Value> = result
+        .kpis
         .iter()
         .map(|kpi| {
             json!({
                 "name": kpi.name,
-                "value": wire(&kpi.value),
+                "value": or_null(&kpi.value),
                 "unit": kpi.unit,
                 "benchmark": wire(&kpi.benchmark),
                 "status": kpi.status,
@@ -58,12 +62,12 @@ fn response_of(
         })
         .collect();
     json!({
-        "company_id": company_id,
+        "company_id": result.company_id,
         "kpis": kpis,
-        "cash_adequacy_days": wire(cash_adequacy_days),
-        "debt_service_ratio": wire(debt_service_ratio),
-        "investment_yield": wire(investment_yield),
-        "fx_risk_score": wire(fx_risk_score),
+        "cash_adequacy_days": or_null(&result.cash_adequacy_days),
+        "debt_service_ratio": or_null(&result.debt_service_ratio),
+        "investment_yield": or_null(&result.investment_yield),
+        "fx_risk_score": or_null(&result.fx_risk_score),
     })
 }
 
@@ -87,44 +91,12 @@ pub fn analyze<G: Graph + ?Sized>(
         }
     }
 
-    let stored_kpis = serde_json::to_string(
-        &result
-            .kpis
-            .iter()
-            .map(|kpi| {
-                json!({
-                    "name": kpi.name,
-                    "value": kpi.value.to_fixed(6),
-                    "unit": kpi.unit,
-                    "benchmark": kpi.benchmark.to_fixed(6),
-                    "status": kpi.status,
-                    "description": kpi.description,
-                })
-            })
-            .collect::<Vec<Value>>(),
-    )
-    .unwrap_or_else(|_| "[]".to_owned());
-
-    records.create(
-        scope,
-        &json!({
-            "company_id": result.company_id,
-            "kpis": stored_kpis,
-            "cash_adequacy_days": result.cash_adequacy_days.to_fixed(6),
-            "debt_service_ratio": result.debt_service_ratio.to_fixed(6),
-            "investment_yield": result.investment_yield.to_fixed(6),
-            "fx_risk_score": result.fx_risk_score.to_fixed(6),
-        }),
-    )?;
-
-    Ok(response_of(
-        &result.company_id,
-        &result.kpis,
-        &result.cash_adequacy_days,
-        &result.debt_service_ratio,
-        &result.investment_yield,
-        &result.fx_risk_score,
-    ))
+    let answer = response_of(&result);
+    let mut stored = answer.clone();
+    // the store keeps the list as one text
+    stored["kpis"] = json!(answer["kpis"].to_string());
+    records.create(scope, &stored)?;
+    Ok(answer)
 }
 
 /// `/kpi/{company_id}`: the caller's stored snapshot, or the nudge the service used to answer.
@@ -146,13 +118,17 @@ pub fn kpi<G: Graph + ?Sized>(
         .and_then(Value::as_str)
         .and_then(|text| serde_json::from_str(text).ok())
         .unwrap_or_default();
+    let stored = |key: &str| match snapshot.get(key) {
+        None | Some(Value::Null) => Ok(Value::Null),
+        Some(_) => stored_amount(&snapshot, key).map(|amount| json!(wire(&amount))),
+    };
     Ok(json!({
         "company_id": company_id,
         "kpis": kpis,
-        "cash_adequacy_days": wire(&stored_amount(&snapshot, "cash_adequacy_days")?),
-        "debt_service_ratio": wire(&stored_amount(&snapshot, "debt_service_ratio")?),
-        "investment_yield": wire(&stored_amount(&snapshot, "investment_yield")?),
-        "fx_risk_score": wire(&stored_amount(&snapshot, "fx_risk_score")?),
+        "cash_adequacy_days": stored("cash_adequacy_days")?,
+        "debt_service_ratio": stored("debt_service_ratio")?,
+        "investment_yield": stored("investment_yield")?,
+        "fx_risk_score": stored("fx_risk_score")?,
     }))
 }
 

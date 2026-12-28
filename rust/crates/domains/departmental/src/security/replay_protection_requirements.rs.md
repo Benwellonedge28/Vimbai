@@ -1,6 +1,6 @@
 # Ownership
 
-This file owns the replay protection requirements contract in Departmental `security`. Planned Rust target: `src/security/replay_protection_requirements.rs`; repository [design](../../DEPARTMENTAL-DESIGN.md) at pinned line 2891. This is a design, not an implemented target.
+This file owns the replay protection requirements contract in Departmental `security`. Planned Rust target: `src/security/replay_protection_requirements.rs`; repository [design](../../DEPARTMENTAL-DESIGN.md) at pinned line 3220. This is a design, not an implemented target.
 
 Exact owning design pin: [rust/crates/domains/departmental/DEPARTMENTAL-DESIGN.md:3220](https://github.com/Benwellonedge28/Vimbai/blob/3ddb6ac2eac1acbdfc8dfb341b224284709b6a76/rust/crates/domains/departmental/DEPARTMENTAL-DESIGN.md#L3220).
 

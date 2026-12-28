@@ -8,7 +8,7 @@ This file does not own custody, payment initiation, funds transfers, financial i
 
 # Invariants
 
-Read and record only evidence; initiation, custody, execution and legally binding orders are out of scope. Distinguish authorization, instruction, clearing, booked, reversal and externally verified settlement. FX needs qualified direction and source; initial amount cannot prove conversion. Expose declared child interfaces: `cheque_cancellation.rs`, `cheque_clearance.rs`, `cheque_deposit_observation.rs`, `cheque_issue_observation.rs`, `cheque_outstanding.rs`, `cheque_presentment.rs`, `cheque_reconciliation.rs`, `cheque_reference.rs`, `cheque_return.rs`, `debit_failure.rs`, `debit_observation.rs`, `debit_return.rs`, `debit_schedule_reference.rs`, `direct_debit_reconciliation.rs`, `direct_debit_reference.rs`, `mandate_reference.rs`, `mandate_revocation_reference.rs`, `missed_occurrence.rs`, `standing_order_definition.rs`, `standing_order_observation.rs`, `standing_order_reconciliation.rs`, `standing_order_reference.rs`, `standing_order_schedule_reference.rs`, `standing_order_status.rs`. Import is inert and cannot approve or move money.
+Read and record only evidence; initiation, custody, execution and legally binding orders are out of scope. Distinguish authorization, instruction, clearing, booked, reversal and externally verified settlement. FX needs qualified direction and source; initial amount cannot prove conversion. Expose declared child interfaces: `cheque_cancellation.rs`, `cheque_clearance.rs`, `cheque_deposit_observation.rs`, `cheque_issue_observation.rs`, `cheque_outstanding.rs`, `cheque_presentment.rs`, `cheque_reconciliation.rs`, `cheque_reference.rs`, `cheque_return.rs`. Import is inert and cannot approve or move money.
 
 # Integration
 

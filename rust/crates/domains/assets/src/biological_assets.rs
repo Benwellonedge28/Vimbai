@@ -1,745 +1,501 @@
 #![forbid(unsafe_code)]
-//! Biological assets (IAS 41): fair value less costs to sell, the three fair
-//! value levels, the consumable/bearer distinction and the disclosure template.
-//!
-//! Ported from biological-assets-service. Amounts are `Money` throughout.
-//!
-//! Kept as shipped:
-//!
-//! * The market price per unit comes from a fixed table by category and
-//!   maturity (5000 / 2500 / 800 / 400, and 1000 for anything unlisted), and
-//!   costs to sell are a flat 5% of market price.
-//! * Transformation gains split physical from price change by valuing every
-//!   unit of change at 500, and the cost change is the costs incurred negated.
-//!   A transformation is presented in profit or loss only when its increase
-//!   type is `harvest` or `sale`; everything else is OCI.
-//! * Harvested amount and agricultural produce amount are the same figure -
-//!   quantity times selling price - and costs to sell are summed separately.
-//! * The disclosure template always reports every asset as level 3.
+//! Living animals and growing plants (IAS 41): worth what they would be sold for, less what selling costs.
 
 use std::collections::BTreeMap;
 
-use serde::{Deserialize, Serialize};
+use serde::Deserialize;
+use serde_json::{json, Value};
+use vimbai_common::figures::{as_sent, from_zero_to, not_below_zero, read, text, text_or_null};
 use vimbai_common::Money;
 
-fn zero() -> Money {
-    Money::zero()
+#[derive(Debug, Clone, Deserialize)]
+struct Living {
+    asset_id: String,
+    #[serde(default)]
+    asset_name: String,
+    #[serde(default)]
+    asset_category: String,
+    quantity: Money,
+    #[serde(default)]
+    unit: String,
+    age_years: Option<Money>,
+    #[serde(default)]
+    maturity_status: String,
+    #[serde(default)]
+    location: String,
+    market_price_per_unit: Option<Money>,
+    /// A part of one of the price: 0.05 is five hundredths.
+    costs_to_sell_percentage: Option<Money>,
+    fair_value_level: Option<u8>,
 }
 
-fn default_true() -> bool {
-    true
+#[derive(Debug, Clone, Deserialize)]
+struct Change {
+    #[serde(default)]
+    asset_id: String,
+    #[serde(default)]
+    quantity_change: Money,
+    fair_value_change: Money,
+    #[serde(default)]
+    costs_incurred: Money,
+    /// What one was worth, to tell growth from a change in price.
+    fair_value_per_unit: Option<Money>,
 }
 
-#[derive(Debug, Clone, Serialize, Deserialize, PartialEq)]
-pub struct BiologicalAsset {
-    pub asset_id: String,
+#[derive(Debug, Clone, Deserialize)]
+struct Harvest {
+    quantity_harvested: Money,
+    selling_price_per_unit: Money,
     #[serde(default)]
-    pub asset_name: String,
-    #[serde(default)]
-    pub asset_category: String,
-    #[serde(default)]
-    pub species: String,
-    pub quantity: Money,
-    #[serde(default)]
-    pub unit: String,
-    #[serde(default)]
-    pub age_years: f64,
-    #[serde(default)]
-    pub maturity_status: String,
-    #[serde(default)]
-    pub location: String,
-    #[serde(default)]
-    pub acquisition_date: Option<String>,
-    #[serde(default)]
-    pub initial_cost: Option<Money>,
+    costs_to_sell: Money,
 }
 
-#[derive(Debug, Clone, Serialize, Deserialize, PartialEq)]
-pub struct TransformationEntry {
+#[derive(Debug, Clone, Deserialize)]
+struct Request {
+    company_id: String,
     #[serde(default)]
-    pub entry_date: String,
+    reporting_date: String,
     #[serde(default)]
-    pub increase_type: String,
-    #[serde(default = "zero")]
-    pub quantity_change: Money,
-    #[serde(default = "zero")]
-    pub fair_value_change: Money,
-    #[serde(default = "zero")]
-    pub costs_incurred: Money,
+    assets: Vec<Living>,
     #[serde(default)]
-    pub description: String,
-}
-
-#[derive(Debug, Clone, Serialize, Deserialize, PartialEq)]
-pub struct HarvestEntry {
+    transformations: Vec<Change>,
     #[serde(default)]
-    pub harvest_date: String,
-    #[serde(default = "zero")]
-    pub quantity_harvested: Money,
-    #[serde(default = "zero")]
-    pub selling_price_per_unit: Money,
-    #[serde(default = "zero")]
-    pub costs_to_sell: Money,
-    #[serde(default = "zero")]
-    pub carrying_amount_at_harvest: Money,
-    #[serde(default = "zero")]
-    pub gain_loss_on_harvest: Money,
+    harvests: Vec<Harvest>,
 }
 
-#[derive(Debug, Clone, Serialize, Deserialize, PartialEq)]
-pub struct BiologicalAssetsRequest {
-    pub company_id: String,
-    #[serde(default)]
-    pub reporting_date: String,
-    #[serde(default)]
-    pub assets: Vec<BiologicalAsset>,
-    #[serde(default)]
-    pub transformations: Vec<TransformationEntry>,
-    #[serde(default)]
-    pub harvests: Vec<HarvestEntry>,
-    #[serde(default = "default_true")]
-    pub include_disclosure: bool,
-}
-
-#[derive(Debug, Clone, Serialize, Deserialize, PartialEq)]
-pub struct AssetFairValueMeasurement {
-    pub asset_id: String,
-    pub asset_name: String,
-    pub category: String,
-    pub quantity: Money,
-    pub unit: String,
-    pub age: f64,
-    pub maturity: String,
-    pub market_price_per_unit: Money,
-    pub estimated_costs_to_sell: Money,
-    pub fair_value_per_unit: Money,
-    pub total_fair_value: Money,
-}
-
-#[derive(Debug, Clone, Serialize, Deserialize, PartialEq)]
-pub struct GainLossBreakdown {
-    pub asset_id: String,
-    pub physical_change: Money,
-    pub price_change: Money,
-    pub cost_change: Money,
-    pub total_gain_loss: Money,
-    pub recognized_in_pnl: Money,
-    pub recognized_in_oci: Money,
-}
-
-#[derive(Debug, Clone, Serialize, Deserialize, PartialEq)]
-pub struct BiologicalAssetsResponse {
-    pub company_id: String,
-    pub reporting_date: String,
-    pub maturity_analysis: BTreeMap<String, usize>,
-    pub fair_value_measurements: Vec<AssetFairValueMeasurement>,
-    pub gain_loss_breakdown: Vec<GainLossBreakdown>,
-    pub total_biological_assets: Money,
-    pub biological_asset_change: Money,
-    pub harvested_amount: Money,
-    pub agricultural_produce_amount: Money,
-    pub costs_to_sell_total: Money,
-}
-
-/// The service's own price table, and the 1000 it fell back to.
-fn market_price(category: &str, maturity: &str) -> Money {
-    let amount = match (category, maturity) {
-        ("bearer_biological", "mature") => 5000,
-        ("bearer_biological", "immature") => 2500,
-        ("consumable_biological", "mature") => 800,
-        ("consumable_biological", "immature") => 400,
-        _ => 1000,
-    };
-    Money::from_i64(amount)
-}
-
-pub fn measure_biological_assets(req: &BiologicalAssetsRequest) -> BiologicalAssetsResponse {
-    let mut maturity_analysis: BTreeMap<String, usize> = BTreeMap::new();
-    let mut fair_value_measurements = Vec::new();
-    let mut total_fair_value = Money::zero();
-
-    for asset in &req.assets {
-        *maturity_analysis
-            .entry(asset.maturity_status.clone())
-            .or_insert(0) += 1;
-
-        let price = market_price(&asset.asset_category, &asset.maturity_status);
-        // 5% of market price, charged before the quantity is applied
-        let costs_per_unit = price.times(&Money::from_i64(5)).over(&Money::from_i64(100));
-        let fair_value_per_unit = price.minus(&costs_per_unit);
-        let total = fair_value_per_unit.times(&asset.quantity);
-        total_fair_value = total_fair_value.plus(&total);
-
-        fair_value_measurements.push(AssetFairValueMeasurement {
-            asset_id: asset.asset_id.clone(),
-            asset_name: asset.asset_name.clone(),
-            category: asset.asset_category.clone(),
-            quantity: asset.quantity.clone(),
-            unit: asset.unit.clone(),
-            age: asset.age_years,
-            maturity: asset.maturity_status.clone(),
-            market_price_per_unit: price.clone(),
-            estimated_costs_to_sell: costs_per_unit.times(&asset.quantity).round(2),
-            fair_value_per_unit: fair_value_per_unit.round(2),
-            total_fair_value: total.round(2),
-        });
-    }
-
-    let mut gain_loss_breakdown = Vec::new();
-    let mut total_gain = Money::zero();
-
-    for trans in &req.transformations {
-        let physical_change = trans.quantity_change.times(&Money::from_i64(500));
-        let price_change = trans.fair_value_change.minus(&physical_change);
-        let total_loss = trans.fair_value_change.clone();
-        let to_pnl = trans.increase_type == "harvest" || trans.increase_type == "sale";
-
-        gain_loss_breakdown.push(GainLossBreakdown {
-            asset_id: "TBD".to_string(),
-            physical_change: physical_change.round(2),
-            price_change: price_change.round(2),
-            cost_change: trans.costs_incurred.negate().round(2),
-            total_gain_loss: total_loss.round(2),
-            recognized_in_pnl: if to_pnl {
-                total_loss.round(2)
-            } else {
-                Money::zero()
-            },
-            recognized_in_oci: if to_pnl {
-                Money::zero()
-            } else {
-                total_loss.round(2)
-            },
-        });
-        total_gain = total_gain.plus(&total_loss);
-    }
-
-    let harvested = Money::sum(
-        req.harvests
-            .iter()
-            .map(|h| h.quantity_harvested.times(&h.selling_price_per_unit))
-            .collect::<Vec<_>>()
-            .iter(),
-    );
-    let costs_to_sell = Money::sum(req.harvests.iter().map(|h| &h.costs_to_sell));
-
-    BiologicalAssetsResponse {
-        company_id: req.company_id.clone(),
-        reporting_date: req.reporting_date.clone(),
-        maturity_analysis,
-        fair_value_measurements,
-        gain_loss_breakdown,
-        total_biological_assets: total_fair_value.round(2),
-        biological_asset_change: total_gain.round(2),
-        harvested_amount: harvested.round(2),
-        agricultural_produce_amount: harvested.round(2),
-        costs_to_sell_total: costs_to_sell.round(2),
-    }
-}
-
-#[derive(Debug, Clone, Serialize, Deserialize, PartialEq)]
-pub struct Level1Request {
-    pub asset_quantity: Money,
-    pub quoted_price_per_unit: Money,
-    #[serde(default)]
-    pub costs_to_sell_percentage: f64,
-}
-
-#[derive(Debug, Clone, Serialize, Deserialize, PartialEq)]
-pub struct Level1Result {
-    pub level: u8,
-    pub measurement_technique: String,
-    pub asset_quantity: Money,
-    pub quoted_price_per_unit: Money,
-    pub costs_to_sell: Money,
-    pub fair_value: Money,
-    pub fair_value_per_unit: Money,
-}
-
-pub fn measure_level1_fair_value(req: &Level1Request) -> Level1Result {
-    let gross = req.quoted_price_per_unit.times(&req.asset_quantity);
-    let costs_to_sell = gross.times(&rate(req.costs_to_sell_percentage)).round(2);
-    Level1Result {
-        level: 1,
-        measurement_technique: "Quoted price in active market".to_string(),
-        asset_quantity: req.asset_quantity.clone(),
-        quoted_price_per_unit: req.quoted_price_per_unit.round(2),
-        costs_to_sell: costs_to_sell.clone(),
-        fair_value: gross.minus(&costs_to_sell).round(2),
-        fair_value_per_unit: req
-            .quoted_price_per_unit
-            .minus(
-                &req.quoted_price_per_unit
-                    .times(&rate(req.costs_to_sell_percentage)),
-            )
-            .round(2),
-    }
-}
-
-#[derive(Debug, Clone, Serialize, Deserialize, PartialEq)]
-pub struct Level2Request {
-    pub asset_quantity: Money,
-    pub market_price_similar: Money,
-    #[serde(default)]
-    pub adjustment_factor: f64,
-    #[serde(default)]
-    pub costs_to_sell_percentage: f64,
-}
-
-#[derive(Debug, Clone, Serialize, Deserialize, PartialEq)]
-pub struct Level2Result {
-    pub level: u8,
-    pub measurement_technique: String,
-    pub asset_quantity: Money,
-    pub market_price_similar: Money,
-    pub adjustment_factor: f64,
-    pub adjusted_price: Money,
-    pub costs_to_sell: Money,
-    pub fair_value: Money,
-}
-
-pub fn measure_level2_fair_value(req: &Level2Request) -> Level2Result {
-    let adjusted = req
-        .market_price_similar
-        .times(&rate(req.adjustment_factor))
-        .round(2);
-    let gross = adjusted.times(&req.asset_quantity);
-    let costs_to_sell = gross.times(&rate(req.costs_to_sell_percentage)).round(2);
-    Level2Result {
-        level: 2,
-        measurement_technique: "Market-comparable prices".to_string(),
-        asset_quantity: req.asset_quantity.clone(),
-        market_price_similar: req.market_price_similar.round(2),
-        adjustment_factor: req.adjustment_factor,
-        adjusted_price: adjusted,
-        costs_to_sell: costs_to_sell.clone(),
-        fair_value: gross.minus(&costs_to_sell).round(2),
-    }
-}
-
-#[derive(Debug, Clone, Serialize, Deserialize, PartialEq)]
-pub struct Level3Request {
-    #[serde(default = "zero")]
-    pub present_value_fcfe: Money,
-    #[serde(default = "zero")]
-    pub terminal_value: Money,
-    #[serde(default = "zero")]
-    pub costs_to_sell: Money,
-    #[serde(default)]
-    pub discount_rate: f64,
-}
-
-#[derive(Debug, Clone, Serialize, Deserialize, PartialEq)]
-pub struct Level3Result {
-    pub level: u8,
-    pub measurement_technique: String,
-    pub present_value_fcfe: Money,
-    pub terminal_value: Money,
-    pub costs_to_sell: Money,
-    pub fair_value: Money,
-    pub discount_rate: f64,
-    pub key_unobservable_inputs: Vec<String>,
-}
-
-pub fn measure_level3_fair_value(req: &Level3Request) -> Level3Result {
-    let total = req.present_value_fcfe.plus(&req.terminal_value);
-    Level3Result {
-        level: 3,
-        measurement_technique: "Discounted cash flows".to_string(),
-        present_value_fcfe: req.present_value_fcfe.round(2),
-        terminal_value: req.terminal_value.round(2),
-        costs_to_sell: req.costs_to_sell.round(2),
-        fair_value: total.minus(&req.costs_to_sell).round(2),
-        discount_rate: req.discount_rate,
-        key_unobservable_inputs: vec![
-            "cash flow projections".to_string(),
-            "terminal growth rate".to_string(),
-            "discount rate".to_string(),
-        ],
-    }
-}
-
-#[derive(Debug, Clone, Serialize, Deserialize, PartialEq)]
-pub struct ClassificationRequest {
-    #[serde(default)]
-    pub purpose: String,
-    #[serde(default)]
-    pub reproduction_purpose: String,
-    #[serde(default)]
-    pub harvesting_intent: String,
-    #[serde(default)]
-    pub historical_use: String,
-}
-
-#[derive(Debug, Clone, Serialize, Deserialize, PartialEq)]
-pub struct ClassificationResult {
-    pub classification: String,
-    pub description: String,
-    pub accounting_treatment: String,
-}
-
-pub fn classify_biological_asset(req: &ClassificationRequest) -> ClassificationResult {
-    let consumable = req.purpose == "sale"
-        || req.harvesting_intent == "harvest"
-        || req.historical_use == "harvest";
-    if consumable {
-        ClassificationResult {
-            classification: "consumable".to_string(),
-            description: "Biological asset to be harvested as agricultural produce or sold as biological asset"
-                .to_string(),
-            accounting_treatment: "Recognized at fair value less costs to sell".to_string(),
+/// What a herd or a crop is worth, what that changed by, and what was harvested.
+///
+/// The price and the cost of selling have to be sent. Without them the value is null and named, and there is no total.
+/// Every change is profit or loss (IAS 41.26). Until 2026-12-27 a mature animal was worth 5,000 whatever it was, selling
+/// cost five hundredths, and growth was left out of the profit.
+pub fn measure_from_json(payload: &Value) -> Result<Value, String> {
+    let sent: Request = read(payload)?;
+    let mut ages: BTreeMap<&str, usize> = BTreeMap::new();
+    let mut missing = Vec::new();
+    let mut whole = Money::zero();
+    let mut rows = Vec::with_capacity(sent.assets.len());
+    for asset in &sent.assets {
+        *ages.entry(&asset.maturity_status).or_insert(0) += 1;
+        let id = &asset.asset_id;
+        not_below_zero(&asset.quantity, id)?;
+        if asset.market_price_per_unit.is_none() {
+            missing.push(format!("{id}: market_price_per_unit"));
         }
-    } else {
-        ClassificationResult {
-            classification: "bearer".to_string(),
-            description:
-                "Biological asset used to produce agricultural produce over multiple periods"
-                    .to_string(),
-            accounting_treatment: "Bearer biological assets also at fair value less costs to sell"
-                .to_string(),
+        match &asset.costs_to_sell_percentage {
+            Some(part) => from_zero_to(part, 1, id)?,
+            None => missing.push(format!("{id}: costs_to_sell_percentage")),
         }
+        let price = asset.market_price_per_unit.as_ref();
+        let cost = price
+            .zip(asset.costs_to_sell_percentage.as_ref())
+            .map(|(price, part)| price.times(part));
+        let each = price
+            .zip(cost.as_ref())
+            .map(|(price, cost)| price.minus(cost));
+        let value = each
+            .as_ref()
+            .map(|each| each.times(&asset.quantity).round(2));
+        whole = whole.plus(&value.clone().unwrap_or_default());
+        rows.push(json!({
+            "asset_id": id,
+            "asset_name": asset.asset_name,
+            "category": asset.asset_category,
+            "quantity": asset.quantity.to_every_place(),
+            "unit": asset.unit,
+            "age": asset.age_years.as_ref().map(Money::to_every_place),
+            "maturity": asset.maturity_status,
+            "market_price_per_unit": price.map(as_sent),
+            "estimated_costs_to_sell": text_or_null(cost.map(|cost| cost.times(&asset.quantity)).as_ref(), 2),
+            "fair_value_per_unit": text_or_null(each.as_ref(), 2),
+            "total_fair_value": text_or_null(value.as_ref(), 2),
+        }));
     }
-}
+    let whole = missing.is_empty().then_some(whole);
 
-#[derive(Debug, Clone, Serialize, Deserialize, PartialEq)]
-pub struct DisclosureRequest {
-    #[serde(default)]
-    pub assets: Vec<BiologicalAsset>,
-    #[serde(default)]
-    pub reporting_date: String,
-}
-
-#[derive(Debug, Clone, Serialize, Deserialize, PartialEq)]
-pub struct DisclosureResult {
-    pub reporting_date: String,
-    pub disclosure_sections: Vec<String>,
-    pub assets_by_category: BTreeMap<String, usize>,
-    pub assets_by_location: BTreeMap<String, usize>,
-    pub fair_value_hierarchy_required: bool,
-    pub level_1_assets: usize,
-    pub level_2_assets: usize,
-    pub level_3_assets: usize,
-}
-
-pub fn prepare_disclosure(req: &DisclosureRequest) -> DisclosureResult {
-    let mut by_category: BTreeMap<String, usize> = BTreeMap::new();
-    let mut by_location: BTreeMap<String, usize> = BTreeMap::new();
-    for asset in &req.assets {
-        *by_category.entry(asset.asset_category.clone()).or_insert(0) += 1;
-        *by_location.entry(asset.location.clone()).or_insert(0) += 1;
+    let mut changed = Money::zero();
+    let mut changes = Vec::with_capacity(sent.transformations.len());
+    for change in &sent.transformations {
+        let grown = change
+            .fair_value_per_unit
+            .as_ref()
+            .map(|each| each.times(&change.quantity_change));
+        let price = grown
+            .as_ref()
+            .map(|grown| change.fair_value_change.minus(grown));
+        if grown.is_none() {
+            missing.push(format!("{}: fair_value_per_unit", change.asset_id));
+        }
+        changed = changed.plus(&change.fair_value_change);
+        changes.push(json!({
+            "asset_id": change.asset_id,
+            "physical_change": text_or_null(grown.as_ref(), 2),
+            "price_change": text_or_null(price.as_ref(), 2),
+            "cost_change": text(&change.costs_incurred.negate(), 2),
+            "total_gain_loss": text(&change.fair_value_change, 2),
+            "recognized_in_pnl": text(&change.fair_value_change, 2),
+            "recognized_in_oci": "0.00",
+        }));
     }
 
-    DisclosureResult {
-        reporting_date: req.reporting_date.clone(),
-        disclosure_sections: [
-            "Nature of activities",
-            "Measurement basis (fair value less costs to sell)",
-            "Financial risk management",
-            "Quantitative disclosures by category",
-            "Quantitative disclosures by location",
-            "Gains/losses on fair value changes",
-            "New assets acquired/developed",
-            "Assets sold or harvested",
-        ]
+    let sold: Vec<Money> = sent
+        .harvests
         .iter()
-        .map(|s| s.to_string())
-        .collect(),
-        assets_by_category: by_category,
-        assets_by_location: by_location,
-        fair_value_hierarchy_required: true,
-        level_1_assets: 0,
-        level_2_assets: 0,
-        level_3_assets: req.assets.len(),
+        .map(|harvest| {
+            harvest
+                .quantity_harvested
+                .times(&harvest.selling_price_per_unit)
+        })
+        .collect();
+    let sold = Money::sum(&sold);
+    let selling = Money::sum(sent.harvests.iter().map(|harvest| &harvest.costs_to_sell));
+    Ok(json!({
+        "company_id": sent.company_id,
+        "reporting_date": sent.reporting_date,
+        "maturity_analysis": ages,
+        "fair_value_measurements": rows,
+        "gain_loss_breakdown": changes,
+        "total_biological_assets": text_or_null(whole.as_ref(), 2),
+        "biological_asset_change": text(&changed, 2),
+        "harvested_amount": text(&sold, 2),
+        // what was harvested starts in the stock at what it sells for, less what selling costs (IAS 41.13)
+        "agricultural_produce_amount": text(&sold.minus(&selling), 2),
+        "costs_to_sell_total": text(&selling, 2),
+        "missing_figures": missing,
+    }))
+}
+
+/// What a quantity is worth at a price, and what selling it costs.
+fn less_selling(price: &Money, quantity: &Money, part: &Money) -> Result<(Money, Money), String> {
+    not_below_zero(quantity, "asset_quantity")?;
+    from_zero_to(part, 1, "costs_to_sell_percentage")?;
+    let gross = price.times(quantity);
+    let cost = gross.times(part).round(2);
+    Ok((gross.minus(&cost), cost))
+}
+
+#[derive(Debug, Clone, Deserialize)]
+struct Quoted {
+    asset_quantity: Money,
+    quoted_price_per_unit: Money,
+    costs_to_sell_percentage: Money,
+}
+
+/// By the price of the very same thing in a market.
+pub fn level1_from_json(payload: &Value) -> Result<Value, String> {
+    let sent: Quoted = read(payload)?;
+    let price = &sent.quoted_price_per_unit;
+    let part = &sent.costs_to_sell_percentage;
+    let (value, cost) = less_selling(price, &sent.asset_quantity, part)?;
+    Ok(json!({
+        "level": 1,
+        "measurement_technique": "Quoted price in active market",
+        "asset_quantity": sent.asset_quantity.to_every_place(),
+        "quoted_price_per_unit": as_sent(price),
+        "costs_to_sell": text(&cost, 2),
+        "fair_value": text(&value, 2),
+        "fair_value_per_unit": text(&price.minus(&price.times(part)), 2),
+    }))
+}
+
+#[derive(Debug, Clone, Deserialize)]
+struct Similar {
+    asset_quantity: Money,
+    market_price_similar: Money,
+    /// What the price is multiplied by: 0.9 is a tenth less.
+    adjustment_factor: Money,
+    costs_to_sell_percentage: Money,
+}
+
+/// By the price of something like it.
+pub fn level2_from_json(payload: &Value) -> Result<Value, String> {
+    let sent: Similar = read(payload)?;
+    not_below_zero(&sent.adjustment_factor, "adjustment_factor")?;
+    let price = sent.market_price_similar.times(&sent.adjustment_factor);
+    let (value, cost) = less_selling(&price, &sent.asset_quantity, &sent.costs_to_sell_percentage)?;
+    Ok(json!({
+        "level": 2,
+        "measurement_technique": "Market-comparable prices",
+        "asset_quantity": sent.asset_quantity.to_every_place(),
+        "market_price_similar": as_sent(&sent.market_price_similar),
+        "adjustment_factor": sent.adjustment_factor.to_every_place(),
+        "adjusted_price": text(&price, 2),
+        "costs_to_sell": text(&cost, 2),
+        "fair_value": text(&value, 2),
+    }))
+}
+
+#[derive(Debug, Clone, Deserialize)]
+struct Estimated {
+    present_value_fcfe: Money,
+    #[serde(default)]
+    terminal_value: Money,
+    #[serde(default)]
+    costs_to_sell: Money,
+    discount_rate: Option<Money>,
+}
+
+/// By what it is expected to bring in. The amounts are worth today what they say, so the rate is only shown.
+pub fn level3_from_json(payload: &Value) -> Result<Value, String> {
+    let sent: Estimated = read(payload)?;
+    let value = sent
+        .present_value_fcfe
+        .plus(&sent.terminal_value)
+        .minus(&sent.costs_to_sell);
+    Ok(json!({
+        "level": 3,
+        "measurement_technique": "Discounted cash flows",
+        "present_value_fcfe": as_sent(&sent.present_value_fcfe),
+        "terminal_value": as_sent(&sent.terminal_value),
+        "costs_to_sell": as_sent(&sent.costs_to_sell),
+        "fair_value": as_sent(&value),
+        "discount_rate": sent.discount_rate.as_ref().map(Money::to_every_place),
+        "key_unobservable_inputs": ["cash flow projections", "terminal growth rate", "discount rate"],
+    }))
+}
+
+#[derive(Debug, Clone, Deserialize)]
+struct Purpose {
+    #[serde(default)]
+    purpose: String,
+    #[serde(default)]
+    harvesting_intent: String,
+    #[serde(default)]
+    historical_use: String,
+    /// `plant` or `animal`.
+    #[serde(default)]
+    kind: String,
+}
+
+/// Something that is sold or harvested whole, or something that bears again and again.
+///
+/// A plant that bears, such as a tree, is written off like a machine (IAS 16); its fruit is not.
+pub fn biological_classify_from_json(payload: &Value) -> Result<Value, String> {
+    let sent: Purpose = read(payload)?;
+    let fair = "Recognized at fair value less costs to sell";
+    let consumable = sent.purpose == "sale"
+        || sent.harvesting_intent == "harvest"
+        || sent.historical_use == "harvest";
+    let (classification, description, treatment) = if consumable {
+        (
+            "consumable",
+            "Biological asset to be harvested as agricultural produce or sold as biological asset",
+            fair,
+        )
+    } else {
+        (
+            "bearer",
+            "Biological asset used to produce agricultural produce over multiple periods",
+            match sent.kind.as_str() {
+                "animal" => fair,
+                "plant" => "Recognized at cost and written off over its life, as property, plant and equipment",
+                "" => "An animal at fair value less costs to sell; a plant at cost, written off over its life",
+                other => return Err(format!("kind '{other}' is not plant or animal")),
+            },
+        )
+    };
+    Ok(json!({
+        "classification": classification,
+        "description": description,
+        "accounting_treatment": treatment,
+    }))
+}
+
+const SECTIONS: [&str; 8] = [
+    "Nature of activities",
+    "Measurement basis (fair value less costs to sell)",
+    "Financial risk management",
+    "Quantitative disclosures by category",
+    "Quantitative disclosures by location",
+    "Gains/losses on fair value changes",
+    "New assets acquired/developed",
+    "Assets sold or harvested",
+];
+
+#[derive(Debug, Clone, Deserialize)]
+struct Disclosure {
+    #[serde(default)]
+    assets: Vec<Living>,
+    #[serde(default)]
+    reporting_date: String,
+}
+
+/// What a report has to say. How each value was found has to be sent; until 2026-12-27 all of them were called estimates.
+pub fn disclosure_from_json(payload: &Value) -> Result<Value, String> {
+    let sent: Disclosure = read(payload)?;
+    let mut by_category: BTreeMap<&str, usize> = BTreeMap::new();
+    let mut by_location: BTreeMap<&str, usize> = BTreeMap::new();
+    let mut levels = [0; 3];
+    let mut missing = Vec::new();
+    for asset in &sent.assets {
+        *by_category.entry(&asset.asset_category).or_insert(0) += 1;
+        *by_location.entry(&asset.location).or_insert(0) += 1;
+        match asset.fair_value_level {
+            Some(level @ 1..=3) => levels[usize::from(level) - 1] += 1,
+            Some(_) => return Err(format!("{}: fair_value_level is 1, 2 or 3", asset.asset_id)),
+            None => missing.push(format!("{}: fair_value_level", asset.asset_id)),
+        }
     }
-}
-
-/// A rate the caller supplied as a fraction. A rate that cannot be read is
-/// treated as zero rather than as a silent 1.0, so a typo never doubles a figure.
-fn rate(value: f64) -> Money {
-    Money::from_f64_shortest(value).unwrap_or_else(|_| Money::zero())
-}
-
-pub fn measure_from_json(payload: &serde_json::Value) -> Result<serde_json::Value, String> {
-    let request: BiologicalAssetsRequest = serde_json::from_value(payload.clone())
-        .map_err(|error| format!("invalid request: {error}"))?;
-    serde_json::to_value(measure_biological_assets(&request)).map_err(|error| error.to_string())
-}
-
-pub fn level1_from_json(payload: &serde_json::Value) -> Result<serde_json::Value, String> {
-    let request: Level1Request = serde_json::from_value(payload.clone())
-        .map_err(|error| format!("invalid request: {error}"))?;
-    serde_json::to_value(measure_level1_fair_value(&request)).map_err(|error| error.to_string())
-}
-
-pub fn level2_from_json(payload: &serde_json::Value) -> Result<serde_json::Value, String> {
-    let request: Level2Request = serde_json::from_value(payload.clone())
-        .map_err(|error| format!("invalid request: {error}"))?;
-    serde_json::to_value(measure_level2_fair_value(&request)).map_err(|error| error.to_string())
-}
-
-pub fn level3_from_json(payload: &serde_json::Value) -> Result<serde_json::Value, String> {
-    let request: Level3Request = serde_json::from_value(payload.clone())
-        .map_err(|error| format!("invalid request: {error}"))?;
-    serde_json::to_value(measure_level3_fair_value(&request)).map_err(|error| error.to_string())
-}
-
-pub fn biological_classify_from_json(
-    payload: &serde_json::Value,
-) -> Result<serde_json::Value, String> {
-    let request: ClassificationRequest = serde_json::from_value(payload.clone())
-        .map_err(|error| format!("invalid request: {error}"))?;
-    serde_json::to_value(classify_biological_asset(&request)).map_err(|error| error.to_string())
-}
-
-pub fn disclosure_from_json(payload: &serde_json::Value) -> Result<serde_json::Value, String> {
-    let request: DisclosureRequest = serde_json::from_value(payload.clone())
-        .map_err(|error| format!("invalid request: {error}"))?;
-    serde_json::to_value(prepare_disclosure(&request)).map_err(|error| error.to_string())
+    Ok(json!({
+        "reporting_date": sent.reporting_date,
+        "disclosure_sections": SECTIONS,
+        "assets_by_category": by_category,
+        "assets_by_location": by_location,
+        "fair_value_hierarchy_required": true,
+        "level_1_assets": levels[0],
+        "level_2_assets": levels[1],
+        "level_3_assets": levels[2],
+        "missing_figures": missing,
+    }))
 }
 
 #[cfg(test)]
 mod tests {
     use super::*;
 
-    fn m(text: &str) -> Money {
-        Money::parse(text).expect("amount")
-    }
-
-    fn asset(id: &str, category: &str, maturity: &str, quantity: &str) -> BiologicalAsset {
-        BiologicalAsset {
-            asset_id: id.to_string(),
-            asset_name: format!("Herd {id}"),
-            asset_category: category.to_string(),
-            species: "cattle".to_string(),
-            quantity: m(quantity),
-            unit: "head".to_string(),
-            age_years: 3.0,
-            maturity_status: maturity.to_string(),
-            location: "Farm A".to_string(),
-            acquisition_date: None,
-            initial_cost: None,
-        }
+    fn herd(id: &str, quantity: &str, price: Value) -> Value {
+        json!({
+            "asset_id": id, "asset_category": "bearer_biological", "quantity": quantity, "maturity_status": "mature",
+            "location": "Farm A", "market_price_per_unit": price, "costs_to_sell_percentage": "0.05"
+        })
     }
 
     #[test]
-    fn the_price_table_and_five_percent_cost_to_sell_drive_the_measurement() {
-        let req = BiologicalAssetsRequest {
-            company_id: "C1".to_string(),
-            reporting_date: "2026-10-31".to_string(),
-            assets: vec![
-                asset("A1", "bearer_biological", "mature", "10"),
-                asset("A2", "consumable_biological", "immature", "100"),
-                asset("A3", "exotic", "mature", "1"),
-            ],
-            transformations: Vec::new(),
-            harvests: Vec::new(),
-            include_disclosure: true,
-        };
-        let out = measure_biological_assets(&req);
-
-        assert_eq!(out.maturity_analysis.get("mature"), Some(&2));
-        assert_eq!(out.maturity_analysis.get("immature"), Some(&1));
-        // 5000 less 5% = 4750 a head, ten head
-        assert_eq!(
-            out.fair_value_measurements[0]
-                .market_price_per_unit
-                .to_fixed(2),
-            "5000.00"
-        );
-        assert_eq!(
-            out.fair_value_measurements[0]
-                .fair_value_per_unit
-                .to_fixed(2),
-            "4750.00"
-        );
-        assert_eq!(
-            out.fair_value_measurements[0].total_fair_value.to_fixed(2),
-            "47500.00"
-        );
-        assert_eq!(
-            out.fair_value_measurements[0]
-                .estimated_costs_to_sell
-                .to_fixed(2),
-            "2500.00"
-        );
-        // an unlisted category falls back to 1000
-        assert_eq!(
-            out.fair_value_measurements[2]
-                .market_price_per_unit
-                .to_fixed(2),
-            "1000.00"
-        );
-        // 47500 + 38000 + 950
-        assert_eq!(out.total_biological_assets.to_fixed(2), "86450.00");
+    fn a_herd_is_worth_its_price_less_what_selling_costs() {
+        let answer = measure_from_json(&json!({
+            "company_id": "c", "assets": [herd("cows", "10", json!(5000)), herd("hens", "100", json!("8.10"))]
+        }))
+        .unwrap();
+        assert_eq!(answer["maturity_analysis"]["mature"], json!(2));
+        let cows = &answer["fair_value_measurements"][0];
+        assert_eq!(cows["fair_value_per_unit"], json!("4750.00"));
+        assert_eq!(cows["estimated_costs_to_sell"], json!("2500.00"));
+        assert_eq!(cows["total_fair_value"], json!("47500.00"));
+        assert_eq!(answer["total_biological_assets"], json!("48269.50"));
     }
 
     #[test]
-    fn transformations_split_physical_from_price_and_present_by_increase_type() {
-        let req = BiologicalAssetsRequest {
-            company_id: "C1".to_string(),
-            reporting_date: "2026-10-31".to_string(),
-            assets: Vec::new(),
-            transformations: vec![
-                TransformationEntry {
-                    entry_date: "2026-09-30".to_string(),
-                    increase_type: "growth".to_string(),
-                    quantity_change: m("4"),
-                    fair_value_change: m("3000"),
-                    costs_incurred: m("200"),
-                    description: "weight gain".to_string(),
-                },
-                TransformationEntry {
-                    entry_date: "2026-10-15".to_string(),
-                    increase_type: "sale".to_string(),
-                    quantity_change: m("2"),
-                    fair_value_change: m("1000"),
-                    costs_incurred: m("50"),
-                    description: "sold".to_string(),
-                },
-            ],
-            harvests: vec![HarvestEntry {
-                harvest_date: "2026-10-20".to_string(),
-                quantity_harvested: m("500"),
-                selling_price_per_unit: m("12.50"),
-                costs_to_sell: m("300"),
-                carrying_amount_at_harvest: m("5000"),
-                gain_loss_on_harvest: m("0"),
-            }],
-            include_disclosure: true,
-        };
-        let out = measure_biological_assets(&req);
-
-        // growth: 4 head at the fixed 500 a head
+    fn a_price_nobody_sent_is_not_guessed() {
+        let answer = measure_from_json(&json!({
+            "company_id": "c", "assets": [herd("cows", "10", json!(5000)), herd("bees", "3", Value::Null)]
+        }))
+        .unwrap();
         assert_eq!(
-            out.gain_loss_breakdown[0].physical_change.to_fixed(2),
-            "2000.00"
+            answer["fair_value_measurements"][1]["total_fair_value"],
+            Value::Null
         );
+        assert_eq!(answer["total_biological_assets"], Value::Null);
         assert_eq!(
-            out.gain_loss_breakdown[0].price_change.to_fixed(2),
-            "1000.00"
-        );
-        assert_eq!(
-            out.gain_loss_breakdown[0].cost_change.to_fixed(2),
-            "-200.00"
-        );
-        assert_eq!(
-            out.gain_loss_breakdown[0].recognized_in_oci.to_fixed(2),
-            "3000.00"
-        );
-        assert_eq!(out.gain_loss_breakdown[0].recognized_in_pnl, Money::zero());
-        // sale goes to profit or loss instead
-        assert_eq!(
-            out.gain_loss_breakdown[1].recognized_in_pnl.to_fixed(2),
-            "1000.00"
-        );
-        assert_eq!(out.gain_loss_breakdown[1].recognized_in_oci, Money::zero());
-        assert_eq!(out.biological_asset_change.to_fixed(2), "4000.00");
-        // harvested and agricultural produce are the same figure
-        assert_eq!(out.harvested_amount.to_fixed(2), "6250.00");
-        assert_eq!(out.agricultural_produce_amount.to_fixed(2), "6250.00");
-        assert_eq!(out.costs_to_sell_total.to_fixed(2), "300.00");
-    }
-
-    #[test]
-    fn the_three_levels_are_arithmetic_on_the_callers_figures() {
-        let one = measure_level1_fair_value(&Level1Request {
-            asset_quantity: m("100"),
-            quoted_price_per_unit: m("12.50"),
-            costs_to_sell_percentage: 0.05,
-        });
-        assert_eq!(one.costs_to_sell.to_fixed(2), "62.50");
-        assert_eq!(one.fair_value.to_fixed(2), "1187.50");
-        assert_eq!(one.fair_value_per_unit.to_fixed(2), "11.88");
-
-        let two = measure_level2_fair_value(&Level2Request {
-            asset_quantity: m("10"),
-            market_price_similar: m("1000"),
-            adjustment_factor: 0.9,
-            costs_to_sell_percentage: 0.1,
-        });
-        assert_eq!(two.adjusted_price.to_fixed(2), "900.00");
-        assert_eq!(two.costs_to_sell.to_fixed(2), "900.00");
-        assert_eq!(two.fair_value.to_fixed(2), "8100.00");
-
-        let three = measure_level3_fair_value(&Level3Request {
-            present_value_fcfe: m("90000"),
-            terminal_value: m("15000"),
-            costs_to_sell: m("500"),
-            discount_rate: 0.12,
-        });
-        assert_eq!(three.fair_value.to_fixed(2), "104500.00");
-        assert_eq!(three.key_unobservable_inputs.len(), 3);
-    }
-
-    #[test]
-    fn classification_follows_intent_and_use() {
-        let sold = classify_biological_asset(&ClassificationRequest {
-            purpose: "sale".to_string(),
-            reproduction_purpose: String::new(),
-            harvesting_intent: String::new(),
-            historical_use: String::new(),
-        });
-        assert_eq!(sold.classification, "consumable");
-
-        let harvested = classify_biological_asset(&ClassificationRequest {
-            purpose: "production".to_string(),
-            reproduction_purpose: "milk".to_string(),
-            harvesting_intent: String::new(),
-            historical_use: "harvest".to_string(),
-        });
-        assert_eq!(harvested.classification, "consumable");
-
-        let bearer = classify_biological_asset(&ClassificationRequest {
-            purpose: "production".to_string(),
-            reproduction_purpose: "milk".to_string(),
-            harvesting_intent: String::new(),
-            historical_use: "milking".to_string(),
-        });
-        assert_eq!(bearer.classification, "bearer");
-        assert_eq!(
-            bearer.accounting_treatment,
-            "Bearer biological assets also at fair value less costs to sell"
+            answer["missing_figures"],
+            json!(["bees: market_price_per_unit"])
         );
     }
 
     #[test]
-    fn the_disclosure_template_calls_every_asset_level_three() {
-        let out = prepare_disclosure(&DisclosureRequest {
-            assets: vec![
-                asset("A1", "bearer_biological", "mature", "10"),
-                asset("A2", "bearer_biological", "immature", "5"),
-                asset("A3", "consumable_biological", "mature", "100"),
-            ],
-            reporting_date: "2026-10-31".to_string(),
-        });
-        assert_eq!(out.level_1_assets, 0);
-        assert_eq!(out.level_2_assets, 0);
-        assert_eq!(out.level_3_assets, 3);
-        assert_eq!(out.assets_by_category.get("bearer_biological"), Some(&2));
-        assert_eq!(out.assets_by_location.get("Farm A"), Some(&3));
-        assert_eq!(out.disclosure_sections.len(), 8);
+    fn growth_is_profit_and_is_told_from_the_price() {
+        let answer = measure_from_json(&json!({"company_id": "c", "transformations": [
+            {"asset_id": "cows", "quantity_change": 4, "fair_value_change": 3000, "costs_incurred": 200, "fair_value_per_unit": 500},
+            {"asset_id": "hens", "quantity_change": 2, "fair_value_change": -100}
+        ]}))
+        .unwrap();
+        let cows = &answer["gain_loss_breakdown"][0];
+        assert_eq!(cows["physical_change"], json!("2000.00"));
+        assert_eq!(cows["price_change"], json!("1000.00"));
+        assert_eq!(cows["cost_change"], json!("-200.00"));
+        assert_eq!(cows["recognized_in_pnl"], json!("3000.00"));
+        assert_eq!(
+            answer["gain_loss_breakdown"][1]["physical_change"],
+            Value::Null
+        );
+        assert_eq!(answer["biological_asset_change"], json!("2900.00"));
     }
 
     #[test]
-    fn quantities_past_double_precision_keep_their_digits() {
-        let req = BiologicalAssetsRequest {
-            company_id: "C1".to_string(),
-            reporting_date: "2026-10-31".to_string(),
-            assets: vec![asset(
-                "A1",
-                "bearer_biological",
-                "mature",
-                "123456789012345678901.55",
-            )],
-            transformations: Vec::new(),
-            harvests: Vec::new(),
-            include_disclosure: true,
-        };
-        let out = measure_biological_assets(&req);
-        // 4750 a head against a 20-digit herd
+    fn a_harvest_starts_in_the_stock_without_the_cost_of_selling() {
+        let answer = measure_from_json(&json!({"company_id": "c", "harvests": [
+            {"quantity_harvested": 500, "selling_price_per_unit": "12.50", "costs_to_sell": 300}
+        ]}))
+        .unwrap();
+        assert_eq!(answer["harvested_amount"], json!("6250.00"));
+        assert_eq!(answer["agricultural_produce_amount"], json!("5950.00"));
+    }
+
+    #[test]
+    fn the_three_ways_to_find_a_value() {
+        let one = level1_from_json(&json!({
+            "asset_quantity": 100, "quoted_price_per_unit": "12.50", "costs_to_sell_percentage": 0.05
+        }))
+        .unwrap();
+        assert_eq!(one["costs_to_sell"], json!("62.50"));
+        assert_eq!(one["fair_value"], json!("1187.50"));
+        let two = level2_from_json(&json!({
+            "asset_quantity": 10, "market_price_similar": 1000, "adjustment_factor": 0.9, "costs_to_sell_percentage": 0.1
+        }))
+        .unwrap();
+        assert_eq!(two["adjusted_price"], json!("900.00"));
+        assert_eq!(two["fair_value"], json!("8100.00"));
+        let three = level3_from_json(&json!({
+            "present_value_fcfe": 90000, "terminal_value": 15000, "costs_to_sell": 500, "discount_rate": 0.12
+        }))
+        .unwrap();
+        assert_eq!(three["fair_value"], json!("104500.00"));
+        assert_eq!(three["discount_rate"], json!("0.12"));
+    }
+
+    #[test]
+    fn a_figure_that_was_not_sent_or_cannot_be_is_refused() {
+        let why = level2_from_json(&json!({
+            "asset_quantity": 10, "market_price_similar": 1000, "costs_to_sell_percentage": 0.1
+        }));
+        assert!(why.unwrap_err().contains("adjustment_factor"));
+        let part =
+            json!({"asset_quantity": 1, "quoted_price_per_unit": 1, "costs_to_sell_percentage": 5});
+        assert!(level1_from_json(&part).is_err());
+    }
+
+    #[test]
+    fn a_plant_that_bears_is_written_off_and_an_animal_is_not() {
+        let ask = |sent: Value| biological_classify_from_json(&sent).unwrap();
         assert_eq!(
-            out.total_biological_assets.to_fixed(2),
-            "586419747808641974782362.50"
+            ask(json!({"purpose": "sale"}))["classification"],
+            json!("consumable")
+        );
+        assert_eq!(
+            ask(json!({"historical_use": "harvest"}))["classification"],
+            json!("consumable")
+        );
+        let tree = ask(json!({"purpose": "fruit", "kind": "plant"}));
+        assert_eq!(tree["classification"], json!("bearer"));
+        assert!(tree["accounting_treatment"]
+            .as_str()
+            .unwrap()
+            .contains("written off"));
+        let cow = ask(json!({"purpose": "milk", "kind": "animal"}));
+        assert!(cow["accounting_treatment"]
+            .as_str()
+            .unwrap()
+            .contains("fair value"));
+    }
+
+    #[test]
+    fn how_each_value_was_found_has_to_be_sent() {
+        let mut cows = herd("cows", "1", json!(1));
+        cows["fair_value_level"] = json!(1);
+        let answer =
+            disclosure_from_json(&json!({"assets": [cows, herd("hens", "1", json!(1))]})).unwrap();
+        assert_eq!(answer["level_1_assets"], json!(1));
+        assert_eq!(answer["level_3_assets"], json!(0));
+        assert_eq!(answer["missing_figures"], json!(["hens: fair_value_level"]));
+        assert_eq!(answer["assets_by_location"]["Farm A"], json!(2));
+    }
+
+    #[test]
+    fn a_long_amount_keeps_every_digit() {
+        let answer = measure_from_json(&json!({
+            "company_id": "c", "assets": [herd("cows", "123456789012345678901.55", json!(5000))]
+        }));
+        assert_eq!(
+            answer.unwrap()["total_biological_assets"],
+            json!("586419747808641974782362.50")
         );
     }
 }

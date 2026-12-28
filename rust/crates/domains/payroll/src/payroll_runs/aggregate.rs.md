@@ -1,3 +1,6 @@
+> **Do not create this Rust file.** The run record written by `registry.rs` is the aggregate. Reason and full list: [the folder page](mod.rs.md). The rest of this page is kept as
+> design history.
+
 <!-- Exact independent run gross and adjustment; planned design only, no implementation claimed. -->
 
 # Ownership

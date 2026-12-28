@@ -3,6 +3,7 @@ import 'package:vimbai_mobile_client/core/api/amount.dart';
 import 'package:vimbai_mobile_client/core/widgets/could_not_read.dart';
 import 'package:vimbai_mobile_client/features/budgeting/data/finance_api_service.dart';
 import 'package:vimbai_mobile_client/features/budgeting/models/finance_models.dart';
+import 'package:vimbai_mobile_client/core/widgets/whole_amount.dart';
 
 class BudgetVarianceReportPage extends StatefulWidget {
   final String budgetId;
@@ -54,19 +55,21 @@ class _BudgetVarianceReportPageState extends State<BudgetVarianceReportPage> {
     }
   }
 
-  Widget _buildTotalRow(String label, ExactAmount value, {Color? color}) {
+  Widget _buildTotalRow(String label, ExactAmount? value, {Color? color}) {
     return Padding(
       padding: const EdgeInsets.symmetric(vertical: 4.0),
       child: Row(
         mainAxisAlignment: MainAxisAlignment.spaceBetween,
         children: [
           Text(label, style: const TextStyle(fontSize: 16)),
-          Text(
-            value.toDecimalString(),
-            style: TextStyle(
-              fontSize: 16,
-              fontWeight: FontWeight.bold,
-              color: color,
+          WholeAmount(
+            child: Text(
+              value?.toDecimalString() ?? 'Not known',
+              style: TextStyle(
+                fontSize: 16,
+                fontWeight: FontWeight.bold,
+                color: color,
+              ),
             ),
           ),
         ],
@@ -133,10 +136,23 @@ class _BudgetVarianceReportPageState extends State<BudgetVarianceReportPage> {
             color: Colors.red,
           ),
           const SizedBox(height: 20),
-          if (result.itemsOutsideTolerance.isEmpty)
+          if (result.missing.isNotEmpty) ...[
+            Text(
+              'The ledger has no figure for: ${result.missing.join('; ')}.',
+              style: const TextStyle(fontWeight: FontWeight.bold),
+            ),
+            const SizedBox(height: 4),
             const Text(
-              'All items are within tolerance.',
-              style: TextStyle(fontStyle: FontStyle.italic),
+              'Give each of these lines the number of an account in this Book. Until then there are no totals.',
+            ),
+            const SizedBox(height: 20),
+          ],
+          if (result.itemsOutsideTolerance.isEmpty)
+            Text(
+              result.missing.isEmpty
+                  ? 'All items are within tolerance.'
+                  : 'No other item is outside tolerance.',
+              style: const TextStyle(fontStyle: FontStyle.italic),
             )
           else ...[
             const Text(
@@ -156,11 +172,14 @@ class _BudgetVarianceReportPageState extends State<BudgetVarianceReportPage> {
                 subtitle: Text(
                   'Budget: ${item.budget.toDecimalString()} | Actual: ${item.actual.toDecimalString()}',
                 ),
-                trailing: Text(
-                  '${item.variance.toDecimalString()} (${item.variancePct.toStringAsFixed(1)}%)',
-                  style: TextStyle(
-                    fontWeight: FontWeight.bold,
-                    color: item.variance.negative ? Colors.green : Colors.red,
+                trailing: WholeAmount(
+                  child: Text(
+                    '${item.variance.toDecimalString()} '
+                    '(${item.variancePct == null ? 'no budget' : '${item.variancePct!.toDecimalString()}%'})',
+                    style: TextStyle(
+                      fontWeight: FontWeight.bold,
+                      color: item.favorable ? Colors.green : Colors.red,
+                    ),
                   ),
                 ),
               ),

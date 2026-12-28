@@ -1,3 +1,17 @@
+# temporal/instant.rs
+
+## As built, 2026-12-26
+
+This section describes the current code. Everything below it is the earlier design; where it says no Rust file exists, it is out of date.
+
+Whole nanoseconds since 1970, never a float. Leap seconds are not counted.
+
+| Rule | Where it is tested |
+| --- | --- |
+| A moment has one written form and reads back exactly | `a_moment_is_written_one_way_and_reads_back_exactly` |
+| Asking for microseconds is an error when something smaller would be lost | `nothing_smaller_than_the_unit_asked_for_is_dropped` |
+| A moment stays within the years 1 to 9999 | `a_moment_stays_on_the_calendar` |
+
 <!-- Common instant contract; planned design only, no implementation claimed. -->
 
 # Ownership

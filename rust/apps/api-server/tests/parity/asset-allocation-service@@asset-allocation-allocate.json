@@ -16,55 +16,59 @@
   "response": {
     "company_id": "c-1",
     "investor_profile": "aggressive",
+    "profile_used": "aggressive",
     "allocation_results": [
       {
         "asset_class": "equities",
-        "current_allocation": 70.0,
-        "target_allocation": 70.0,
-        "deviation": 0.0,
-        "rebalance_amount": 0.0
+        "current_allocation": "70.00",
+        "target_allocation": "70.00",
+        "deviation": "0.00",
+        "rebalance_amount": "0.00"
       },
       {
         "asset_class": "bonds",
-        "current_allocation": 25.0,
-        "target_allocation": 20.0,
-        "deviation": 5.0,
-        "rebalance_amount": -50000.0
+        "current_allocation": "25.00",
+        "target_allocation": "20.00",
+        "deviation": "5.00",
+        "rebalance_amount": "-50000.00"
       },
       {
         "asset_class": "cash",
-        "current_allocation": 5.0,
-        "target_allocation": 5.0,
-        "deviation": 0.0,
-        "rebalance_amount": 0.0
+        "current_allocation": "5.00",
+        "target_allocation": "5.00",
+        "deviation": "0.00",
+        "rebalance_amount": "0.00"
       },
       {
         "asset_class": "alternatives",
-        "current_allocation": 0.0,
-        "target_allocation": 5.0,
-        "deviation": 5.0,
-        "rebalance_amount": 50000.0
+        "current_allocation": "0.00",
+        "target_allocation": "5.00",
+        "deviation": "5.00",
+        "rebalance_amount": "50000.00"
       }
     ],
-    "total_deviation": 10.0,
+    "other_holdings": [],
+    "total_deviation": "10.00",
     "rebalancing_required": true,
     "strategic_allocation": {
-      "equities": 70.0,
-      "bonds": 20.0,
-      "cash": 5.0,
-      "alternatives": 5.0
+      "equities": "70.00",
+      "bonds": "20.00",
+      "cash": "5.00",
+      "alternatives": "5.00"
     },
     "tactical_allocation": {
-      "equities": 73.5,
-      "bonds": 21.0,
-      "cash": 5.25,
-      "alternatives": 5.25
+      "equities": "73.50",
+      "bonds": "21.00",
+      "cash": "5.25",
+      "alternatives": "5.25"
     },
+    "tactical_total": "105.00",
     "recommendations": [
       "Rebalance if deviation exceeds 5%",
       "Review allocation quarterly",
       "Consider tax implications of rebalancing"
     ]
   },
-  "ignore": []
+  "ignore": [],
+  "corrected": "Corrected on 2026-12-26: the profile that was used, other holdings and the total of the tactical part are in the answer. The figures are those of the Python service."
 }

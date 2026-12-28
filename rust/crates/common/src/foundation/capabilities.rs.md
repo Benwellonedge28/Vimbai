@@ -1,3 +1,15 @@
+# foundation/capabilities.rs
+
+## As built, 2026-12-26
+
+This section describes the current code. Everything below it is the earlier design; where it says no Rust file exists, it is out of date.
+
+| Rule | Where it is tested |
+| --- | --- |
+| Only what is declared, in that edition, is supported. An exact conversion is never replaced by a rounded one | `an_exact_conversion_is_not_replaced_by_a_rounded_one` |
+| Declaring nothing supports nothing | `declaring_nothing_supports_nothing` |
+| A set written for another edition of the contract is refused | `a_set_written_for_another_contract_is_refused` |
+
 <!-- Common capabilities contract; planned design only, no implementation claimed. -->
 
 # Ownership

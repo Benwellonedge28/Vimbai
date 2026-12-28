@@ -25,7 +25,7 @@ pub use buyout::{
 };
 pub use combination::{acquire, AcquisitionRequest, AcquisitionResult, IdentifiableAsset};
 pub use consolidation::{
-    consolidate, ConsolidationRequest, ConsolidationResult, IntercompanyTransaction,
+    consolidate, ConsolidationRequest, ConsolidationResult, IntercompanyTransaction, MissingFigure,
     ParentFinancials, SubsidiaryFinancials,
 };
 pub use impairment::{
@@ -33,7 +33,6 @@ pub use impairment::{
 };
 pub use partnership::{allocate, Partner, PartnerAccount, PartnershipRequest, PartnershipResult};
 pub use pension::{calculate as calculate_pension, PensionRequest, PensionResult};
-pub use vimbai_common::numbers::{money, round_dp};
 
 #[cfg(test)]
 mod tests;

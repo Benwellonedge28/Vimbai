@@ -1,4 +1,4 @@
-Worked for 1m 12s
+**Status:** design specification. It is not evidence that anything described here is implemented.
 
 ### VIMBAI PARTNERSHIPS
 
@@ -22,7 +22,7 @@ Verified commit:
 
 `07c9fce37104ed326af81eb91cf6749f9f10d170`
 
-[View the existing Partnerships crate](https://github.com/Benwellonedge28/Vimbai/tree/07c9fce37104ed326af81eb91cf6749f9f10d170/rust/crates/domains/partnerships?utm_source=chatgpt.com)
+[View the existing Partnerships crate](https://github.com/Benwellonedge28/Vimbai/tree/07c9fce37104ed326af81eb91cf6749f9f10d170/rust/crates/domains/partnerships)
 
 ```text
 rust/crates/domains/partnerships/

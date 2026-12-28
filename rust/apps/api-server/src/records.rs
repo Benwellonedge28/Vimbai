@@ -280,7 +280,7 @@ fn open_device_store(path: &str) -> Result<GraphHandle, String> {
         .join("store.json");
     if older.exists() {
         match store::file::FileGraph::open(&older) {
-            Ok(json) => match store::dump::Dump::take(&json, 100_000) {
+            Ok(json) => match store::dump::Dump::take(&json, usize::MAX) {
                 Ok(dump) => match dump.restore(&sqlite) {
                     Ok(restored) => {
                         let kept = older.with_extension("json.migrated");
@@ -4758,12 +4758,13 @@ async fn cost_distribution(
     State(graph): GraphState,
     headers: HeaderMap,
     RawQuery(query): RawQuery,
+    payload: Option<Json<Value>>,
 ) -> Response {
     let scope = match scope_of(&headers) {
         Ok(scope) => scope,
         Err(response) => return *response,
     };
-    let filters = query_object(query.as_deref());
+    let filters = merged_request(payload, query.as_deref());
     answer(accounting::cost_distribution(
         graph.as_ref(),
         &scope,
@@ -9065,6 +9066,7 @@ pub(crate) fn router_without_book_security(graph: GraphHandle) -> Router {
         .merge(crate::accounting_standards::router(graph.clone()))
         // the one surface whose published paths the engine did not answer, because the bare paths it used were taken
         .merge(crate::service_bank_feed::router(graph.clone()))
+        .merge(crate::service_inventory::router(graph.clone()))
         .merge(crate::identity::router(graph.clone()))
         .merge(crate::accounting_book::router(graph))
 }
@@ -13421,12 +13423,33 @@ async fn get_admin_stats(State(graph): GraphState, headers: HeaderMap) -> Respon
 // The GraphQL door: one POST body carrying a query, answered field by field.
 // ---------------------------------------------------------------------------
 
-async fn post_graphql(payload: Option<Json<Value>>) -> Response {
+async fn post_graphql(
+    State(graph): GraphState,
+    headers: HeaderMap,
+    payload: Option<Json<Value>>,
+) -> Response {
     let asked = match payload {
         Some(Json(body)) => body,
         None => Value::Null,
     };
-    answer(integrations::graphql::graphql_request(&asked))
+    let addresses = crate::accounting_book::router(graph.clone()).merge(
+        Router::new()
+            .route("/bank-feed/transactions", get(get_bank_transactions))
+            .route("/records/budget-register/budgets", get(book_budgets))
+            .route(
+                "/records/budget-register/budgets/:budget_id/variance",
+                get(plan_variance),
+            )
+            .route("/alerts", get(get_alerts))
+            .route("/alerts/:alert_id/acknowledge", put(put_alert_acknowledge))
+            .route("/alerts/:alert_id/resolve", put(put_alert_resolve))
+            .route("/notifications/:id", get(get_inbox))
+            .route("/notifications/:id/read", put(put_notification_read))
+            .route("/currency/currencies", get(get_currencies))
+            .with_state(graph.clone()),
+    );
+    let caller = crate::graphql_door::Caller::new(graph, addresses, &headers);
+    answer(integrations::graphql::graphql_request(&asked, &caller).await)
 }
 
 // ---------------------------------------------------------------------------
@@ -14090,10 +14113,16 @@ async fn toggle_automation(
         Ok(scope) => scope,
         Err(response) => return *response,
     };
+    // a monthly rule is due by the clock of the Book
+    let now = match automation_hands::on_the_clock(graph.as_ref(), &scope, moment()) {
+        Ok(now) => now,
+        Err(error) => return answer(Err(error)),
+    };
     answer(automation::automations::toggle_automation(
         graph.as_ref(),
         &scope,
         &rule_id,
+        now,
     ))
 }
 
@@ -14967,12 +14996,38 @@ async fn post_book(
         Ok(scope) => scope,
         Err(response) => return *response,
     };
-    let opened = book_sync::sync::create_book(
-        graph.as_ref(),
-        &scope,
+    answer(open_with_its_money(
+        &graph,
+        scope,
         &merged_request(payload, query.as_deref()),
-    );
-    answer(opened_book(&graph, scope, opened))
+    ))
+}
+
+/// Opens a Book in the money it was asked for. Until 2026-12-27 the `currency` sent here was ignored and every Book kept dollars.
+///
+/// The currency is checked before anything is written, so a word that is no currency does not leave a Book behind.
+fn open_with_its_money(
+    graph: &GraphHandle,
+    scope: BookScope,
+    request: &Value,
+) -> Result<Value, StoreError> {
+    let currency = store::read::text(request, "currency").trim().to_uppercase();
+    if !currency.is_empty() {
+        vimbai_books::configuration::settings::standard_places(&currency)?;
+    }
+    let created = book_sync::sync::create_book(graph.as_ref(), &scope, request);
+    let opened = opened_book(graph, scope.clone(), created)?;
+    let book_id = opened["book"]["id"].as_str().unwrap_or_default();
+    if !currency.is_empty() && !book_id.is_empty() {
+        let book = BookScope::new(scope.user_id.clone(), book_id.to_string());
+        accounting::standards::configure_organization(
+            graph.as_ref(),
+            &book,
+            book_id,
+            &json!({"reporting_currency": currency}),
+        )?;
+    }
+    Ok(opened)
 }
 
 /// A Book opens with the accounts it takes to write in it.
@@ -15782,9 +15837,10 @@ async fn post_audit_plan(headers: HeaderMap, payload: Option<Json<Value>>) -> Re
         return *response;
     }
     // a plan is answered from the caller's own figures and kept nowhere
-    answer(Ok(audit_services::compliance::plan_audit(&merged_request(
-        payload, None,
-    ))))
+    answer(
+        audit_services::compliance::plan_audit(&merged_request(payload, None))
+            .map_err(StoreError::BadRequest),
+    )
 }
 
 async fn post_audit_report_generate(headers: HeaderMap, payload: Option<Json<Value>>) -> Response {
@@ -18765,9 +18821,14 @@ fn service_root_without_book_security(graph: GraphHandle) -> Router {
         // currency: the currencies a Book deals in, the rates between them and the conversions over them
         .route("/currencies", get(get_currencies).post(post_currency))
         // the currencies of the world, so a Book chooses from them rather than typing a code and hoping
+        // which list of currencies this program works with, and what it does not know
+        .route(
+            "/currencies/register",
+            get(|| async { answer(banking::currency::register(&crate::today())) }),
+        )
         .route(
             "/currencies/catalogue",
-            get(|| async { answer(Ok(common::iso_currencies::catalogue())) }),
+            get(|| async { answer(banking::currency::catalogue(&crate::today())) }),
         )
         .route(
             "/currencies/:code",
@@ -18907,7 +18968,7 @@ fn service_root_without_book_security(graph: GraphHandle) -> Router {
             "/departmental-accounting/reports/department-comparison",
             get(compare_departments).post(compare_departments),
         )
-        .route("/departmental-accounting/reports/cost-distribution", get(cost_distribution))
+        .route("/departmental-accounting/reports/cost-distribution", get(cost_distribution).post(cost_distribution))
         .route("/company-accounting/companies", get(list_companies).post(create_company))
         .route("/company-accounting/companies/:company_id", get(get_company).put(update_company))
         .route(
@@ -19078,7 +19139,7 @@ fn service_root_without_book_security(graph: GraphHandle) -> Router {
             "/records/departmental-accounting/reports/department-comparison",
             get(compare_departments).post(compare_departments),
         )
-        .route("/records/departmental-accounting/reports/cost-distribution", get(cost_distribution))
+        .route("/records/departmental-accounting/reports/cost-distribution", get(cost_distribution).post(cost_distribution))
         .route("/records/company-accounting/companies", get(list_companies).post(create_company))
         .route(
             "/records/company-accounting/companies/:company_id",

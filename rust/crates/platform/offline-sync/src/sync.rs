@@ -32,7 +32,7 @@ use serde_json::{json, Map, Value};
 use vimbai_common::ids::service_id;
 
 use crate::conflict::{self, Claim};
-use vimbai_store::read::{flag, number, refused, text};
+use vimbai_store::read::{count, flag, refused, seconds, text};
 use vimbai_store::shared::SharedRecords;
 use vimbai_store::{BookScope, Graph, RecordKind, StoreError, JOURNAL_ENTRY};
 
@@ -150,7 +150,7 @@ fn book_answer(record: &Value) -> Value {
         "folder": text(record, "folder"),
         "created_by": text(record, "created_by"),
         "created_at": record.get("created_at").cloned().unwrap_or(Value::Null),
-        "seq": number(record, "seq") as i64,
+        "seq": count(record, "seq"),
     })
 }
 
@@ -158,14 +158,14 @@ fn book_answer(record: &Value) -> Value {
 fn stated_limit(payload: &Value, fallback: i64) -> i64 {
     match payload.get("limit") {
         None | Some(Value::Null) => fallback,
-        _ => (number(payload, "limit") as i64).clamp(1, 1000),
+        _ => count(payload, "limit").clamp(1, 1000),
     }
 }
 
 /// The sequence the Book has reached, which is what a device quotes back when it pulls.
 fn book_seq(graph: &(impl Graph + ?Sized), book_id: &str) -> i64 {
     book_of(graph, book_id)
-        .map(|record| number(&record, "seq") as i64)
+        .map(|record| count(&record, "seq"))
         .unwrap_or(0)
 }
 
@@ -258,7 +258,7 @@ pub fn list_books(graph: &(impl Graph + ?Sized), scope: &BookScope) -> Result<Va
                 "tier": text(&book, "tier"),
                 "description": text(&book, "description"),
                 "folder": text(&book, "folder"),
-                "seq": number(&book, "seq") as i64,
+                "seq": count(&book, "seq"),
                 "your_role": text(&membership, "role"),
                 "membership_status": status,
                 "created_at": book.get("created_at").cloned().unwrap_or(Value::Null),
@@ -818,14 +818,14 @@ pub fn pull_entries(
     payload: &Value,
 ) -> Result<Value, StoreError> {
     member_of(graph, book_id, &scope.user_id, None)?;
-    let since = number(payload, "since") as i64;
+    let since = count(payload, "since");
     // a page of up to a thousand, five hundred when the caller states nothing, as shipped
     let limit = stated_limit(payload, 500);
     let mut rows: Vec<(i64, Value)> = held(graph, ENTRY)
         .where_eq(book_id, "book_id", &json!(book_id))?
         .into_iter()
-        .filter(|entry| number(entry, "seq") as i64 > since)
-        .map(|entry| (number(&entry, "seq") as i64, entry))
+        .filter(|entry| count(entry, "seq") > since)
+        .map(|entry| (count(&entry, "seq"), entry))
         .collect();
     rows.sort_by_key(|(seq, _)| *seq);
     rows.truncate(limit as usize);
@@ -835,7 +835,7 @@ pub fn pull_entries(
         "entries": rows
             .into_iter()
             .map(|(_, entry)| json!({
-                "seq": number(&entry, "seq") as i64,
+                "seq": count(&entry, "seq"),
                 "entry_id": text(&entry, "entry_id"),
                 "device_id": text(&entry, "device_id"),
                 "user_id": text(&entry, "author_user_id"),
@@ -915,18 +915,18 @@ pub fn pull_metadata(
     payload: &Value,
 ) -> Result<Value, StoreError> {
     member_of(graph, book_id, &scope.user_id, None)?;
-    let since = number(payload, "since");
+    let since = seconds(payload, "since");
     let mut rows: Vec<(i64, Value)> = held(graph, METADATA)
         .where_eq(book_id, "book_id", &json!(book_id))?
         .into_iter()
-        .filter(|row| number(row, "updated_at") > since)
+        .filter(|row| seconds(row, "updated_at") > since)
         .map(|row| {
             (
-                (number(&row, "updated_at") * 1000.0) as i64,
+                (seconds(&row, "updated_at") * 1000.0) as i64,
                 json!({
                     "key": text(&row, "key"),
                     "value": text(&row, "value"),
-                    "updated_at": number(&row, "updated_at"),
+                    "updated_at": seconds(&row, "updated_at"),
                     "updated_by": text(&row, "updated_by"),
                 }),
             )
@@ -953,7 +953,7 @@ pub fn audit_log(
         .into_iter()
         .map(|row| {
             (
-                (number(&row, "created_at") * 1000.0) as i64,
+                (seconds(&row, "created_at") * 1000.0) as i64,
                 json!({
                     "actor": text(&row, "actor"),
                     "action": text(&row, "action"),
@@ -1008,7 +1008,7 @@ pub fn default_book(
         if text(&book, "tier") != "personal" {
             continue;
         }
-        let order = (number(&book, "created_at") * 1000.0) as i64;
+        let order = (seconds(&book, "created_at") * 1000.0) as i64;
         if earliest.as_ref().is_none_or(|(held, _)| order < *held) {
             let mut answer = book_answer(&book);
             answer["role"] = json!(text(&membership, "role"));
@@ -1065,7 +1065,7 @@ pub fn list_devices(
                 "device_id": text(&device, "device_id"),
                 "user_id": text(&device, "member_user_id"),
                 "device_name": text(&device, "device_name"),
-                "last_seen_seq": number(&device, "last_seen_seq") as i64,
+                "last_seen_seq": count(&device, "last_seen_seq"),
                 "eligible": vimbai_store::sync_device::require_active(&device).is_ok(),
             }))
             .collect::<Vec<_>>(),

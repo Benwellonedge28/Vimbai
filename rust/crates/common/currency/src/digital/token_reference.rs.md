@@ -1,3 +1,17 @@
+# digital/token_reference.rs
+
+## As built, 2026-12-27
+
+This section describes the current code. Everything below it is the earlier design; where it says no Rust file exists, it is out of date.
+
+A token is its contract together with the network that contract is on.
+
+| Rule | Where it is tested |
+| --- | --- |
+| An address that begins with `0x` is the same in capitals and small letters; any other is kept as written | `an_address_is_the_same_in_capitals_where_the_network_says_so` |
+
+A contract longer than 47 characters is refused, because an identity has at most 64.
+
 <!-- Currency token reference contract; planned design only, no implementation claimed. -->
 
 # Ownership

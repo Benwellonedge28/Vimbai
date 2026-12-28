@@ -1,4 +1,4 @@
-Worked for 1m 23s
+**Status:** design specification. It is not evidence that anything described here is implemented.
 
 ### VIMBAI — Universal Contract Management Infrastructure
 
@@ -43,7 +43,7 @@ I accessed the actual Vimbai repository through the Repository Manager, pinned t
 | domains/accounting/                  | Existing implementation and design       |
 | domains/workflow/                    | Existing implementation and design       |
 
-[Inspect the pinned repository](https://github.com/Benwellonedge28/Vimbai/tree/f290db17cfed59cec79aead9f515c847adab8fa3/rust/crates?utm_source=chatgpt.com).
+[Inspect the pinned repository](https://github.com/Benwellonedge28/Vimbai/tree/f290db17cfed59cec79aead9f515c847adab8fa3/rust/crates).
 
 The previous Sales design is now present in the repository. The new Contracts design must therefore reconcile with both Sales and Procurement, as well as the existing Common Contracts design.
 
@@ -106,7 +106,7 @@ The most important architectural requirement is to distinguish the shared contra
 
 ### 3.1 Common Contracts
 
-The existing [`common/contracts/CONTRACTS-DESIGN.md`](https://github.com/Benwellonedge28/Vimbai/blob/f290db17cfed59cec79aead9f515c847adab8fa3/rust/crates/common/contracts/CONTRACTS-DESIGN.md?utm_source=chatgpt.com) explicitly establishes `vimbai_contracts` as the common foundation for representing, identifying, defining, validating and exchanging contractual agreements, rights, obligations, commitments and conditions.
+The existing [`common/contracts/CONTRACTS-DESIGN.md`](https://github.com/Benwellonedge28/Vimbai/blob/f290db17cfed59cec79aead9f515c847adab8fa3/rust/crates/common/contracts/CONTRACTS-DESIGN.md) explicitly establishes `vimbai_contracts` as the common foundation for representing, identifying, defining, validating and exchanging contractual agreements, rights, obligations, commitments and conditions.
 
 Therefore, the proposed business domain shall not redefine those foundational concepts.
 

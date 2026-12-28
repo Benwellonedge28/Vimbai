@@ -1,3 +1,16 @@
+# movements/corrections/compensating_movement.rs
+
+## As built, 2026-12-27
+
+This section describes the current code. Everything below it is the earlier design; where it says no Rust file exists, it is out of date.
+
+Taking a movement back: the same amount in the other direction, once.
+
+| Rule | Where it is tested |
+| --- | --- |
+| With what it was then, and once | `a_mistake_is_taken_back_once_with_what_it_was` |
+| Stock that is gone cannot be taken back | `stock_that_is_gone_cannot_be_taken_back` |
+
 <!-- Append compensating count movement; planned design only, no implementation claimed. -->
 
 # Ownership

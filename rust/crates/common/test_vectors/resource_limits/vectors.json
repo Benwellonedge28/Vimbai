@@ -1,0 +1,68 @@
+{
+  "edition": "1",
+  "cases": [
+    {
+      "id": "RES-01",
+      "operation": "expand_exponent",
+      "given": {
+        "work": "10000",
+        "bytes": "10000",
+        "value": "1e2000000000"
+      },
+      "expected": "resource.work_exceeded"
+    },
+    {
+      "id": "RES-02",
+      "operation": "expand_exponent",
+      "given": {
+        "work": "10000",
+        "bytes": "10000",
+        "value": "1e20"
+      },
+      "expected": "100000000000000000000"
+    },
+    {
+      "id": "RES-03",
+      "operation": "square",
+      "given": {
+        "work": "10000",
+        "bytes": "10000",
+        "digit": "9",
+        "times": "1000000"
+      },
+      "expected": "resource.work_exceeded"
+    },
+    {
+      "id": "RES-04",
+      "operation": "square",
+      "given": {
+        "work": "100000000",
+        "bytes": "100000000",
+        "digit": "9",
+        "times": "1000"
+      },
+      "expected": "done"
+    },
+    {
+      "id": "RES-05",
+      "operation": "square",
+      "given": {
+        "work": "100000000",
+        "bytes": "100",
+        "digit": "9",
+        "times": "1000"
+      },
+      "expected": "resource.memory_exceeded"
+    },
+    {
+      "id": "RES-06",
+      "operation": "cancelled",
+      "given": {
+        "work": "10000",
+        "bytes": "10000",
+        "value": "1"
+      },
+      "expected": "resource.cancelled"
+    }
+  ]
+}

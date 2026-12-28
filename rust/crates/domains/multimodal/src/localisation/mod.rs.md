@@ -8,7 +8,7 @@ This file does not own issued documents, Book roles, legal or accounting interpr
 
 # Invariants
 
-Preserve original authorized bytes and coordinate/time frame; derivatives remain linked. Streaming budgets may pause but must not silently amputate a complete result. Expose only the mapped local interfaces: `bidirectional.rs`, `contrast.rs`, `financial_vocabulary.rs`, `haptic.rs`, `keyboard.rs`, `language_packs.rs`, `languages.rs`, `regional_formats.rs`, `screen_reader.rs`, `scripts.rs`, `sign_language_provider.rs`, `simplified_output.rs`, `symbols.rs`, `translation.rs`, `voice_navigation.rs`. Importing starts neither processing nor financial effects.
+Preserve original authorized bytes and coordinate/time frame; derivatives remain linked. Streaming budgets may pause but must not silently amputate a complete result. Expose only the mapped local interfaces: `bidirectional.rs`, `financial_vocabulary.rs`, `keyboard.rs`, `language_packs.rs`, `languages.rs`, `regional_formats.rs`, `screen_reader.rs`, `scripts.rs`, `sign_language_provider.rs`, `simplified_output.rs`, `translation.rs`, `voice_navigation.rs`. Importing starts neither processing nor financial effects.
 
 Route only explicitly configured display-language and regional-format operations while preserving canonical amount, ISO currency, document revision and original evidence region.
 

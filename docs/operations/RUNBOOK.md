@@ -41,6 +41,10 @@ postgres:<dsn>` and then points the engine at the new database. Neo4j is never a
 for a deployment: a machine with neither a database nor a file is told so, rather than given an empty store that looks
 like data loss.
 
+`VIMBAI_MESSAGE_GATEWAY_URL` and `VIMBAI_MESSAGE_GATEWAY_SECRET` name the program that sends sign-in codes and password reset codes by text message or email. Both
+have to be set. Without them only an authenticator app works as a second factor, and a password reset code is written to the audit record for you to pass
+on. What the program receives is in `rust/apps/api-server/src/code_delivery.rs.md`.
+
 `VIMBAI_POSTGRES_POOL` sets the connection pool size (four when unset). A pool exhausted by long requests looks like
 "everything is slow" rather than like a database problem, so a deployment under load should raise it before it raises
 anything else.
@@ -114,5 +118,17 @@ In a deployment, in the manifests under `infrastructure/`. On the cluster, the o
 that carry the values for an environment. On a machine, `docs/LOCAL-RUNTIME.md` explains the data directory and the one
 setting that matters there: `VIMBAI_LOCAL_PROFILE`, with `VIMBAI_LOCAL_MEMBERS` naming which services a profile loads.
 
-A secret (`VIMBAI_POSTGRES_URL` when it carries a password, `VIMBAI_JWT_SECRET`) comes from the secret store of whatever
+A secret (`VIMBAI_POSTGRES_URL` when it carries a password, `VIMBAI_JWT_SECRET`, `VIMBAI_MESSAGE_GATEWAY_SECRET`) comes from the secret store of whatever
 runs the manifests, never from the file itself.
+
+## A currency begins, ends or gets a new name
+
+The program comes with a list of currencies. A newer one can be used without a new version of the program:
+
+1. `currency-list export 1 > list.json` writes the built-in list. Count the number up each time.
+2. Edit the file. A currency that is told differently needs a higher `edition`. Its decimal places cannot be changed.
+3. `currency-list seal list.json > sealed.json`, then `currency-list check sealed.json`. Read what it says is new.
+4. Set `VIMBAI_CURRENCY_LIST` to the path of the sealed file for the engine, the worker and the sync server, and start them again. Each says which list it uses.
+
+A file that cannot be used is refused with the reason, and the built-in list is used. A new version of the program refuses files made for an older one: export
+again and repeat the changes, before anybody works with money that only the file has. `GET /currencies/register` tells the number of the list in use.

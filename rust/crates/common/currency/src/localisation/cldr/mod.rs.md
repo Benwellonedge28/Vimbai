@@ -1,3 +1,11 @@
+# localisation/cldr/mod.rs
+
+## As built, 2026-12-27
+
+This section describes the current code. Everything below it is the earlier design; where it says no Rust file exists, it is out of date.
+
+Not built. Unicode CLDR is not read. The names and signs are Vimbai's own table. Its licence allows use, so it may be added when more languages are needed.
+
 <!-- Src Localisation Cldr interface composition; planned design only, no implementation claimed. -->
 
 # Ownership

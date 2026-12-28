@@ -1,9 +1,8 @@
 //! Exact, unbounded monetary amounts.
 //!
-//! Every other module in the workspace works in `f64`, which is fine for
-//! parity with the Python services that produced them but caps out around
-//! 15 significant digits: past that, cents vanish, and sums of ordinary
-//! large balances drift. `Money` is the type to use wherever an amount can
+//! A binary fraction caps out around 15 significant digits: past that, cents
+//! vanish, and sums of ordinary large balances drift. `Money` is the type to
+//! use for every amount, rate and percentage, wherever an amount can
 //! be arbitrarily large: it is a decimal with unbounded precision and
 //! scale, so a billion-trillion-unit balance, a hyperinflated currency or a
 //! ledger of millions of entries all stay exact.
@@ -17,6 +16,7 @@ use std::num::NonZeroUsize;
 use std::ops::{Add, Div, Mul, Neg, Sub};
 use std::str::FromStr;
 
+use bigdecimal::num_bigint::{BigInt, BigUint};
 use bigdecimal::{BigDecimal, RoundingMode, ToPrimitive};
 use serde::{Deserialize, Deserializer, Serialize, Serializer};
 
@@ -87,12 +87,28 @@ impl Money {
         Money(zero_dec())
     }
 
-    /// Build from a decimal literal. No precision is lost and no exponent is
-    /// rejected, so `"1e400"` and a 400-digit integer are both fine.
+    /// The most zeros an exponent may add to the digits that were written.
+    const EXPONENT_REACH: u64 = 100_000;
+
+    /// Build from a decimal literal. No precision is lost, so `"1e400"` and a
+    /// 400-digit integer are both fine.
+    ///
+    /// Digits that are written out have no limit here: the text itself pays
+    /// for them. An exponent is different. `1e-8000000` is ten characters, but
+    /// adding one to it takes seconds and a few more digits would never
+    /// finish, so an exponent reaching past [`Self::EXPONENT_REACH`] places
+    /// is refused.
     pub fn parse(text: &str) -> Result<Self, MoneyError> {
-        BigDecimal::from_str(text.trim())
-            .map(Money)
-            .map_err(|e| MoneyError(format!("not a valid amount: {text} ({e})")))
+        let text = text.trim();
+        let amount = BigDecimal::from_str(text)
+            .map_err(|e| MoneyError(format!("not a valid amount: {text} ({e})")))?;
+        let places = amount.fractional_digit_count().unsigned_abs();
+        if places > Self::EXPONENT_REACH.saturating_add(text.len() as u64) {
+            return Err(MoneyError(
+                "not a valid amount: the exponent is too large".to_string(),
+            ));
+        }
+        Ok(Money(amount))
     }
 
     /// Lossless conversion from an integer amount.
@@ -105,23 +121,23 @@ impl Money {
         Money(BigDecimal::from(value))
     }
 
-    /// Convert a float through its shortest round-trip decimal form. The
-    /// float is *not* the source of truth for money, but this keeps a
-    /// `0.1` coming in from an API as exactly `0.1` rather than
-    /// `0.1000000000000000055511151231257827`.
-    pub fn from_f64_shortest(value: f64) -> Result<Self, MoneyError> {
-        if !value.is_finite() {
-            return Err(MoneyError(format!("amount must be finite, got {value}")));
-        }
-        Money::parse(&format!("{value}"))
+    /// The number written in a JSON body, digit for digit as far as JSON
+    /// kept it. Whole numbers longer than fifteen digits stay as they are; a
+    /// float in between would change their last digits.
+    pub fn from_number(number: &serde_json::Number) -> Result<Self, MoneyError> {
+        let text = number.to_string();
+        // JSON writes the whole float 1000000 as `1000000.0`; the `.0` is not a
+        // place anybody gave
+        Money::parse(text.strip_suffix(".0").unwrap_or(&text))
     }
 
     /// Read a money figure as it arrives on the wire, exactly.
     ///
     /// A decimal string keeps every digit it carries, which is the only way a
     /// figure beyond a double's reach survives the trip. A JSON number is taken
-    /// at the value it already holds (it became a float before it arrived, so a
-    /// caller that cares about its digits must send text). Null is nothing owed.
+    /// at the digits JSON kept: all of a whole number, but only about sixteen
+    /// of a number with a fraction, so a caller that has more must send text.
+    /// Null is nothing owed.
     ///
     /// This lives here, once, because every calculator that reads an amount from
     /// a request needs the same three rules: a copy per module drifts.
@@ -129,24 +145,20 @@ impl Money {
         use serde_json::Value;
         match value {
             Value::String(text) => Money::parse(text).map_err(|e| e.0),
-            Value::Number(number) => {
-                let lossy = number.as_f64().unwrap_or(0.0);
-                Money::from_f64_shortest(lossy).map_err(|e| format!("{number}: {e}"))
-            }
+            Value::Number(number) => Money::from_number(number).map_err(|e| e.0),
             Value::Null => Ok(Money::zero()),
             other => Err(format!("expected an amount, found {other}")),
         }
     }
 
+    /// An amount from an exact decimal.
+    pub(crate) fn from_decimal(value: BigDecimal) -> Self {
+        Money(value)
+    }
+
     /// The underlying decimal, for callers that need bigdecimal directly.
     pub fn as_decimal(&self) -> &BigDecimal {
         &self.0
-    }
-
-    /// Escape hatch for reporting code that still expects a float. This is
-    /// lossy above ~15 significant digits by definition of the type.
-    pub fn to_f64_lossy(&self) -> f64 {
-        self.0.to_f64().unwrap_or(f64::NAN)
     }
 
     /// Render with a fixed number of decimals, rounding half to even. Unlike
@@ -156,8 +168,20 @@ impl Money {
         format!("{:.*}", scale.max(0) as usize, self.round(scale).0)
     }
 
-    /// Round to `scale` decimals using banker's rounding, matching the
-    /// `py_round` helper used everywhere else in the workspace.
+    /// All the digits, with at least two decimal places: `5.00`, and `0.005`.
+    pub fn to_every_place(&self) -> String {
+        self.to_fixed(self.0.normalized().fractional_digit_count().max(2))
+    }
+
+    /// To so many decimals, with a half going away from zero, as banks do when they change money.
+    pub fn round_half_up(&self, scale: i64) -> Money {
+        Money(
+            self.0
+                .with_scale_round(scale, bigdecimal::RoundingMode::HalfUp),
+        )
+    }
+
+    /// Round to `scale` decimals using banker's rounding: a half goes to the even neighbour.
     pub fn round(&self, scale: i64) -> Self {
         if scale <= 0 {
             return Money(self.0.with_scale_round(0, RoundingMode::HalfEven));
@@ -265,63 +289,90 @@ impl Money {
         result
     }
 
+    /// The same, with no more digits that count than this. One that has fewer stays exactly as it is.
+    ///
+    /// It is for a sum that multiplies again and again. Its digits would otherwise grow without an end.
+    pub fn at_most_digits(&self, digits: u64) -> Self {
+        match std::num::NonZeroU64::new(digits) {
+            Some(most) if self.0.digits() > digits => {
+                Money(self.0.with_precision_round(most, RoundingMode::HalfEven))
+            }
+            _ => self.clone(),
+        }
+    }
+
+    /// The square root to 34 places, or nothing for a negative number.
+    pub fn square_root(&self) -> Option<Self> {
+        let root = self.0.sqrt()?;
+        Some(Money(root.with_scale_round(34, RoundingMode::HalfEven)))
+    }
+
     /// Sum a collection exactly, without the accumulation error a float fold
     /// introduces on long ledgers.
     pub fn sum<'a, I: IntoIterator<Item = &'a Money>>(items: I) -> Self {
         items.into_iter().fold(Money::zero(), |acc, m| acc.plus(m))
     }
 
-    /// Split an amount across weights so that the parts add back to the
-    /// total to the last minor unit. Undistributed minor units go to the
-    /// largest fractional remainders, ties broken by position, which is the
-    /// behaviour the accounting services want and float arithmetic cannot
-    /// guarantee. Negative weights are treated as zero.
+    /// Split an amount across weights so that the parts add back to the amount, rounded to `scale`, to the last minor
+    /// unit. Every share is first rounded toward zero; the units still undistributed go one each to the largest
+    /// fractional remainders, ties broken by position. Among remainders of exactly half a unit an odd share goes before an
+    /// even one, as banker's rounding would have it. A negative amount splits exactly as the positive one does, with the
+    /// sign put back. Negative weights are treated as zero, and weights that are all zero split the amount evenly.
     pub fn allocate(&self, weights: &[Money], scale: i64) -> Vec<Money> {
         if weights.is_empty() {
             return Vec::new();
         }
-        let factor = pow10(scale);
-        let target_minor = self.round(scale).times(&factor).round(0);
-        let effective: Vec<Money> = weights
+        let scale = scale.max(0);
+        let (target, _) = self
+            .0
+            .with_scale_round(scale, RoundingMode::HalfEven)
+            .into_bigint_and_scale();
+        let units = target.magnitude();
+
+        // whole-number weights in the same proportions, so that no quota is ever an approximation
+        let finest = weights
             .iter()
-            .map(|w| {
-                if w.is_negative() {
-                    Money::zero()
-                } else {
-                    w.clone()
-                }
+            .map(|weight| weight.0.fractional_digit_count())
+            .max()
+            .unwrap_or(0);
+        let mut whole: Vec<BigUint> = weights
+            .iter()
+            .map(|weight| {
+                let (digits, _) = weight.0.with_scale(finest).into_bigint_and_scale();
+                digits.to_biguint().unwrap_or_default()
             })
             .collect();
-        let weight_total = Money::sum(&effective);
-
-        if weight_total.is_zero() {
-            return split_evenly(&target_minor, weights.len(), scale);
+        let mut weight_total: BigUint = whole.iter().sum();
+        if weight_total == BigUint::default() {
+            whole = vec![BigUint::from(1_u8); weights.len()];
+            weight_total = BigUint::from(weights.len());
         }
 
-        let mut floors = Vec::with_capacity(effective.len());
-        let mut remainders = Vec::with_capacity(effective.len());
-        for (i, weight) in effective.iter().enumerate() {
-            let share = target_minor.times(weight).over(&weight_total);
-            let floor = share.round(0);
-            remainders.push((i, share.minus(&floor)));
-            floors.push(floor);
+        let mut shares = Vec::with_capacity(whole.len());
+        let mut remainders = Vec::with_capacity(whole.len());
+        for (position, weight) in whole.iter().enumerate() {
+            let quota = units * weight;
+            let share = &quota / &weight_total;
+            let remainder = quota % &weight_total;
+            let odd_half = share.bit(0) && &remainder + &remainder == weight_total;
+            shares.push(share);
+            remainders.push((remainder, odd_half, position));
         }
 
-        let mut allocated = Money::sum(&floors);
-        let mut leftover = target_minor.minus(&allocated);
-        remainders.sort_by(|a, b| b.1.cmp(&a.1).then(a.0.cmp(&b.0)));
-        let mut idx = 0;
-        while !leftover.is_zero() {
-            let (target, _) = remainders[idx % remainders.len()];
-            floors[target] = floors[target].plus(&Money::from_i64(1));
-            leftover = leftover.minus(&Money::from_i64(1));
-            allocated = allocated.plus(&Money::from_i64(1));
-            idx += 1;
+        // the remainders add up to `spare` whole units and each is below one unit, so there are always fewer spare units
+        // than positions and no position takes two
+        let spare = units - shares.iter().sum::<BigUint>();
+        let spare = spare.to_usize().unwrap_or(remainders.len());
+        remainders.sort_by(|a, b| (&b.0, b.1, a.2).cmp(&(&a.0, a.1, b.2)));
+        for (_, _, position) in remainders.iter().take(spare) {
+            shares[*position] += 1_u8;
         }
-        let _ = allocated;
-        floors
+        shares
             .into_iter()
-            .map(|m| m.over(&factor).round(scale))
+            .map(|share| {
+                let signed = BigInt::from_biguint(target.sign(), share);
+                Money(BigDecimal::new(signed, scale))
+            })
             .collect()
     }
 }
@@ -331,39 +382,14 @@ fn zero_dec() -> BigDecimal {
     BigDecimal::from(0)
 }
 
-/// 10^scale as an exact decimal.
-fn pow10(scale: i64) -> Money {
-    let mut acc = Money::from_i64(1);
-    for _ in 0..scale.max(0) {
-        acc = acc.times(&Money::from_i64(10));
-    }
-    acc
-}
-
-/// Distribute an integer amount of minor units evenly, giving the spare units
-/// to the earliest positions.
-fn split_evenly(total_minor: &Money, parts: usize, scale: i64) -> Vec<Money> {
-    let factor = pow10(scale);
-    let n = Money::from_i64(parts as i64);
-    let base = total_minor.over(&n).round(0);
-    let mut result: Vec<Money> = vec![base.clone(); parts];
-    let covered = base.times(&n);
-    let mut spare = total_minor.minus(&covered).round(0);
-    let mut i = 0;
-    while !spare.is_zero() && i < parts {
-        result[i] = result[i].plus(&Money::from_i64(1));
-        spare = spare.minus(&Money::from_i64(1));
-        i += 1;
-    }
-    result
-        .into_iter()
-        .map(|m| m.over(&factor).round(scale))
-        .collect()
-}
-
+/// Every digit, however many there are. The decimal's own `Display` changes to
+/// `1E+20` or `1E-7` for some amounts, and a person must never be shown that.
 impl fmt::Display for Money {
     fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
-        write!(f, "{}", self.0)
+        if self.is_zero() {
+            return f.write_str("0");
+        }
+        self.0.write_plain_string(f)
     }
 }
 
@@ -375,11 +401,21 @@ impl FromStr for Money {
     }
 }
 
+/// For an amount in an answer: two decimal places, as text. Use it with `#[serde(serialize_with = "two_places")]`.
+pub fn two_places<S: Serializer>(amount: &Money, out: S) -> Result<S::Ok, S::Error> {
+    out.serialize_str(&amount.to_fixed(2))
+}
+
+/// The same, and more places when the amount has them. For answers that are not rounded, such as a price of 0.005.
+pub fn every_place<S: Serializer>(amount: &Money, out: S) -> Result<S::Ok, S::Error> {
+    out.serialize_str(&amount.to_every_place())
+}
+
 impl Serialize for Money {
     /// Always a string, never a JSON number: the whole point of the type is
     /// that no consumer re-parses it as a binary float.
     fn serialize<S: Serializer>(&self, serializer: S) -> Result<S::Ok, S::Error> {
-        serializer.serialize_str(&self.0.to_string())
+        serializer.serialize_str(&self.to_string())
     }
 }
 
@@ -388,9 +424,7 @@ impl<'de> Deserialize<'de> for Money {
         let raw = serde_json::Value::deserialize(deserializer)?;
         match &raw {
             serde_json::Value::String(s) => Money::parse(s).map_err(serde::de::Error::custom),
-            serde_json::Value::Number(n) => {
-                Money::parse(&n.to_string()).map_err(serde::de::Error::custom)
-            }
+            serde_json::Value::Number(n) => Money::from_number(n).map_err(serde::de::Error::custom),
             other => Err(serde::de::Error::custom(format!(
                 "amount must be a string or number, got {other}"
             ))),
@@ -475,13 +509,15 @@ impl PartialOrd<BigDecimal> for Money {
 /// Reads an amount out of a JSON payload. Every port that takes money off the wire
 /// came with its own copy of this; the copies disagreed only in wording, so they live
 /// here now and the crates import it.
+///
+/// No amount at all is refused: it is not an amount of nothing. A caller for whom nothing was meant says so, with
+/// `figures::or_nothing`. Until 2026-12-27 it was read as zero, so a company sold without a price was a loss.
 pub fn amount_of(value: Option<&serde_json::Value>) -> Result<Money, String> {
     use serde_json::Value;
     match value {
         Some(Value::String(text)) => Money::parse(text).map_err(|e| e.0),
-        Some(Value::Number(number)) => Money::from_f64_shortest(number.as_f64().unwrap_or(0.0))
-            .map_err(|e| format!("{}: {e}", number)),
-        Some(Value::Null) | None => Ok(Money::zero()),
+        Some(Value::Number(number)) => Money::from_number(number).map_err(|e| e.0),
+        Some(Value::Null) | None => Err("it was not sent".to_string()),
         Some(other) => Err(format!("expected an amount, found {other}")),
     }
 }
@@ -490,8 +526,73 @@ pub fn amount_of(value: Option<&serde_json::Value>) -> Result<Money, String> {
 mod tests {
     use super::*;
 
+    #[test]
+    fn only_an_amount_with_more_digits_is_shortened() {
+        let short = |text: &str| Money::parse(text).unwrap().at_most_digits(3);
+        assert_eq!(short("1.23"), Money::parse("1.23").unwrap());
+        assert_eq!(short("0.0012345"), Money::parse("0.00123").unwrap());
+        assert_eq!(short("-98765"), Money::parse("-98800").unwrap());
+    }
+
+    #[test]
+    fn a_half_can_go_away_from_zero() {
+        let half_up = |text: &str| Money::parse(text).unwrap().round_half_up(2).to_fixed(2);
+        assert_eq!(half_up("2.675"), "2.68");
+        assert_eq!(half_up("2.665"), "2.67");
+        assert_eq!(half_up("-2.665"), "-2.67");
+        assert_eq!(
+            half_up("123456789012345678901234.565"),
+            "123456789012345678901234.57"
+        );
+    }
+
+    #[test]
+    fn a_square_root_is_worked_out_in_decimals() {
+        let root = |text: &str| Money::parse(text).unwrap().square_root();
+        assert_eq!(root("2.25"), Some(Money::parse("1.5").unwrap()));
+        assert_eq!(
+            root("2").unwrap().to_fixed(30),
+            "1.414213562373095048801688724210"
+        );
+        assert_eq!(root("0"), Some(Money::zero()));
+        assert_eq!(root("-1"), None);
+    }
+
     fn m(text: &str) -> Money {
         Money::parse(text).expect("valid amount")
+    }
+
+    #[test]
+    fn an_answer_has_two_places_or_every_place() {
+        for (amount, two, every) in [
+            ("5", "5.00", "5.00"),
+            ("0.005", "0.00", "0.005"),
+            ("-1.230", "-1.23", "-1.23"),
+            (
+                "100000000000000000000",
+                "100000000000000000000.00",
+                "100000000000000000000.00",
+            ),
+        ] {
+            assert_eq!(m(amount).to_fixed(2), two);
+            assert_eq!(m(amount).to_every_place(), every);
+        }
+    }
+
+    #[test]
+    fn a_long_whole_number_in_a_body_keeps_its_last_digit() {
+        let body = serde_json::json!({"a": 9_007_199_254_740_993_u64, "b": 1_000_000.0, "c": 0.1});
+        for (key, digits) in [("a", "9007199254740993"), ("b", "1000000"), ("c", "0.1")] {
+            let read = amount_of(body.get(key)).map(|amount| amount.to_string());
+            assert_eq!(read.as_deref(), Ok(digits));
+        }
+    }
+
+    #[test]
+    fn no_amount_at_all_is_not_an_amount_of_nothing() {
+        assert!(amount_of(None).is_err());
+        assert!(amount_of(Some(&serde_json::Value::Null)).is_err());
+        assert_eq!(amount_of(Some(&serde_json::json!(0))), Ok(Money::zero()));
     }
 
     #[test]
@@ -521,8 +622,6 @@ mod tests {
         let huge = m("123456789012345678901234567890123456789012345678901234567890");
         let plus_one = m("123456789012345678901234567890123456789012345678901234567891");
         assert_eq!(plus_one.minus(&huge), Money::from_i64(1));
-        // the same two amounts are identical once forced through a float
-        assert_eq!(huge.to_f64_lossy(), plus_one.to_f64_lossy());
     }
 
     #[test]
@@ -530,10 +629,57 @@ mod tests {
         let note = m("1e400");
         let other = m("3e399");
         assert_eq!(note.minus(&other), m("7e399"));
-        assert!(note.to_f64_lossy().is_infinite());
         // and a 400-digit integer parses without complaint
         let long = "9".repeat(400);
         assert_eq!(m(&long).to_string(), long);
+    }
+
+    #[test]
+    fn every_digit_of_an_amount_is_written_out() {
+        let zeros = |count| "0".repeat(count);
+        for (text, written) in [
+            ("1e16", format!("1{}", zeros(16))),
+            ("-12e2000", format!("-12{}", zeros(2_000))),
+            ("0.0000001", "0.0000001".to_string()),
+            ("1e-2000", format!("0.{}1", zeros(1_999))),
+            ("0e-9", "0".to_string()),
+            ("1234567890.50", "1234567890.50".to_string()),
+        ] {
+            let amount = m(text);
+            assert_eq!(amount.to_string(), written);
+            assert_eq!(serde_json::json!(amount), serde_json::json!(written));
+            assert_eq!(m(&written), amount);
+        }
+    }
+
+    #[test]
+    fn a_long_whole_number_in_json_keeps_its_last_digits() {
+        let read = |text: &str| Money::from_json(&serde_json::from_str(text).expect("json"));
+        assert_eq!(read("12345678901234567891"), Ok(m("12345678901234567891")));
+        assert_eq!(read("-9007199254740993"), Ok(m("-9007199254740993")));
+        assert_eq!(read("0.1"), Ok(m("0.1")));
+        assert_eq!(
+            read("1000000.0").map(|m| m.to_string()),
+            Ok("1000000".into())
+        );
+        assert_eq!(read("1e30").map(|m| m.to_string().len()), Ok(31));
+    }
+
+    #[test]
+    fn a_short_text_cannot_ask_for_endless_work() {
+        for text in [
+            "1e-8000000",
+            "1e8000000",
+            "1e-9223372036854775808",
+            "1e9223372036854775807",
+            "0e999999999",
+        ] {
+            assert!(Money::parse(text).is_err(), "{text}");
+        }
+        // what is written out in full is still taken, however long
+        let long = format!("0.{}1", "0".repeat(200_000));
+        assert!(Money::parse(&long).is_ok());
+        assert_eq!(m("1e-100000").plus(&m("1")).minus(&m("1")), m("1e-100000"));
     }
 
     #[test]
@@ -542,9 +688,6 @@ mod tests {
         let tenth = m("0.1");
         let total = Money::sum(std::iter::repeat_n(&tenth, 1_000_000));
         assert_eq!(total.to_fixed(1), "100000.0");
-        // the float route drifts
-        let float_total: f64 = std::iter::repeat_n(0.1_f64, 1_000_000).sum();
-        assert!((float_total - 100_000.0).abs() > 1e-6);
     }
 
     #[test]
@@ -590,6 +733,70 @@ mod tests {
         assert_eq!(Money::sum(&odd).to_fixed(2), "100.01");
         assert_eq!(odd[0].to_fixed(2), "50.01");
         assert_eq!(odd[1].to_fixed(2), "50.00");
+    }
+
+    /// Every amount here either never returned or did not add back while shares were rounded to the nearest unit.
+    #[test]
+    fn allocation_finishes_when_nearest_rounding_would_overshoot() {
+        let even = |total: &str, parts: usize, scale: i64| -> Vec<String> {
+            m(total)
+                .allocate(&vec![Money::from_i64(1); parts], scale)
+                .iter()
+                .map(|part| part.to_fixed(scale))
+                .collect()
+        };
+        assert_eq!(even("2", 3, 0), ["1", "1", "0"]);
+        assert_eq!(even("5", 3, 0), ["2", "2", "1"]);
+        assert_eq!(even("-1", 3, 0), ["-1", "0", "0"]);
+        assert_eq!(even("-2", 3, 0), ["-1", "-1", "0"]);
+
+        let months = even("200.00", 12, 2);
+        assert_eq!(months[..8], ["16.67"; 8]);
+        assert_eq!(months[8..], ["16.66"; 4]);
+
+        let unweighted = m("3").allocate(&[Money::zero(), Money::zero()], 0);
+        assert_eq!(unweighted, [m("2"), m("1")]);
+    }
+
+    #[test]
+    fn allocation_breaks_an_exact_half_the_way_bankers_rounding_does() {
+        // quotas of 0.5 and 1.5, in either order: the odd share takes the spare unit
+        assert_eq!(m("2").allocate(&[m("1"), m("3")], 0), [m("0"), m("2")]);
+        assert_eq!(m("2").allocate(&[m("3"), m("1")], 0), [m("2"), m("0")]);
+        // 0.5 and 0.5: nothing tells them apart but their position
+        assert_eq!(m("1").allocate(&[m("1"), m("1")], 0), [m("1"), m("0")]);
+    }
+
+    #[test]
+    fn allocation_conserves_and_stays_within_a_unit_of_the_quota() {
+        let recipients = 4_u32;
+        for total in 0..=20_i64 {
+            for code in 0..4_i64.pow(recipients) {
+                let weights: Vec<i64> = (0..recipients)
+                    .map(|position| code / 4_i64.pow(position) % 4)
+                    .collect();
+                let weight_total: i64 = weights.iter().sum();
+                if weight_total == 0 {
+                    continue;
+                }
+                let exact: Vec<Money> = weights.iter().map(|w| Money::from_i64(*w)).collect();
+                let parts = Money::from_i64(total).allocate(&exact, 0);
+                assert_eq!(Money::sum(&parts), Money::from_i64(total));
+                let mirrored: Vec<Money> = Money::from_i64(-total)
+                    .allocate(&exact, 0)
+                    .iter()
+                    .map(Money::negate)
+                    .collect();
+                assert_eq!(mirrored, parts, "{total} over {weights:?}");
+                for (part, weight) in parts.iter().zip(&weights) {
+                    let part: i64 = part.to_fixed(0).parse().expect("a whole number");
+                    assert!(
+                        (part * weight_total - total * weight).abs() < weight_total,
+                        "{total} over {weights:?}"
+                    );
+                }
+            }
+        }
     }
 
     #[test]
@@ -662,23 +869,10 @@ mod tests {
 
     #[test]
     fn rejects_non_finite_and_garbage() {
-        assert!(Money::from_f64_shortest(f64::NAN).is_err());
-        assert!(Money::from_f64_shortest(f64::INFINITY).is_err());
+        assert!(Money::parse("NaN").is_err());
+        assert!(Money::parse("inf").is_err());
         assert!(Money::parse("twelve").is_err());
         assert!(Money::parse("").is_err());
-    }
-
-    #[test]
-    fn float_bridge_uses_the_shortest_form() {
-        assert_eq!(Money::from_f64_shortest(0.1).unwrap().to_fixed(2), "0.10");
-        assert_eq!(
-            Money::from_f64_shortest(-12.345).unwrap().to_fixed(3),
-            "-12.345"
-        );
-        assert_eq!(
-            Money::from_f64_shortest(1e-9).unwrap().to_fixed(9),
-            "0.000000001"
-        );
     }
 
     #[test]
