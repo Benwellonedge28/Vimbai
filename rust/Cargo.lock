@@ -3724,6 +3724,7 @@ dependencies = [
  "vimbai-ledger-core",
  "vimbai_books",
  "vimbai_calendar",
+ "vimbai_classification",
  "vimbai_common",
  "vimbai_currency",
  "vimbai_ledger_services",

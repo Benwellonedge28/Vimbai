@@ -7,6 +7,7 @@ use accounting::aged_receivables;
 use accounting::bad_debts;
 use accounting::bank_reconciliation;
 use accounting::bookkeeping as papers;
+use accounting::chart::hierarchy as account_groups;
 use accounting::depreciation;
 use accounting::doubtful_debts;
 use accounting::expenses;
@@ -1038,6 +1039,88 @@ async fn list_places(
     answer(
         book_today(graph.as_ref(), &scope)
             .and_then(|(today, _)| places::every_place(&asked, today)),
+    )
+}
+
+/// `GET /accounting/account-groups`: the Book's groups of accounts on a day, each with its accounts and the totals of
+/// everything in it or under it, and the accounts in no group.
+async fn read_account_groups(
+    State(graph): GraphState,
+    headers: HeaderMap,
+    RawQuery(query): RawQuery,
+) -> Response {
+    let scope = match scope_of(&headers) {
+        Ok(scope) => scope,
+        Err(response) => return *response,
+    };
+    let asked = query_object(query.as_deref());
+    answer(
+        book_today(graph.as_ref(), &scope)
+            .and_then(|(today, _)| account_groups::totals(graph.as_ref(), &scope, &asked, today)),
+    )
+}
+
+/// `POST /accounting/account-groups`: a new group from a day, under another group when one is named.
+async fn make_account_group(
+    State(graph): GraphState,
+    headers: HeaderMap,
+    payload: Option<Json<Value>>,
+) -> Response {
+    let scope = match scope_of(&headers) {
+        Ok(scope) => scope,
+        Err(response) => return *response,
+    };
+    let body = body_of(payload);
+    answer(book_today(graph.as_ref(), &scope).and_then(|(today, now)| {
+        account_groups::make_group(graph.as_ref(), &scope, &body, today, &now)
+    }))
+}
+
+/// `POST /accounting/account-groups/change`: from a day, a group has a new code, name or place above it.
+async fn change_account_group(
+    State(graph): GraphState,
+    headers: HeaderMap,
+    payload: Option<Json<Value>>,
+) -> Response {
+    let scope = match scope_of(&headers) {
+        Ok(scope) => scope,
+        Err(response) => return *response,
+    };
+    let body = body_of(payload);
+    answer(book_today(graph.as_ref(), &scope).and_then(|(today, now)| {
+        account_groups::change_group(graph.as_ref(), &scope, &body, today, &now)
+    }))
+}
+
+/// `POST /accounting/account-groups/place`: from a day, an account is in a group, or in none.
+async fn place_in_account_group(
+    State(graph): GraphState,
+    headers: HeaderMap,
+    payload: Option<Json<Value>>,
+) -> Response {
+    let scope = match scope_of(&headers) {
+        Ok(scope) => scope,
+        Err(response) => return *response,
+    };
+    let body = body_of(payload);
+    answer(book_today(graph.as_ref(), &scope).and_then(|(today, now)| {
+        account_groups::place_account(graph.as_ref(), &scope, &body, today, &now)
+    }))
+}
+
+/// `DELETE /accounting/account-groups/{key}`: a group made by mistake, once nothing is in it.
+async fn remove_account_group(
+    State(graph): GraphState,
+    Path(key): Path<String>,
+    headers: HeaderMap,
+) -> Response {
+    let scope = match scope_of(&headers) {
+        Ok(scope) => scope,
+        Err(response) => return *response,
+    };
+    answer(
+        crate::moment_now()
+            .and_then(|now| account_groups::remove(graph.as_ref(), &scope, &key, &now.to_string())),
     )
 }
 
@@ -3038,6 +3121,23 @@ pub fn router(graph: GraphHandle) -> Router {
             .route(&format!("{prefix}/jurisdiction/:id"), delete(remove_place))
             .route(&format!("{prefix}/jurisdiction/:id/end"), post(end_place))
             .route(&format!("{prefix}/jurisdictions"), get(list_places))
+            // the Book's own groups of accounts, each from a day, and their totals on a day
+            .route(
+                &format!("{prefix}/account-groups"),
+                get(read_account_groups).post(make_account_group),
+            )
+            .route(
+                &format!("{prefix}/account-groups/change"),
+                post(change_account_group),
+            )
+            .route(
+                &format!("{prefix}/account-groups/place"),
+                post(place_in_account_group),
+            )
+            .route(
+                &format!("{prefix}/account-groups/:key"),
+                delete(remove_account_group),
+            )
             .route(&format!("{prefix}/calendars"), get(list_calendars))
             .route(&format!("{prefix}/calendars/day"), get(day_in_calendars))
             .route(&format!("{prefix}/working-days/day"), get(read_working_day))

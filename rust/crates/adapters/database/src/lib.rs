@@ -1201,6 +1201,10 @@ pub const BOOK_WORKING_DAYS: RecordKind =
 pub const BOOK_TIME_ZONE: RecordKind = RecordKind::new("BookTimeZone", "OWNS_BOOK_TIME_ZONE");
 /// A place a Book is in, for one reason, such as where it is incorporated, with the days it holds.
 pub const BOOK_PLACE: RecordKind = RecordKind::new("BookPlace", "OWNS_BOOK_PLACE");
+/// A group of a Book's chart of accounts, such as "Current assets", for the days it holds.
+pub const ACCOUNT_GROUP: RecordKind = RecordKind::new("AccountGroup", "OWNS_ACCOUNT_GROUP");
+/// Which group an account is in, from a day.
+pub const ACCOUNT_IN_GROUP: RecordKind = RecordKind::new("AccountInGroup", "OWNS_ACCOUNT_IN_GROUP");
 /// An entry that comes back by itself, such as the rent of every month.
 pub const REPEATING_ENTRY: RecordKind = RecordKind::new("RepeatingEntry", "OWNS_REPEATING_ENTRY");
 pub const STANDARDS_CONFIG: RecordKind =

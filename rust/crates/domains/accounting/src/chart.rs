@@ -16,6 +16,8 @@
 //! * **Ordinary accounts only.** These are the accounts a bookkeeper would name themselves on day one. Nothing here
 //!   depends on a jurisdiction, a tax regime or a reporting standard; those arrive as extra accounts, not as defaults.
 
+pub mod hierarchy;
+
 use serde_json::{json, Value};
 use vimbai_store::read::text;
 use vimbai_store::{BookScope, Graph, Records, StoreError, LEDGER_ACCOUNT};
