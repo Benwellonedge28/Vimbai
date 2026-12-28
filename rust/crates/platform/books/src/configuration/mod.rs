@@ -3,6 +3,7 @@
 pub mod currency_list;
 pub mod figures;
 pub mod financial_year;
+pub mod places;
 pub mod revisions;
 pub mod settings;
 pub mod time_zone;

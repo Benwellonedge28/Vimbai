@@ -3430,6 +3430,7 @@ dependencies = [
  "vimbai_calendar",
  "vimbai_common",
  "vimbai_currency",
+ "vimbai_jurisdiction",
  "vimbai_store",
 ]
 
