@@ -1,0 +1,9 @@
+[package]
+name = "vimbai_internationalisation"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+authors.workspace = true
+description = "Languages and the way each writes numbers and amounts, every digit kept, and messages in each language"
+
+[dependencies]

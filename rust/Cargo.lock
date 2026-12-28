@@ -3606,6 +3606,10 @@ dependencies = [
 ]
 
 [[package]]
+name = "vimbai_internationalisation"
+version = "0.1.0"
+
+[[package]]
 name = "vimbai_inventory"
 version = "0.1.0"
 dependencies = [
