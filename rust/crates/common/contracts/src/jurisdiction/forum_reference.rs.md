@@ -1,3 +1,9 @@
+## As built, 2026-12-29
+
+This section describes the current code. Everything below it is the earlier design; where it says no Rust file exists, it is out of date.
+
+There is no Rust file for this page. Not built yet: the first user, the terms of a sale paid over several months, needs none of it.
+
 # Ownership
 
 This file owns the forum reference contract in Common Contracts `jurisdiction`. Planned Rust target: `src/jurisdiction/forum_reference.rs`. See pinned [Common Contracts design](../../CONTRACTS-DESIGN.md) at pinned source line 1169. This is not an implemented target at the pin.

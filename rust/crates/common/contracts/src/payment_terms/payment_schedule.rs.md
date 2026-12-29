@@ -1,3 +1,13 @@
+## As built, 2026-12-29
+
+This section describes the current code. Everything below it is the earlier design; where it says no Rust file exists, it is out of date.
+
+`schedule`: each instalment's day, counted from the first with the Calendar crate, and its amount, an equal share in the currency's places with what cannot be split given a smallest unit at a time to the first instalments. The parts add back to the price exactly.
+
+| Rule | Where it is tested |
+| --- | --- |
+| A hundred dollars in three parts adds back to a hundred | `a_hundred_dollars_in_three_parts_adds_back_to_a_hundred_and_the_days_count_from_the_first` in `payment_terms/payment_schedule.rs` |
+
 <!-- Contracts payment schedule contract; planned design only, no implementation claimed. -->
 
 # Ownership

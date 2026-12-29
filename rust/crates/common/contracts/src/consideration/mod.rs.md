@@ -1,3 +1,9 @@
+## As built, 2026-12-29
+
+This section describes the current code. Everything below it is the earlier design; where it says no Rust file exists, it is out of date.
+
+What is given for what.
+
 # Ownership
 
 This file owns the consideration module surface contract in Common Contracts `consideration`. Planned Rust target: `src/consideration/mod.rs`. See pinned [Common Contracts design](../../CONTRACTS-DESIGN.md) at source line 550. This is not an implemented target at the pin.

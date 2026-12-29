@@ -1207,6 +1207,8 @@ pub const ACCOUNT_GROUP: RecordKind = RecordKind::new("AccountGroup", "OWNS_ACCO
 pub const ACCOUNT_IN_GROUP: RecordKind = RecordKind::new("AccountInGroup", "OWNS_ACCOUNT_IN_GROUP");
 /// The standard a Book reports under, from a day, such as the IFRS for SMEs Accounting Standard.
 pub const BOOK_STANDARD: RecordKind = RecordKind::new("BookStandard", "OWNS_BOOK_STANDARD");
+/// One revision of the terms of a sale paid over time: the customer, the price, the instalments, from a day, as recorded on a day.
+pub const SALE_TERMS: RecordKind = RecordKind::new("SaleTermsRevision", "OWNS_SALE_TERMS_REVISION");
 /// An entry that comes back by itself, such as the rent of every month.
 pub const REPEATING_ENTRY: RecordKind = RecordKind::new("RepeatingEntry", "OWNS_REPEATING_ENTRY");
 pub const STANDARDS_CONFIG: RecordKind =

@@ -9,6 +9,7 @@ description = "The Book itself: its settings, first of all the money it keeps"
 [dependencies]
 vimbai_calendar = { path = "../../common/calendar" }
 vimbai_common = { path = "../../common" }
+vimbai_contracts = { path = "../../common/contracts" }
 vimbai_currency = { path = "../../common/currency" }
 vimbai_jurisdiction = { path = "../../common/jurisdiction" }
 vimbai_standards = { path = "../../common/standards" }

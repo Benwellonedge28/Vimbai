@@ -1,3 +1,13 @@
+## As built, 2026-12-29
+
+This section describes the current code. Everything below it is the earlier design; where it says no Rust file exists, it is out of date.
+
+`assess`: units ordered, delivered and accepted, and the amount the accepted units come to. That amount may be proposed; it is not a payment, a settlement or revenue (D145-C).
+
+| Rule | Where it is tested |
+| --- | --- |
+| Ten ordered, seven delivered, six accepted proposes 15.00 and nothing more | `ten_ordered_seven_delivered_six_accepted_proposes_fifteen_and_nothing_more` in `performance/performance_status.rs` |
+
 <!-- Contracts performance status contract; planned design only, no implementation claimed. -->
 
 # Ownership

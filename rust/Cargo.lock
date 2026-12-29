@@ -3429,6 +3429,7 @@ dependencies = [
  "serde_json",
  "vimbai_calendar",
  "vimbai_common",
+ "vimbai_contracts",
  "vimbai_currency",
  "vimbai_jurisdiction",
  "vimbai_standards",
@@ -3520,6 +3521,15 @@ dependencies = [
  "serde",
  "serde_json",
  "sha2 0.10.9",
+]
+
+[[package]]
+name = "vimbai_contracts"
+version = "0.1.0"
+dependencies = [
+ "vimbai_calendar",
+ "vimbai_common",
+ "vimbai_jurisdiction",
 ]
 
 [[package]]

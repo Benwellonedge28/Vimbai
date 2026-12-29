@@ -1,3 +1,13 @@
+## As built, 2026-12-29
+
+This section describes the current code. Everything below it is the earlier design; where it says no Rust file exists, it is out of date.
+
+`MonetaryConsideration`: an amount, a three-letter currency and its decimal places. A price is more than nothing and has no part smaller than its currency has.
+
+| Rule | Where it is tested |
+| --- | --- |
+| A currency without cents is split in whole units and a finer price is refused | `a_currency_without_cents_is_split_in_whole_units_and_a_finer_price_is_refused` in `payment_terms/payment_schedule.rs` |
+
 <!-- Consideration scoped evidence; planned design only, no implementation claimed. -->
 
 # Ownership

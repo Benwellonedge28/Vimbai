@@ -96,7 +96,11 @@ pub fn context(
     Ok(context)
 }
 
-fn name_of(register: &JurisdictionRegistry, place: &JurisdictionId, query: TemporalQuery) -> Value {
+pub(crate) fn name_of(
+    register: &JurisdictionRegistry,
+    place: &JurisdictionId,
+    query: TemporalQuery,
+) -> Value {
     let named = register
         .in_effect(place, query)
         .ok()
@@ -130,7 +134,7 @@ fn in_words(period: EffectivePeriod) -> String {
 }
 
 /// Which place two letters meant on a day. Anything but one place is refused, with what the letters did mean.
-fn place_of_code(
+pub(crate) fn place_of_code(
     register: &JurisdictionRegistry,
     code: &str,
     day: CivilDate,

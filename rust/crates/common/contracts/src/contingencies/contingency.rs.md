@@ -1,3 +1,9 @@
+## As built, 2026-12-29
+
+This section describes the current code. Everything below it is the earlier design; where it says no Rust file exists, it is out of date.
+
+There is no Rust file for this page. Not built yet: the first user, the terms of a sale paid over several months, needs none of it.
+
 # Ownership
 
 This file owns the contingency contract in Common Contracts `contingencies`. Planned Rust target: `src/contingencies/contingency.rs`. See pinned [Common Contracts design](../../CONTRACTS-DESIGN.md) at source line 773. This is not an implemented target at the pin.

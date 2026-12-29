@@ -40,7 +40,7 @@ use common::clock::moment;
 use serde_json::{json, Value};
 use store::protected_ledger_read::LedgerResource;
 use store::read::text;
-use vimbai_books::configuration::{places, reporting_standard, time_zone};
+use vimbai_books::configuration::{places, reporting_standard, sale_terms, time_zone};
 
 use crate::records::{answer, query_object, scope_of, GraphHandle};
 
@@ -1174,6 +1174,41 @@ async fn state_reporting_standard(
     answer(book_today(graph.as_ref(), &scope).and_then(|(today, now)| {
         reporting_standard::state(graph.as_ref(), &scope, &body, today, &now)
     }))
+}
+
+/// `GET /accounting/sale-terms`: every sale paid over time, or with `number` one sale's terms on `date` as known on `known_on`, and
+/// what falls due when.
+async fn read_sale_terms(
+    State(graph): GraphState,
+    headers: HeaderMap,
+    RawQuery(query): RawQuery,
+) -> Response {
+    let scope = match scope_of(&headers) {
+        Ok(scope) => scope,
+        Err(response) => return *response,
+    };
+    let asked = query_object(query.as_deref());
+    answer(
+        book_today(graph.as_ref(), &scope)
+            .and_then(|(today, _)| sale_terms::read(graph.as_ref(), &scope, &asked, today)),
+    )
+}
+
+/// `POST /accounting/sale-terms`: the terms of a sale paid over several months, or a revision of them from a day.
+async fn state_sale_terms(
+    State(graph): GraphState,
+    headers: HeaderMap,
+    payload: Option<Json<Value>>,
+) -> Response {
+    let scope = match scope_of(&headers) {
+        Ok(scope) => scope,
+        Err(response) => return *response,
+    };
+    let body = body_of(payload);
+    answer(
+        book_today(graph.as_ref(), &scope)
+            .and_then(|(today, now)| sale_terms::state(graph.as_ref(), &scope, &body, today, &now)),
+    )
 }
 
 /// `GET /accounting/time-zone`: the clock of the Book, with the date and time on it.
@@ -3177,6 +3212,10 @@ pub fn router(graph: GraphHandle) -> Router {
             .route(
                 &format!("{prefix}/reporting-standard"),
                 get(read_reporting_standard).post(state_reporting_standard),
+            )
+            .route(
+                &format!("{prefix}/sale-terms"),
+                get(read_sale_terms).post(state_sale_terms),
             )
             // the Book's own groups of accounts, each from a day, and their totals on a day
             .route(

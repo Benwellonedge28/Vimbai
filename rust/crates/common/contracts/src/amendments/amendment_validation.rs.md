@@ -1,3 +1,13 @@
+## As built, 2026-12-29
+
+This section describes the current code. Everything below it is the earlier design; where it says no Rust file exists, it is out of date.
+
+`validate_lineage`: every revision is of one contract, numbered 1, 2, 3 without a gap. Two different revisions with one number are a conflict reported as such; neither is chosen.
+
+| Rule | Where it is tested |
+| --- | --- |
+| Two revisions with one number conflict | `two_owners_with_one_contract_number_are_two_contracts_and_two_revisions_with_one_number_conflict` in `amendments/amendment_validation.rs` |
+
 <!-- Contracts amendment validation contract; planned design only, no implementation claimed. -->
 
 # Ownership

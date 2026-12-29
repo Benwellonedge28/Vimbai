@@ -3593,6 +3593,31 @@ what its own folder needs.
 
 ### Still open
 
-- No approved list of contract types to build first.
+- No approved list of contract types to build first. The first built is a sale paid in instalments; leases, loans, employment and
+  insurance wait for a user and for the owner's word on which come first.
+- An amendment changes the whole of the terms from its day. Instalments already due under an earlier revision keep that revision's
+  amounts only because the earlier revision still governs those days; a rule for reshaping a schedule part-way (catching up, spreading
+  the difference, or a new plan) is not chosen and is not built.
 
-No test named in this design has been run.
+### As built, 2026-12-29
+
+The crate `vimbai_contracts` exists with `identity`, `parties`, `consideration`, `payment_terms`, `conditions`, `obligations`, `performance`,
+`terms`, `historical` and `amendments`. Every page of the crate says what was built and where it is tested, or that its part is not built
+yet.
+
+| Case | Test |
+| --- | --- |
+| D145-A, two owners with one contract number | `two_owners_with_one_contract_number_are_two_contracts_and_two_revisions_with_one_number_conflict` in `src/amendments/amendment_validation.rs` |
+| D145-C, ten ordered, seven delivered, six accepted | `ten_ordered_seven_delivered_six_accepted_proposes_fifteen_and_nothing_more` in `src/performance/performance_status.rs` |
+| D145-D, an amendment for a later period | `an_amendment_for_a_later_period_leaves_earlier_days_and_earlier_readers_as_they_were` in `src/amendments/amendment_validation.rs` |
+| D145-F, one condition met and one unshown | `one_condition_met_and_one_unshown_is_unresolved_never_met` in `src/conditions/condition_status.rs` |
+| A dispute holds back one obligation | `a_disputed_obligation_holds_back_only_itself` in `src/obligations/contractual_obligation.rs` |
+| Instalments add back to the price | `a_hundred_dollars_in_three_parts_adds_back_to_a_hundred_and_the_days_count_from_the_first` in `src/payment_terms/payment_schedule.rs` |
+
+- The first user is the terms of a sale paid over several months. A Book records a sale under its own number: who buys, what, the price
+  in a currency it keeps, how many instalments, how many months apart and the first day due, and, when the sale names one, whose law
+  governs it (`/accounting/sale-terms`, the page "Sales paid over time"). A second statement under the same number is a revision from a
+  day, and the earlier one still governs the days before it. Each revision keeps the day it was recorded, so a sale can be read as it was
+  known on any day. The schedule says what falls due and when; it says nothing about what was paid.
+- Not built: the other contract types, guarantees, collateral, covenants, options, termination, remedies, disputes beyond one obligation's
+  flag, and documents. D145-B, E, G and H wait for the parts they test.

@@ -192,6 +192,9 @@ const Map<String, String> wordsEs = {
   'The standard you report under': 'La norma con la que informas',
   'Such as the IFRS for SMEs Accounting Standard, and the edition your reports name':
       'Como la norma NIIF para las PYMES, y la edición que citan tus informes',
+  'Sales paid over time': 'Ventas pagadas a plazos',
+  'A sale paid in instalments, what falls due when, and how its terms changed':
+      'Una venta pagada a plazos, qué vence y cuándo, y cómo cambiaron sus condiciones',
   'Language': 'Idioma',
   'The language the app is shown in. Amounts are written the way it writes them, with every digit.':
       'El idioma de la aplicación. Los importes se escriben como él los escribe, con todas las cifras.',

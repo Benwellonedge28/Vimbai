@@ -1,3 +1,9 @@
+## As built, 2026-12-29
+
+This section describes the current code. Everything below it is the earlier design; where it says no Rust file exists, it is out of date.
+
+`SaleTerms`: the parties, the price, the instalment plan, what is sold and, when the parties chose one, the place whose law governs it as a Jurisdiction identity. None is assumed.
+
 <!-- Contracts contractual term contract; planned design only, no implementation claimed. -->
 
 # Ownership

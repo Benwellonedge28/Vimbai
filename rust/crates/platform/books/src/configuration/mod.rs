@@ -6,6 +6,7 @@ pub mod financial_year;
 pub mod places;
 pub mod reporting_standard;
 pub mod revisions;
+pub mod sale_terms;
 pub mod settings;
 pub mod time_zone;
 pub mod working_days;

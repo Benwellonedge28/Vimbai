@@ -1,3 +1,9 @@
+## As built, 2026-12-29
+
+This section describes the current code. Everything below it is the earlier design; where it says no Rust file exists, it is out of date.
+
+There is no Rust file for this page. What is built of this part is in `amendments/amendment_validation.rs`; the rest waits for a user that needs it.
+
 <!-- Contracts obligation amendment contract; planned design only, no implementation claimed. -->
 
 # Ownership

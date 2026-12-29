@@ -1,3 +1,9 @@
+## As built, 2026-12-29
+
+This section describes the current code. Everything below it is the earlier design; where it says no Rust file exists, it is out of date.
+
+What a party is bound to do.
+
 # Ownership
 
 This file owns the obligations module surface contract in Common Contracts `obligations`. Planned Rust target: `src/obligations/mod.rs`. See pinned [Common Contracts design](../../CONTRACTS-DESIGN.md) at pinned source line 621. This is not an implemented target at the pin.
