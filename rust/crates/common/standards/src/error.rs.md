@@ -1,3 +1,9 @@
+## As built, 2026-12-29
+
+This section describes the current code. Everything below it is the earlier design; where it says no Rust file exists, it is out of date.
+
+`StandardsError`, each with a fixed code. A title two bodies use is `Ambiguous` with each; no edition applying is `NotApplicable`, never the first edition to hand.
+
 # Ownership
 
 This file owns the error contract for Standards `src`. The planned target `src/error.rs` appears in the [pinned master](../STANDARDS-DESIGN.md) at source line 369.

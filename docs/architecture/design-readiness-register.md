@@ -444,6 +444,11 @@ ledger-services (709). All of ledger-core's are named; the earlier figure of 502
   of English, French, Portuguese and Spanish, and the translations were written without a native speaker's review.
 - **Known limits of the app's languages, 2026-12-28:** the home page and the list of services are translated; the words inside each page, the engine's own
   messages and dates are still English. Amounts written through `context.amount` keep every digit; pages that write amounts themselves have not moved to it yet.
+- **Open, for the owner:** which accounting standards and editions Vimbai ships, and which country adopted which, from which source. Only the IFRS for
+  SMEs Accounting Standard is held, by reference. The older catalogue of fourteen standards at `/standards` has dates nobody has checked and is kept apart
+  until it is.
+- **Known limits of the standard on a report, 2026-12-29:** the reports served from a published snapshot do not carry it yet, and the cash flow statement
+  does not name it.
 - **Open, for the owner:** which published classification schemes Vimbai may ship, such as ISIC or NACE, and from which source. Many are sold under
   licence, so none is bundled until the owner says so.
 - **Known limits of a Book's groups of accounts, 2026-12-28:** the balance sheet and the profit and loss statement do not read the groups yet; they are

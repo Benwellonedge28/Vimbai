@@ -1,3 +1,13 @@
+## As built, 2026-12-29
+
+This section describes the current code. Everything below it is the earlier design; where it says no Rust file exists, it is out of date.
+
+`find_by_title`: without a body named, a title two bodies use is refused with both.
+
+| Rule | Where it is tested |
+| --- | --- |
+| Two publishers with one title are not answered by the first (S01) | `two_publishers_with_one_title_are_not_answered_by_the_first` in `registry/tests.rs` |
+
 <!-- Standards lookup contract; planned design only, no implementation claimed. -->
 
 # Ownership

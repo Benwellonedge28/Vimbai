@@ -6,6 +6,9 @@ Notable changes, newest first. Format follows Keep a Changelog; versions follow 
 
 ### Added
 
+- A Book can say which accounting standard it reports under, in the app under "The standard you report under" and at `/accounting/reporting-standard`,
+  or describe its own basis. The balance sheet and the income statement then name the standard and the edition that applies to their year, such as the
+  IFRS for SMEs Accounting Standard, 2015 edition, and say when a later edition is coming or applied early. A Book that said nothing names no standard.
 - The app can be used in French, Portuguese or Spanish as well as English, chosen under "Language". Until a person chooses, the phone's own language is
   used when the app has it. The home page and every service a Book offers are translated; the words inside each page follow. Amounts are written the way
   the language writes them, such as `1 234 567,50 USD` in French, and every digit is kept.

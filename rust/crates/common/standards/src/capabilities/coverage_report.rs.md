@@ -1,3 +1,13 @@
+## As built, 2026-12-29
+
+This section describes the current code. Everything below it is the earlier design; where it says no Rust file exists, it is out of date.
+
+`coverage` and `Support`: evidenced, unverified or unsupported, by requirement. Complete only when every requirement is evidenced, and even then it is evidence of what Vimbai supports, not a finding that books comply.
+
+| Rule | Where it is tested |
+| --- | --- |
+| Eight of ten requirements is not complete and the two open are named (S03) | `eight_of_ten_requirements_is_not_complete_and_the_two_open_are_named` in `capabilities/coverage_report.rs` |
+
 <!-- Requirement mapping coverage is not conformance; planned design only, no implementation claimed. -->
 
 # Ownership

@@ -1,3 +1,9 @@
+## As built, 2026-12-29
+
+This section describes the current code. Everything below it is the earlier design; where it says no Rust file exists, it is out of date.
+
+The register and finding a standard by title.
+
 <!-- Src Registry module boundary; planned design only, no implementation claimed. -->
 
 # Ownership

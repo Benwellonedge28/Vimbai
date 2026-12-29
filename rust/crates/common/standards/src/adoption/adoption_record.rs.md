@@ -1,3 +1,13 @@
+## As built, 2026-12-29
+
+This section describes the current code. Everything below it is the earlier design; where it says no Rust file exists, it is out of date.
+
+`AdoptionRecord` and `AdoptionMethod`: who adopted which edition for which place, when, and from when it applies there. It never applies there before that day. No adoption is bundled: which place adopted which edition waits for a source.
+
+| Rule | Where it is tested |
+| --- | --- |
+| Adopted is not applicable | `an_edition_published_in_june_adopted_in_july_and_applying_in_august_is_not_used_in_july` in `registry/tests.rs` |
+
 <!-- Standards adoption record contract; planned design only, no implementation claimed. -->
 
 # Ownership

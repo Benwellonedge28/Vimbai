@@ -190,6 +190,9 @@ const Map<String, String> wordsFr = {
       'Gains et pertes sur les opérations en devises',
   'Liquidity, solvency and profitability ratios':
       'Ratios de liquidité, de solvabilité et de rentabilité',
+  'The standard you report under': 'La norme selon laquelle vous publiez',
+  'Such as the IFRS for SMEs Accounting Standard, and the edition your reports name':
+      'Comme la norme IFRS pour les PME, et l\'édition que citent vos états',
   'Language': 'Langue',
   'The language the app is shown in. Amounts are written the way it writes them, with every digit.':
       'La langue de l\'application. Les montants sont écrits comme elle les écrit, avec tous les chiffres.',

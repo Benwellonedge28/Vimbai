@@ -8,6 +8,7 @@ import 'package:flutter/material.dart';
 import 'package:vimbai_mobile_client/features/other_calendars/presentation/other_calendars_page.dart';
 import 'package:vimbai_mobile_client/features/places/presentation/places_page.dart';
 import 'package:vimbai_mobile_client/features/account_groups/presentation/account_groups_page.dart';
+import 'package:vimbai_mobile_client/features/reporting_standard/presentation/reporting_standard_page.dart';
 import 'package:vimbai_mobile_client/features/time_zone/presentation/time_zone_page.dart';
 import 'package:vimbai_mobile_client/features/aged_payables/presentation/aged_payables_page.dart';
 import 'package:vimbai_mobile_client/features/aged_receivables/presentation/aged_receivables_page.dart';
@@ -332,6 +333,13 @@ List<BookServiceEntry> servicesForTier(String tier) {
           description: 'Your business account structure',
           icon: Icons.account_tree_outlined,
           page: (context) => const ChartOfAccountsPage(),
+        ),
+        BookServiceEntry(
+          title: 'The standard you report under',
+          description:
+              'Such as the IFRS for SMEs Accounting Standard, and the edition your reports name',
+          icon: Icons.menu_book_outlined,
+          page: (context) => const ReportingStandardPage(),
         ),
         BookServiceEntry(
           title: 'Groups of accounts',

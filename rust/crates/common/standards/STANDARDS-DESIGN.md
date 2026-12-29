@@ -2942,5 +2942,25 @@ what its own folder needs.
 ### Still open
 
 - Standards texts are copyright. Only references may be stored until permission is given.
+- Which standards, editions and adoptions Vimbai ships, and from which source. The register holds the IFRS for SMEs Accounting Standard and
+  its three editions by reference. The older catalogue of fourteen standards behind `/standards` (`rust/crates/domains/accounting/assets/
+  accounting-standards.json`) has dates nobody has checked against the issuers, and moves into this register once they are checked.
 
-No test named in this design has been run.
+### As built, 2026-12-29
+
+The crate `vimbai_standards` exists with `identity`, `authorities`, `definitions`, `editions`, `adoption`, `licensing`, `capabilities` and
+`registry`. Every page of the crate says what was built and where it is tested, where its subject lives, or why it was not built.
+
+| Case | Test |
+| --- | --- |
+| S01, two publishers with one title | `two_publishers_with_one_title_are_not_answered_by_the_first` in `src/registry/tests.rs` |
+| S02, published in June, adopted in July, applying in August | `an_edition_published_in_june_adopted_in_july_and_applying_in_august_is_not_used_in_july` in `src/registry/tests.rs` |
+| S03, eight of ten requirements | `eight_of_ten_requirements_is_not_complete_and_the_two_open_are_named` in `src/capabilities/coverage_report.rs` |
+| S04, restricted redistribution | `a_restricted_standard_gives_a_citation_and_never_its_text` in `src/registry/tests.rs` |
+
+- The first user is the accounting standard and edition named on a report. A Book states the standard it reports under from a day
+  (`/accounting/reporting-standard`, the page "The standard you report under"), or its own basis in its own words. The balance sheet and the
+  income statement carry `prepared_under`: the edition that applies to the financial year of the report's last day, any later edition already
+  issued, and whether a later edition is applied early. A Book that said nothing names no standard.
+- Not built: requirements, conformance, amendments, interpretations and mappings between standards wait for a standard whose requirements
+  may be held. No adoption is bundled until its source is chosen.

@@ -1,3 +1,9 @@
+## As built, 2026-12-29
+
+This section describes the current code. Everything below it is the earlier design; where it says no Rust file exists, it is out of date.
+
+`StandardEdition`: identity, the day it was issued when the source gives one, the first day of the periods it applies to, and its source. An edition cannot apply before it was issued.
+
 <!-- Edition in standards; planned design only, no implementation claimed. -->
 
 # Ownership

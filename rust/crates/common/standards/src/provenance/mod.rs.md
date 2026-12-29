@@ -1,3 +1,9 @@
+## As built, 2026-12-29
+
+This section describes the current code. Everything below it is the earlier design; where it says no Rust file exists, it is out of date.
+
+There is no Rust file for this page. Not built as files: each edition carries its source.
+
 <!-- Src Provenance interface composition; planned design only, no implementation claimed. -->
 
 # Ownership

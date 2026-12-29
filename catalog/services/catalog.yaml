@@ -225,6 +225,7 @@ services:
   - GET /accounting/purchases-journal
   - GET /accounting/receipts-payments
   - GET /accounting/repeating-entries
+  - GET /accounting/reporting-standard
   - GET /accounting/sales-journal
   - GET /accounting/sales-journal/{}
   - GET /accounting/single-entry-conversions
@@ -304,6 +305,7 @@ services:
   - POST /accounting/repeating-entries/post
   - POST /accounting/repeating-entries/{}/skip
   - POST /accounting/repeating-entries/{}/stop
+  - POST /accounting/reporting-standard
   - POST /accounting/sales-journal
   - POST /accounting/sales-returns-journal
   - POST /accounting/single-entry-conversions
