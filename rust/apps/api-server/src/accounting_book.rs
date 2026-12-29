@@ -40,7 +40,7 @@ use common::clock::moment;
 use serde_json::{json, Value};
 use store::protected_ledger_read::LedgerResource;
 use store::read::text;
-use vimbai_books::configuration::{places, time_zone};
+use vimbai_books::configuration::{places, reporting_standard, time_zone};
 
 use crate::records::{answer, query_object, scope_of, GraphHandle};
 
@@ -1124,6 +1124,58 @@ async fn remove_account_group(
     )
 }
 
+/// A report with the accounting standard and edition it is prepared under on its last day, or a note that the Book named none.
+fn with_standard(
+    graph: &(impl store::Graph + ?Sized),
+    scope: &store::BookScope,
+    mut report: Value,
+    asked: &Value,
+    day_key: &str,
+) -> Result<Value, store::StoreError> {
+    let written = asked
+        .get(day_key)
+        .and_then(Value::as_str)
+        .unwrap_or_default();
+    // the app sends a day with a time, such as 2026-12-31T00:00:00.000; the report is of that day
+    let day = common::temporal::read_date(written.trim().split('T').next().unwrap_or_default())
+        .map_err(|_| store::read::refused(&format!("{day_key} reads like 2026-12-28.")))?;
+    report["prepared_under"] = reporting_standard::prepared_under(graph, scope, day)?;
+    Ok(report)
+}
+
+/// `GET /accounting/reporting-standard`: the standard a report on a day is prepared under, and the standards to choose from.
+async fn read_reporting_standard(
+    State(graph): GraphState,
+    headers: HeaderMap,
+    RawQuery(query): RawQuery,
+) -> Response {
+    let scope = match scope_of(&headers) {
+        Ok(scope) => scope,
+        Err(response) => return *response,
+    };
+    let asked = query_object(query.as_deref());
+    answer(
+        book_today(graph.as_ref(), &scope)
+            .and_then(|(today, _)| reporting_standard::read(graph.as_ref(), &scope, &asked, today)),
+    )
+}
+
+/// `POST /accounting/reporting-standard`: from a day, the Book reports under a standard, or under its own basis.
+async fn state_reporting_standard(
+    State(graph): GraphState,
+    headers: HeaderMap,
+    payload: Option<Json<Value>>,
+) -> Response {
+    let scope = match scope_of(&headers) {
+        Ok(scope) => scope,
+        Err(response) => return *response,
+    };
+    let body = body_of(payload);
+    answer(book_today(graph.as_ref(), &scope).and_then(|(today, now)| {
+        reporting_standard::state(graph.as_ref(), &scope, &body, today, &now)
+    }))
+}
+
 /// `GET /accounting/time-zone`: the clock of the Book, with the date and time on it.
 async fn read_time_zone(State(graph): GraphState, headers: HeaderMap) -> Response {
     let scope = match scope_of(&headers) {
@@ -1772,11 +1824,11 @@ async fn income_statement(
         Ok(scope) => scope,
         Err(response) => return *response,
     };
-    answer(book::income_statement(
-        graph.as_ref(),
-        &scope,
-        &query_object(query.as_deref()),
-    ))
+    let asked = query_object(query.as_deref());
+    answer(
+        book::income_statement(graph.as_ref(), &scope, &asked)
+            .and_then(|report| with_standard(graph.as_ref(), &scope, report, &asked, "end_date")),
+    )
 }
 
 async fn cash_flow(
@@ -1824,11 +1876,11 @@ async fn balance_sheet(
         Ok(scope) => scope,
         Err(response) => return *response,
     };
-    answer(book::balance_sheet(
-        graph.as_ref(),
-        &scope,
-        &query_object(query.as_deref()),
-    ))
+    let asked = query_object(query.as_deref());
+    answer(
+        book::balance_sheet(graph.as_ref(), &scope, &asked)
+            .and_then(|report| with_standard(graph.as_ref(), &scope, report, &asked, "as_of_date")),
+    )
 }
 
 async fn create_sale(
@@ -3121,6 +3173,11 @@ pub fn router(graph: GraphHandle) -> Router {
             .route(&format!("{prefix}/jurisdiction/:id"), delete(remove_place))
             .route(&format!("{prefix}/jurisdiction/:id/end"), post(end_place))
             .route(&format!("{prefix}/jurisdictions"), get(list_places))
+            // the accounting standard the Book reports under, from a day
+            .route(
+                &format!("{prefix}/reporting-standard"),
+                get(read_reporting_standard).post(state_reporting_standard),
+            )
             // the Book's own groups of accounts, each from a day, and their totals on a day
             .route(
                 &format!("{prefix}/account-groups"),

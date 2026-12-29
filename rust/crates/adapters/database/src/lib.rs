@@ -1205,6 +1205,8 @@ pub const BOOK_PLACE: RecordKind = RecordKind::new("BookPlace", "OWNS_BOOK_PLACE
 pub const ACCOUNT_GROUP: RecordKind = RecordKind::new("AccountGroup", "OWNS_ACCOUNT_GROUP");
 /// Which group an account is in, from a day.
 pub const ACCOUNT_IN_GROUP: RecordKind = RecordKind::new("AccountInGroup", "OWNS_ACCOUNT_IN_GROUP");
+/// The standard a Book reports under, from a day, such as the IFRS for SMEs Accounting Standard.
+pub const BOOK_STANDARD: RecordKind = RecordKind::new("BookStandard", "OWNS_BOOK_STANDARD");
 /// An entry that comes back by itself, such as the rent of every month.
 pub const REPEATING_ENTRY: RecordKind = RecordKind::new("RepeatingEntry", "OWNS_REPEATING_ENTRY");
 pub const STANDARDS_CONFIG: RecordKind =

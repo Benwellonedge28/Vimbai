@@ -11,5 +11,6 @@ vimbai_calendar = { path = "../../common/calendar" }
 vimbai_common = { path = "../../common" }
 vimbai_currency = { path = "../../common/currency" }
 vimbai_jurisdiction = { path = "../../common/jurisdiction" }
+vimbai_standards = { path = "../../common/standards" }
 vimbai_store = { path = "../../adapters/database" }
 serde_json = { workspace = true }

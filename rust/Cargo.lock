@@ -3431,6 +3431,7 @@ dependencies = [
  "vimbai_common",
  "vimbai_currency",
  "vimbai_jurisdiction",
+ "vimbai_standards",
  "vimbai_store",
 ]
 
@@ -4030,6 +4031,14 @@ dependencies = [
  "unicode-normalization",
  "vimbai_common",
  "vimbai_store",
+]
+
+[[package]]
+name = "vimbai_standards"
+version = "0.1.0"
+dependencies = [
+ "vimbai_common",
+ "vimbai_jurisdiction",
 ]
 
 [[package]]
