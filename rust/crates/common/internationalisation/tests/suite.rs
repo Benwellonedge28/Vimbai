@@ -1,3 +1,4 @@
+#![forbid(unsafe_code)]
 //! Runs every test file in the folders beside it. Cargo builds only files directly inside `tests/`, so each is named here.
 
 mod common;
