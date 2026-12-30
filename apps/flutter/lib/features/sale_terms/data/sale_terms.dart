@@ -24,6 +24,7 @@ class SaleTerms {
     required this.everyMonths,
     required this.firstDue,
     required this.governingLaw,
+    this.reshape,
   });
 
   final String number;
@@ -47,6 +48,9 @@ class SaleTerms {
   /// The name of the place whose law governs the sale, when the parties chose one.
   final String? governingLaw;
 
+  /// How this revision reshaped the instalments not yet due: "catch_up", "spread" or "new_plan"; none for the first.
+  final String? reshape;
+
   factory SaleTerms.fromJson(Map<String, dynamic> json, {String? number}) =>
       SaleTerms(
         number: (number ?? json['number'] ?? '') as String,
@@ -63,6 +67,7 @@ class SaleTerms {
         governingLaw:
             (json['governing_law'] as Map<String, dynamic>?)?['name']
                 as String?,
+        reshape: json['reshape'] as String?,
       );
 }
 

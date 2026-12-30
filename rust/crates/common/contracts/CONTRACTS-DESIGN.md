@@ -3595,9 +3595,8 @@ what its own folder needs.
 
 - No approved list of contract types to build first. The first built is a sale paid in instalments; leases, loans, employment and
   insurance wait for a user and for the owner's word on which come first.
-- An amendment changes the whole of the terms from its day. Instalments already due under an earlier revision keep that revision's
-  amounts only because the earlier revision still governs those days; a rule for reshaping a schedule part-way (catching up, spreading
-  the difference, or a new plan) is not chosen and is not built.
+- Decided by the owner on 2026-12-29: after a sale paid in instalments come leases, loans, employment and insurance, in that order. None is
+  built yet.
 
 ### As built, 2026-12-29
 
@@ -3619,5 +3618,8 @@ yet.
   governs it (`/accounting/sale-terms`, the page "Sales paid over time"). A second statement under the same number is a revision from a
   day, and the earlier one still governs the days before it. Each revision keeps the day it was recorded, so a sale can be read as it was
   known on any day. The schedule says what falls due and when; it says nothing about what was paid.
+- A change after some instalments fell due keeps them as they were, and the person making it chooses how the rest is reshaped: caught up
+  in the next instalment, spread over the rest, or paid under a new plan (`src/payment_terms/schedule_change.rs`), as the owner decided on
+  2026-12-29.
 - Not built: the other contract types, guarantees, collateral, covenants, options, termination, remedies, disputes beyond one obligation's
   flag, and documents. D145-B, E, G and H wait for the parts they test.

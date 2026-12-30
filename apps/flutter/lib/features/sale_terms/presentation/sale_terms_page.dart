@@ -175,6 +175,8 @@ class _SalePageState extends State<SalePage> {
   final TextEditingController _price = TextEditingController();
   final TextEditingController _instalments = TextEditingController();
   final TextEditingController _from = TextEditingController();
+  final TextEditingController _firstDue = TextEditingController();
+  String _reshape = 'spread';
 
   SaleOnDay? _held;
   String? _trouble;
@@ -191,6 +193,7 @@ class _SalePageState extends State<SalePage> {
     _price.dispose();
     _instalments.dispose();
     _from.dispose();
+    _firstDue.dispose();
     super.dispose();
   }
 
@@ -243,6 +246,12 @@ class _SalePageState extends State<SalePage> {
             ),
             Text(
               'Revision ${terms.revision}, from ${terms.from}'
+              '${switch (terms.reshape) {
+                'catch_up' => ', caught up in the next instalment',
+                'spread' => ', the difference spread over the rest',
+                'new_plan' => ', the rest under a new plan',
+                _ => '',
+              }}'
               '${terms.governingLaw == null ? '' : '. Governed by the law of ${terms.governingLaw}'}',
             ),
             const SizedBox(height: 12),
@@ -284,13 +293,43 @@ class _SalePageState extends State<SalePage> {
                 labelText: 'The new price, if it changes',
               ),
             ),
-            TextField(
-              key: const Key('sale-change-instalments'),
-              controller: _instalments,
-              decoration: const InputDecoration(
-                labelText: 'The new number of instalments, if it changes',
-              ),
+            const SizedBox(height: 12),
+            const Text(
+              'If some instalments are already due, how should the rest change?',
             ),
+            for (final choice in const [
+              ('catch_up', 'Catch up in the next instalment'),
+              ('spread', 'Spread the difference over the rest'),
+              ('new_plan', 'Pay the rest under a new plan'),
+            ])
+              ListTile(
+                key: Key('sale-reshape-${choice.$1}'),
+                dense: true,
+                contentPadding: EdgeInsets.zero,
+                leading: Icon(
+                  _reshape == choice.$1
+                      ? Icons.radio_button_checked
+                      : Icons.radio_button_unchecked,
+                ),
+                title: Text(choice.$2),
+                onTap: () => setState(() => _reshape = choice.$1),
+              ),
+            if (_reshape == 'new_plan') ...[
+              TextField(
+                key: const Key('sale-change-instalments'),
+                controller: _instalments,
+                decoration: const InputDecoration(
+                  labelText: 'How many instalments for the rest',
+                ),
+              ),
+              TextField(
+                key: const Key('sale-change-first-due'),
+                controller: _firstDue,
+                decoration: const InputDecoration(
+                  labelText: 'The first of them is due on, such as 2027-05-31',
+                ),
+              ),
+            ],
             const SizedBox(height: 12),
             FilledButton(
               key: const Key('sale-change'),
@@ -301,7 +340,11 @@ class _SalePageState extends State<SalePage> {
                         'number': widget.number,
                         'from': _from.text,
                         'price': _price.text,
-                        'instalments': _instalments.text,
+                        'reshape': _reshape,
+                        if (_reshape == 'new_plan') ...{
+                          'instalments': _instalments.text,
+                          'first_due': _firstDue.text,
+                        },
                       }),
                     ),
               child: const Text('Record the change'),

@@ -14,7 +14,7 @@ use vimbai_contracts::consideration::MonetaryConsideration;
 use vimbai_contracts::historical::{terms_on, ContractRevision};
 use vimbai_contracts::identity::{ContractId, ContractRevisionId};
 use vimbai_contracts::parties::{Party, PartyRole};
-use vimbai_contracts::payment_terms::{schedule, InstalmentPlan};
+use vimbai_contracts::payment_terms::{reshape, schedule, Instalment, InstalmentPlan, Reshape};
 use vimbai_contracts::terms::SaleTerms;
 use vimbai_contracts::ContractError;
 use vimbai_jurisdiction::identity::JurisdictionId;
@@ -120,6 +120,40 @@ pub(crate) fn rows_of(
     Ok(rows)
 }
 
+fn reshape_of(row: &Value) -> Result<Option<Reshape>, StoreError> {
+    match field(row, "reshape") {
+        "" => Ok(None),
+        key => Reshape::read(key).map(Some).map_err(mistake),
+    }
+}
+
+/// The instalments under revision `upto`, worked out from the first revision through each change in turn: a change keeps what fell
+/// due before its day and reshapes the rest as the person who made it chose.
+fn chained(
+    revisions: &[(ContractRevision, Option<Reshape>)],
+    upto: u32,
+) -> Result<Vec<Instalment>, StoreError> {
+    let mut found: Vec<Instalment> = Vec::new();
+    for (revision, how) in revisions
+        .iter()
+        .filter(|(one, _)| one.id.revision() <= upto)
+    {
+        let terms = &revision.terms;
+        found = match how {
+            None => schedule(&terms.price, &terms.plan),
+            Some(how) => reshape(
+                &found,
+                revision.effective_from,
+                &terms.price,
+                *how,
+                &terms.plan,
+            ),
+        }
+        .map_err(mistake)?;
+    }
+    Ok(found)
+}
+
 /// The terms of a sale, a first time or again from a day. A new number starts revision 1; a known number adds the next revision,
 /// which governs from its `from` day and leaves earlier days to the revisions before it. Fields left out of a later revision keep
 /// the earlier revision's terms.
@@ -213,8 +247,28 @@ pub fn state(
             place.to_string()
         }
     };
+    let mut held: Vec<(ContractRevision, Option<Reshape>)> = Vec::new();
+    for one in &earlier {
+        held.push((revision_of(scope, one)?, reshape_of(one)?));
+    }
+    let before = match held.last() {
+        Some((last_one, _)) => chained(&held, last_one.id.revision())?,
+        None => Vec::new(),
+    };
+    let said_how = text(payload, "reshape").trim().to_owned();
+    let how = if before.iter().any(|one| one.due < from) {
+        if said_how.is_empty() {
+            return Err(refused(&format!(
+                "Some instalments of {number} fall due before {from}. Say how the rest is reshaped: catch_up, spread or new_plan."
+            )));
+        }
+        Reshape::read(&said_how).map_err(mistake)?.key().to_owned()
+    } else {
+        String::new()
+    };
     let row = json!({
         "id": vimbai_common::ids::service_id(),
+        "reshape": how,
         "number": number,
         "revision": (earlier.len() + 1).to_string(),
         "customer": customer,
@@ -247,13 +301,16 @@ pub fn state(
             )));
         }
     }
-    revisions.push(next);
+    revisions.push(next.clone());
     validate_lineage(&revisions).map_err(mistake)?;
+    let next_number = next.id.revision();
+    held.push((next, reshape_of(&row)?));
+    chained(&held, next_number)?;
     Records::new(graph, SALE_TERMS).create(scope, &row)?;
-    read_one(graph, scope, &number, today, today)
+    read_one(graph, scope, &number, from.max(today), today)
 }
 
-fn terms_json(register_day: CivilDate, revision: &ContractRevision) -> Value {
+fn terms_json(register_day: CivilDate, revision: &ContractRevision, how: Option<Reshape>) -> Value {
     let register = bundled();
     let law = revision.terms.governing_law.as_ref().map(|place| {
         json!({
@@ -273,6 +330,7 @@ fn terms_json(register_day: CivilDate, revision: &ContractRevision) -> Value {
         "every_months": revision.terms.plan.every_months,
         "first_due": revision.terms.plan.first_due.to_string(),
         "governing_law": law,
+        "reshape": how.map(Reshape::key),
     })
 }
 
@@ -293,11 +351,12 @@ pub fn read_one(
         .iter()
         .map(|one| revision_of(scope, one))
         .collect::<Result<_, _>>()?;
-    let known: Vec<ContractRevision> = revisions
-        .iter()
-        .filter(|one| one.recorded_on <= known_on)
-        .cloned()
-        .collect();
+    let mut known: Vec<(ContractRevision, Option<Reshape>)> = Vec::new();
+    for (revision, row) in revisions.iter().zip(&rows) {
+        if revision.recorded_on <= known_on {
+            known.push((revision.clone(), reshape_of(row)?));
+        }
+    }
     let governing = match terms_on(&revisions, day, known_on) {
         Ok(one) => one,
         Err(_) => {
@@ -307,11 +366,15 @@ pub fn read_one(
                 "known_on": known_on.to_string(),
                 "terms": Value::Null,
                 "note": format!("No terms of {number} govern {day} as known on {known_on}."),
-                "revisions": known.iter().map(|one| terms_json(day, one)).collect::<Vec<_>>(),
+                "revisions": known.iter().map(|(one, how)| terms_json(day, one, *how)).collect::<Vec<_>>(),
             }))
         }
     };
-    let parts = schedule(&governing.terms.price, &governing.terms.plan).map_err(mistake)?;
+    let parts = chained(&known, governing.id.revision())?;
+    let how = known
+        .iter()
+        .find(|(one, _)| one.id == governing.id)
+        .and_then(|(_, how)| *how);
     let places = governing.terms.price.places;
     let due = parts.iter().filter(|one| one.due <= day);
     let due_so_far = Money::sum(due.map(|one| &one.amount));
@@ -319,7 +382,7 @@ pub fn read_one(
         "number": number,
         "date": day.to_string(),
         "known_on": known_on.to_string(),
-        "terms": terms_json(day, governing),
+        "terms": terms_json(day, governing, how),
         "schedule": parts.iter().map(|one| json!({
             "number": one.number,
             "due": one.due.to_string(),
@@ -328,7 +391,7 @@ pub fn read_one(
         })).collect::<Vec<_>>(),
         "due_so_far": due_so_far.to_fixed(places),
         "still_to_fall_due": governing.terms.price.amount.minus(&due_so_far).to_fixed(places),
-        "revisions": known.iter().map(|one| terms_json(day, one)).collect::<Vec<_>>(),
+        "revisions": known.iter().map(|(one, how)| terms_json(day, one, *how)).collect::<Vec<_>>(),
         "note": "This says what is due under the terms, not what was paid.",
     }))
 }
@@ -357,7 +420,7 @@ pub fn read(
     for number in numbers {
         let rows = rows_of(graph, scope, &number)?;
         if let Some(last) = rows.last() {
-            let mut latest = terms_json(today, &revision_of(scope, last)?);
+            let mut latest = terms_json(today, &revision_of(scope, last)?, reshape_of(last)?);
             latest["number"] = json!(number);
             sales.push(latest);
         }
@@ -423,7 +486,7 @@ mod tests {
         state(
             &graph,
             &scope,
-            &json!({"number": "S-1", "price": "5400", "instalments": 6, "from": "2027-04-01"}),
+            &json!({"number": "S-1", "price": "5400", "from": "2027-04-01", "reshape": "spread"}),
             day("2027-03-10"),
             NOW,
         )
@@ -441,6 +504,17 @@ mod tests {
             (json!(2), json!("5400.00"))
         );
         assert_eq!(may["terms"]["customer"], json!("Chipo Moyo"));
+        let amounts: Vec<&str> = may["schedule"]
+            .as_array()
+            .expect("a schedule")
+            .iter()
+            .map(|one| one["amount"].as_str().expect("an amount"))
+            .collect();
+        assert_eq!(
+            amounts,
+            ["1000.00", "1000.00", "1000.00", "800.00", "800.00", "800.00"]
+        );
+        assert_eq!(may["terms"]["reshape"], json!("spread"));
         let as_known_in_march =
             read_one(&graph, &scope, "S-1", day("2027-05-15"), day("2027-03-01")).expect("read");
         assert_eq!(as_known_in_march["terms"]["revision"], json!(1));
@@ -448,6 +522,47 @@ mod tests {
             as_known_in_march["revisions"].as_array().map(Vec::len),
             Some(1)
         );
+    }
+
+    #[test]
+    fn a_change_after_instalments_fell_due_waits_for_the_person_to_choose_how_the_rest_is_reshaped()
+    {
+        let (graph, scope) = book();
+        state(&graph, &scope, &van(), day("2026-12-29"), NOW).expect("stated");
+        let lower = json!({"number": "S-1", "price": "5400", "from": "2027-04-01"});
+        assert!(state(&graph, &scope, &lower, day("2027-03-10"), NOW).is_err());
+        let mut caught_up = lower.clone();
+        caught_up["reshape"] = json!("catch_up");
+        let answer = state(&graph, &scope, &caught_up, day("2027-03-10"), NOW).expect("caught up");
+        assert_eq!(answer["schedule"][3]["amount"], json!("400.00"), "{answer}");
+        let mut renewed = json!({"number": "S-1", "price": "5400", "from": "2027-05-01", "reshape": "new_plan",
+                                 "instalments": 2, "first_due": "2027-05-31"});
+        let answer = state(&graph, &scope, &renewed, day("2027-04-10"), NOW).expect("a new plan");
+        let days: Vec<&str> = answer["schedule"]
+            .as_array()
+            .expect("a schedule")
+            .iter()
+            .map(|one| one["due"].as_str().expect("a day"))
+            .collect();
+        assert_eq!(
+            days,
+            [
+                "2027-01-31",
+                "2027-02-28",
+                "2027-03-31",
+                "2027-04-30",
+                "2027-05-31",
+                "2027-06-30"
+            ]
+        );
+        assert_eq!(
+            answer["schedule"][4]["amount"],
+            json!("1000.00"),
+            "{answer}"
+        );
+        assert_eq!(answer["schedule"][3]["amount"], json!("400.00"), "{answer}");
+        renewed["reshape"] = json!("sideways");
+        assert!(state(&graph, &scope, &renewed, day("2027-04-10"), NOW).is_err());
     }
 
     #[test]

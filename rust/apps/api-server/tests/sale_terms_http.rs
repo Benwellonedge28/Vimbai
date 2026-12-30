@@ -67,7 +67,7 @@ async fn a_sale_over_six_months_is_stated_amended_and_read_as_it_was_known() {
         &router,
         Method::POST,
         ROOT,
-        json!({"number": "S-1", "price": "5400", "from": "2027-04-01"}),
+        json!({"number": "S-1", "price": "5400", "from": "2027-04-01", "reshape": "spread"}),
         "book-1",
     )
     .await;

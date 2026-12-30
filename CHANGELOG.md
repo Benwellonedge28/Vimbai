@@ -13,7 +13,8 @@ Notable changes, newest first. Format follows Keep a Changelog; versions follow 
 - A sale paid in instalments over several months can be written down, in the app under "Sales paid over time" and at `/accounting/sale-terms`: who
   buys, what, the price, how many instalments and how far apart, the day the first falls due, and whose law governs it when the sale says.
   Each instalment's day and amount are worked out so they add back to the price exactly. A change from a day is a new revision, and the days
-  before it keep the earlier terms; a sale can be read as it was known on any day. What is due is shown apart from what was paid.
+  before it keep the earlier terms; a sale can be read as it was known on any day. When some instalments already fell due, the person making
+  the change chooses whether the rest catches up in the next instalment, is spread over what is left, or follows a new plan. What is due is shown apart from what was paid.
 - A Book can say which accounting standard it reports under, in the app under "The standard you report under" and at `/accounting/reporting-standard`,
   or describe its own basis. The balance sheet and the income statement then name the standard and the edition that applies to their year, such as the
   IFRS for SMEs Accounting Standard, 2015 edition, and say when a later edition is coming or applied early. A Book that said nothing names no standard.
