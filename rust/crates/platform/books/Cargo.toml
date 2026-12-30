@@ -10,8 +10,10 @@ description = "The Book itself: its settings, first of all the money it keeps"
 vimbai_calendar = { path = "../../common/calendar" }
 vimbai_common = { path = "../../common" }
 vimbai_contracts = { path = "../../common/contracts" }
+vimbai_economic_events = { path = "../../common/economic_events" }
 vimbai_currency = { path = "../../common/currency" }
 vimbai_jurisdiction = { path = "../../common/jurisdiction" }
 vimbai_standards = { path = "../../common/standards" }
 vimbai_store = { path = "../../adapters/database" }
+vimbai_units = { path = "../../common/units" }
 serde_json = { workspace = true }

@@ -6,6 +6,10 @@ Notable changes, newest first. Format follows Keep a Changelog; versions follow 
 
 ### Added
 
+- What happened can be written down before anything is posted, in the app under "What happened, before it is posted" and at
+  `/accounting/economic-events`: an order taken, goods delivered or accepted, money received or paid, with the day it happened, who it was
+  with and the sale it belongs to. An amount nobody gave stays missing, never zero. A correction is written as a new event, and the events
+  can be read as they were known on any day. Each order shows how much was delivered, accepted and is still to deliver. Nothing is posted.
 - A sale paid in instalments over several months can be written down, in the app under "Sales paid over time" and at `/accounting/sale-terms`: who
   buys, what, the price, how many instalments and how far apart, the day the first falls due, and whose law governs it when the sale says.
   Each instalment's day and amount are worked out so they add back to the price exactly. A change from a day is a new revision, and the days

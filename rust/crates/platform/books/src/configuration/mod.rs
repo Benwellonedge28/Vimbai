@@ -1,6 +1,7 @@
 //! How a Book is set up.
 
 pub mod currency_list;
+pub mod economic_events;
 pub mod figures;
 pub mod financial_year;
 pub mod places;

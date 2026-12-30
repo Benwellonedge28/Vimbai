@@ -1,3 +1,9 @@
+## As built, 2026-12-30
+
+This section describes the current code. Everything below it is the earlier design; where it says no Rust file exists, it is out of date.
+
+The crate root. An event says what happened: who took part, what moved, when it happened and when it became known. It does not say how to record it, and nothing here posts. A missing amount is not zero, money and goods are separate legs, and a correction is a new event. Its first user is a sale recorded as events before it is posted, in `rust/crates/platform/books/src/configuration/economic_events.rs`.
+
 # Ownership
 
 This file owns the lib contract in Economic Events `src`. Planned Rust target: `src/lib.rs`. See pinned [Economic Events design](../ECONOMIC-EVENTS-DESIGN.md) at source line 401. This is not an implemented target at the pin.

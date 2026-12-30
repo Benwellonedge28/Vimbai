@@ -1,3 +1,13 @@
+## As built, 2026-12-30
+
+This section describes the current code. Everything below it is the earlier design; where it says no Rust file exists, it is out of date.
+
+`MonetaryAmount`: known, missing or invalid. Nothing written is missing, words that are not a number are invalid, and only "0" is zero (D141-B).
+
+| Rule | Where it is tested |
+| --- | --- |
+| A missing amount is not zero | `money_and_goods_stay_separate_legs_and_a_missing_amount_is_not_zero` in `tests.rs` |
+
 <!-- Economic_Events monetary measurement contract; planned design only, no implementation claimed. -->
 
 # Ownership

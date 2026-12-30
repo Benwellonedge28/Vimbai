@@ -3431,9 +3431,11 @@ dependencies = [
  "vimbai_common",
  "vimbai_contracts",
  "vimbai_currency",
+ "vimbai_economic_events",
  "vimbai_jurisdiction",
  "vimbai_standards",
  "vimbai_store",
+ "vimbai_units",
 ]
 
 [[package]]
@@ -3558,6 +3560,15 @@ dependencies = [
  "serde_json",
  "vimbai_common",
  "vimbai_store",
+]
+
+[[package]]
+name = "vimbai_economic_events"
+version = "0.1.0"
+dependencies = [
+ "vimbai_common",
+ "vimbai_contracts",
+ "vimbai_units",
 ]
 
 [[package]]

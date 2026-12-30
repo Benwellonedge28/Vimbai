@@ -40,7 +40,9 @@ use common::clock::moment;
 use serde_json::{json, Value};
 use store::protected_ledger_read::LedgerResource;
 use store::read::text;
-use vimbai_books::configuration::{places, reporting_standard, sale_terms, time_zone};
+use vimbai_books::configuration::{
+    economic_events, places, reporting_standard, sale_terms, time_zone,
+};
 
 use crate::records::{answer, query_object, scope_of, GraphHandle};
 
@@ -1209,6 +1211,39 @@ async fn state_sale_terms(
         book_today(graph.as_ref(), &scope)
             .and_then(|(today, now)| sale_terms::state(graph.as_ref(), &scope, &body, today, &now)),
     )
+}
+
+/// `GET /accounting/economic-events`: what happened, as known on `known_on`, before anything is posted.
+async fn read_economic_events(
+    State(graph): GraphState,
+    headers: HeaderMap,
+    RawQuery(query): RawQuery,
+) -> Response {
+    let scope = match scope_of(&headers) {
+        Ok(scope) => scope,
+        Err(response) => return *response,
+    };
+    let asked = query_object(query.as_deref());
+    answer(
+        book_today(graph.as_ref(), &scope)
+            .and_then(|(today, _)| economic_events::read(graph.as_ref(), &scope, &asked, today)),
+    )
+}
+
+/// `POST /accounting/economic-events`: writes down something that happened, such as goods delivered, without posting it.
+async fn record_economic_event(
+    State(graph): GraphState,
+    headers: HeaderMap,
+    payload: Option<Json<Value>>,
+) -> Response {
+    let scope = match scope_of(&headers) {
+        Ok(scope) => scope,
+        Err(response) => return *response,
+    };
+    let body = body_of(payload);
+    answer(book_today(graph.as_ref(), &scope).and_then(|(today, now)| {
+        economic_events::record(graph.as_ref(), &scope, &body, today, &now)
+    }))
 }
 
 /// `GET /accounting/time-zone`: the clock of the Book, with the date and time on it.
@@ -3216,6 +3251,10 @@ pub fn router(graph: GraphHandle) -> Router {
             .route(
                 &format!("{prefix}/sale-terms"),
                 get(read_sale_terms).post(state_sale_terms),
+            )
+            .route(
+                &format!("{prefix}/economic-events"),
+                get(read_economic_events).post(record_economic_event),
             )
             // the Book's own groups of accounts, each from a day, and their totals on a day
             .route(

@@ -12,6 +12,7 @@ members = [
     "crates/common/internationalisation",
     "crates/common/standards",
     "crates/common/contracts",
+    "crates/common/economic_events",
     "apps/api-server",
     "apps/local-runtime",
     "apps/worker",

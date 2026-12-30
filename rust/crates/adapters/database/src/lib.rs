@@ -1209,6 +1209,8 @@ pub const ACCOUNT_IN_GROUP: RecordKind = RecordKind::new("AccountInGroup", "OWNS
 pub const BOOK_STANDARD: RecordKind = RecordKind::new("BookStandard", "OWNS_BOOK_STANDARD");
 /// One revision of the terms of a sale paid over time: the customer, the price, the instalments, from a day, as recorded on a day.
 pub const SALE_TERMS: RecordKind = RecordKind::new("SaleTermsRevision", "OWNS_SALE_TERMS_REVISION");
+/// Something that happened economically, as written down, before anyone posts it: a sale, a delivery, an acceptance, money received.
+pub const ECONOMIC_EVENT: RecordKind = RecordKind::new("EconomicEvent", "OWNS_ECONOMIC_EVENT");
 /// An entry that comes back by itself, such as the rent of every month.
 pub const REPEATING_ENTRY: RecordKind = RecordKind::new("RepeatingEntry", "OWNS_REPEATING_ENTRY");
 pub const STANDARDS_CONFIG: RecordKind =

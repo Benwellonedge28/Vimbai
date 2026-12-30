@@ -449,8 +449,10 @@ ledger-services (709). All of ledger-core's are named; the earlier figure of 502
   until it is.
 - **Known limits of the standard on a report, 2026-12-29:** the reports served from a published snapshot do not carry it yet, and the cash flow statement
   does not name it.
-- **Open, for the owner:** which contract types come after a sale paid in instalments (leases, loans, employment, insurance), and how a change of
-  terms part-way should reshape a schedule: catch up, spread the difference over what is left, or start a new plan.
+- **Decided by the owner, 2026-12-29:** after a sale paid in instalments come leases, loans, employment and insurance, in that order; and when
+  the terms change part-way, the person making the change chooses how the remaining instalments are reshaped.
+- **Known limits of what happened before it is posted, 2026-12-30:** nothing is posted from an event yet, and an event's counterparty is the name the
+  Book writes. Kinds of event are a fixed list of six. A quantity in another unit than its order's is refused rather than converted.
 - **Known limits of sales paid over time, 2026-12-29:** a sale's buyer is the name the Book writes, not yet a customer from "Everyone you bill"; nothing is
   invoiced or posted from the schedule, and what was paid is not matched to the instalments. A revision changes the whole of the terms from its day.
 - **Open, for the owner:** which published classification schemes Vimbai may ship, such as ISIC or NACE, and from which source. Many are sold under

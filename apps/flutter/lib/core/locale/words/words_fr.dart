@@ -193,6 +193,10 @@ const Map<String, String> wordsFr = {
   'The standard you report under': 'La norme selon laquelle vous publiez',
   'Such as the IFRS for SMEs Accounting Standard, and the edition your reports name':
       'Comme la norme IFRS pour les PME, et l\'édition que citent vos états',
+  'What happened, before it is posted':
+      'Ce qui s\'est passé, avant d\'être comptabilisé',
+  'Orders, deliveries, acceptances and money received, as they happened':
+      'Commandes, livraisons, acceptations et encaissements, tels qu\'ils ont eu lieu',
   'Sales paid over time': 'Ventes payées en plusieurs fois',
   'A sale paid in instalments, what falls due when, and how its terms changed':
       'Une vente payée en plusieurs échéances, ce qui est dû et quand, et comment ses conditions ont changé',

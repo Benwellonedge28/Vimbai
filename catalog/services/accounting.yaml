@@ -45,6 +45,7 @@ services:
   - GET /accounting/depreciation
   - GET /accounting/depreciation/unposted
   - GET /accounting/doubtful-debts
+  - GET /accounting/economic-events
   - GET /accounting/exchange-differences
   - GET /accounting/expenses-journal
   - GET /accounting/financial-year
@@ -115,6 +116,7 @@ services:
   - POST /accounting/depreciation
   - POST /accounting/depreciation/one
   - POST /accounting/doubtful-debts
+  - POST /accounting/economic-events
   - POST /accounting/expenses-journal
   - POST /accounting/facts
   - POST /accounting/financial-year

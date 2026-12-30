@@ -106,7 +106,7 @@ fn revision_of(scope: &BookScope, row: &Value) -> Result<ContractRevision, Store
     })
 }
 
-fn rows_of(
+pub(crate) fn rows_of(
     graph: &(impl Graph + ?Sized),
     scope: &BookScope,
     number: &str,

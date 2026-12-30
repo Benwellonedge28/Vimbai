@@ -1,3 +1,9 @@
+## As built, 2026-12-30
+
+This section describes the current code. Everything below it is the earlier design; where it says no Rust file exists, it is out of date.
+
+`EventError`, each with a fixed code: unreadable, definition, scope mismatch, conflict, and not determined.
+
 # Ownership
 
 This file owns the error contract in Economic Events `src`. Planned Rust target: `src/error.rs`. See pinned [Economic Events design](../ECONOMIC-EVENTS-DESIGN.md) at pinned source line 402. This is not an implemented target at the pin.
