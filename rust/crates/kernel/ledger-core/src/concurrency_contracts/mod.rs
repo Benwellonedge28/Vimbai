@@ -8,6 +8,7 @@ pub mod conflict_classification;
 pub mod expected_state;
 pub mod isolation_requirements;
 pub mod read_dependencies;
+pub mod retry_equivalence;
 pub mod serialisation_requirements;
 pub mod snapshot_binding;
 pub mod stale_validation;

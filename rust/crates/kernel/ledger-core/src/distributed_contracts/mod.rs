@@ -2,6 +2,7 @@
 
 pub mod authority_reference;
 pub mod causal_evidence;
+pub mod conflicting_history;
 pub mod cross_ledger;
 pub mod ledger_identity;
 pub mod ordering_requirements;

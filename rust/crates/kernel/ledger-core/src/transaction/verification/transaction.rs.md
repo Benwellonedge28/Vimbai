@@ -1,3 +1,15 @@
+# src/transaction/verification/transaction.rs
+
+## As built, 2027-01-01
+
+Checking one transaction whole: every entry it made is in the receipt, every entry is in its Book, and the content matches the request. It reads; it runs nothing.
+
+| Rule | Where it is tested |
+| --- | --- |
+| A receipt missing an entry or content that changed fails | `a_receipt_missing_an_entry_or_content_that_changed_fails` in this file |
+
+## The design
+
 # Ownership
 
 This file owns the transaction / verification / transaction financial integrity contract over supplied exact records and independently supplied immutable evidence.

@@ -1,3 +1,15 @@
+# src/compatibility/response_compatibility.rs
+
+## As built, 2027-01-01
+
+Old callers keep getting the answers they understand: the same codes for the same refusals. Where the old shape has no place for "unknown" or "not all evidence seen", the answer says so in its own field rather than pretending to be sure.
+
+| Rule | Where it is tested |
+| --- | --- |
+| The old codes stay and uncertainty is labelled | `the_old_codes_stay_and_uncertainty_is_labelled` in this file |
+
+## The design
+
 <!-- Ledger Core response compatibility; planned design only, no implementation claimed. -->
 
 # Ownership

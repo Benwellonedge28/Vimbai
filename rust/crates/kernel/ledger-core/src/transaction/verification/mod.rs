@@ -3,3 +3,4 @@
 pub mod atomic_group;
 pub mod dependencies;
 pub mod outcome;
+pub mod transaction;

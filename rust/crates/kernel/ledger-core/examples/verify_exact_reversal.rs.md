@@ -1,3 +1,11 @@
+# examples/verify_exact_reversal.rs
+
+## As built, 2027-01-01
+
+An example of checking a reversal: ten dollars sold, then taken back whole. Run with `cargo run -p vimbai-ledger-core --example verify_exact_reversal`. A reversal of the same amount that names another entry is not accepted.
+
+## The design
+
 # Ownership
 
 This file owns reversal identity and signed amount comparison for the kernel/ledger-core/examples example contract. The exact planned path is identified at [`rust/crates/kernel/ledger-core/LEDGER-DESIGN.md`](../LEDGER-DESIGN.md#L1979). It establishes a documentary contract and proposed qualification criterion, not current executable behavior.

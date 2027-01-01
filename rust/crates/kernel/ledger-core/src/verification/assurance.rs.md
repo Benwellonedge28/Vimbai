@@ -1,3 +1,15 @@
+# src/verification/assurance.rs
+
+## As built, 2027-01-01
+
+The grade of assurance reached: the whole history is verified only when every required check passed over the whole span. Passing many optional checks does not raise the grade.
+
+| Rule | Where it is tested |
+| --- | --- |
+| Many optional passes do not make up for one required failure | `many_optional_passes_do_not_make_up_for_one_required_failure` in this file |
+
+## The design
+
 <!-- Ledger Core assurance; planned design only, no implementation claimed. -->
 
 # Ownership

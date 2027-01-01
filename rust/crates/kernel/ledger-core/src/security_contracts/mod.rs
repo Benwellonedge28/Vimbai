@@ -4,6 +4,7 @@
 pub mod actor_reference;
 pub mod approval_binding;
 pub mod authorisation_binding;
+pub mod commit_requirements;
 pub mod disclosure_constraints;
 pub mod evidence_freshness;
 pub mod integrity_requirements;

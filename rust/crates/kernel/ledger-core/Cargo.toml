@@ -31,3 +31,11 @@ harness = false
 [[bench]]
 name = "canonicalisation"
 harness = false
+
+[[bench]]
+name = "hash_chain"
+harness = false
+
+[[bench]]
+name = "reversal_matching"
+harness = false

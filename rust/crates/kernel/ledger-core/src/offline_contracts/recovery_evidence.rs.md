@@ -1,3 +1,15 @@
+# src/offline_contracts/recovery_evidence.rs
+
+## As built, 2027-01-01
+
+When a device is restored, work it had not yet sent comes back with its original identity, marked not yet sent. It is never treated as new work from a newly enrolled device.
+
+| Rule | Where it is tested |
+| --- | --- |
+| Restored work keeps its original identity and device | `restored_work_keeps_its_original_identity_and_device` in this file |
+
+## The design
+
 <!-- Recovery Evidence owner evidence; planned design only, no implementation claimed. -->
 
 # Ownership

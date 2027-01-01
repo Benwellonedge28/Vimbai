@@ -1,3 +1,11 @@
+# benches/hash_chain.rs
+
+## As built, 2027-01-01
+
+What walking a history of a thousand and one entries costs. Run with `cargo bench -p vimbai-ledger-core --bench hash_chain`. The whole history verifies; with one entry taken out it does not.
+
+## The design
+
 # Ownership
 
 This file owns benchmark fixture identity, canonical record count and expected chain-evidence comparison for the kernel/ledger-core/benches benchmark design. The exact planned path is identified at [`rust/crates/kernel/ledger-core/LEDGER-DESIGN.md`](../LEDGER-DESIGN.md#L1959). It establishes a documentary contract and proposed qualification criterion, not current executable behavior.

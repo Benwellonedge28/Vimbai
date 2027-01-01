@@ -1,3 +1,15 @@
+# src/compatibility/legacy_reversal.rs
+
+## As built, 2027-01-01
+
+The old reversal check, kept for its callers, beside the current whole-reversal rule. Where the two disagree, the current rule decides; the old answer is reported but never relied on.
+
+| Rule | Where it is tested |
+| --- | --- |
+| Equal totals satisfy the old view but not the current rule | `equal_totals_satisfy_the_old_view_but_not_the_current_rule` in this file |
+
+## The design
+
 <!-- Ledger Core legacy reversal; planned design only, no implementation claimed. -->
 
 # Ownership
