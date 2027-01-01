@@ -11,6 +11,7 @@ import 'package:vimbai_mobile_client/core/widgets/could_not_read.dart';
 import 'package:vimbai_mobile_client/features/banking/data/currencies.dart';
 import 'package:vimbai_mobile_client/features/payables/data/payables_service.dart';
 import 'package:vimbai_mobile_client/features/payables/data/purchase_posting.dart';
+import 'package:vimbai_mobile_client/core/locale/language.dart';
 
 class BuyStockPage extends StatefulWidget {
   const BuyStockPage({
@@ -152,26 +153,32 @@ class _BuyStockPageState extends State<BuyStockPage> {
   /// Everything that would stop the engine posting, said before it is asked.
   String? get _refusal {
     if (_vendor.text.trim().isEmpty) {
-      return 'Say which supplier the stock came from, so the money owed is '
-          'against a name rather than nobody.';
+      return context.say(
+        'Say which supplier the stock came from, so the money owed is against a name rather than nobody.',
+      );
     }
     if (_order.text.trim().isEmpty) {
-      return 'Give the supplier\'s own reference for this purchase, so the same '
-          'one cannot be entered twice by accident.';
+      return context.say(
+        'Give the supplier\'s own reference for this purchase, so the same one cannot be entered twice by accident.',
+      );
     }
     final total = _figure(_total);
     if (total == null || total.isZero || total.isNegative) {
-      return 'Say what the purchase came to, which is the figure on the '
-          'supplier\'s document.';
+      return context.say(
+        'Say what the purchase came to, which is the figure on the supplier\'s document.',
+      );
     }
     final discount = _figure(_discount);
     if (discount != null && discount > total) {
-      return 'A discount bigger than the purchase would leave nothing to pay for '
-          'the stock.';
+      return context.say(
+        'A discount bigger than the purchase would leave nothing to pay for the stock.',
+      );
     }
     if (_currency.isNotEmpty && (_figure(_rate)?.isZero ?? true)) {
-      return 'Say what one $_currency is worth in this Book\'s money, so the '
-          'stock is carried at a figure the books can use.';
+      return context.sayWith(
+        'Say what one {currency} is worth in this Book\'s money, so the stock is carried at a figure the books can use.',
+        {'currency': _currency},
+      );
     }
     return null;
   }
@@ -214,13 +221,14 @@ class _BuyStockPageState extends State<BuyStockPage> {
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     return Scaffold(
-      appBar: AppBar(title: const Text('Stock bought on account')),
+      appBar: AppBar(title: Text(context.say('Stock bought on account'))),
       body: ListView(
         padding: const EdgeInsets.all(16),
         children: [
           Text(
-            'The stock arrives and the supplier is owed. Nothing leaves the '
-            'bank, so this is not a payment.',
+            context.say(
+              'The stock arrives and the supplier is owed. Nothing leaves the bank, so this is not a payment.',
+            ),
             style: theme.textTheme.bodySmall,
           ),
           const SizedBox(height: 16),
@@ -229,8 +237,10 @@ class _BuyStockPageState extends State<BuyStockPage> {
             Padding(
               padding: const EdgeInsets.only(bottom: 12),
               child: Text(
-                'The suppliers could not be read, so type the supplier\'s id '
-                'instead: $_readError',
+                context.sayWith(
+                  'The suppliers could not be read, so type the supplier\'s id instead: {readerror}',
+                  {'readerror': '${_readError}'},
+                ),
                 style: theme.textTheme.bodySmall,
               ),
             ),
@@ -240,15 +250,18 @@ class _BuyStockPageState extends State<BuyStockPage> {
                   _suppliers.any((one) => one.supplierId == _vendor.text)
                   ? _vendor.text
                   : null,
-              decoration: const InputDecoration(
-                labelText: 'Supplier already on the books',
+              decoration: InputDecoration(
+                labelText: context.say('Supplier already on the books'),
               ),
               items: [
                 for (final supplier in _suppliers)
                   DropdownMenuItem(
                     value: supplier.supplierId,
                     child: Text(
-                      '${supplier.name} · ${supplier.balance.toDecimalString()} owed',
+                      context.sayWith('{name} · {owed} owed', {
+                        'name': supplier.name,
+                        'owed': supplier.balance.toDecimalString(),
+                      }),
                     ),
                   ),
               ],
@@ -258,18 +271,22 @@ class _BuyStockPageState extends State<BuyStockPage> {
           if (_suppliers.isNotEmpty) const SizedBox(height: 8),
           TextField(
             controller: _vendor,
-            decoration: const InputDecoration(
-              labelText: 'Supplier',
-              helperText: 'Who the stock came from, and who is now owed.',
+            decoration: InputDecoration(
+              labelText: context.say('Supplier'),
+              helperText: context.say(
+                'Who the stock came from, and who is now owed.',
+              ),
             ),
             onChanged: (_) => setState(() {}),
           ),
           const SizedBox(height: 8),
           TextField(
             controller: _order,
-            decoration: const InputDecoration(
-              labelText: 'Their reference',
-              helperText: 'The supplier\'s own number on the document.',
+            decoration: InputDecoration(
+              labelText: context.say('Their reference'),
+              helperText: context.say(
+                'The supplier\'s own number on the document.',
+              ),
             ),
             onChanged: (_) => setState(() {}),
           ),
@@ -277,10 +294,11 @@ class _BuyStockPageState extends State<BuyStockPage> {
           TextField(
             controller: _total,
             keyboardType: const TextInputType.numberWithOptions(decimal: true),
-            decoration: const InputDecoration(
-              labelText: 'What it came to',
-              helperText:
-                  'The figure on the document, in the money it was raised in.',
+            decoration: InputDecoration(
+              labelText: context.say('What it came to'),
+              helperText: context.say(
+                'The figure on the document, in the money it was raised in.',
+              ),
             ),
             onChanged: (_) => setState(() {}),
           ),
@@ -293,8 +311,8 @@ class _BuyStockPageState extends State<BuyStockPage> {
                   keyboardType: const TextInputType.numberWithOptions(
                     decimal: true,
                   ),
-                  decoration: const InputDecoration(
-                    labelText: 'Discount (if any)',
+                  decoration: InputDecoration(
+                    labelText: context.say('Discount (if any)'),
                   ),
                   onChanged: (_) => setState(() {}),
                 ),
@@ -306,7 +324,9 @@ class _BuyStockPageState extends State<BuyStockPage> {
                   keyboardType: const TextInputType.numberWithOptions(
                     decimal: true,
                   ),
-                  decoration: const InputDecoration(labelText: 'Tax (if any)'),
+                  decoration: InputDecoration(
+                    labelText: context.say('Tax (if any)'),
+                  ),
                   onChanged: (_) => setState(() {}),
                 ),
               ),
@@ -315,13 +335,13 @@ class _BuyStockPageState extends State<BuyStockPage> {
           const SizedBox(height: 8),
           DropdownButtonFormField<String>(
             initialValue: _currency,
-            decoration: const InputDecoration(
-              labelText: 'Which money it was raised in',
+            decoration: InputDecoration(
+              labelText: context.say('Which money it was raised in'),
             ),
             items: [
-              const DropdownMenuItem(
+              DropdownMenuItem(
                 value: '',
-                child: Text('This Book\'s own money'),
+                child: Text(context.say('This Book\'s own money')),
               ),
               for (final currency in _held)
                 DropdownMenuItem(
@@ -339,11 +359,11 @@ class _BuyStockPageState extends State<BuyStockPage> {
                 decimal: true,
               ),
               decoration: InputDecoration(
-                labelText: 'Rate on the day of the purchase',
-                helperText:
-                    'How much one $_currency is worth in this Book\'s money. '
-                    'The engine converts at this rate and keeps what the '
-                    'supplier showed.',
+                labelText: context.say('Rate on the day of the purchase'),
+                helperText: context.sayWith(
+                  'How much one {currency} is worth in this Book\'s money. The engine converts at this rate and keeps what the supplier showed.',
+                  {'currency': '${_currency}'},
+                ),
               ),
               onChanged: (_) => setState(() {}),
             ),
@@ -351,26 +371,30 @@ class _BuyStockPageState extends State<BuyStockPage> {
           const SizedBox(height: 8),
           ListTile(
             contentPadding: EdgeInsets.zero,
-            title: const Text('Bought on'),
+            title: Text(context.say('Bought on')),
             subtitle: Text(_day(_bought)),
             trailing: TextButton(
               onPressed: () => _pick(bought: true),
-              child: const Text('Change'),
+              child: Text(context.say('Change')),
             ),
           ),
           ListTile(
             contentPadding: EdgeInsets.zero,
-            title: const Text('Payable by'),
-            subtitle: Text(_due == null ? 'No date agreed' : _day(_due!)),
+            title: Text(context.say('Payable by')),
+            subtitle: Text(
+              _due == null ? context.say('No date agreed') : _day(_due!),
+            ),
             trailing: TextButton(
               onPressed: () => _pick(bought: false),
-              child: const Text('Change'),
+              child: Text(context.say('Change')),
             ),
           ),
           const SizedBox(height: 8),
           TextField(
             controller: _notes,
-            decoration: const InputDecoration(labelText: 'Notes (if any)'),
+            decoration: InputDecoration(
+              labelText: context.say('Notes (if any)'),
+            ),
           ),
           const SizedBox(height: 16),
           Card(
@@ -380,13 +404,14 @@ class _BuyStockPageState extends State<BuyStockPage> {
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   Text(
-                    'What this will write',
+                    context.say('What this will write'),
                     style: theme.textTheme.titleSmall,
                   ),
                   const SizedBox(height: 4),
                   Text(
-                    'Stock, or inventory, goes up. Accounts payable goes up by '
-                    'the same. No bank or cash account is touched.',
+                    context.say(
+                      'Stock, or inventory, goes up. Accounts payable goes up by the same. No bank or cash account is touched.',
+                    ),
                     style: theme.textTheme.bodySmall,
                   ),
                 ],
@@ -405,7 +430,11 @@ class _BuyStockPageState extends State<BuyStockPage> {
           const SizedBox(height: 16),
           FilledButton(
             onPressed: _saving ? null : _post,
-            child: Text(_saving ? 'Recording…' : 'Record the purchase'),
+            child: Text(
+              _saving
+                  ? context.say('Recording…')
+                  : context.say('Record the purchase'),
+            ),
           ),
           const SizedBox(height: 24),
         ],

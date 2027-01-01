@@ -1267,4 +1267,74 @@ const Map<String, String> wordsPt = {
       'Este foi registado sem data de chegada, por isso o tempo em que foi detido não pode ser contado.',
   'No useful life was recorded, so a charge by time has no rate to work from.':
       'Não foi registada vida útil, por isso um encargo por tempo não tem taxa de partida.',
+  'Give the supplier\'s own reference for this purchase, so the same one cannot be entered twice by accident.':
+      'Indique a referência do fornecedor para esta compra, para a mesma não ser registada duas vezes por engano.',
+  'How much one {currency} is worth in this Book\'s money. The engine converts at this rate and keeps what the supplier showed.':
+      'Quanto vale um {currency} na moeda deste livro. O motor converte a esta taxa e guarda o que o fornecedor mostrava.',
+  'Say what one {currency} is worth in this Book\'s money, so the cost comes back out at a figure the books can use.':
+      'Diga quanto vale um {currency} na moeda deste livro, para o custo sair num valor que os livros possam usar.',
+  'Say what one {currency} is worth in this Book\'s money, so the stock is carried at a figure the books can use.':
+      'Diga quanto vale um {currency} na moeda deste livro, para o stock ficar num valor que os livros possam usar.',
+  'Say what the purchase came to, which is the figure on the supplier\'s document.':
+      'Diga quanto foi a compra, que é o valor no documento do fornecedor.',
+  'The supplier\'s own number on the document.':
+      'O número do próprio fornecedor no documento.',
+  'The supplier\'s own number on the purchase.':
+      'O número do próprio fornecedor na compra.',
+  'The suppliers could not be read, so type the supplier\'s id instead: {readerror}':
+      'Não foi possível ler os fornecedores, por isso escreva o identificador do fornecedor: {readerror}',
+  'A discount bigger than the purchase would leave nothing to pay for the stock.':
+      'Um desconto maior do que a compra não deixaria nada a pagar pelo stock.',
+  'Accounts payable goes down by what the supplier credits back, and purchases returns is credited by the same, so the cost taken in comes back out. No bank or cash account is touched.':
+      'As contas a pagar descem o que o fornecedor credita, e as devoluções de compras são creditadas no mesmo valor, por isso o custo que entrou volta a sair. Nenhum caixa ou conta bancária é tocado.',
+  'Comes out of the credit rather than being added to it, so the reclaim is reversed for what was claimed.':
+      'Está incluído no crédito em vez de ser acrescentado, para a recuperação ser anulada no que foi reclamado.',
+  'Damaged, wrong item, short delivery, and so on.':
+      'Danificado, artigo errado, entrega incompleta, etc.',
+  'Discount (if any)': 'Desconto (se houver)',
+  'Give this return a reference of your own, so the same one cannot be entered twice by accident.':
+      'Dê a esta devolução uma referência sua, para a mesma não ser registada duas vezes por engano.',
+  'Payable by': 'A pagar até',
+  'Rate on the day of the purchase': 'Taxa no dia da compra',
+  'Rate on the day of the return': 'Taxa no dia da devolução',
+  'Say what the supplier is crediting back, which is the figure on their credit note.':
+      'Diga quanto o fornecedor credita, que é o valor na nota de crédito.',
+  'Say which supplier the goods went back to, so what they owe back is against a name rather than nobody.':
+      'Diga a que fornecedor a mercadoria foi devolvida, para o que ele deve ficar em nome de alguém.',
+  'Say which supplier the stock came from, so the money owed is against a name rather than nobody.':
+      'Diga de que fornecedor veio o stock, para o dinheiro devido ficar em nome de alguém.',
+  'Sent back on': 'Devolvido em',
+  'So the same return cannot be recorded twice.':
+      'Para a mesma devolução não poder ser registada duas vezes.',
+  'Stock, or inventory, goes up. Accounts payable goes up by the same. No bank or cash account is touched.':
+      'O stock, ou inventário, sobe. As contas a pagar sobem o mesmo. Nenhum caixa ou conta bancária é tocado.',
+  'Supplier already on the books': 'Fornecedor já nos livros',
+  'Supplier': 'Fornecedor',
+  'Tax (if any)': 'Imposto (se houver)',
+  'The figure on the document, in the money it was raised in.':
+      'O valor do documento, na moeda em que foi emitido.',
+  'The gross figure on their credit note, in the money it was raised in.':
+      'O valor bruto da nota de crédito, na moeda em que foi emitida.',
+  'The purchase it reverses (if known)': 'A compra que anula (se conhecida)',
+  'The stock arrives and the supplier is owed. Nothing leaves the bank, so this is not a payment.':
+      'O stock chega e fica-se a dever ao fornecedor. Nada sai do banco, por isso isto não é um pagamento.',
+  'The stock goes back and the supplier owes you what it credits. No money arrives with this, so nothing is recorded against the bank.':
+      'O stock volta e o fornecedor deve-lhe o que credita. Nenhum dinheiro chega com isto, por isso nada é registado no banco.',
+  'The tax cannot be bigger than the credit it came out of.':
+      'O imposto não pode ser maior do que o crédito de onde sai.',
+  'Their reference': 'A referência deles',
+  'What it came to': 'Quanto deu',
+  'What they are crediting back': 'O que estão a creditar',
+  'Which money it was raised in': 'Em que moeda foi emitido',
+  'Which money the credit is in': 'Em que moeda está o crédito',
+  'Who the goods went back to, and who owes you.':
+      'A quem a mercadoria foi devolvida, e quem lhe deve.',
+  'Who the stock came from, and who is now owed.':
+      'De quem veio o stock, e a quem agora se deve.',
+  'Why it went back (if any)': 'Porque foi devolvido (se houver)',
+  'Your reference for this return': 'A sua referência para esta devolução',
+  '{name} · {owed} owed': '{name} · {owed} em dívida',
+  'No date agreed': 'Sem data acordada',
+  'Record the purchase': 'Registar a compra',
+  'Record the return': 'Registar a devolução',
 };

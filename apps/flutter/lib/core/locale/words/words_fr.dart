@@ -1285,4 +1285,74 @@ const Map<String, String> wordsFr = {
       'Celui-ci a été enregistré sans date d\'arrivée, le temps de détention ne peut donc pas être compté.',
   'No useful life was recorded, so a charge by time has no rate to work from.':
       'Aucune durée d\'utilisation n\'a été enregistrée, une imputation selon le temps n\'a donc aucun taux de base.',
+  'Give the supplier\'s own reference for this purchase, so the same one cannot be entered twice by accident.':
+      'Donnez la référence du fournisseur pour cet achat, pour qu\'il ne puisse pas être saisi deux fois par erreur.',
+  'How much one {currency} is worth in this Book\'s money. The engine converts at this rate and keeps what the supplier showed.':
+      'Ce que vaut un {currency} dans la monnaie de ce livre. Le moteur convertit à ce taux et garde ce que montrait le fournisseur.',
+  'Say what one {currency} is worth in this Book\'s money, so the cost comes back out at a figure the books can use.':
+      'Dites ce que vaut un {currency} dans la monnaie de ce livre, pour que le coût ressorte à un chiffre utilisable par les livres.',
+  'Say what one {currency} is worth in this Book\'s money, so the stock is carried at a figure the books can use.':
+      'Dites ce que vaut un {currency} dans la monnaie de ce livre, pour que le stock soit porté à un chiffre utilisable par les livres.',
+  'Say what the purchase came to, which is the figure on the supplier\'s document.':
+      'Dites le montant de l\'achat, c\'est-à-dire le chiffre du document du fournisseur.',
+  'The supplier\'s own number on the document.':
+      'Le numéro du fournisseur sur le document.',
+  'The supplier\'s own number on the purchase.':
+      'Le numéro du fournisseur sur l\'achat.',
+  'The suppliers could not be read, so type the supplier\'s id instead: {readerror}':
+      'Les fournisseurs n\'ont pas pu être lus, saisissez donc l\'identifiant du fournisseur : {readerror}',
+  'A discount bigger than the purchase would leave nothing to pay for the stock.':
+      'Une remise plus grande que l\'achat ne laisserait rien à payer pour le stock.',
+  'Accounts payable goes down by what the supplier credits back, and purchases returns is credited by the same, so the cost taken in comes back out. No bank or cash account is touched.':
+      'Les dettes fournisseurs baissent de ce que le fournisseur rembourse, et les retours sur achats sont crédités d\'autant, donc le coût entré ressort. Aucune caisse ni aucun compte bancaire n\'est touché.',
+  'Comes out of the credit rather than being added to it, so the reclaim is reversed for what was claimed.':
+      'Est compris dans l\'avoir plutôt qu\'ajouté, pour que la récupération soit annulée pour ce qui avait été réclamé.',
+  'Damaged, wrong item, short delivery, and so on.':
+      'Endommagé, mauvais article, livraison incomplète, etc.',
+  'Discount (if any)': 'Remise (le cas échéant)',
+  'Give this return a reference of your own, so the same one cannot be entered twice by accident.':
+      'Donnez à ce retour votre propre référence, pour qu\'il ne puisse pas être saisi deux fois par erreur.',
+  'Payable by': 'À payer avant le',
+  'Rate on the day of the purchase': 'Taux le jour de l\'achat',
+  'Rate on the day of the return': 'Taux le jour du retour',
+  'Say what the supplier is crediting back, which is the figure on their credit note.':
+      'Dites ce que le fournisseur rembourse, c\'est-à-dire le chiffre de son avoir.',
+  'Say which supplier the goods went back to, so what they owe back is against a name rather than nobody.':
+      'Dites à quel fournisseur la marchandise est retournée, pour que ce qu\'il doit soit au nom de quelqu\'un.',
+  'Say which supplier the stock came from, so the money owed is against a name rather than nobody.':
+      'Dites de quel fournisseur vient le stock, pour que l\'argent dû soit au nom de quelqu\'un.',
+  'Sent back on': 'Renvoyé le',
+  'So the same return cannot be recorded twice.':
+      'Pour que le même retour ne puisse pas être enregistré deux fois.',
+  'Stock, or inventory, goes up. Accounts payable goes up by the same. No bank or cash account is touched.':
+      'Le stock augmente. Les dettes fournisseurs augmentent d\'autant. Aucune caisse ni aucun compte bancaire n\'est touché.',
+  'Supplier already on the books': 'Fournisseur déjà dans les livres',
+  'Supplier': 'Fournisseur',
+  'Tax (if any)': 'Taxe (le cas échéant)',
+  'The figure on the document, in the money it was raised in.':
+      'Le chiffre du document, dans la monnaie où il a été émis.',
+  'The gross figure on their credit note, in the money it was raised in.':
+      'Le chiffre brut de son avoir, dans la monnaie où il a été émis.',
+  'The purchase it reverses (if known)': 'L\'achat qu\'il annule (si connu)',
+  'The stock arrives and the supplier is owed. Nothing leaves the bank, so this is not a payment.':
+      'Le stock arrive et le fournisseur est créancier. Rien ne sort de la banque, ce n\'est donc pas un paiement.',
+  'The stock goes back and the supplier owes you what it credits. No money arrives with this, so nothing is recorded against the bank.':
+      'Le stock repart et le fournisseur vous doit ce qu\'il rembourse. Aucun argent n\'arrive avec cela, rien n\'est donc enregistré en banque.',
+  'The tax cannot be bigger than the credit it came out of.':
+      'La taxe ne peut pas dépasser l\'avoir dont elle fait partie.',
+  'Their reference': 'Leur référence',
+  'What it came to': 'Le montant',
+  'What they are crediting back': 'Ce qu\'ils remboursent',
+  'Which money it was raised in': 'Dans quelle monnaie il a été émis',
+  'Which money the credit is in': 'Dans quelle monnaie est l\'avoir',
+  'Who the goods went back to, and who owes you.':
+      'À qui la marchandise est retournée, et qui vous doit.',
+  'Who the stock came from, and who is now owed.':
+      'D\'où vient le stock, et à qui l\'on doit maintenant.',
+  'Why it went back (if any)': 'Pourquoi il est retourné (le cas échéant)',
+  'Your reference for this return': 'Votre référence pour ce retour',
+  '{name} · {owed} owed': '{name} · {owed} dû',
+  'No date agreed': 'Aucune date convenue',
+  'Record the purchase': 'Enregistrer l\'achat',
+  'Record the return': 'Enregistrer le retour',
 };

@@ -1265,4 +1265,75 @@ const Map<String, String> wordsEs = {
       'Este se registró sin fecha de llegada, así que no se puede contar el tiempo que se ha tenido.',
   'No useful life was recorded, so a charge by time has no rate to work from.':
       'No se registró vida útil, así que un cargo por tiempo no tiene tipo del que partir.',
+  'Give the supplier\'s own reference for this purchase, so the same one cannot be entered twice by accident.':
+      'Da la referencia del proveedor para esta compra, para que no se registre dos veces por error.',
+  'How much one {currency} is worth in this Book\'s money. The engine converts at this rate and keeps what the supplier showed.':
+      'Cuánto vale un {currency} en la moneda de este libro. El motor convierte a este tipo y guarda lo que mostraba el proveedor.',
+  'Say what one {currency} is worth in this Book\'s money, so the cost comes back out at a figure the books can use.':
+      'Di cuánto vale un {currency} en la moneda de este libro, para que el coste salga en una cifra que los libros puedan usar.',
+  'Say what one {currency} is worth in this Book\'s money, so the stock is carried at a figure the books can use.':
+      'Di cuánto vale un {currency} en la moneda de este libro, para que las existencias queden en una cifra que los libros puedan usar.',
+  'Say what the purchase came to, which is the figure on the supplier\'s document.':
+      'Di a cuánto ascendió la compra, que es la cifra del documento del proveedor.',
+  'The supplier\'s own number on the document.':
+      'El número del propio proveedor en el documento.',
+  'The supplier\'s own number on the purchase.':
+      'El número del propio proveedor en la compra.',
+  'The suppliers could not be read, so type the supplier\'s id instead: {readerror}':
+      'No se pudieron leer los proveedores, así que escribe el identificador del proveedor: {readerror}',
+  'A discount bigger than the purchase would leave nothing to pay for the stock.':
+      'Un descuento mayor que la compra no dejaría nada que pagar por las existencias.',
+  'Accounts payable goes down by what the supplier credits back, and purchases returns is credited by the same, so the cost taken in comes back out. No bank or cash account is touched.':
+      'Las cuentas por pagar bajan lo que el proveedor abona, y las devoluciones de compras se abonan por lo mismo, así que el coste que entró vuelve a salir. No se toca ninguna caja ni cuenta bancaria.',
+  'Comes out of the credit rather than being added to it, so the reclaim is reversed for what was claimed.':
+      'Sale del abono en lugar de sumarse, para que la recuperación se revierta por lo reclamado.',
+  'Damaged, wrong item, short delivery, and so on.':
+      'Dañado, artículo equivocado, entrega incompleta, etc.',
+  'Discount (if any)': 'Descuento (si hay)',
+  'Give this return a reference of your own, so the same one cannot be entered twice by accident.':
+      'Da a esta devolución una referencia tuya, para que no se registre dos veces por error.',
+  'Payable by': 'A pagar antes del',
+  'Rate on the day of the purchase': 'Tipo del día de la compra',
+  'Rate on the day of the return': 'Tipo del día de la devolución',
+  'Say what the supplier is crediting back, which is the figure on their credit note.':
+      'Di cuánto abona el proveedor, que es la cifra de su nota de crédito.',
+  'Say which supplier the goods went back to, so what they owe back is against a name rather than nobody.':
+      'Di a qué proveedor se devolvió la mercancía, para que lo que debe quede a nombre de alguien.',
+  'Say which supplier the stock came from, so the money owed is against a name rather than nobody.':
+      'Di de qué proveedor vinieron las existencias, para que el dinero debido quede a nombre de alguien.',
+  'Sent back on': 'Devuelto el',
+  'So the same return cannot be recorded twice.':
+      'Para que la misma devolución no se registre dos veces.',
+  'Stock, or inventory, goes up. Accounts payable goes up by the same. No bank or cash account is touched.':
+      'Las existencias suben. Las cuentas por pagar suben lo mismo. No se toca ninguna caja ni cuenta bancaria.',
+  'Supplier already on the books': 'Proveedor ya en los libros',
+  'Supplier': 'Proveedor',
+  'Tax (if any)': 'Impuesto (si hay)',
+  'The figure on the document, in the money it was raised in.':
+      'La cifra del documento, en la moneda en que se emitió.',
+  'The gross figure on their credit note, in the money it was raised in.':
+      'La cifra bruta de su nota de crédito, en la moneda en que se emitió.',
+  'The purchase it reverses (if known)':
+      'La compra que revierte (si se conoce)',
+  'The stock arrives and the supplier is owed. Nothing leaves the bank, so this is not a payment.':
+      'Las existencias llegan y se le debe al proveedor. No sale nada del banco, así que esto no es un pago.',
+  'The stock goes back and the supplier owes you what it credits. No money arrives with this, so nothing is recorded against the bank.':
+      'Las existencias vuelven y el proveedor te debe lo que abona. No llega dinero con esto, así que no se registra nada en el banco.',
+  'The tax cannot be bigger than the credit it came out of.':
+      'El impuesto no puede ser mayor que el abono del que sale.',
+  'Their reference': 'Su referencia',
+  'What it came to': 'A cuánto ascendió',
+  'What they are crediting back': 'Lo que abonan',
+  'Which money it was raised in': 'En qué moneda se emitió',
+  'Which money the credit is in': 'En qué moneda está el abono',
+  'Who the goods went back to, and who owes you.':
+      'A quién se devolvió la mercancía, y quién te debe.',
+  'Who the stock came from, and who is now owed.':
+      'De quién vinieron las existencias, y a quién se debe ahora.',
+  'Why it went back (if any)': 'Por qué se devolvió (si hay)',
+  'Your reference for this return': 'Tu referencia para esta devolución',
+  '{name} · {owed} owed': '{name} · {owed} adeudado',
+  'No date agreed': 'Sin fecha acordada',
+  'Record the purchase': 'Registrar la compra',
+  'Record the return': 'Registrar la devolución',
 };
