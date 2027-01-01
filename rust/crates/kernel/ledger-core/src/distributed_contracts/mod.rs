@@ -7,3 +7,4 @@ pub mod ledger_identity;
 pub mod partition_reference;
 pub mod replica_reference;
 pub mod replication;
+pub mod sequence_binding;

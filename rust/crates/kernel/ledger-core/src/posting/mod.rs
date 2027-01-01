@@ -4,6 +4,8 @@
 pub mod constraints;
 pub mod effect;
 pub mod effect_set;
+pub mod intent;
 pub mod validated_intent;
+pub mod verification;
 
 pub use validated_intent::{validate_posting, PostingOutcome, ValidatedIntent};

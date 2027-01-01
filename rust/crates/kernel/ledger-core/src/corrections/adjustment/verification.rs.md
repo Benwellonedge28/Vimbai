@@ -1,3 +1,15 @@
+# src/corrections/adjustment/verification.rs
+
+## As built, 2027-01-01
+
+Checking an adjustment after the fact: it is linked to its original, it balances, and a store confirmed it. A balanced adjustment with no receipt is not a committed one.
+
+| Rule | Where it is tested |
+| --- | --- |
+| A balanced adjustment without a receipt is not committed | `a_balanced_adjustment_without_a_receipt_is_not_committed` in this file |
+
+## The design
+
 # Ownership
 
 This file owns the corrections / adjustment / verification financial integrity contract over supplied exact records and independently supplied immutable evidence.

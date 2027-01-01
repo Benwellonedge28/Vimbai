@@ -2,4 +2,5 @@
 
 pub mod durability_requirements;
 pub mod predecessor_requirements;
+pub mod sequence_requirements;
 pub mod uniqueness_requirements;

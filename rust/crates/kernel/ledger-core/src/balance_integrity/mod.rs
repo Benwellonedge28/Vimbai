@@ -3,6 +3,7 @@
 //! source of truth: when it and the entries disagree, the entries win.
 
 pub mod balance_reference;
+pub mod closing_balance;
 pub mod control_totals;
 pub mod discrepancy;
 pub mod exact_delta;

@@ -1,3 +1,15 @@
+# src/interoperability/integrity_manifest.rs
+
+## As built, 2027-01-01
+
+A manifest of what an export holds: its edition and the members expected. Reading the export is one question; whether every expected member was found is another, reported apart.
+
+| Rule | Where it is tested |
+| --- | --- |
+| An export that reads cleanly can still miss a member | `an_export_that_reads_cleanly_can_still_miss_a_member` in this file |
+
+## The design
+
 # Ownership
 
 This file owns the Ledger Core `interoperability/integrity_manifest` contract for staged migration verifier. Its implementation or test destination, `rust/crates/kernel/ledger-core/src/interoperability/integrity_manifest.rs`, is planned in the [pinned crate design](https://github.com/Benwellonedge28/Vimbai/blob/2187ba166dcc30a77bdfd54f24547caff9a3f0cb/rust/crates/kernel/ledger-core/LEDGER-DESIGN.md) and is not implemented at this commit.

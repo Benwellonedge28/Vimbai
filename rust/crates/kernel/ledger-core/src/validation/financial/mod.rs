@@ -2,5 +2,6 @@
 
 pub mod amounts;
 pub mod conservation;
+pub mod currencies;
 pub mod dimensions;
 pub mod periods;

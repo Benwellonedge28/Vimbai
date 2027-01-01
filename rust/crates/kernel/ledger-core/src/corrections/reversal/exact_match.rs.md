@@ -1,3 +1,15 @@
+# src/corrections/reversal/exact_match.rs
+
+## As built, 2027-01-01
+
+A reversal matches its original exactly: line for line, same account, currency and dimensions, amounts swapped, and as many of each. This puts the reversal bindings together; the full check with the Book's history is in `full_reversal`.
+
+| Rule | Where it is tested |
+| --- | --- |
+| Only the whole swapped entry is an exact mirror | `only_the_whole_swapped_entry_is_an_exact_mirror` in this file |
+
+## The design
+
 # Ownership
 
 This file owns the corrections / reversal / exact match financial integrity contract over supplied exact records and independently supplied immutable evidence.

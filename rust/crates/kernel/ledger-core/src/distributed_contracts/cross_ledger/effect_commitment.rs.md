@@ -1,3 +1,15 @@
+# src/distributed_contracts/cross_ledger/effect_commitment.rs
+
+## As built, 2027-01-01
+
+Each ledger in a transfer commits to its own side: which participant, which entry and at which edition of the transfer. A side committed for another edition is not part of this transfer.
+
+| Rule | Where it is tested |
+| --- | --- |
+| A side from an older edition breaks the transfer | `a_side_from_an_older_edition_breaks_the_transfer` in this file |
+
+## The design
+
 # Ownership
 
 This file owns the distributed contracts / cross ledger / effect commitment financial integrity contract over supplied exact records and independently supplied immutable evidence.

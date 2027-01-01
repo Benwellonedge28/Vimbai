@@ -1,3 +1,15 @@
+# tests/currency_integrity.rs
+
+## As built, 2027-01-01
+
+Currencies across the public face: twenty dollars and twenty euros are not equal money, and no rate is made up to compare them.
+
+| Rule | Where it is tested |
+| --- | --- |
+| Twenty dollars against twenty euros is two currencies not a balance | `twenty_dollars_against_twenty_euros_is_two_currencies_not_a_balance` in this file |
+
+## The design
+
 # Ownership
 
 This file owns the Ledger Core `tests/currency_integrity` contract for implementation acceptance runner. Its implementation or test destination, `rust/crates/kernel/ledger-core/tests/currency_integrity.rs`, is planned in the [pinned crate design](https://github.com/Benwellonedge28/Vimbai/blob/2187ba166dcc30a77bdfd54f24547caff9a3f0cb/rust/crates/kernel/ledger-core/LEDGER-DESIGN.md) and is not implemented at this commit.

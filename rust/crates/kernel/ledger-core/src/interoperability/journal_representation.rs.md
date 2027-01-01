@@ -1,3 +1,15 @@
+# src/interoperability/journal_representation.rs
+
+## As built, 2027-01-01
+
+A journal line written out for another system: its ids, Book, side, exact amount and currency, and the entry's days. Two lines of ten dollars, one debit and one credit, stay two lines; nothing is netted.
+
+| Rule | Where it is tested |
+| --- | --- |
+| A debit and a credit of the same amount stay two lines | `a_debit_and_a_credit_of_the_same_amount_stay_two_lines` in this file |
+
+## The design
+
 # Ownership
 
 This file owns the Ledger Core `interoperability/journal_representation` contract for staged migration verifier. Its implementation or test destination, `rust/crates/kernel/ledger-core/src/interoperability/journal_representation.rs`, is planned in the [pinned crate design](https://github.com/Benwellonedge28/Vimbai/blob/2187ba166dcc30a77bdfd54f24547caff9a3f0cb/rust/crates/kernel/ledger-core/LEDGER-DESIGN.md) and is not implemented at this commit.

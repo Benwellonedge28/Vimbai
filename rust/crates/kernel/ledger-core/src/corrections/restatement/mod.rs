@@ -3,3 +3,4 @@
 pub mod correction_chain;
 pub mod historical_binding;
 pub mod policy_revision;
+pub mod verification;

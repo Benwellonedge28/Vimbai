@@ -2,5 +2,6 @@
 
 pub mod duplicate_equivalence;
 pub mod operation_identity;
+pub mod payload_binding;
 
 pub use duplicate_equivalence::{admit, content_digest, Admission};

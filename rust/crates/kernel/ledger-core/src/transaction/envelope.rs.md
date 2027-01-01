@@ -1,3 +1,15 @@
+# src/transaction/envelope.rs
+
+## As built, 2027-01-01
+
+A request as it arrives: the operation, its Book, its source, the edition it expects and the entry. Anything left out stays left out; the envelope never fills in a default.
+
+| Rule | Where it is tested |
+| --- | --- |
+| A missing expected edition stays missing | `a_missing_expected_edition_stays_missing` in this file |
+
+## The design
+
 # Ownership
 
 This file owns the Ledger Core `transaction/envelope` contract for durable outcome resolver. Its source destination, `rust/crates/kernel/ledger-core/src/transaction/envelope.rs`, is planned in the [pinned crate design](https://github.com/Benwellonedge28/Vimbai/blob/2187ba166dcc30a77bdfd54f24547caff9a3f0cb/rust/crates/kernel/ledger-core/LEDGER-DESIGN.md) and is not implemented at this commit.

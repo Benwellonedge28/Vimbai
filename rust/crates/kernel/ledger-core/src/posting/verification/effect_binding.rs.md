@@ -1,3 +1,15 @@
+# src/posting/verification/effect_binding.rs
+
+## As built, 2027-01-01
+
+An effect belongs to the intent it came from: the same entry content, not merely the same total. An effect with the right total but other lines is not this intent's effect.
+
+| Rule | Where it is tested |
+| --- | --- |
+| The same total over other lines is not the intents effect | `the_same_total_over_other_lines_is_not_the_intents_effect` in this file |
+
+## The design
+
 # Ownership
 
 This file owns the posting / verification / effect binding financial integrity contract over supplied exact records and independently supplied immutable evidence.

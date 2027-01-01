@@ -1,3 +1,15 @@
+# tests/temporal_integrity.rs
+
+## As built, 2027-01-01
+
+Time across the public face: an entry for day 2 recorded on day 4 is absent from what was known on day 3 and present in what was known on day 5, and its effective day never changes.
+
+| Rule | Where it is tested |
+| --- | --- |
+| A backdated entry appears only from when it was recorded | `a_backdated_entry_appears_only_from_when_it_was_recorded` in this file |
+
+## The design
+
 # Ownership
 
 This file owns the Ledger Core `tests/temporal_integrity` contract for implementation acceptance runner. Its implementation or test destination, `rust/crates/kernel/ledger-core/tests/temporal_integrity.rs`, is planned in the [pinned crate design](https://github.com/Benwellonedge28/Vimbai/blob/2187ba166dcc30a77bdfd54f24547caff9a3f0cb/rust/crates/kernel/ledger-core/LEDGER-DESIGN.md) and is not implemented at this commit.

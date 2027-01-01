@@ -1,3 +1,15 @@
+# src/transaction/ordering.rs
+
+## As built, 2027-01-01
+
+Positions compare only within one stream. Position four in one Book and position four in another are two different places and neither comes first.
+
+| Rule | Where it is tested |
+| --- | --- |
+| The same number in two streams does not compare | `the_same_number_in_two_streams_does_not_compare` in this file |
+
+## The design
+
 # Ownership
 
 This file owns the Ledger Core `transaction/ordering` contract for durable outcome resolver. Its source destination, `rust/crates/kernel/ledger-core/src/transaction/ordering.rs`, is planned in the [pinned crate design](https://github.com/Benwellonedge28/Vimbai/blob/2187ba166dcc30a77bdfd54f24547caff9a3f0cb/rust/crates/kernel/ledger-core/LEDGER-DESIGN.md) and is not implemented at this commit.

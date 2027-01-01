@@ -1,3 +1,15 @@
+# src/journal/posted_constraints.rs
+
+## As built, 2027-01-01
+
+An entry is shown as posted only when all of it is there, it is in the Book asked about, its status says posted, and a store gave a receipt for it.
+
+| Rule | Where it is tested |
+| --- | --- |
+| An entry without its receipt or with a line missing is not shown as posted | `an_entry_without_its_receipt_or_with_a_line_missing_is_not_shown_as_posted` in this file |
+
+## The design
+
 <!-- Ledger Core posted constraints; planned design only, no implementation claimed. -->
 
 # Ownership

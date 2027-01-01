@@ -1,3 +1,15 @@
+# src/corrections/restatement/verification.rs
+
+## As built, 2027-01-01
+
+Checking a restatement: the old figure it names is the one that was reported, the chain of restatements holds, and the new figure is called committed only with a receipt.
+
+| Rule | Where it is tested |
+| --- | --- |
+| A restatement of another figure is refused and one without a receipt is only proposed | `a_restatement_of_another_figure_is_refused_and_one_without_a_receipt_is_only_proposed` in this file |
+
+## The design
+
 # Ownership
 
 This file owns the corrections / restatement / verification financial integrity contract over supplied exact records and independently supplied immutable evidence.

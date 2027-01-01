@@ -1,3 +1,15 @@
+# src/corrections/reclassification/conservation.rs
+
+## As built, 2027-01-01
+
+A reclassification takes from one account exactly what it gives another, in the same currency. It never converts between currencies.
+
+| Rule | Where it is tested |
+| --- | --- |
+| What leaves one account arrives in the other in the same currency | `what_leaves_one_account_arrives_in_the_other_in_the_same_currency` in this file |
+
+## The design
+
 # Ownership
 
 This file owns the corrections / reclassification / conservation financial integrity contract over supplied exact records and independently supplied immutable evidence.

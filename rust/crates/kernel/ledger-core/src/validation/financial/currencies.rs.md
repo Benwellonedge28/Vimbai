@@ -1,3 +1,15 @@
+# src/validation/financial/currencies.rs
+
+## As built, 2027-01-01
+
+Every line names its currency as three capital letters. A line with none is refused; no currency is assumed.
+
+| Rule | Where it is tested |
+| --- | --- |
+| A line without a currency is not given one | `a_line_without_a_currency_is_not_given_one` in this file |
+
+## The design
+
 # Ownership
 
 This file owns the validation / financial / currencies financial integrity contract over supplied exact records and independently supplied immutable evidence.

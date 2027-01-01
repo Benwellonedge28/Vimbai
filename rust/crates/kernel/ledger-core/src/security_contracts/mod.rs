@@ -7,3 +7,5 @@ pub mod evidence_freshness;
 pub mod key_reference;
 pub mod policy_binding;
 pub mod scope_constraints;
+pub mod source_binding;
+pub mod transaction_binding;

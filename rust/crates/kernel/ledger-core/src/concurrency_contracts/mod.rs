@@ -9,4 +9,6 @@ pub mod expected_state;
 pub mod isolation_requirements;
 pub mod read_dependencies;
 pub mod serialisation_requirements;
+pub mod snapshot_binding;
 pub mod state_version;
+pub mod write_effects;
