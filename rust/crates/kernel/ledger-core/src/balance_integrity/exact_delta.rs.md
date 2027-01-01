@@ -1,3 +1,15 @@
+# src/balance_integrity/exact_delta.rs
+
+## As built, 2027-01-01
+
+The signed change between two balances in one currency, exactly. If either side is unknown the change is unknown, and which side is missing is kept.
+
+| Rule | Where it is tested |
+| --- | --- |
+| A change from an unknown balance is unknown not the whole after | `a_change_from_an_unknown_balance_is_unknown_not_the_whole_after` in this file |
+
+## The design
+
 <!-- Ledger Core exact delta; planned design only, no implementation claimed. -->
 
 # Ownership

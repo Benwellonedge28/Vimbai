@@ -1,3 +1,15 @@
+# src/validation/contextual/history_snapshot.rs
+
+## As built, 2027-01-01
+
+The part of a Book's history a validation read: up to which position, and whether every entry up to it was read. A validation asked about a later point, or over a partial read, does not stand.
+
+| Rule | Where it is tested |
+| --- | --- |
+| A partial read or another point does not cover the validation | `a_partial_read_or_another_point_does_not_cover_the_validation` in this file |
+
+## The design
+
 # Ownership
 
 This file owns the validation / contextual / history snapshot financial integrity contract over supplied exact records and independently supplied immutable evidence.

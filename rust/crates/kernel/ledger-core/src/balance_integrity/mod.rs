@@ -5,6 +5,7 @@
 pub mod balance_reference;
 pub mod control_totals;
 pub mod discrepancy;
+pub mod exact_delta;
 pub mod movement;
 pub mod opening_balance;
 pub mod projection_contract;

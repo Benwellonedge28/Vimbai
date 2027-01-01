@@ -1,3 +1,15 @@
+# src/journal/source.rs
+
+## As built, 2027-01-01
+
+Where an entry came from: the source system, the record's id there and its revision. A message saying it was received is not the source's approval of it.
+
+| Rule | Where it is tested |
+| --- | --- |
+| Being received is not being approved | `being_received_is_not_being_approved` in this file |
+
+## The design
+
 <!-- Ledger Core source; planned design only, no implementation claimed. -->
 
 # Ownership

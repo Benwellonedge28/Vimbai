@@ -27,3 +27,7 @@ harness = false
 [[bench]]
 name = "large_amounts"
 harness = false
+
+[[bench]]
+name = "canonicalisation"
+harness = false

@@ -1,3 +1,15 @@
+# src/corrections/correction_reference.rs
+
+## As built, 2027-01-01
+
+A correction keeps three identities apart: the original, the correction proposed, and the successor a store confirmed. A proposal with no confirmation leaves the successor absent.
+
+| Rule | Where it is tested |
+| --- | --- |
+| A proposed correction has no successor until confirmed | `a_proposed_correction_has_no_successor_until_confirmed` in this file |
+
+## The design
+
 # Ownership
 
 This file owns the Ledger Core `corrections/correction_reference` contract for correction predicate caller. Its implementation or test destination, `rust/crates/kernel/ledger-core/src/corrections/correction_reference.rs`, is planned in the [pinned crate design](https://github.com/Benwellonedge28/Vimbai/blob/2187ba166dcc30a77bdfd54f24547caff9a3f0cb/rust/crates/kernel/ledger-core/LEDGER-DESIGN.md) and is not implemented at this commit.

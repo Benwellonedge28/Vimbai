@@ -4,6 +4,7 @@
 pub mod algorithm_reference;
 pub mod algorithm_version;
 pub mod checkpoints;
+pub mod commitment;
 pub mod contract;
 pub mod digest;
 pub mod genesis;

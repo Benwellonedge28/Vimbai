@@ -1,3 +1,15 @@
+# tests/allocation_conservation.rs
+
+## As built, 2027-01-01
+
+Allocation across the public face: ten split into 3.33 and 6.66 leaves 0.01, which must be stated; leaving it out is refused.
+
+| Rule | Where it is tested |
+| --- | --- |
+| The residual of a split is kept and not silently dropped | `the_residual_of_a_split_is_kept_and_not_silently_dropped` in this file |
+
+## The design
+
 # Ownership
 
 This file owns the Ledger Core `tests/allocation_conservation` contract for implementation acceptance runner. Its implementation or test destination, `rust/crates/kernel/ledger-core/tests/allocation_conservation.rs`, is planned in the [pinned crate design](https://github.com/Benwellonedge28/Vimbai/blob/2187ba166dcc30a77bdfd54f24547caff9a3f0cb/rust/crates/kernel/ledger-core/LEDGER-DESIGN.md) and is not implemented at this commit.

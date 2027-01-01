@@ -1,3 +1,15 @@
+# src/journal/immutable_payload.rs
+
+## As built, 2027-01-01
+
+The figures of a committed entry as they were committed. A later correction is shown beside it as its own entry; the original's figures never change to show the corrected amount.
+
+| Rule | Where it is tested |
+| --- | --- |
+| The original shows ten and the correction shows two beside it | `the_original_shows_ten_and_the_correction_shows_two_beside_it` in this file |
+
+## The design
+
 # Ownership
 
 This file owns the Ledger Core `journal/immutable_payload` contract for posting intent or readback verifier. Its source destination, `rust/crates/kernel/ledger-core/src/journal/immutable_payload.rs`, is planned in the [pinned crate design](https://github.com/Benwellonedge28/Vimbai/blob/2187ba166dcc30a77bdfd54f24547caff9a3f0cb/rust/crates/kernel/ledger-core/LEDGER-DESIGN.md) and is not implemented at this commit.

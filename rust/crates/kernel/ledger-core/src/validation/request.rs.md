@@ -1,3 +1,15 @@
+# src/validation/request.rs
+
+## As built, 2027-01-01
+
+A request to validate: the Book, what kind of posting it is, and the edition the caller expects the Book to be at. Leaving the edition out is different from giving zero, and both are kept as given.
+
+| Rule | Where it is tested |
+| --- | --- |
+| An edition left out and an edition of zero come back different | `an_edition_left_out_and_an_edition_of_zero_come_back_different` in this file |
+
+## The design
+
 # Ownership
 
 This file owns the Ledger Core `validation/request` contract for qualified posting preparer. Its source destination, `rust/crates/kernel/ledger-core/src/validation/request.rs`, is planned in the [pinned crate design](https://github.com/Benwellonedge28/Vimbai/blob/2187ba166dcc30a77bdfd54f24547caff9a3f0cb/rust/crates/kernel/ledger-core/LEDGER-DESIGN.md) and is not implemented at this commit.

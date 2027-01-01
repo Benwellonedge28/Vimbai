@@ -1,3 +1,11 @@
+# tests/support/journals.rs
+
+## As built, 2027-01-01
+
+Two journals for the integration tests: ten dollars debited and credited, and the same with the credit short by one.
+
+## The design
+
 # Ownership
 
 This file owns synthetic balanced journal data for the kernel/ledger-core/tests/support test fixture contract. The exact planned path is identified at [`rust/crates/kernel/ledger-core/LEDGER-DESIGN.md`](../../LEDGER-DESIGN.md#L1831). It establishes a documentary contract and proposed qualification criterion, not current executable behavior.

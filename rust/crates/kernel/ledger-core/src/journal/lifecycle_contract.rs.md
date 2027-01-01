@@ -1,3 +1,15 @@
+# src/journal/lifecycle_contract.rs
+
+## As built, 2027-01-01
+
+An entry's life: draft, validated, submitted, committed. It is committed only when a store confirms it; validated and submitted are never reported as posted.
+
+| Rule | Where it is tested |
+| --- | --- |
+| Only a confirmed entry counts as posted | `only_a_confirmed_entry_counts_as_posted` in this file |
+
+## The design
+
 <!-- Ledger Core lifecycle contract; planned design only, no implementation claimed. -->
 
 # Ownership

@@ -1,3 +1,15 @@
+# src/temporal/verification.rs
+
+## As built, 2027-01-01
+
+The two views of a history kept apart: what was known at a point in the record, and what is now known about a day. A restatement changes the second and never the first.
+
+| Rule | Where it is tested |
+| --- | --- |
+| A later restatement leaves what was known then unchanged | `a_later_restatement_leaves_what_was_known_then_unchanged` in this file |
+
+## The design
+
 <!-- Ledger Core verification; planned design only, no implementation claimed. -->
 
 # Ownership

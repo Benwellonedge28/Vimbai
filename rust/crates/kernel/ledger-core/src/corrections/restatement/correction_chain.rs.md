@@ -1,3 +1,15 @@
+# src/corrections/restatement/correction_chain.rs
+
+## As built, 2027-01-01
+
+Restatements of one figure form a single line: each supersedes the one before, none supersedes itself, and a restatement seen twice is the same restatement, not new history.
+
+| Rule | Where it is tested |
+| --- | --- |
+| Restatements follow in one line and a repeat adds nothing | `restatements_follow_in_one_line_and_a_repeat_adds_nothing` in this file |
+
+## The design
+
 # Ownership
 
 This file owns the corrections / restatement / correction chain financial integrity contract over supplied exact records and independently supplied immutable evidence.

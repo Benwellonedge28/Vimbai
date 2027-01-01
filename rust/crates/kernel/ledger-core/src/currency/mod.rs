@@ -13,3 +13,4 @@ pub mod revaluation_constraints;
 pub mod rounding_constraints;
 pub mod settlement_constraints;
 pub mod transaction_currency;
+pub mod verification;

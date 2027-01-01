@@ -1,3 +1,15 @@
+# src/monetary/allocation/verification.rs
+
+## As built, 2027-01-01
+
+Checking a recorded allocation against the amount it claims to split: the same whole, and parts plus residual making it exactly. The check makes no allocation of its own.
+
+| Rule | Where it is tested |
+| --- | --- |
+| An allocation of another amount does not verify | `an_allocation_of_another_amount_does_not_verify` in this file |
+
+## The design
+
 # Ownership
 
 This file owns the monetary / allocation / verification financial integrity contract over supplied exact records and independently supplied immutable evidence.

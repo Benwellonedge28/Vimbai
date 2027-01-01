@@ -1,3 +1,15 @@
+# src/corrections/adjustment/linkage.rs
+
+## As built, 2027-01-01
+
+An adjustment names its original by identity and the revision it adjusts, never by a label such as "March rent".
+
+| Rule | Where it is tested |
+| --- | --- |
+| An adjustment without the original revision is not linked | `an_adjustment_without_the_original_revision_is_not_linked` in this file |
+
+## The design
+
 # Ownership
 
 This file owns the corrections / adjustment / linkage financial integrity contract over supplied exact records and independently supplied immutable evidence.

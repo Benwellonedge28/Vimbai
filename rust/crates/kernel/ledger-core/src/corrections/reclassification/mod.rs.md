@@ -1,3 +1,11 @@
+# src/corrections/reclassification/mod.rs
+
+## As built, 2027-01-01
+
+Reclassifications: moving an amount from one account to another, both named by the caller.
+
+## The design
+
 # Ownership
 
 This file owns the corrections / reclassification / mod financial integrity contract over supplied exact records and independently supplied immutable evidence.

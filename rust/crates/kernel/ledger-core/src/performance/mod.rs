@@ -2,3 +2,4 @@
 
 pub mod allocation_strategy;
 pub mod cost_estimation;
+pub mod deterministic_reduction;

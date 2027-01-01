@@ -13,6 +13,7 @@ pub mod identifier_encoding;
 pub mod journal_encoding;
 pub mod metadata_encoding;
 pub mod ordering;
+pub mod transaction_encoding;
 pub mod version;
 
 pub use contract::CanonicalBytes;

@@ -1,3 +1,15 @@
+# src/journal/sequence.rs
+
+## As built, 2027-01-01
+
+The order entries were recorded in a Book: positions one, two, three and on. A position held back on purpose is named as reserved; any other missing position is a gap, kept visible, never closed up.
+
+| Rule | Where it is tested |
+| --- | --- |
+| A reserved position is not a gap and a missing one is | `a_reserved_position_is_not_a_gap_and_a_missing_one_is` in this file |
+
+## The design
+
 <!-- Ledger Core sequence; planned design only, no implementation claimed. -->
 
 # Ownership

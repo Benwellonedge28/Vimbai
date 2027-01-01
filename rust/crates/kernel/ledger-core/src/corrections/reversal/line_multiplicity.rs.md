@@ -1,3 +1,15 @@
+# src/corrections/reversal/line_multiplicity.rs
+
+## As built, 2027-01-01
+
+Two equal lines in an original need two mirror lines. Lines are counted, not merged.
+
+| Rule | Where it is tested |
+| --- | --- |
+| Two equal lines need two mirrors | `two_equal_lines_need_two_mirrors` in this file |
+
+## The design
+
 # Ownership
 
 This file owns the corrections / reversal / line multiplicity financial integrity contract over supplied exact records and independently supplied immutable evidence.

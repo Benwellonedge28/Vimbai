@@ -3,4 +3,5 @@
 pub mod amount_conversion;
 pub mod deprecation;
 pub mod legacy_analytics;
+pub mod legacy_double_entry;
 pub mod legacy_journal_line;

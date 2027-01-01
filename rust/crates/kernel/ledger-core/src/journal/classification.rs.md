@@ -1,3 +1,15 @@
+# src/journal/classification.rs
+
+## As built, 2027-01-01
+
+The accounting treatment an entry carries: what Accounting decided, at which edition. The kernel never works it out from the entry's words or figures.
+
+| Rule | Where it is tested |
+| --- | --- |
+| With no treatment given none is invented | `with_no_treatment_given_none_is_invented` in this file |
+
+## The design
+
 <!-- Ledger Core classification; planned design only, no implementation claimed. -->
 
 # Ownership

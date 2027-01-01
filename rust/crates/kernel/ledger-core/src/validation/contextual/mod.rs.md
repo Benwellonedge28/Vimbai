@@ -1,3 +1,11 @@
+# src/validation/contextual/mod.rs
+
+## As built, 2027-01-01
+
+The facts from outside the entry that a validation used, each at the edition it was read.
+
+## The design
+
 # Ownership
 
 This file owns the validation / contextual / mod financial integrity contract over supplied exact records and independently supplied immutable evidence.

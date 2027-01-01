@@ -1,3 +1,11 @@
+# tests/support/generators.rs
+
+## As built, 2027-01-01
+
+Made-up identities from a seed: the same seed gives the same set every time, so a failing test can be run again exactly. Nothing here is a real record.
+
+## The design
+
 # Ownership
 
 This file owns deterministic synthetic record generation cases for the kernel/ledger-core/tests/support test fixture contract. The exact planned path is identified at [`rust/crates/kernel/ledger-core/LEDGER-DESIGN.md`](../../LEDGER-DESIGN.md#L1837). It establishes a documentary contract and proposed qualification criterion, not current executable behavior.

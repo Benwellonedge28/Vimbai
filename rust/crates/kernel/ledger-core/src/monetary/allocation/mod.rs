@@ -2,3 +2,4 @@
 
 pub mod allocation_evidence;
 pub mod residuals;
+pub mod verification;

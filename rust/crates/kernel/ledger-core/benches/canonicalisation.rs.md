@@ -1,3 +1,11 @@
+# benches/canonicalisation.rs
+
+## As built, 2027-01-01
+
+What encoding entries costs, and that it is stable. Run with `cargo bench -p vimbai-ledger-core --bench canonicalisation`. The same entry encodes to the same bytes every time; swapping two lines gives different bytes.
+
+## The design
+
 # Ownership
 
 This file owns canonical record representation profile invariance for the kernel/ledger-core/benches benchmark design. The exact planned path is identified at [`rust/crates/kernel/ledger-core/LEDGER-DESIGN.md`](../LEDGER-DESIGN.md#L1958). It establishes a documentary contract and proposed qualification criterion, not current executable behavior.

@@ -1,3 +1,17 @@
+# tests/double_entry.rs
+
+## As built, 2027-01-01
+
+Double entry across the public face: the order of lines does not change whether an entry balances, a line on both sides is refused, and a short credit is refused.
+
+| Rule | Where it is tested |
+| --- | --- |
+| Line order does not change the answer | `line_order_does_not_change_the_answer` in this file |
+| A line on both sides and a short credit are refused | `a_line_on_both_sides_and_a_short_credit_are_refused` in this file |
+| Generated identities repeat for a seed | `generated_identities_repeat_for_a_seed` in this file |
+
+## The design
+
 # Ownership
 
 This file owns the Ledger Core `tests/double_entry` contract for implementation acceptance runner. Its implementation or test destination, `rust/crates/kernel/ledger-core/tests/double_entry.rs`, is planned in the [pinned crate design](https://github.com/Benwellonedge28/Vimbai/blob/2187ba166dcc30a77bdfd54f24547caff9a3f0cb/rust/crates/kernel/ledger-core/LEDGER-DESIGN.md) and is not implemented at this commit.

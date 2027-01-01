@@ -1,3 +1,15 @@
+# src/performance/deterministic_reduction.rs
+
+## As built, 2027-01-01
+
+Adding amounts in pages gives exactly the total of adding them all at once, whatever the page size, and keeps the inputs in order.
+
+| Rule | Where it is tested |
+| --- | --- |
+| One page or many gives six sixty and the same order | `one_page_or_many_gives_six_sixty_and_the_same_order` in this file |
+
+## The design
+
 # Ownership
 
 This file owns the Ledger Core `performance/deterministic_reduction` contract for qualified data-path caller. Its implementation or test destination, `rust/crates/kernel/ledger-core/src/performance/deterministic_reduction.rs`, is planned in the [pinned crate design](https://github.com/Benwellonedge28/Vimbai/blob/2187ba166dcc30a77bdfd54f24547caff9a3f0cb/rust/crates/kernel/ledger-core/LEDGER-DESIGN.md) and is not implemented at this commit.

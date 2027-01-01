@@ -1,3 +1,15 @@
+# src/validation/financial/amounts.rs
+
+## As built, 2027-01-01
+
+How an amount was given: a real amount, an explicit zero, nothing at all, unreadable text, or more places than the ledger keeps. Each is told apart; none becomes zero by default.
+
+| Rule | Where it is tested |
+| --- | --- |
+| Zero missing unreadable and too precise are all different | `zero_missing_unreadable_and_too_precise_are_all_different` in this file |
+
+## The design
+
 # Ownership
 
 This file owns the validation / financial / amounts financial integrity contract over supplied exact records and independently supplied immutable evidence.

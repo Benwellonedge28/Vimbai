@@ -2,6 +2,7 @@
 
 pub mod compare_and_swap;
 pub mod concurrent_period_closure;
+pub mod concurrent_reversal;
 pub mod conflict;
 pub mod conflict_classification;
 pub mod expected_state;

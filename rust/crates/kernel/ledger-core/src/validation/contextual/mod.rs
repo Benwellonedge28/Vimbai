@@ -2,5 +2,6 @@
 
 pub mod account_snapshot;
 pub mod book_snapshot;
+pub mod history_snapshot;
 pub mod period_snapshot;
 pub mod policy_snapshot;

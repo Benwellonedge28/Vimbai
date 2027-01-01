@@ -12,3 +12,4 @@ pub mod revision_interval;
 pub mod synchronisation_reference;
 pub mod transaction_time;
 pub mod valid_interval;
+pub mod verification;
