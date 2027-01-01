@@ -45,3 +45,7 @@ Retain the schema and semantic profile revision, exact typed values, scoped inpu
 # Testing
 
 **Proposed; NotRun.** Two equal totals with differing record identities cannot count as equivalent integrity results. Capture the exact expected and observed record set, version and error status independently. Compare repeated execution under the same fixture/profile and record Pass, Fail, Blocked or NotRun. No functional acceptance or benchmark execution is claimed.
+
+## As built, 2027-01-01
+
+Built in `integrity_scanning.rs`. The ledger kernel's own types are reused rather than made again.

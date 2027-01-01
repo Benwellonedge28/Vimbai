@@ -22,11 +22,11 @@ pub fn reconcile(
     range_read_whole: bool,
 ) -> ReconciliationOutcome {
     let mut outcome = ReconciliationOutcome::default();
-    let mut used: Vec<&str> = Vec::new();
+    let mut used: std::collections::BTreeSet<&str> = std::collections::BTreeSet::new();
     for row in left {
         let open: Vec<&Row> = right
             .iter()
-            .filter(|other| !used.contains(&other.id.as_str()))
+            .filter(|other| !used.contains(other.id.as_str()))
             .collect();
         let tries: [(&'static str, Vec<&Row>); 3] = [
             ("identity", identity_match::candidates(row, &open)),
@@ -41,7 +41,7 @@ pub fn reconcile(
             match found.as_slice() {
                 [] => continue,
                 [one] => {
-                    used.push(one.id.as_str());
+                    used.insert(one.id.as_str());
                     outcome.matched.push(MatchEvidence::of(
                         row,
                         one,

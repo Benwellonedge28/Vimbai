@@ -1,5 +1,7 @@
 **Status:** design specification. It is not evidence that anything described here is implemented.
 
+**As built, 2027-01-01:** every source file, bench and example this design lists now has its code beside its page, and each page ends with an "As built" note naming the tests that check it. Run `cargo test -p vimbai_ledger_services`, `cargo bench -p vimbai_ledger_services` and `cargo run -p vimbai_ledger_services --example <name>`. Routes that reach these modules from the apps are listed in the roadmap's P19 row as they are added.
+
 ### Vimbai Ledger Services — Comprehensive System Design
 
 ### 0. Binding reconciliation with Ledger Core
