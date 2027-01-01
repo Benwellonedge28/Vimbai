@@ -6,6 +6,10 @@ Notable changes, newest first. Format follows Keep a Changelog; versions follow 
 
 ### Added
 
+- The ledger kernel's whole design is built: exact money, validation in stages, journals and corrections, the hash chain, Merkle proofs,
+  checkpoints, and the rules for concurrency, offline work, reconciliation, storage and recovery. A write is counted as committed only
+  when the store's read-back matches what was planned, and half a write after a restart is reported as unknown. The database does not yet
+  run through it.
 - The ledger kernel checks a Book's history against a checkpoint: a history with its last entries removed, a rebuilt history, another
   Book's checkpoint, or a signature checked over other bytes is caught. A checkpoint is trusted only when it was kept apart from the
   ledger, signed, and signed with a key that was valid then; entries after it are reported as not covered.

@@ -2693,15 +2693,19 @@ Checkpoints are built too (`integrity/checkpoints`): a shortened history, a rebu
 other bytes are each caught, a checkpoint the rebuilder made is never trusted, and the entries after a checkpoint are reported as not
 covered (CHK-01 to CHK-07). Taking, signing and keeping checkpoints apart is still to come.
 
-The owner chose on 2027-01-01 to build the whole design before the database step. The files go in the waves of section 88.58 of
-[RECONCILED-REQUIREMENTS.md](RECONCILED-REQUIREMENTS.md). Wave 0 (foundation types and versions, and the sixteen documents under `docs/`,
-each now with an As built section) and wave 1 (diagnostics, results, capabilities, budgets, and the references for currency, dimensions,
-effective dates, policy, invariants, algorithms, state editions, deprecation and contract versions) are built. Wave 2 is built too: resource costs, evidence references, the currency and dimension rules,
-the entry model's references, exact money (validation, comparison, sign, canonical form, allocation and rounding records), accounting
-constraints, the invariants for conservation, history, identity and scope, and references for periods, algorithms, privacy statements,
-security, expected state, legacy analytics, distributed authority, encodings and subsidiary ledgers. Writing `tests/foundation.rs` found that
-the door would answer "already posted" when handed another Book's entry with the same operation id; it now refuses another Book's
-history and looks for repeats only within the entry's own Book. A module root is built with its first child, not before.
+The owner chose on 2027-01-01 to build the whole design before the database step. The files went in the waves of section 88.58 of
+[RECONCILED-REQUIREMENTS.md](RECONCILED-REQUIREMENTS.md), W00 to W20, and all 617 are built as of 2027-01-01: the foundation and its
+references, exact money, the currency and dimension rules, the invariants, validation in stages and the validation engine, journals and
+corrections, format 1 encoding, the hash chain, Merkle trees with inclusion and consistency proofs (RFC 6962, checked with the RFC 9162
+algorithms), checkpoints and finality, the commitment plan that storage will run, and the contracts for concurrency, offline work,
+distributed commits, reconciliation, persistence, recovery and data exchange. Each file's page has an As built section naming its test.
+The crate holds 535 tests in 37 test binaries, 11 benchmarks, 7 examples and 8 vector sets listed with their SHA-256 in
+`test_vectors/manifest.json`. No proof format is approved, so `proof_version::supported` refuses every version until the owner approves one.
+
+Writing `tests/foundation.rs` found that the door would answer "already posted" when handed another Book's entry with the same operation
+id; it now refuses another Book's history and looks for repeats only within the entry's own Book. Writing the adversarial vectors found that
+an amount written as `1e3` or with spaces was read as a number; the ledger now takes plain decimals only. A module root is built with its
+first child, not before.
 
 Accounting's writer moved to format 1 the same day: a new journal entry is stamped by `integrity/hash_chains/stored_journal.rs`, which
 commits its Book, and an older history that moves to format 1 part-way verifies as one. Three golden vectors in
@@ -2711,5 +2715,6 @@ commits its Book, and an older history that moves to format 1 part-way verifies 
 Balances kept up to date are in `balance_integrity`: a snapshot of every account's balance at a commitment, moved forward by only the
 entries after it and checked against the entries on demand. Where a Book keeps its snapshots is the database's part (P18).
 
-None of these stops the first three waves (W00 to W02), apart from the privacy proof file in W02, or the legacy half of `integrity`. No test named in any
-of these pages has been run.
+What the ledger does not do yet is run against a store. The commitment plan, the read-back rule and the recovery checks are written and
+tested, but nothing routes Accounting or the database through them; that is P18 (the database) and P19 (ledger services). Until then the
+repository rule that counts unreached modules sets the ledger's modules apart.
