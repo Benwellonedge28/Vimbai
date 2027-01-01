@@ -1094,4 +1094,64 @@ const Map<String, String> wordsFr = {
   'October': 'Octobre',
   'November': 'Novembre',
   'December': 'Décembre',
+  'How much one {currency} is worth in this Book\'s money. The engine converts at this rate and keeps what the receipt showed.':
+      'Ce que vaut un {currency} dans la monnaie de ce livre. Le moteur convertit à ce taux et garde ce que montrait le reçu.',
+  'Rent, fuel, airtime, wages, bank charges: the costs of being open that are not stock and not a supplier\'s bill.':
+      'Loyer, carburant, crédit téléphonique, salaires, frais bancaires : les frais de fonctionnement qui ne sont ni du stock ni une facture fournisseur.',
+  'This Book\'s own money': 'La monnaie de ce livre',
+  'A few words for whoever reads the ledger.':
+      'Quelques mots pour qui lira le grand livre.',
+  'Change': 'Modifier',
+  'Comes out of what was spent rather than being added to it, so the same amount is reclaimed as was charged.':
+      'Est compris dans ce qui a été dépensé plutôt qu\'ajouté, pour que l\'on récupère le même montant que celui facturé.',
+  'Has it been paid?': 'A-t-elle été payée ?',
+  'Not paid yet: it is owed': 'Pas encore payée : elle est due',
+  'Notes (if any)': 'Notes (le cas échéant)',
+  'Paid moves the account it left. Not yet paid is owed instead, and touches no cash.':
+      'Payée, elle fait bouger le compte d\'où l\'argent est sorti. Pas encore payée, elle est due et ne touche aucune caisse.',
+  'Rate on the day it was spent': 'Taux le jour de la dépense',
+  'Spent on': 'Dépensé le',
+  'Tax inside that figure (if any)':
+      'Taxe comprise dans ce chiffre (le cas échéant)',
+  'The account that money sits in': 'Le compte où se trouve cet argent',
+  'The chart of accounts could not be read, so the accounts to choose from are not here: {readerror}':
+      'Le plan comptable n\'a pas pu être lu, les comptes à choisir ne sont donc pas là : {readerror}',
+  'The figure on the receipt, tax included.':
+      'Le chiffre du reçu, taxes comprises.',
+  'The landlord, the filling station, the bank.':
+      'Le propriétaire, la station-service, la banque.',
+  'The receipt or voucher number, so it cannot be entered twice.':
+      'Le numéro du reçu ou du bon, pour qu\'il ne puisse pas être saisi deux fois.',
+  'What it was for (if any)': 'À quoi elle a servi (le cas échéant)',
+  'What the cost was': 'Quelle était la charge',
+  'What the ledger credits when the money leaves.':
+      'Ce que le grand livre crédite quand l\'argent sort.',
+  'What this will write': 'Ce que cela écrira',
+  'What was spent': 'Ce qui a été dépensé',
+  'Where this expense lands in the accounts.':
+      'Où cette dépense arrive dans les comptes.',
+  'Which money it was spent in': 'Dans quelle monnaie elle a été dépensée',
+  'Which tax account': 'Quel compte de taxe',
+  'Who it was paid to (if any)': 'À qui elle a été payée (le cas échéant)',
+  'Your reference for this expense': 'Votre référence pour cette dépense',
+  'Say what one {currency} is worth in this Book\'s money, so the cost is carried at a figure the books can use.':
+      'Dites ce que vaut un {currency} dans la monnaie de ce livre, pour que la charge soit portée à un chiffre utilisable par les livres.',
+  'This Book has more than one account for tax, so say which one this cost\'s tax belongs in.':
+      'Ce livre a plus d\'un compte de taxe : dites auquel appartient la taxe de cette charge.',
+  'Give the expense a reference of your own, so the same one cannot be recorded twice.':
+      'Donnez à la dépense votre propre référence, pour qu\'elle ne puisse pas être enregistrée deux fois.',
+  'Record the expense': 'Enregistrer la dépense',
+  'Say what was actually spent, which is the figure on the receipt.':
+      'Dites ce qui a vraiment été dépensé, c\'est-à-dire le chiffre du reçu.',
+  'Say which account in the chart the money sits in, so the payment is posted against it as well as recorded in the cash book.':
+      'Dites dans quel compte du plan se trouve l\'argent, pour que le paiement y soit passé en plus d\'être noté dans le livre de caisse.',
+  'Say which account the cost belongs in, so it shows in the right part of the accounts.':
+      'Dites à quel compte appartient la charge, pour qu\'elle apparaisse au bon endroit des comptes.',
+  'The cost goes into the accounts and what the business owes goes up by the same. No cash or bank account is touched, because nothing has been paid yet.':
+      'La charge entre dans les comptes et ce que doit l\'entreprise augmente d\'autant. Aucune caisse ni aucun compte bancaire n\'est touché, car rien n\'a encore été payé.',
+  'The cost goes into the accounts, the tax inside it goes to its own account to be reclaimed, and the money the business holds falls by what was spent. The cash book and the ledger are written together.':
+      'La charge entre dans les comptes, la taxe comprise va dans son propre compte pour être récupérée, et l\'argent de l\'entreprise baisse de ce qui a été dépensé. Le livre de caisse et le grand livre sont écrits ensemble.',
+  'The tax cannot be bigger than what was spent.':
+      'La taxe ne peut pas dépasser ce qui a été dépensé.',
+  'Recording…': 'Enregistrement…',
 };

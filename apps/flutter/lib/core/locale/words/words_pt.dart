@@ -1078,4 +1078,63 @@ const Map<String, String> wordsPt = {
   'October': 'Outubro',
   'November': 'Novembro',
   'December': 'Dezembro',
+  'How much one {currency} is worth in this Book\'s money. The engine converts at this rate and keeps what the receipt showed.':
+      'Quanto vale um {currency} na moeda deste livro. O motor converte a esta taxa e guarda o que o recibo mostrava.',
+  'Rent, fuel, airtime, wages, bank charges: the costs of being open that are not stock and not a supplier\'s bill.':
+      'Renda, combustível, saldo de telemóvel, salários, comissões bancárias: os custos de estar aberto que não são stock nem fatura de fornecedor.',
+  'This Book\'s own money': 'A moeda deste livro',
+  'A few words for whoever reads the ledger.':
+      'Algumas palavras para quem ler o razão.',
+  'Change': 'Alterar',
+  'Comes out of what was spent rather than being added to it, so the same amount is reclaimed as was charged.':
+      'Está incluído no que foi gasto em vez de ser acrescentado, para se recuperar o mesmo valor que foi cobrado.',
+  'Has it been paid?': 'Já foi paga?',
+  'Not paid yet: it is owed': 'Ainda não paga: está em dívida',
+  'Notes (if any)': 'Notas (se houver)',
+  'Paid moves the account it left. Not yet paid is owed instead, and touches no cash.':
+      'Paga, movimenta a conta de onde saiu. Ainda não paga, fica em dívida e não mexe no caixa.',
+  'Rate on the day it was spent': 'Taxa no dia em que foi gasto',
+  'Spent on': 'Gasto em',
+  'Tax inside that figure (if any)': 'Imposto incluído nesse valor (se houver)',
+  'The account that money sits in': 'A conta onde esse dinheiro está',
+  'The chart of accounts could not be read, so the accounts to choose from are not here: {readerror}':
+      'Não foi possível ler o plano de contas, por isso as contas a escolher não estão aqui: {readerror}',
+  'The figure on the receipt, tax included.':
+      'O valor do recibo, com impostos.',
+  'The landlord, the filling station, the bank.':
+      'O senhorio, a bomba de gasolina, o banco.',
+  'The receipt or voucher number, so it cannot be entered twice.':
+      'O número do recibo ou do talão, para não poder ser registado duas vezes.',
+  'What it was for (if any)': 'Para que foi (se houver)',
+  'What the cost was': 'Qual foi o custo',
+  'What the ledger credits when the money leaves.':
+      'O que o razão credita quando o dinheiro sai.',
+  'What this will write': 'O que isto vai escrever',
+  'What was spent': 'O que foi gasto',
+  'Where this expense lands in the accounts.':
+      'Onde esta despesa fica nas contas.',
+  'Which money it was spent in': 'Em que moeda foi gasta',
+  'Which tax account': 'Que conta de imposto',
+  'Who it was paid to (if any)': 'A quem foi paga (se houver)',
+  'Your reference for this expense': 'A sua referência para esta despesa',
+  'Say what one {currency} is worth in this Book\'s money, so the cost is carried at a figure the books can use.':
+      'Diga quanto vale um {currency} na moeda deste livro, para o custo ficar num valor que os livros possam usar.',
+  'This Book has more than one account for tax, so say which one this cost\'s tax belongs in.':
+      'Este livro tem mais de uma conta de imposto, por isso diga a qual pertence o imposto deste custo.',
+  'Give the expense a reference of your own, so the same one cannot be recorded twice.':
+      'Dê à despesa uma referência sua, para a mesma não poder ser registada duas vezes.',
+  'Record the expense': 'Registar a despesa',
+  'Say what was actually spent, which is the figure on the receipt.':
+      'Diga o que foi realmente gasto, que é o valor do recibo.',
+  'Say which account in the chart the money sits in, so the payment is posted against it as well as recorded in the cash book.':
+      'Diga em que conta do plano está o dinheiro, para o pagamento ser lançado nela além de registado no livro de caixa.',
+  'Say which account the cost belongs in, so it shows in the right part of the accounts.':
+      'Diga a que conta pertence o custo, para aparecer na parte certa das contas.',
+  'The cost goes into the accounts and what the business owes goes up by the same. No cash or bank account is touched, because nothing has been paid yet.':
+      'O custo entra nas contas e o que a empresa deve sobe o mesmo. Nenhum caixa ou conta bancária é tocado, porque ainda nada foi pago.',
+  'The cost goes into the accounts, the tax inside it goes to its own account to be reclaimed, and the money the business holds falls by what was spent. The cash book and the ledger are written together.':
+      'O custo entra nas contas, o imposto incluído vai para a sua própria conta para ser recuperado, e o dinheiro da empresa desce o que foi gasto. O livro de caixa e o razão são escritos juntos.',
+  'The tax cannot be bigger than what was spent.':
+      'O imposto não pode ser maior do que o que foi gasto.',
+  'Recording…': 'A registar…',
 };
