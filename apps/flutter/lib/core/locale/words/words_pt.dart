@@ -1157,4 +1157,114 @@ const Map<String, String> wordsPt = {
   '{name} is updated.': '{name} foi atualizado.',
   'Your customers': 'Os seus clientes',
   'A customer needs a name.': 'Um cliente precisa de um nome.',
+  'Bought on': 'Comprado em',
+  'By kind': 'Por tipo',
+  'Code': 'Código',
+  'Delivery van': 'Carrinha de entregas',
+  'Head office': 'Sede',
+  'Kind': 'Tipo',
+  'Nothing is on the register yet': 'Ainda não há nada no registo',
+  'Rate a year (optional)': 'Taxa por ano (opcional)',
+  'Record a purchase': 'Registar uma compra',
+  'Record a vehicle, a machine or a computer and the register will write it off a month at a time, so what the business is worth stays honest.':
+      'Registe um veículo, uma máquina ou um computador e o registo vai amortizá-lo mês a mês, para o valor da empresa continuar honesto.',
+  'The register writes it off over the years you will use it, a month at a time.':
+      'O registo amortiza-o ao longo dos anos em que o vai usar, mês a mês.',
+  'These have no useful life recorded, so nothing is being written off them: {names}. Open each one and give it a life.':
+      'Estes não têm vida útil registada, por isso nada é amortizado: {names}. Abra cada um e dê-lhe uma vida útil.',
+  'VEH-001': 'VEH-001',
+  'What it cost': 'Quanto custou',
+  'What it is': 'O que é',
+  'What you hold': 'O que tem',
+  'Where it is kept (optional)': 'Onde está guardado (opcional)',
+  'Worth at the end': 'Valor no fim',
+  'Worth now': 'Valor atual',
+  'Written off': 'Amortizado',
+  'Years it will be used': 'Anos de uso',
+  '1 thing held, bought for {cost}, with {off} written off so far.':
+      '1 bem detido, comprado por {cost}, com {off} amortizados até agora.',
+  '{count} things held, bought for {cost}, with {off} written off so far.':
+      '{count} bens detidos, comprados por {cost}, com {off} amortizados até agora.',
+  'A share of what is left each year, so the charges are bigger now and smaller later. Leave the rate empty to use its life.':
+      'Uma parte do que resta em cada ano, por isso os encargos são maiores agora e menores depois. Deixe a taxa vazia para usar a vida útil.',
+  'Charged for the time you have actually held it, so the month it arrived is charged only for the days from then.':
+      'Cobrado pelo tempo em que realmente o teve, por isso o mês em que chegou só conta a partir desse dia.',
+  'Record it': 'Registar',
+  'The same every month: what it cost, less what it will be worth at the end, spread over the months you will use it.':
+      'O mesmo todos os meses: o que custou, menos o que valerá no fim, repartido pelos meses em que o vai usar.',
+  'Type the cost as a figure, like 4500.00.':
+      'Escreva o custo em números, por exemplo 4500.00.',
+  'Type the rate as a percentage a year, like 25, or leave it empty to use the life.':
+      'Escreva a taxa como percentagem por ano, por exemplo 25, ou deixe vazio para usar a vida útil.',
+  'Type the years it will be used as a number.':
+      'Escreva os anos de uso como número.',
+  'Type what it will be worth at the end as a figure.':
+      'Escreva em números quanto valerá no fim.',
+  'of {cost}': 'de {cost}',
+  'the register of things you own': 'o registo dos seus bens',
+  '{count} more on the register have been sold or scrapped, and are listed below.':
+      'Mais {count} no registo foram vendidos ou abatidos, e aparecem abaixo.',
+  'bought {day}': 'comprado em {day}',
+  'Buildings': 'Edifícios',
+  'Machinery': 'Máquinas',
+  'Equipment': 'Equipamento',
+  'Vehicles': 'Veículos',
+  'Furniture': 'Mobiliário',
+  'Computers': 'Computadores',
+  'Land': 'Terrenos',
+  'Other': 'Outro',
+  'The same every month': 'O mesmo todos os meses',
+  'A share of what is left': 'Uma parte do que resta',
+  'For the time it was held': 'Pelo tempo em que foi detido',
+  'Anything to note (optional)': 'Algo a notar (opcional)',
+  'Charge it': 'Lançar o encargo',
+  'Charge {month}?': 'Lançar o encargo de {month}?',
+  'Given away': 'Doado',
+  'How it went': 'Como saiu',
+  'Nothing has been charged yet.': 'Ainda não foi lançado nenhum encargo.',
+  'On': 'Em',
+  'Record that it is gone': 'Registar que já não existe',
+  'Scrapped': 'Abatido',
+  'Sold': 'Vendido',
+  'The months charged': 'Os meses com encargo',
+  'This asset is not on the register.': 'Este bem não está no registo.',
+  'This month': 'Este mês',
+  'What it cost, and what is left': 'O que custou, e o que resta',
+  'What it fetched': 'Quanto rendeu',
+  'Writing an asset off is not the same as paying for it. The depreciation entry belongs in Accounting, where the month is closed.':
+      'Amortizar um bem não é o mesmo que pagá-lo. O lançamento de amortização pertence à contabilidade, onde o mês é fechado.',
+  '{month} charged and recorded.': '{month} lançado e registado.',
+  'Charge {amount} for {month}': 'Lançar {amount} para {month}',
+  'It is down to what it was expected to be worth at the end, so there is nothing left to write off.':
+      'Já desceu ao valor que se esperava no fim, por isso não há mais nada a amortizar.',
+  'It is worth {amount} in the books today.': 'Vale {amount} nos livros hoje.',
+  'No useful life was recorded, so the register writes nothing off this. It will sit at what it cost for ever.':
+      'Não foi registada vida útil, por isso o registo não amortiza nada. Vai ficar pelo custo para sempre.',
+  'One thing you own': 'Um bem que tem',
+  'That is {amount} less than it is worth, so the books will show a loss.':
+      'São {amount} a menos do que vale, por isso os livros vão mostrar uma perda.',
+  'That is {amount} more than it is worth, so the books will show a gain.':
+      'São {amount} a mais do que vale, por isso os livros vão mostrar um ganho.',
+  'This one has been sold or scrapped, so nothing more is written off it.':
+      'Este foi vendido ou abatido, por isso nada mais é amortizado.',
+  'Type what it fetched as a figure, or 0.':
+      'Escreva em números quanto rendeu, ou 0.',
+  'Type what it fetched as a figure, to see the gain or the loss.':
+      'Escreva em números quanto rendeu para ver o ganho ou a perda.',
+  'left {amount}': 'resta {amount}',
+  'this asset': 'este bem',
+  '{amount} comes off what it is worth, leaving {left}.':
+      '{amount} sai do seu valor, ficando {left}.',
+  '{month} has already been charged. The next month to charge is {next}.':
+      '{month} já tem encargo lançado. O próximo mês a lançar é {next}.',
+  '{month} is charged': '{month} está lançado',
+  '{month} would take {amount} off what it is worth.':
+      '{month} tiraria {amount} ao seu valor.',
+  'Bought for': 'Comprado por',
+  'Written off so far': 'Amortizado até agora',
+  'Expected at the end': 'Previsto no fim',
+  'This one was registered without a date it arrived, so the time it has been held cannot be counted.':
+      'Este foi registado sem data de chegada, por isso o tempo em que foi detido não pode ser contado.',
+  'No useful life was recorded, so a charge by time has no rate to work from.':
+      'Não foi registada vida útil, por isso um encargo por tempo não tem taxa de partida.',
 };

@@ -1154,4 +1154,115 @@ const Map<String, String> wordsEs = {
   '{name} is updated.': '{name} se actualizó.',
   'Your customers': 'Tus clientes',
   'A customer needs a name.': 'Un cliente necesita un nombre.',
+  'Bought on': 'Comprado el',
+  'By kind': 'Por tipo',
+  'Code': 'Código',
+  'Delivery van': 'Furgoneta de reparto',
+  'Head office': 'Sede central',
+  'Kind': 'Tipo',
+  'Nothing is on the register yet': 'Aún no hay nada en el registro',
+  'Rate a year (optional)': 'Tipo anual (opcional)',
+  'Record a purchase': 'Registrar una compra',
+  'Record a vehicle, a machine or a computer and the register will write it off a month at a time, so what the business is worth stays honest.':
+      'Registra un vehículo, una máquina o un ordenador y el registro lo amortizará mes a mes, para que el valor de la empresa siga siendo honesto.',
+  'The register writes it off over the years you will use it, a month at a time.':
+      'El registro lo amortiza durante los años que lo usarás, mes a mes.',
+  'These have no useful life recorded, so nothing is being written off them: {names}. Open each one and give it a life.':
+      'Estos no tienen vida útil registrada, así que no se amortiza nada: {names}. Abre cada uno y dale una vida útil.',
+  'VEH-001': 'VEH-001',
+  'What it cost': 'Cuánto costó',
+  'What it is': 'Qué es',
+  'What you hold': 'Lo que tienes',
+  'Where it is kept (optional)': 'Dónde se guarda (opcional)',
+  'Worth at the end': 'Valor al final',
+  'Worth now': 'Valor actual',
+  'Written off': 'Amortizado',
+  'Years it will be used': 'Años de uso',
+  '1 thing held, bought for {cost}, with {off} written off so far.':
+      '1 bien en propiedad, comprado por {cost}, con {off} amortizados hasta ahora.',
+  '{count} things held, bought for {cost}, with {off} written off so far.':
+      '{count} bienes en propiedad, comprados por {cost}, con {off} amortizados hasta ahora.',
+  'A share of what is left each year, so the charges are bigger now and smaller later. Leave the rate empty to use its life.':
+      'Una parte de lo que queda cada año, así que los cargos son mayores ahora y menores después. Deja el tipo vacío para usar su vida útil.',
+  'Charged for the time you have actually held it, so the month it arrived is charged only for the days from then.':
+      'Se carga por el tiempo que realmente lo has tenido, así que el mes en que llegó solo cuenta desde ese día.',
+  'Record it': 'Registrarlo',
+  'The same every month: what it cost, less what it will be worth at the end, spread over the months you will use it.':
+      'Lo mismo cada mes: lo que costó, menos lo que valdrá al final, repartido entre los meses que lo usarás.',
+  'Type the cost as a figure, like 4500.00.':
+      'Escribe el coste en cifras, por ejemplo 4500.00.',
+  'Type the rate as a percentage a year, like 25, or leave it empty to use the life.':
+      'Escribe el tipo como porcentaje anual, por ejemplo 25, o déjalo vacío para usar la vida útil.',
+  'Type the years it will be used as a number.':
+      'Escribe los años de uso como número.',
+  'Type what it will be worth at the end as a figure.':
+      'Escribe en cifras cuánto valdrá al final.',
+  'of {cost}': 'de {cost}',
+  'the register of things you own': 'el registro de tus bienes',
+  '{count} more on the register have been sold or scrapped, and are listed below.':
+      'Otros {count} del registro se vendieron o se desecharon, y aparecen abajo.',
+  'bought {day}': 'comprado el {day}',
+  'Buildings': 'Edificios',
+  'Machinery': 'Maquinaria',
+  'Equipment': 'Equipo',
+  'Vehicles': 'Vehículos',
+  'Furniture': 'Mobiliario',
+  'Computers': 'Ordenadores',
+  'Land': 'Terrenos',
+  'Other': 'Otro',
+  'The same every month': 'Lo mismo cada mes',
+  'A share of what is left': 'Una parte de lo que queda',
+  'For the time it was held': 'Por el tiempo que se tuvo',
+  'Anything to note (optional)': 'Algo que anotar (opcional)',
+  'Charge it': 'Cargarlo',
+  'Charge {month}?': '¿Cargar {month}?',
+  'Given away': 'Regalado',
+  'How it went': 'Cómo se fue',
+  'Nothing has been charged yet.': 'Aún no se ha cargado nada.',
+  'On': 'El',
+  'Record that it is gone': 'Registrar que ya no está',
+  'Scrapped': 'Desechado',
+  'Sold': 'Vendido',
+  'The months charged': 'Los meses cargados',
+  'This asset is not on the register.': 'Este bien no está en el registro.',
+  'This month': 'Este mes',
+  'What it cost, and what is left': 'Lo que costó, y lo que queda',
+  'What it fetched': 'Lo que se obtuvo',
+  'Writing an asset off is not the same as paying for it. The depreciation entry belongs in Accounting, where the month is closed.':
+      'Amortizar un bien no es lo mismo que pagarlo. El asiento de amortización corresponde a Contabilidad, donde se cierra el mes.',
+  '{month} charged and recorded.': '{month} cargado y registrado.',
+  'Charge {amount} for {month}': 'Cargar {amount} por {month}',
+  'It is down to what it was expected to be worth at the end, so there is nothing left to write off.':
+      'Ya bajó a lo que se esperaba que valiera al final, así que no queda nada por amortizar.',
+  'It is worth {amount} in the books today.':
+      'Vale {amount} en los libros hoy.',
+  'No useful life was recorded, so the register writes nothing off this. It will sit at what it cost for ever.':
+      'No se registró vida útil, así que el registro no amortiza nada. Se quedará en su coste para siempre.',
+  'One thing you own': 'Un bien que tienes',
+  'That is {amount} less than it is worth, so the books will show a loss.':
+      'Son {amount} menos de lo que vale, así que los libros mostrarán una pérdida.',
+  'That is {amount} more than it is worth, so the books will show a gain.':
+      'Son {amount} más de lo que vale, así que los libros mostrarán una ganancia.',
+  'This one has been sold or scrapped, so nothing more is written off it.':
+      'Este se vendió o se desechó, así que no se amortiza nada más.',
+  'Type what it fetched as a figure, or 0.':
+      'Escribe en cifras lo que se obtuvo, o 0.',
+  'Type what it fetched as a figure, to see the gain or the loss.':
+      'Escribe en cifras lo que se obtuvo para ver la ganancia o la pérdida.',
+  'left {amount}': 'quedan {amount}',
+  'this asset': 'este bien',
+  '{amount} comes off what it is worth, leaving {left}.':
+      '{amount} sale de su valor, quedando {left}.',
+  '{month} has already been charged. The next month to charge is {next}.':
+      '{month} ya se cargó. El próximo mes a cargar es {next}.',
+  '{month} is charged': '{month} está cargado',
+  '{month} would take {amount} off what it is worth.':
+      '{month} restaría {amount} de su valor.',
+  'Bought for': 'Comprado por',
+  'Written off so far': 'Amortizado hasta ahora',
+  'Expected at the end': 'Previsto al final',
+  'This one was registered without a date it arrived, so the time it has been held cannot be counted.':
+      'Este se registró sin fecha de llegada, así que no se puede contar el tiempo que se ha tenido.',
+  'No useful life was recorded, so a charge by time has no rate to work from.':
+      'No se registró vida útil, así que un cargo por tiempo no tiene tipo del que partir.',
 };
