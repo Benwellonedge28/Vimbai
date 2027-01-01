@@ -55,3 +55,7 @@ Historical named case `LS95-08` (NotRun), exact verified Candidate 100 owner mas
 File-specific proposed acceptance (NotRun): Synthetic journal lines balance but receipt unavailable; read summary reports balanced values and receipt unknown.
 
 LS95-08 (NotRun), in the owning [Ledger Services design](../../LEDGER-SERVICES-DESIGN.md). Exercise a qualifying result and then alter the exact input implicated by this rule. Assert the grade, evidence reference and preserved prior edition rather than only checking success.
+
+## As built, 2027-01-01
+
+Built in `journal_verification.rs`. The ledger kernel's own types are reused rather than made again.

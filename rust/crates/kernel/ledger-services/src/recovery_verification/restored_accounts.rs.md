@@ -55,3 +55,7 @@ Historical named case `LS97-02` (NotRun), exact verified Candidate 100 owner mas
 File-specific proposed acceptance (NotRun): Source A closed at E1 but restored observation labels A active; report state-edition mismatch.
 
 [LS97-02 acceptance](../../LEDGER-SERVICES-DESIGN.md) (NotRun). In this module, restore equal counts with a changed endpoint, then retry an interrupted operation under the original ID. Check the stated invariant, typed result or refusal, comparable cut and absence of unintended writes.
+
+## As built, 2027-01-01
+
+Built in `restored_accounts.rs`. The ledger kernel's own types are reused rather than made again.

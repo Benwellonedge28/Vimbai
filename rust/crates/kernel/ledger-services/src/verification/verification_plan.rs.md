@@ -55,3 +55,7 @@ Historical named case `LS95-08` (NotRun), exact verified Candidate 100 owner mas
 File-specific proposed acceptance (NotRun): Synthetic plan has A then dependent B and no observations; read plan displays order with both NotRun.
 
 LS95-08 (NotRun), in the owning [Ledger Services design](../../LEDGER-SERVICES-DESIGN.md). Exercise a qualifying result and then alter the exact input implicated by this rule. Assert the grade, evidence reference and preserved prior edition rather than only checking success.
+
+## As built, 2027-01-01
+
+Built in `verification_plan.rs`. The ledger kernel's own types are reused rather than made again.

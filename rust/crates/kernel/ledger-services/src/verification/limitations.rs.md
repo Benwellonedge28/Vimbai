@@ -55,3 +55,7 @@ Historical named case `LS95-08` (NotRun), exact verified owner master line 12397
 File-specific proposed acceptance (NotRun): Two synthetic checks return missing reference A and unavailable observation B; report reason types and exact corresponding IDs.
 
 LS95-08 (NotRun), in the owning [Ledger Services design](../../LEDGER-SERVICES-DESIGN.md). Exercise a qualifying result and then alter the exact input implicated by this rule. Assert the grade, evidence reference and preserved prior edition rather than only checking success.
+
+## As built, 2027-01-01
+
+Built in `limitations.rs`. The ledger kernel's own types are reused rather than made again.

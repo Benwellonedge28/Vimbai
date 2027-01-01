@@ -45,3 +45,7 @@ Carry the schema version, scoped IDs and actual grade with RecoveryId, SourceCut
 # Testing
 
 **Proposed; NotRun.** Given: A staging restore has the same counts and USD 500 total but an obligation links to a different supplier ID. The reply for an earlier write was also lost. Expected: Block activation for endpoint divergence. Resolve uncertainty of the earlier write independently with its original operation ID, never repost. In this module, restore equal counts with a changed endpoint, then retry an interrupted operation under the original ID. Check the stated invariant, typed result or refusal, comparable cut and absence of unintended writes.
+
+## As built, 2027-01-01
+
+Built in `recovery_report.rs`. Tested by `a_copy_missing_one_entry_and_changing_another_is_not_ready`. The ledger kernel's own types are reused rather than made again.

@@ -55,3 +55,7 @@ LS95-08 (NotRun), in the owning [Ledger Services design](../../LEDGER-SERVICES-D
 **File-specific proposed acceptance (NotRun):** Two mock verification records share success label but one missing mandatory coverage pointer; status remains incomplete and no actual proof or credential processed.
 
 Original acceptance trace: `LS95-08`. This is design qualification only; execution and owner acceptance remain NotRun.
+
+## As built, 2027-01-01
+
+Built in `mod.rs`. The ledger kernel's own types are reused rather than made again.

@@ -55,3 +55,7 @@ Historical named case `LS95-08` (NotRun), exact verified owner master line 12397
 File-specific proposed acceptance (NotRun): A synthetic operation displays success but owner receipt unavailable; return operation label and unresolved durable evidence.
 
 LS95-08 (NotRun), in the owning [Ledger Services design](../../LEDGER-SERVICES-DESIGN.md). Exercise a qualifying result and then alter the exact input implicated by this rule. Assert the grade, evidence reference and preserved prior edition rather than only checking success.
+
+## As built, 2027-01-01
+
+Built in `transaction_verification.rs`. The ledger kernel's own types are reused rather than made again.
