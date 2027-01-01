@@ -1,3 +1,11 @@
+# benches/exact_validation.rs
+
+## As built, 2027-01-01
+
+What checking a very large balance costs, and that it stays exact. Run with `cargo bench -p vimbai-ledger-core --bench exact_validation`. 12345678901234567890.0001 on both sides balances; a difference of 0.0001 does not.
+
+## The design
+
 # Ownership
 
 This file owns large exact decimal journal validation for the kernel/ledger-core/benches benchmark design. The exact planned path is identified at [`rust/crates/kernel/ledger-core/LEDGER-DESIGN.md`](../LEDGER-DESIGN.md#L1954). It establishes a documentary contract and proposed qualification criterion, not current executable behavior.

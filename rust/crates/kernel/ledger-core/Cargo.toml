@@ -51,3 +51,15 @@ harness = false
 [[bench]]
 name = "proof_verification"
 harness = false
+
+[[bench]]
+name = "batch_validation"
+harness = false
+
+[[bench]]
+name = "compound_journals"
+harness = false
+
+[[bench]]
+name = "exact_validation"
+harness = false

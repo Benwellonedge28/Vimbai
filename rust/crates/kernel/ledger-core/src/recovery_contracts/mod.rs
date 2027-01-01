@@ -4,6 +4,7 @@ pub mod backup_manifest_binding;
 pub mod corrupted_history;
 pub mod divergent_history;
 pub mod failure_classification;
+pub mod history_reconstruction;
 pub mod last_verified_state;
 pub mod missing_history;
 pub mod recovery_boundary;

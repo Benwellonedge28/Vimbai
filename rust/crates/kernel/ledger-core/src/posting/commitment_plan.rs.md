@@ -1,5 +1,15 @@
 # posting/commitment_plan.rs
 
+## As built, 2027-01-01
+
+The last thing the ledger kernel produces before storage: what to write and what must still be true when it is written. It is made only from a validated intent, its fields cannot be set from outside, and it is not a receipt.
+
+| Rule | Where it is tested |
+| --- | --- |
+| The same inputs give the same plan and another amount another payload | `the_same_inputs_give_the_same_plan_and_another_amount_another_payload` in this file |
+
+## The design
+
 Design only. The Rust file does not exist and every test is **NotRun**. [LEDGER-DESIGN.md](../../LEDGER-DESIGN.md) gained this file
 in its section "How the two halves fit together"; the reconciled half requires it in section 88.44.
 

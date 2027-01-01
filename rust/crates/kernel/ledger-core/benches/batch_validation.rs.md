@@ -1,3 +1,11 @@
+# benches/batch_validation.rs
+
+## As built, 2027-01-01
+
+What validating a thousand and one journals at once costs. Run with `cargo bench -p vimbai-ledger-core --bench batch_validation`. Every balanced journal passes on its own, and one short journal among them fails on its own.
+
+## The design
+
 # Ownership
 
 This file owns batch validation completeness across synthetic journals for the kernel/ledger-core/benches benchmark design. The exact planned path is identified at [`rust/crates/kernel/ledger-core/LEDGER-DESIGN.md`](../LEDGER-DESIGN.md#L1963). It establishes a documentary contract and proposed qualification criterion, not current executable behavior.

@@ -6,6 +6,7 @@ pub mod composition;
 pub mod context;
 pub mod contextual;
 pub mod determinism;
+pub mod engine;
 pub mod financial;
 pub mod report;
 pub mod request;

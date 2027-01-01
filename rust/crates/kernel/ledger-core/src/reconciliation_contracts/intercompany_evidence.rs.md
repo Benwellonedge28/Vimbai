@@ -1,3 +1,15 @@
+# src/reconciliation_contracts/intercompany_evidence.rs
+
+## As built, 2027-01-01
+
+Matching what one company says it is owed with what another says it owes. Each side's figure comes from its own Book, in its own currency; where the currencies differ, the rate and its date must be given, and the two are compared only through it.
+
+| Rule | Where it is tested |
+| --- | --- |
+| Two currencies are compared only through a given rate | `two_currencies_are_compared_only_through_a_given_rate` in this file |
+
+## The design
+
 <!-- Intercompany Evidence owner evidence; planned design only, no implementation claimed. -->
 
 # Ownership

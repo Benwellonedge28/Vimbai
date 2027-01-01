@@ -1,3 +1,15 @@
+# src/posting/batch/verification.rs
+
+## As built, 2027-01-01
+
+Checking a posted batch as a whole: every member has a committed entry in the receipt, and the receipt holds nothing else.
+
+| Rule | Where it is tested |
+| --- | --- |
+| A receipt for part of a batch or more than it is named | `a_receipt_for_part_of_a_batch_or_more_than_it_is_named` in this file |
+
+## The design
+
 # Ownership
 
 This file owns the posting / batch / verification financial integrity contract over supplied exact records and independently supplied immutable evidence.

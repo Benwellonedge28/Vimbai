@@ -1,3 +1,15 @@
+# src/validation/engine.rs
+
+## As built, 2027-01-01
+
+The order checks run in: each line's shape first, then currencies, then each currency's balance, then places. A later check is not run on an entry an earlier one refused, and equal debits and credits never stand in for the others.
+
+| Rule | Where it is tested |
+| --- | --- |
+| A bad line is reported before the totals are looked at | `a_bad_line_is_reported_before_the_totals_are_looked_at` in this file |
+
+## The design
+
 # Ownership
 
 This file owns the Ledger Core `validation/engine` contract for qualified posting preparer. Its source destination, `rust/crates/kernel/ledger-core/src/validation/engine.rs`, is planned in the [pinned crate design](https://github.com/Benwellonedge28/Vimbai/blob/2187ba166dcc30a77bdfd54f24547caff9a3f0cb/rust/crates/kernel/ledger-core/LEDGER-DESIGN.md) and is not implemented at this commit.

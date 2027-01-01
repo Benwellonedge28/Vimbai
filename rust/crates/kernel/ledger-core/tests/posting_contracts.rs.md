@@ -1,3 +1,15 @@
+# tests/posting_contracts.rs
+
+## As built, 2027-01-01
+
+Posting across the public face: validation writes nothing, a plan is committed only when the store's read-back matches it, and a lost receipt leaves the outcome unknown.
+
+| Rule | Where it is tested |
+| --- | --- |
+| A plan is committed only by a matching read back | `a_plan_is_committed_only_by_a_matching_read_back` in this file |
+
+## The design
+
 # Ownership
 
 This file owns the Ledger Core `tests/posting_contracts` contract for implementation acceptance runner. Its implementation or test destination, `rust/crates/kernel/ledger-core/tests/posting_contracts.rs`, is planned in the [pinned crate design](https://github.com/Benwellonedge28/Vimbai/blob/2187ba166dcc30a77bdfd54f24547caff9a3f0cb/rust/crates/kernel/ledger-core/LEDGER-DESIGN.md) and is not implemented at this commit.

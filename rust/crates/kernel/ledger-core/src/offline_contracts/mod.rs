@@ -8,5 +8,7 @@ pub mod device_reference;
 pub mod local_sequence;
 pub mod origin_binding;
 pub mod provisional_effect;
+pub mod reconciliation_evidence;
 pub mod recovery_evidence;
 pub mod rejection_evidence;
+pub mod verification;

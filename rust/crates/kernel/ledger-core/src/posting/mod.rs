@@ -2,10 +2,12 @@
 //! receipt: only a saved entry gets a receipt, and the store gives it.
 
 pub mod batch;
+pub mod commitment_plan;
 pub mod constraints;
 pub mod effect;
 pub mod effect_set;
 pub mod intent;
+pub mod postconditions;
 pub mod preconditions;
 pub mod provenance;
 pub mod rejection;

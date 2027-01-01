@@ -1,3 +1,11 @@
+# examples/validate_journal.rs
+
+## As built, 2027-01-01
+
+An example of validating a journal: ten debited and ten credited passes; ten against nine does not. Run with `cargo run -p vimbai-ledger-core --example validate_journal`.
+
+## The design
+
 # Ownership
 
 This file owns synthetic balanced and unbalanced journal example for the kernel/ledger-core/examples example contract. The exact planned path is identified at [`rust/crates/kernel/ledger-core/LEDGER-DESIGN.md`](../LEDGER-DESIGN.md#L1977). It establishes a documentary contract and proposed qualification criterion, not current executable behavior.

@@ -1,3 +1,17 @@
+# tests/regression_tests.rs
+
+## As built, 2027-01-01
+
+Named cases that went wrong elsewhere and must stay right: a lost reply is unknown, a missing opening is not zero, and the same total on another account is not a match.
+
+| Rule | Where it is tested |
+| --- | --- |
+| A lost reply stays unknown until the store answers | `a_lost_reply_stays_unknown_until_the_store_answers` in this file |
+| A missing opening is not zero | `a_missing_opening_is_not_zero` in this file |
+| The same total on another account is not a match | `the_same_total_on_another_account_is_not_a_match` in this file |
+
+## The design
+
 # Ownership
 
 This file owns the Ledger Core `tests/regression_tests` contract for implementation acceptance runner. Its implementation or test destination, `rust/crates/kernel/ledger-core/tests/regression_tests.rs`, is planned in the [pinned crate design](https://github.com/Benwellonedge28/Vimbai/blob/2187ba166dcc30a77bdfd54f24547caff9a3f0cb/rust/crates/kernel/ledger-core/LEDGER-DESIGN.md) and is not implemented at this commit.

@@ -1,3 +1,15 @@
+# src/reconciliation_contracts/history_comparison.rs
+
+## As built, 2027-01-01
+
+Comparing a Book's effects at two points is only meaningful when the later history grows from the earlier one. Two histories that parted before the earlier point are not compared; the place they parted is reported.
+
+| Rule | Where it is tested |
+| --- | --- |
+| Histories that parted are not compared | `histories_that_parted_are_not_compared` in this file |
+
+## The design
+
 <!-- History Comparison owner evidence; planned design only, no implementation claimed. -->
 
 # Ownership

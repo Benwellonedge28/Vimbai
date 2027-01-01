@@ -1,6 +1,7 @@
 //! What the ledger needs of a store. Database keeps these promises and tests them; the kernel states them.
 
 pub mod append_contract;
+pub mod atomic_commit;
 pub mod corruption_evidence;
 pub mod durability_requirements;
 pub mod history_completeness;

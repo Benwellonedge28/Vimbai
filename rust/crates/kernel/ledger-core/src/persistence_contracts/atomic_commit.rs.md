@@ -1,3 +1,15 @@
+# src/persistence_contracts/atomic_commit.rs
+
+## As built, 2027-01-01
+
+What a store must write in one transaction for a plan: every entry in it and the operation's result. A store that reports some of them written has not committed the plan.
+
+| Rule | Where it is tested |
+| --- | --- |
+| An entry written without its result is a partial commit | `an_entry_written_without_its_result_is_a_partial_commit` in this file |
+
+## The design
+
 # Ownership
 
 This file owns the Ledger Core `persistence_contracts/atomic_commit` contract for history, recovery and receipt verifier. Its source destination, `rust/crates/kernel/ledger-core/src/persistence_contracts/atomic_commit.rs`, is planned in the [pinned crate design](https://github.com/Benwellonedge28/Vimbai/blob/2187ba166dcc30a77bdfd54f24547caff9a3f0cb/rust/crates/kernel/ledger-core/LEDGER-DESIGN.md) and is not implemented at this commit.

@@ -1,3 +1,15 @@
+# tests/interoperability.rs
+
+## As built, 2027-01-01
+
+Data exchange across the public face: exact amounts come back exactly, a debit and a credit stay apart, and an import with a field the ledger does not know is held back.
+
+| Rule | Where it is tested |
+| --- | --- |
+| Exact amounts and sides survive and an unknown field holds an import back | `exact_amounts_and_sides_survive_and_an_unknown_field_holds_an_import_back` in this file |
+
+## The design
+
 # Ownership
 
 This file owns the Ledger Core `tests/interoperability` contract for implementation acceptance runner. Its implementation or test destination, `rust/crates/kernel/ledger-core/tests/interoperability.rs`, is planned in the [pinned crate design](https://github.com/Benwellonedge28/Vimbai/blob/2187ba166dcc30a77bdfd54f24547caff9a3f0cb/rust/crates/kernel/ledger-core/LEDGER-DESIGN.md) and is not implemented at this commit.

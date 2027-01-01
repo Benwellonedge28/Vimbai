@@ -1,3 +1,15 @@
+# src/recovery_contracts/history_reconstruction.rs
+
+## As built, 2027-01-01
+
+Rebuilding a history in a place of its own, then checking it before anyone accepts it: every entry is there once, in order, linked and giving its commitment. The rebuild is accepted by a person, not by the check.
+
+| Rule | Where it is tested |
+| --- | --- |
+| A rebuilt history that checks still waits for acceptance | `a_rebuilt_history_that_checks_still_waits_for_acceptance` in this file |
+
+## The design
+
 <!-- History Reconstruction owner evidence; planned design only, no implementation claimed. -->
 
 # Ownership
