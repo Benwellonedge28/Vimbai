@@ -1395,4 +1395,61 @@ const Map<String, String> wordsEs = {
   'Who sent the goods back, and who owes less.':
       'Quién devolvió la mercancía, y quién debe menos.',
   'Why it came back (if any)': 'Por qué se devolvió (si hay)',
+  '{invoicenumber} is settled. The sale itself posts in Journal entries.':
+      '{invoicenumber} está saldada. La venta en sí se contabiliza en Asientos.',
+  '{amount} recorded. {outstanding} still to come in.':
+      '{amount} registrado. {outstanding} aún por cobrar.',
+  '{value} is in {description}. Its ledger entry is one tap on that receipt.':
+      '{value} está en {description}. Su asiento está a un toque en ese recibo.',
+  'This Book\'s chart has no Accounts Receivable account, so the sale cannot be posted from here. Add one in Chart of accounts.':
+      'El plan de este libro no tiene cuenta de Cuentas por cobrar, así que la venta no puede contabilizarse aquí. Añada una en Plan de cuentas.',
+  'This Book\'s chart has no Sales account, so the sale cannot be posted from here. Add one in Chart of accounts.':
+      'El plan de este libro no tiene cuenta de Ventas, así que la venta no puede contabilizarse aquí. Añada una en Plan de cuentas.',
+  'Post the sale': 'Contabilizar la venta',
+  'Dr {accountnumber} {accountname}  {value}':
+      'Debe {accountnumber} {accountname}  {value}',
+  'Cr {accountnumber} {accountname}  {value}':
+      'Haber {accountnumber} {accountname}  {value}',
+  '{value} is what the customer pays. Any tax is taken out of it and each tax goes to its own account.':
+      '{value} es lo que paga el cliente. Los impuestos se descuentan y cada uno va a su propia cuenta.',
+  'The taxes this Book charges could not be read, so this sale will be posted without tax. {taxtrouble}':
+      'No se pudieron leer los impuestos que cobra este libro, así que esta venta se contabilizará sin impuesto. {taxtrouble}',
+  'Reference {invoicenumber}. Posted entries are corrected by reversing them, never edited.':
+      'Referencia {invoicenumber}. Los asientos contabilizados se corrigen revirtiéndolos, nunca editándolos.',
+  '{invoicenumber} is in the ledger, carried at {totalamount} in this Book\'s money.':
+      '{invoicenumber} está en el mayor, registrada por {totalamount} en la moneda de este libro.',
+  '{invoicenumber} is in the ledger.': '{invoicenumber} está en el mayor.',
+  'Record a payment': 'Registrar un pago',
+  'Settled': 'Saldada',
+  '{value} still to come in': '{value} aún por cobrar',
+  'Raised {invoicedate} · due {duedate}':
+      'Emitida el {invoicedate} · vence el {duedate}',
+  'Money': 'Moneda',
+  'Less discount': 'Menos el descuento',
+  'Owed': 'Adeudado',
+  'Paid': 'Pagado',
+  'Still owing': 'Aún adeudado',
+  '{description} · {value} at {valuex}': '{description} · {value} a {valuex}',
+  'Post the sale to the ledger': 'Contabilizar la venta en el mayor',
+  'This sale is in the ledger under reference {invoicenumber}.':
+      'Esta venta está en el mayor con la referencia {invoicenumber}.',
+  'Dr Accounts Receivable, Cr Sales, for {value}. You will see the entry before it is posted.':
+      'Debe Cuentas por cobrar, Haber Ventas, por {value}. Verá el asiento antes de contabilizarlo.',
+  'Take this sale back': 'Anular esta venta',
+  'Goods come back: the customer is credited {value} in full, and the tax the sale carried leaves its own expense and what you owe.':
+      'La mercancía vuelve: se abona al cliente {value} íntegro, y el impuesto de la venta sale de su gasto y de lo que debe.',
+  'Recording a payment here is bookkeeping against the invoice. The money reaching the ledger is a journal entry, and this screen writes one through the same route as Accounting does.':
+      'Registrar un pago aquí lo anota en la factura. El dinero que llega al mayor es un asiento, y esta pantalla escribe uno por el mismo camino que Contabilidad.',
+  '{value} is not in the cash book yet':
+      '{value} aún no está en el libro de caja',
+  'The invoice knows it was paid. Record where the money went so the cash book knows it too.':
+      'La factura sabe que se pagó. Registre adónde fue el dinero para que el libro de caja también lo sepa.',
+  'That is not a figure.': 'Eso no es una cifra.',
+  'A payment has to be more than nothing.':
+      'Un pago tiene que ser mayor que nada.',
+  'That is more than the {value} still owing.':
+      'Eso es más que los {value} aún adeudados.',
+  'Amount received': 'Importe recibido',
+  '{value} is still owing on this invoice':
+      '{value} aún adeudado en esta factura',
 };
