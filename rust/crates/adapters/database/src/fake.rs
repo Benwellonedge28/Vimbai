@@ -934,14 +934,21 @@ impl Graph for MemoryGraph {
                 "{from} -> {label} -> {to} names a record that is not stored"
             )));
         }
-        self.edges
+        let mut edges = self
+            .edges
             .lock()
-            .expect("the memory graph is never poisoned")
-            .push(Edge {
+            .expect("the memory graph is never poisoned");
+        // the same edge twice is one edge, as it is in every other store, so a resumed restore does not double it
+        if !edges
+            .iter()
+            .any(|edge| edge.from == from && edge.label == label && edge.to == to)
+        {
+            edges.push(Edge {
                 from: from.to_string(),
                 label: label.to_string(),
                 to: to.to_string(),
             });
+        }
         Ok(())
     }
 }

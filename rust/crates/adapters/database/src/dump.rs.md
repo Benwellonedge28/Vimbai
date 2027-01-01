@@ -12,6 +12,12 @@ and a dump file written before, carry each person under `Person`, told apart fro
 | --- | --- |
 | A kind of more than the limit is refused with the count it holds | `a_dump_that_would_leave_records_out_is_refused` |
 | A moved Book keeps the order its records were written in, so a leave balance carries on from the last month | `a_used_book_moves_whole_and_carries_on` (`apps/store-move/tests/working_book.rs`) |
+| A dump has a manifest: the count and SHA-256 digest of each kind and of the edges, the same whatever order the records were read in | `a_manifest_names_a_changed_figure_a_missing_record_and_nothing_when_they_agree` |
+| Two manifests are compared kind by kind, and a changed record or a missing one is named | `a_manifest_names_a_changed_figure_a_missing_record_and_nothing_when_they_agree` |
+| A restore cut off part way and run again arrives once and whole; an edge written twice is one edge in every store | `every_kind_of_another_crate_arrives`, `every_kind_of_another_crate_arrives_in_postgres` |
+
+A record's digest line is its id, a tab, and the record written with its keys sorted, so the same record always gives the same bytes. `restore`
+is now `restore_records` for a range of the restore order and then `restore_edges`, so a move can write a batch at a time.
 
 ## As built, 2026-12-26
 

@@ -4082,6 +4082,7 @@ name = "vimbai_store_move"
 version = "0.1.0"
 dependencies = [
  "serde_json",
+ "vimbai_common",
  "vimbai_service_accounting",
  "vimbai_service_payroll",
  "vimbai_store",

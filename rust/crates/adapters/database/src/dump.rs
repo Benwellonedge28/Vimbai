@@ -636,9 +636,31 @@ impl Dump {
     /// Records go in with their own ids and their own owners, because a restore is not a client creating something: it is
     /// the same rows arriving somewhere else. Edges follow, since an edge needs both ends to exist first.
     pub fn restore<G: Graph + ?Sized>(&self, graph: &G) -> Result<Restored, StoreError> {
+        let records = self.restore_records(graph, 0, self.records.len())?;
+        let edges = self.restore_edges(graph)?;
+        Ok(Restored { records, edges })
+    }
+
+    /// Write records `from..until` of the restore order, oldest first, and answer how many were written.
+    ///
+    /// A restore that is cut off part way is taken up again from where it stopped: each record is written with its own id,
+    /// so writing one a second time replaces it rather than adding another.
+    pub fn restore_records<G: Graph + ?Sized>(
+        &self,
+        graph: &G,
+        from: usize,
+        until: usize,
+    ) -> Result<usize, StoreError> {
         let mut restored = Restored::default();
+        let until = until.min(self.records.len());
         // a dump lists the newest first and a store numbers what it is given in turn, so the oldest is written first
-        for entry in self.records.iter().rev() {
+        for entry in self
+            .records
+            .iter()
+            .rev()
+            .skip(from)
+            .take(until.saturating_sub(from))
+        {
             let kind = &known(&entry.kind)
                 .map(|kind| {
                     if is_person_under_old_label(&entry.kind, &entry.record) {
@@ -693,11 +715,15 @@ impl Dump {
             }
             restored.records += 1;
         }
+        Ok(restored.records)
+    }
+
+    /// Write every edge. An edge needs both ends, so this follows the records, and an edge already there stays one edge.
+    pub fn restore_edges<G: Graph + ?Sized>(&self, graph: &G) -> Result<usize, StoreError> {
         for edge in &self.edges {
             graph.create_edge(&edge.from, &edge.label, &edge.to)?;
-            restored.edges += 1;
         }
-        Ok(restored)
+        Ok(self.edges.len())
     }
 
     /// Compare two dumps as sets, so a restore can be checked against what it came from.
@@ -746,6 +772,209 @@ impl Dump {
                 "edges differ: {} left, {} arrived",
                 left.len(),
                 right.len()
+            ));
+        }
+        found
+    }
+}
+
+/// How many of one thing a dump holds, and the SHA-256 of them in the order of their ids.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct Evidence {
+    pub count: usize,
+    pub digest: String,
+}
+
+/// A dump counted and stamped, kind by kind, so two can be compared without comparing every record and a dump file can be
+/// checked against what was taken before it is restored.
+///
+/// A digest covers each record's id and every field, written with the keys in order, so a record that arrives with one
+/// figure changed gives another digest, and two stores that list the same records in another order give the same one.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct Manifest {
+    /// The version of this layout. A manifest written by another version is read as that version or refused.
+    pub format: u32,
+    pub kinds: std::collections::BTreeMap<String, Evidence>,
+    pub edges: Evidence,
+}
+
+/// JSON with every object's keys in order, so the same record always gives the same bytes.
+fn canonical(value: &Value) -> String {
+    match value {
+        Value::Object(fields) => {
+            let mut keys: Vec<&String> = fields.keys().collect();
+            keys.sort();
+            let inner: Vec<String> = keys
+                .into_iter()
+                .map(|key| format!("{}:{}", Value::String(key.clone()), canonical(&fields[key])))
+                .collect();
+            format!("{{{}}}", inner.join(","))
+        }
+        Value::Array(items) => format!(
+            "[{}]",
+            items.iter().map(canonical).collect::<Vec<_>>().join(",")
+        ),
+        other => other.to_string(),
+    }
+}
+
+fn stamp(lines: &[String]) -> Evidence {
+    let mut text = String::new();
+    for line in lines {
+        text.push_str(line);
+        text.push('\n');
+    }
+    Evidence {
+        count: lines.len(),
+        digest: vimbai_common::cryptography::hashing::sha256(text.as_bytes()).hex(),
+    }
+}
+
+impl Dump {
+    /// Count and stamp what this dump holds.
+    pub fn manifest(&self) -> Manifest {
+        let mut by_kind: std::collections::BTreeMap<String, Vec<(String, String)>> =
+            std::collections::BTreeMap::new();
+        for entry in &self.records {
+            let id = entry
+                .record
+                .get("id")
+                .and_then(Value::as_str)
+                .unwrap_or_default()
+                .to_string();
+            by_kind
+                .entry(entry.kind.clone())
+                .or_default()
+                .push((id, canonical(&entry.record)));
+        }
+        let kinds = by_kind
+            .into_iter()
+            .map(|(kind, mut rows)| {
+                rows.sort();
+                let lines: Vec<String> = rows
+                    .into_iter()
+                    .map(|(id, record)| format!("{id}\t{record}"))
+                    .collect();
+                (kind, stamp(&lines))
+            })
+            .collect();
+        let mut edges: Vec<String> = self
+            .edges
+            .iter()
+            .map(|edge| format!("{}\t{}\t{}", edge.from, edge.label, edge.to))
+            .collect();
+        edges.sort();
+        Manifest {
+            format: 1,
+            kinds,
+            edges: stamp(&edges),
+        }
+    }
+}
+
+impl Manifest {
+    /// One digest for the whole manifest, so a move can name the snapshot it is carrying in a single word.
+    pub fn digest(&self) -> String {
+        vimbai_common::cryptography::hashing::sha256(canonical(&self.to_json()).as_bytes()).hex()
+    }
+
+    pub fn records(&self) -> usize {
+        self.kinds.values().map(|kind| kind.count).sum()
+    }
+
+    pub fn to_json(&self) -> Value {
+        let kinds: serde_json::Map<String, Value> = self
+            .kinds
+            .iter()
+            .map(|(kind, evidence)| {
+                (
+                    kind.clone(),
+                    json!({"count": evidence.count, "digest": evidence.digest}),
+                )
+            })
+            .collect();
+        json!({
+            "format": self.format,
+            "kinds": kinds,
+            "edges": {"count": self.edges.count, "digest": self.edges.digest},
+        })
+    }
+
+    /// Read a manifest written by `to_json`. Another format, or a field missing, is refused rather than guessed at.
+    pub fn from_json(value: &Value) -> Result<Self, StoreError> {
+        let refused = |what: &str| StoreError::Invalid(format!("the manifest {what}"));
+        let format = value
+            .get("format")
+            .and_then(Value::as_u64)
+            .ok_or_else(|| refused("has no format"))?;
+        if format != 1 {
+            return Err(refused(&format!(
+                "is format {format}, which this build does not read"
+            )));
+        }
+        let evidence = |value: &Value| -> Result<Evidence, StoreError> {
+            Ok(Evidence {
+                count: value
+                    .get("count")
+                    .and_then(Value::as_u64)
+                    .ok_or_else(|| refused("has a count missing"))? as usize,
+                digest: value
+                    .get("digest")
+                    .and_then(Value::as_str)
+                    .ok_or_else(|| refused("has a digest missing"))?
+                    .to_string(),
+            })
+        };
+        let mut kinds = std::collections::BTreeMap::new();
+        for (kind, held) in value
+            .get("kinds")
+            .and_then(Value::as_object)
+            .ok_or_else(|| refused("lists no kinds"))?
+        {
+            kinds.insert(kind.clone(), evidence(held)?);
+        }
+        Ok(Self {
+            format: 1,
+            kinds,
+            edges: evidence(value.get("edges").ok_or_else(|| refused("has no edges"))?)?,
+        })
+    }
+
+    /// What differs between two manifests, kind by kind, in words an operator can act on. Empty when they agree.
+    pub fn differences(&self, arrived: &Self) -> Vec<String> {
+        let mut found = Vec::new();
+        let names: std::collections::BTreeSet<&String> =
+            self.kinds.keys().chain(arrived.kinds.keys()).collect();
+        for kind in names {
+            match (self.kinds.get(kind), arrived.kinds.get(kind)) {
+                (Some(left), Some(right)) if left.count != right.count => found.push(format!(
+                    "{kind}: {} in the source, {} arrived",
+                    left.count, right.count
+                )),
+                (Some(left), Some(right)) if left.digest != right.digest => found.push(format!(
+                    "{kind}: the same {} records, but their contents differ",
+                    left.count
+                )),
+                (Some(left), None) => found.push(format!(
+                    "{kind}: {} in the source, none arrived",
+                    left.count
+                )),
+                (None, Some(right)) => found.push(format!(
+                    "{kind}: none in the source, {} arrived",
+                    right.count
+                )),
+                _ => {}
+            }
+        }
+        if self.edges.count != arrived.edges.count {
+            found.push(format!(
+                "edges: {} in the source, {} arrived",
+                self.edges.count, arrived.edges.count
+            ));
+        } else if self.edges.digest != arrived.edges.digest {
+            found.push(format!(
+                "edges: the same {}, but they join other records",
+                self.edges.count
             ));
         }
         found
