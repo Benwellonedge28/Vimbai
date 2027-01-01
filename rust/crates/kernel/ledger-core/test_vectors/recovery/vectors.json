@@ -1,0 +1,11 @@
+{
+  "schema": "vimbai-recovery-cuts",
+  "version": 1,
+  "note": "Cuts seen during a recovery, each complete or not, and the last state a recovery can stand on. Worked out by hand: the latest complete cut, never a higher incomplete one.",
+  "vectors": [
+    { "id": "r-001", "cuts": [[10, true], [14, false]], "verified": 10, "later_incomplete": [14] },
+    { "id": "r-002", "cuts": [[10, true], [12, true]], "verified": 12, "later_incomplete": [] },
+    { "id": "r-003", "cuts": [[3, false]], "verified": null, "later_incomplete": [3] },
+    { "id": "r-004", "cuts": [[8, false], [6, true]], "verified": 6, "later_incomplete": [8] }
+  ]
+}

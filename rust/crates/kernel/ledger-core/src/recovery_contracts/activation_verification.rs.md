@@ -1,3 +1,15 @@
+# src/recovery_contracts/activation_verification.rs
+
+## As built, 2027-01-01
+
+Whether a restored store may start serving: the restore must be fully qualified, and a person with authority must have decided to switch, now. This check answers; it never switches anything.
+
+| Rule | Where it is tested |
+| --- | --- |
+| A good restore without a current decision does not activate | `a_good_restore_without_a_current_decision_does_not_activate` in this file |
+
+## The design
+
 # Ownership
 
 This file owns the Ledger Core `recovery_contracts/activation_verification` contract for responsible activation owner. Its implementation or test destination, `rust/crates/kernel/ledger-core/src/recovery_contracts/activation_verification.rs`, is planned in the [pinned crate design](https://github.com/Benwellonedge28/Vimbai/blob/2187ba166dcc30a77bdfd54f24547caff9a3f0cb/rust/crates/kernel/ledger-core/LEDGER-DESIGN.md) and is not implemented at this commit.

@@ -1,3 +1,15 @@
+# src/persistence_contracts/verification.rs
+
+## As built, 2027-01-01
+
+After an interrupted write, the store is read again. If the entry and the operation's result are both there, it committed; if neither is, it did not; if only one is, or the read could not be made, the outcome stays unknown.
+
+| Rule | Where it is tested |
+| --- | --- |
+| Half a write or no read leaves the outcome unknown | `half_a_write_or_no_read_leaves_the_outcome_unknown` in this file |
+
+## The design
+
 # Ownership
 
 This file owns the Ledger Core `persistence_contracts/verification` contract for history, recovery and receipt verifier. Its source destination, `rust/crates/kernel/ledger-core/src/persistence_contracts/verification.rs`, is planned in the [pinned crate design](https://github.com/Benwellonedge28/Vimbai/blob/2187ba166dcc30a77bdfd54f24547caff9a3f0cb/rust/crates/kernel/ledger-core/LEDGER-DESIGN.md) and is not implemented at this commit.

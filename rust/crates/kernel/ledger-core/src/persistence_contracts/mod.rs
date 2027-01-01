@@ -12,3 +12,4 @@ pub mod projection_consistency;
 pub mod sequence_requirements;
 pub mod snapshot_contract;
 pub mod uniqueness_requirements;
+pub mod verification;
