@@ -48,7 +48,7 @@ impl Invitation<'_> {
         if self.security.admission().is_none()
             || self.actor().is_empty()
             || self.actor() == scope.user_id
-            || self.recipient.kind() != RecordKind::new("Account", "OWNS_ACCOUNT")
+            || self.recipient.kind() != crate::PERSON
             || self.recipient.id() != self.actor()
             || field(self.payload, "role").is_empty()
             || field(self.payload, "role") == "owner"

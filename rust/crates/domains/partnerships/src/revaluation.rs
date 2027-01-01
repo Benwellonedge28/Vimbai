@@ -134,7 +134,7 @@ pub fn list_revaluations(
 ) -> Result<Value, StoreError> {
     let wanted = text(query, "partnership_id");
     let rows: Vec<Value> = Records::new(graph, PARTNERSHIP_REVALUATION)
-        .list(scope, 2000)?
+        .all_or_page(scope, 2000)?
         .into_iter()
         .filter(|row| wanted.is_empty() || text(row, "partnership_id") == wanted)
         .collect();

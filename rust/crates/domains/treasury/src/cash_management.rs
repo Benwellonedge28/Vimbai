@@ -74,7 +74,7 @@ pub fn list_accounts(
         .and_then(Value::as_str)
         .map(str::to_string);
     let mut all: Vec<Value> = Records::new(graph, CASH_ACCOUNT)
-        .list(scope, 2000)?
+        .all_or_page(scope, 2000)?
         .into_iter()
         .filter(|row| {
             wanted

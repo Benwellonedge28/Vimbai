@@ -203,7 +203,7 @@ pub fn subscriptions_for_company(
     scope: &BookScope,
     company_id: &str,
 ) -> Result<Value, StoreError> {
-    let held = Records::new(graph, SUBSCRIPTION).list(scope, 500)?;
+    let held = Records::new(graph, SUBSCRIPTION).all_or_page(scope, 500)?;
     let mine: Vec<Value> = held
         .iter()
         .filter(|subscription| field(subscription, "company_id") == company_id)

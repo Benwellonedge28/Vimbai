@@ -83,7 +83,7 @@ pub fn slug_of(name: &str) -> String {
 /// The first slug not already taken, so two organisations may share a name.
 fn free_slug(graph: &(impl Graph + ?Sized), name: &str) -> Result<String, StoreError> {
     let base = slug_of(name);
-    let existing = held(graph, ORGANIZATION).list(2_000)?;
+    let existing = held(graph, ORGANIZATION).every_newest_first()?;
     let taken: Vec<String> = existing.iter().map(|row| text(row, "slug")).collect();
     if !taken.iter().any(|held| held == &base) {
         return Ok(base);

@@ -106,7 +106,7 @@ pub fn list_errors(
     status: &str,
     error_type: &str,
 ) -> Result<Value, StoreError> {
-    let mut found = Records::new(graph, RECONCILIATION_ERROR).list(scope, 2000)?;
+    let mut found = Records::new(graph, RECONCILIATION_ERROR).all_or_page(scope, 2000)?;
     found.reverse(); // the store lists newest first; the service answered oldest first
     if !error_type.is_empty() {
         require_one_of(error_type, &ERROR_TYPES, "error_type")?;
@@ -190,7 +190,7 @@ pub fn list_reports(
     scope: &BookScope,
     limit: usize,
 ) -> Result<Value, StoreError> {
-    let mut found = Records::new(graph, RECONCILIATION_REPORT).list(scope, 2000)?;
+    let mut found = Records::new(graph, RECONCILIATION_REPORT).all_or_page(scope, 2000)?;
     found.reverse();
     let start = found.len().saturating_sub(limit);
     let window: Vec<Value> = found.split_off(start);

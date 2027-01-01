@@ -159,7 +159,7 @@ fn company_accounts<G: Graph + ?Sized>(
     company_id: &str,
 ) -> Result<Vec<Value>, StoreError> {
     let mut rows: Vec<Value> = Records::new(graph, CASH_ACCOUNT)
-        .list(scope, 500)?
+        .all_or_page(scope, 500)?
         .into_iter()
         .filter(|row| row.get("company_id").and_then(Value::as_str) == Some(company_id))
         .collect();
@@ -362,7 +362,7 @@ pub fn suggestions<G: Graph + ?Sized>(
     company_id: &str,
 ) -> Result<Value, StoreError> {
     let mut rows: Vec<Value> = Records::new(graph, CASH_SUGGESTION)
-        .list(scope, 500)?
+        .all_or_page(scope, 500)?
         .into_iter()
         .filter(|row| row.get("company_id").and_then(Value::as_str) == Some(company_id))
         .collect();

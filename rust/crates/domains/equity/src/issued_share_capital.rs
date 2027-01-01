@@ -141,7 +141,7 @@ fn company_rows<G: Graph + ?Sized>(
     kind: vimbai_store::RecordKind,
     company_id: &str,
 ) -> Result<Vec<Value>, StoreError> {
-    let rows = Records::new(graph, kind).list(scope, 1000)?;
+    let rows = Records::new(graph, kind).all_or_page(scope, 1000)?;
     Ok(rows
         .into_iter()
         .filter(|row| row.get("company_id").and_then(Value::as_str) == Some(company_id))

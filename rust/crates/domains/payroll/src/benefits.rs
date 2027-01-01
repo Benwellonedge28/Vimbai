@@ -127,7 +127,7 @@ pub fn benefit_plans_offered(
     payload: &Value,
 ) -> Result<Value, StoreError> {
     let wanted = text(payload, "plan_type");
-    let held = Records::new(graph, PLAN).list(scope, 1000)?;
+    let held = Records::new(graph, PLAN).all_or_page(scope, 1000)?;
     let mine: Vec<Value> = held
         .iter()
         .filter(|plan| wanted.is_empty() || field(plan, "plan_type") == wanted)
@@ -150,7 +150,7 @@ pub fn enroll_employee(
     // the plan must be one this Book holds; another Book's plan is simply not found
     Records::new(graph, PLAN).get(scope, &plan_id)?;
 
-    let already = Records::new(graph, ENROLLMENT).list(scope, 1000)?;
+    let already = Records::new(graph, ENROLLMENT).all_or_page(scope, 1000)?;
     if already.iter().any(|enrollment| {
         field(enrollment, "employee_id") == employee_id && field(enrollment, "plan_id") == plan_id
     }) {
@@ -176,7 +176,7 @@ pub fn list_employee_enrollments(
     scope: &BookScope,
     employee_id: &str,
 ) -> Result<Value, StoreError> {
-    let held = Records::new(graph, ENROLLMENT).list(scope, 1000)?;
+    let held = Records::new(graph, ENROLLMENT).all_or_page(scope, 1000)?;
     let mine: Vec<Value> = held
         .iter()
         .filter(|enrollment| field(enrollment, "employee_id") == employee_id)
@@ -250,7 +250,7 @@ pub fn list_employee_leave(
     payload: &Value,
 ) -> Result<Value, StoreError> {
     let wanted = optional(payload, "leave_type").unwrap_or_default();
-    let held = Records::new(graph, ACCRUAL).list(scope, 1000)?;
+    let held = Records::new(graph, ACCRUAL).all_or_page(scope, 1000)?;
     let mut mine: Vec<Value> = held
         .iter()
         .filter(|accrual| {

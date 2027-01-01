@@ -1,5 +1,18 @@
 # dump.rs design contract
 
+## As built, 2027-01-01
+
+The store counts each kind before it is read (`PlatformRecords::count`), and the whole kind is then read in one listing in the order it was written. A
+listing that returns another number than was counted means the store changed while it was read, and the dump is refused. A dump is no longer held to
+the newest few of a kind: `Dump::everything` takes every record, and `Dump::take` refuses only when a kind holds more than the limit the caller set.
+People are carried under `Person`. A dump taken from a store that still holds them under `Account` (a Neo4j store, or an older SQLite or Postgres one),
+and a dump file written before, carry each person under `Person`, told apart from a ledger account by having no Book.
+
+| Rule | Where tested |
+| --- | --- |
+| A kind of more than the limit is refused with the count it holds | `a_dump_that_would_leave_records_out_is_refused` |
+| A moved Book keeps the order its records were written in, so a leave balance carries on from the last month | `a_used_book_moves_whole_and_carries_on` (`apps/store-move/tests/working_book.rs`) |
+
 ## As built, 2026-12-26
 
 A dump is everything the store holds, or a refusal that says why.

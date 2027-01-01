@@ -122,7 +122,7 @@ pub fn list_budgets(
     let wanted = optional(query, "status").unwrap_or_default();
     Ok(Value::Array(
         kept(graph, ACTIVITY_BUDGET)
-            .list(scope, 2000)?
+            .all_or_page(scope, 2000)?
             .into_iter()
             .filter(|row| wanted.is_empty() || field(row, "status") == wanted)
             .collect(),
@@ -135,7 +135,7 @@ fn budget_of(
     budget_id: &str,
 ) -> Result<Value, StoreError> {
     kept(graph, ACTIVITY_BUDGET)
-        .list(scope, 2000)?
+        .all_or_page(scope, 2000)?
         .into_iter()
         .find(|row| field(row, "id") == budget_id)
         .ok_or(StoreError::NotFound)

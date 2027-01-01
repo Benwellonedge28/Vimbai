@@ -164,7 +164,7 @@ pub fn list_companies<G: Graph + ?Sized>(
 ) -> Result<Value, StoreError> {
     let kind = optional(query, "company_type");
     let status = optional(query, "status");
-    let rows = Records::new(graph, COMPANY).list(scope, 1000)?;
+    let rows = Records::new(graph, COMPANY).all_or_page(scope, 1000)?;
     let kept: Vec<Value> = rows
         .into_iter()
         .filter(|row| {
@@ -273,7 +273,7 @@ pub fn list_shareholders<G: Graph + ?Sized>(
     let company = optional(query, "company_id");
     let class = optional(query, "share_class");
     let rows: Vec<Value> = Records::new(graph, SHAREHOLDER)
-        .list(scope, 1000)?
+        .all_or_page(scope, 1000)?
         .into_iter()
         .filter(|row| {
             company
@@ -440,7 +440,7 @@ pub fn list_capital_transactions<G: Graph + ?Sized>(
     let start = optional(query, "start_date");
     let end = optional(query, "end_date");
     let mut rows: Vec<Value> = Records::new(graph, CAPITAL_TRANSACTION)
-        .list(scope, 1000)?
+        .all_or_page(scope, 1000)?
         .into_iter()
         .filter(|row| {
             company
@@ -563,7 +563,7 @@ pub fn list_dividends<G: Graph + ?Sized>(
     let company = optional(query, "company_id");
     let status = optional(query, "status");
     let rows: Vec<Value> = Records::new(graph, DIVIDEND)
-        .list(scope, 1000)?
+        .all_or_page(scope, 1000)?
         .into_iter()
         .filter(|row| {
             company
@@ -597,7 +597,7 @@ pub fn pay_dividend<G: Graph + ?Sized>(
     )?);
 
     let payments = Records::new(graph, DIVIDEND_PAYMENT);
-    for payment in Records::new(graph, DIVIDEND_PAYMENT).list(scope, 1000)? {
+    for payment in Records::new(graph, DIVIDEND_PAYMENT).all_or_page(scope, 1000)? {
         if field(&payment, "dividend_id") != dividend_id {
             continue;
         }
@@ -643,7 +643,7 @@ pub fn dividend_payments<G: Graph + ?Sized>(
 ) -> Result<Value, StoreError> {
     Records::new(graph, DIVIDEND).get(scope, dividend_id)?;
     let rows: Vec<Value> = Records::new(graph, DIVIDEND_PAYMENT)
-        .list(scope, 1000)?
+        .all_or_page(scope, 1000)?
         .into_iter()
         .filter(|row| field(row, "dividend_id") == dividend_id)
         .collect();

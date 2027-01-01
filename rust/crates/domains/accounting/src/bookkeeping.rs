@@ -70,7 +70,7 @@ fn listing(
     let from = optional(query, "start_date");
     let until = optional(query, "end_date");
     let mut rows: Vec<Value> = Records::new(graph, kind)
-        .list(scope, 2000)?
+        .all_or_page(scope, 2000)?
         .into_iter()
         .filter(|row| {
             from.as_deref()
@@ -381,7 +381,7 @@ pub fn latest_bank_reconciliation(
     account_number: &str,
 ) -> Result<Value, StoreError> {
     let mut mine: Vec<Value> = Records::new(graph, BANK_RECONCILIATION)
-        .list(scope, 2000)?
+        .all_or_page(scope, 2000)?
         .into_iter()
         .filter(|row| field(row, "bank_account_number") == account_number)
         .collect();
@@ -462,7 +462,7 @@ pub fn statement_of_affairs_on(
     as_of_date: &str,
 ) -> Result<Value, StoreError> {
     Records::new(graph, STATEMENT_OF_AFFAIRS)
-        .list(scope, 2000)?
+        .all_or_page(scope, 2000)?
         .into_iter()
         .find(|row| field(row, "as_of_date") == as_of_date)
         .ok_or(StoreError::NotFound)
@@ -667,7 +667,7 @@ pub fn list_control_accounts(
 ) -> Result<Value, StoreError> {
     let wanted = optional(query, "account_type");
     let mut all: Vec<Value> = Records::new(graph, CONTROL_ACCOUNT)
-        .list(scope, 2000)?
+        .all_or_page(scope, 2000)?
         .into_iter()
         .filter(|row| {
             wanted

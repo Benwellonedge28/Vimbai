@@ -34,7 +34,7 @@ fn find(
     id: &str,
 ) -> Result<Option<Value>, StoreError> {
     Ok(Records::new(graph, kind)
-        .list(scope, 4000)?
+        .all_or_page(scope, 4000)?
         .into_iter()
         .find(|row| field(row, "id") == id))
 }
@@ -87,7 +87,7 @@ pub fn list_policies(
     let category = query_text(query, "category");
     let status = query_text(query, "status");
     let mut all: Vec<Value> = Records::new(graph, TREASURY_POLICY)
-        .list(scope, 2000)?
+        .all_or_page(scope, 2000)?
         .into_iter()
         .filter(|row| {
             category
@@ -144,7 +144,7 @@ pub fn list_limits(
     policy_id: &str,
 ) -> Result<Value, StoreError> {
     let mut mine: Vec<Value> = Records::new(graph, POLICY_LIMIT)
-        .list(scope, 2000)?
+        .all_or_page(scope, 2000)?
         .into_iter()
         .filter(|row| field(row, "policy_id") == policy_id)
         .collect();
@@ -209,7 +209,7 @@ pub fn list_compliance_checks(
     let policy_id = query_text(query, "policy_id");
     let limit = query_page(query, 50, 4000);
     let mut all: Vec<Value> = Records::new(graph, POLICY_CHECK)
-        .list(scope, 4000)?
+        .all_or_page(scope, 4000)?
         .into_iter()
         .filter(|row| {
             policy_id

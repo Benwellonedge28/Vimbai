@@ -665,7 +665,7 @@ fn listing(
     let until = optional(query, "end_date");
     let status = optional(query, "status");
     let mut rows: Vec<Value> = Records::new(graph, kind)
-        .list(scope, 2000)?
+        .all_or_page(scope, 2000)?
         .into_iter()
         .filter(|row| {
             from.as_deref()

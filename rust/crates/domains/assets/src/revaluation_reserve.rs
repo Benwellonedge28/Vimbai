@@ -277,7 +277,7 @@ fn cumulative_for<G: Graph + ?Sized>(
     scope: &BookScope,
     asset_id: &str,
 ) -> Result<Option<Value>, StoreError> {
-    let rows = kept(graph, CUMULATIVE_REVALUATION).list(scope, 1000)?;
+    let rows = kept(graph, CUMULATIVE_REVALUATION).all_or_page(scope, 1000)?;
     Ok(rows
         .into_iter()
         .find(|row| row.get("asset_id").and_then(Value::as_str) == Some(asset_id)))

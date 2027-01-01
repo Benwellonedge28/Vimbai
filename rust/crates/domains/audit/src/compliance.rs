@@ -245,7 +245,7 @@ pub fn create_version(
         return Err(refused("resource_type is required"));
     }
     // the shipped count was by resource id alone, so two types sharing an id share a numbering
-    let mine = Records::new(graph, VERSION_SNAPSHOT).list(scope, 500)?;
+    let mine = Records::new(graph, VERSION_SNAPSHOT).all_or_page(scope, 500)?;
     let version = mine
         .iter()
         .filter(|held| field(held, "resource_id") == resource_id)
@@ -283,7 +283,7 @@ pub fn version_history(
     resource_type: &str,
     resource_id: &str,
 ) -> Result<Value, StoreError> {
-    let held = Records::new(graph, VERSION_SNAPSHOT).list(scope, 500)?;
+    let held = Records::new(graph, VERSION_SNAPSHOT).all_or_page(scope, 500)?;
     let mut mine: Vec<Value> = held
         .into_iter()
         .filter(|snapshot| {

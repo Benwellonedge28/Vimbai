@@ -1074,7 +1074,7 @@ fn check_hosted_review_revocation(store: &impl Graph) {
         SECURITY_AUTHORITY,
     };
 
-    let accounts = PlatformRecords::new(store, RecordKind::new("Account", "OWNS_ACCOUNT"));
+    let accounts = PlatformRecords::new(store, vimbai_store::PERSON);
     let sessions = PlatformRecords::new(store, AUTHENTICATED_SESSION);
     let books = SharedRecords::new(store, RecordKind::new("SyncBook", "OWNS_SYNC_BOOK"));
     let memberships = SharedRecords::new(
@@ -1135,7 +1135,7 @@ fn check_hosted_review_revocation(store: &impl Graph) {
                 actor,
                 [
                     JournalRecordFence::from_platform(
-                        RecordKind::new("Account", "OWNS_ACCOUNT"),
+                        vimbai_store::PERSON,
                         &account,
                         &["status", "session_epoch"],
                     )
@@ -1743,7 +1743,7 @@ fn check_offline_staging(store: &impl Graph) {
         journal_admission::JournalAdmissionFence,
         PlatformRecords, AUTHENTICATED_SESSION,
     };
-    let account_kind = RecordKind::new("Account", "OWNS_ACCOUNT");
+    let account_kind = vimbai_store::PERSON;
     let book_kind = RecordKind::new("SyncBook", "OWNS_SYNC_BOOK");
     let membership_kind = RecordKind::new("SyncMembership", "OWNS_SYNC_MEMBERSHIP");
     let account = PlatformRecords::new(store, account_kind)

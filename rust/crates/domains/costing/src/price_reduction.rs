@@ -201,7 +201,7 @@ pub fn analyses<G: Graph + ?Sized>(
 ) -> Result<Value, StoreError> {
     let wanted = product_id.unwrap_or_default();
     let mut rows = Vec::new();
-    for row in Records::new(graph, SELLING_PRICE_ANALYSIS).list(scope, 500)? {
+    for row in Records::new(graph, SELLING_PRICE_ANALYSIS).all_or_page(scope, 500)? {
         if !wanted.is_empty() && stored_text(&row, "product_id") != wanted {
             continue;
         }

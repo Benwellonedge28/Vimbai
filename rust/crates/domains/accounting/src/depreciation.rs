@@ -139,7 +139,7 @@ pub fn rows_for<G: Graph + ?Sized>(
         graph.store_shared_where(DEPRECIATION_ENTRY, &scope.book_id, "period", json!(period))?
     } else {
         Records::new(graph, DEPRECIATION_ENTRY)
-            .list(scope, 5000)?
+            .all_or_page(scope, 5000)?
             .into_iter()
             .filter(|row| field(row, "period") == period)
             .collect()
@@ -497,7 +497,7 @@ pub fn list_posted<G: Graph + ?Sized>(
     let asset = text(query, "asset_id");
     let period = text(query, "period");
     let mut rows: Vec<Value> = kept(graph, DEPRECIATION_ENTRY)
-        .list(scope, 5000)?
+        .all_or_page(scope, 5000)?
         .into_iter()
         .filter(|row| !field(row, "journal_entry_id").trim().is_empty())
         .filter(|row| asset.trim().is_empty() || field(row, "asset_id") == asset.trim())

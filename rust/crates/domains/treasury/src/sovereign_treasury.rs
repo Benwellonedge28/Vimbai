@@ -174,7 +174,7 @@ pub fn set_fiscal_position<G: Graph + ?Sized>(
     });
 
     let stored = Records::new(graph, FISCAL_POSITION)
-        .list(scope, 2000)?
+        .all_or_page(scope, 2000)?
         .into_iter()
         .find(|row| field(row, "country") == country);
 
@@ -194,7 +194,7 @@ pub fn get_fiscal_position<G: Graph + ?Sized>(
     country: &str,
 ) -> Result<Value, StoreError> {
     Records::new(graph, FISCAL_POSITION)
-        .list(scope, 2000)?
+        .all_or_page(scope, 2000)?
         .into_iter()
         .find(|row| field(row, "country") == country)
         .ok_or(StoreError::NotFound)

@@ -500,7 +500,7 @@ pub fn list_accruals<G: Graph + ?Sized>(
 ) -> Result<Value, StoreError> {
     let period = text(query, "period");
     let mut rows: Vec<Value> = Records::new(graph, ACCRUAL)
-        .list(scope, 5000)?
+        .all_or_page(scope, 5000)?
         .into_iter()
         .filter(|row| period.trim().is_empty() || field(row, "period") == period.trim())
         .collect();
@@ -1641,7 +1641,7 @@ pub fn list_prepayments<G: Graph + ?Sized>(
     }
     let account = text(query, "expense_account");
     let rows = Records::new(graph, PREPAYMENT)
-        .list(scope, 5000)?
+        .all_or_page(scope, 5000)?
         .into_iter()
         .filter(|row| account.trim().is_empty() || field(row, "expense_account") == account.trim())
         .map(|mut row| {

@@ -135,7 +135,7 @@ fn book_lines<G: Graph + ?Sized>(
     account_code: &str,
 ) -> Result<Vec<BookLine>, StoreError> {
     let mut lines = Vec::new();
-    let held = Records::new(graph, CASH_ENTRY).list(scope, 10000)?;
+    let held = Records::new(graph, CASH_ENTRY).all_or_page(scope, 10000)?;
     for row in crate::foreign_currency::functional_currency::marked(
         graph,
         scope,

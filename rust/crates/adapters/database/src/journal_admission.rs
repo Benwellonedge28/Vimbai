@@ -231,7 +231,7 @@ pub(crate) fn verify_review_vote(
     for (capture, rule) in captures.iter().zip(rules) {
         let id = field(capture, "id");
         if id.is_empty()
-            || (rule.kind == "Account" && id != reviewer)
+            || (rule.kind == crate::PERSON.label && id != reviewer)
             || (rule.kind == "SyncBook" && id != book)
         {
             return Err(admission_changed());
@@ -280,7 +280,7 @@ fn reviewer_rules(membership_kind: &str, assurance: bool) -> Result<[ReviewRow; 
     };
     Ok([
         ReviewRow {
-            kind: "Account",
+            kind: crate::PERSON.label,
             book_scoped: false,
             fields: if assurance {
                 &["status", "session_epoch", "mfa_epoch"]

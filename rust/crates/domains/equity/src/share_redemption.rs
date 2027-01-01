@@ -267,7 +267,7 @@ pub fn list_redemptions<G: Graph + ?Sized>(
     company_id: Option<&str>,
     status: Option<&str>,
 ) -> Result<Value, StoreError> {
-    let rows = Records::new(graph, SHARE_REDEMPTION).list(scope, 1000)?;
+    let rows = Records::new(graph, SHARE_REDEMPTION).all_or_page(scope, 1000)?;
     let filtered: Vec<Value> = rows
         .into_iter()
         .filter(|row| match company_id {
@@ -309,7 +309,7 @@ pub fn list_crr_requirements<G: Graph + ?Sized>(
     scope: &BookScope,
     status: Option<&str>,
 ) -> Result<Value, StoreError> {
-    let rows = Records::new(graph, CRR_REQUIREMENT).list(scope, 1000)?;
+    let rows = Records::new(graph, CRR_REQUIREMENT).all_or_page(scope, 1000)?;
     let filtered: Vec<Value> = match status {
         Some(wanted) => rows
             .into_iter()

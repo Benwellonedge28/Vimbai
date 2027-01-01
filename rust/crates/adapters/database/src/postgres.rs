@@ -121,6 +121,12 @@ pub const SCHEMA: &[Step] = &[
         up: "CREATE INDEX IF NOT EXISTS store_protected_ledger_by_book ON store_records (kind, book_id, id COLLATE \"C\");",
         down: "DROP INDEX IF EXISTS store_protected_ledger_by_book;",
     },
+    // people were written under `Account`, the label a ledger account has too; a person belongs to no Book
+    Step {
+        name: "0007_people_apart",
+        up: "UPDATE store_records SET kind = 'Person' WHERE kind = 'Account' AND (book_id IS NULL OR book_id = '');",
+        down: "UPDATE store_records SET kind = 'Account' WHERE kind = 'Person';",
+    },
 ];
 
 /// A store in a deployment, holding a pool of connections into one database.
@@ -2287,6 +2293,38 @@ impl Graph for PostgresGraph {
         limit: usize,
     ) -> Result<Vec<Value>, StoreError> {
         self.with(|client| listed(client, kind.label, None, limit))
+    }
+
+    fn store_page_platform(
+        &self,
+        kind: RecordKind,
+        after: Option<&str>,
+        limit: usize,
+    ) -> Result<Vec<Value>, StoreError> {
+        self.with(|client| {
+            let rows = client
+                .query(
+                    "SELECT props FROM store_records
+                     WHERE kind = $1 AND ($2::text IS NULL OR id COLLATE \"C\" > $2)
+                     ORDER BY id COLLATE \"C\" LIMIT $3",
+                    &[&kind.label, &after, &(limit as i64)],
+                )
+                .map_err(fault)?;
+            rows_to_value(&rows, "props")
+        })
+    }
+
+    fn store_count_platform(&self, kind: RecordKind) -> Result<usize, StoreError> {
+        self.with(|client| {
+            let row = client
+                .query_one(
+                    "SELECT count(*) FROM store_records WHERE kind = $1",
+                    &[&kind.label],
+                )
+                .map_err(fault)?;
+            let counted: i64 = row.get(0);
+            Ok(counted as usize)
+        })
     }
 
     fn store_remove_platform(&self, kind: RecordKind, id: &str) -> Result<bool, StoreError> {

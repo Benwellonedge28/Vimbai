@@ -81,7 +81,7 @@ fn package_of(
     package_id: &str,
 ) -> Result<Value, StoreError> {
     kept(graph, ZERO_BASED_PACKAGE)
-        .list(scope, 2000)?
+        .all_or_page(scope, 2000)?
         .into_iter()
         .find(|row| field(row, "id") == package_id)
         .ok_or(StoreError::NotFound)
@@ -138,7 +138,7 @@ pub fn list_packages(
 
     Ok(Value::Array(
         kept(graph, ZERO_BASED_PACKAGE)
-            .list(scope, 2000)?
+            .all_or_page(scope, 2000)?
             .into_iter()
             .filter(|row| field(row, "company_id") == company)
             .filter(|row| {
@@ -230,7 +230,7 @@ pub fn set_item_priority(
     let wanted_status = optional(query, "status").unwrap_or_default();
 
     let packages = kept(graph, ZERO_BASED_PACKAGE);
-    for package in packages.list(scope, 2000)? {
+    for package in packages.all_or_page(scope, 2000)? {
         let mut items = items_of(&package);
         let mut found = None;
         for item in items.iter_mut() {

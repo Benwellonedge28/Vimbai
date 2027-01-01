@@ -63,7 +63,7 @@ pub fn create_account<G: Graph + ?Sized>(
     let records = Records::new(graph, CASH_BANK_ACCOUNT);
     let code = text(payload, "account_code");
     let taken = records
-        .list(scope, 1000)?
+        .all_or_page(scope, 1000)?
         .into_iter()
         .any(|row| field(&row, "account_code") == code);
     if taken {
@@ -207,7 +207,7 @@ pub fn list_accounts<G: Graph + ?Sized>(
     let rows = accounts_now(
         graph,
         scope,
-        Records::new(graph, CASH_BANK_ACCOUNT).list(scope, 1000)?,
+        Records::new(graph, CASH_BANK_ACCOUNT).all_or_page(scope, 1000)?,
     )?;
     let kept: Vec<Value> = rows
         .into_iter()
@@ -326,7 +326,7 @@ pub(crate) fn account_by_code<G: Graph + ?Sized>(
     code: &str,
 ) -> Result<Option<Value>, StoreError> {
     let held = Records::new(graph, CASH_BANK_ACCOUNT)
-        .list(scope, 1000)?
+        .all_or_page(scope, 1000)?
         .into_iter()
         .find(|row| field(row, "account_code") == code);
     Ok(accounts_now(graph, scope, held.into_iter().collect())?.pop())
@@ -445,7 +445,7 @@ pub fn list_entries<G: Graph + ?Sized>(
     let reconciled = vimbai_store::query::query_flag(query, "reconciled");
     let limit = vimbai_store::query::query_page(query, 100, 1000);
 
-    let rows = Records::new(graph, CASH_ENTRY).list(scope, 1000)?;
+    let rows = Records::new(graph, CASH_ENTRY).all_or_page(scope, 1000)?;
     let mut kept: Vec<Value> = rows
         .into_iter()
         .filter(|row| {
@@ -664,7 +664,7 @@ pub fn list_reconciliations<G: Graph + ?Sized>(
     let account = optional(query, "bank_account");
     let status = optional(query, "status");
     let mut kept: Vec<Value> = Records::new(graph, CASH_RECONCILIATION)
-        .list(scope, 1000)?
+        .all_or_page(scope, 1000)?
         .into_iter()
         .filter(|row| {
             account
@@ -811,7 +811,7 @@ pub fn list_cash_flow<G: Graph + ?Sized>(
     let limit = vimbai_store::query::query_page(query, 100, 1000);
 
     let mut kept: Vec<Value> = Records::new(graph, CASH_FLOW_ENTRY)
-        .list(scope, 1000)?
+        .all_or_page(scope, 1000)?
         .into_iter()
         .filter(|row| {
             kind.as_deref()
@@ -843,7 +843,7 @@ fn period_rows<G: Graph + ?Sized>(
     end: &str,
 ) -> Result<Vec<Value>, StoreError> {
     Ok(Records::new(graph, CASH_FLOW_ENTRY)
-        .list(scope, 10000)?
+        .all_or_page(scope, 10000)?
         .into_iter()
         .filter(|row| {
             let date = field(row, "entry_date");

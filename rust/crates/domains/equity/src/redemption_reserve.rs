@@ -226,7 +226,7 @@ fn company_rows<G: Graph + ?Sized>(
     kind: vimbai_store::RecordKind,
     company_id: Option<&str>,
 ) -> Result<Vec<Value>, StoreError> {
-    let rows = Records::new(graph, kind).list(scope, 1000)?;
+    let rows = Records::new(graph, kind).all_or_page(scope, 1000)?;
     Ok(match company_id {
         Some(company) => rows
             .into_iter()

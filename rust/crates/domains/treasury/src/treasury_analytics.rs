@@ -83,7 +83,7 @@ pub fn analyze<G: Graph + ?Sized>(
 
     // latest wins, matching the dict the Python service overwrote: clear this company's
     // snapshots before writing the new one.
-    for previous in records.list(scope, 500)? {
+    for previous in records.all_or_page(scope, 500)? {
         let same_company =
             previous.get("company_id").and_then(Value::as_str) == Some(request.company_id.as_str());
         if let (true, Some(id)) = (same_company, previous.get("id").and_then(Value::as_str)) {
@@ -106,7 +106,7 @@ pub fn kpi<G: Graph + ?Sized>(
     company_id: &str,
 ) -> Result<Value, StoreError> {
     let snapshot = Records::new(graph, TREASURY_SNAPSHOT)
-        .list(scope, 500)?
+        .all_or_page(scope, 500)?
         .into_iter()
         .find(|record| record.get("company_id").and_then(Value::as_str) == Some(company_id));
     let Some(snapshot) = snapshot else {

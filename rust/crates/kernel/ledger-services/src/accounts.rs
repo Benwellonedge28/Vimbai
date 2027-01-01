@@ -10,7 +10,7 @@ use vimbai_store::{BookScope, Graph, Records, StoreError, LEDGER_ACCOUNT};
 
 /// The chart a Book keeps, read through the store so every caller reads the same rows.
 fn accounts<G: Graph + ?Sized>(graph: &G, scope: &BookScope) -> Result<Vec<Value>, StoreError> {
-    Records::new(graph, LEDGER_ACCOUNT).list(scope, 2000)
+    Records::new(graph, LEDGER_ACCOUNT).all_or_page(scope, 2000)
 }
 
 /// An account the Book already keeps, named by the caller, or the one its chart sets aside for this purpose.

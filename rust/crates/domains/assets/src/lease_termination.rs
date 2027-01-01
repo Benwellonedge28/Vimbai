@@ -75,7 +75,7 @@ pub fn list_terminations<G: Graph + ?Sized>(
     scope: &BookScope,
     status: Option<&str>,
 ) -> Result<Value, StoreError> {
-    let rows = kept(graph, LEASE_TERMINATION).list(scope, 1000)?;
+    let rows = kept(graph, LEASE_TERMINATION).all_or_page(scope, 1000)?;
     Ok(Value::Array(
         rows.into_iter()
             .filter(|row| match status {

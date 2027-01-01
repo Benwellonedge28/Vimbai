@@ -76,7 +76,7 @@ fn shipped_bands() -> Vec<Value> {
 
 /// The bands this person is taxed on, theirs if they have set any.
 fn bands_of(graph: &(impl Graph + ?Sized), scope: &BookScope) -> Result<Vec<Value>, StoreError> {
-    let stored = Records::new(graph, PERSONAL_TAX_BRACKET).list(scope, 200)?;
+    let stored = Records::new(graph, PERSONAL_TAX_BRACKET).all_or_page(scope, 200)?;
     if stored.is_empty() {
         return Ok(shipped_bands());
     }
@@ -130,7 +130,7 @@ pub fn replace_bands(
     }
 
     let records = Records::new(graph, PERSONAL_TAX_BRACKET);
-    for existing in records.list(scope, 200)? {
+    for existing in records.all_or_page(scope, 200)? {
         records.delete(scope, field(&existing, "id"))?;
     }
     for (top, rate) in &read {

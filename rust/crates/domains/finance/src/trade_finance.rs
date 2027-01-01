@@ -142,7 +142,7 @@ pub fn list_instruments(
     let limit = query_page(query, 200, 2000);
 
     let mut rows: Vec<Value> = Records::new(graph, TRADE_INSTRUMENT)
-        .list(scope, 2000)?
+        .all_or_page(scope, 2000)?
         .into_iter()
         .filter(|row| field(row, "company_id") == wanted_company)
         .filter(|row| wanted_status.is_empty() || field(row, "status") == wanted_status)
@@ -165,7 +165,7 @@ fn instrument_of(
     company_id: &str,
 ) -> Result<Value, StoreError> {
     Records::new(graph, TRADE_INSTRUMENT)
-        .list(scope, 2000)?
+        .all_or_page(scope, 2000)?
         .into_iter()
         .find(|row| field(row, "id") == instrument_id && field(row, "company_id") == company_id)
         .ok_or(StoreError::NotFound)

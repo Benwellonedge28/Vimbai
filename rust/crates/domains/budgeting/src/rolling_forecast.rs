@@ -67,7 +67,7 @@ fn forecast_of(
     forecast_id: &str,
 ) -> Result<Value, StoreError> {
     Records::new(graph, ROLLING_FORECAST)
-        .list(scope, 2000)?
+        .all_or_page(scope, 2000)?
         .into_iter()
         .find(|row| field(row, "id") == forecast_id)
         .ok_or(StoreError::NotFound)
@@ -152,7 +152,7 @@ pub fn list_forecasts(
     let wanted = optional(query, "metric").unwrap_or_default();
     Ok(Value::Array(
         Records::new(graph, ROLLING_FORECAST)
-            .list(scope, 2000)?
+            .all_or_page(scope, 2000)?
             .into_iter()
             .filter(|row| wanted.is_empty() || field(row, "metric") == wanted)
             .collect(),

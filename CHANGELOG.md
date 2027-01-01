@@ -6,6 +6,9 @@ Notable changes, newest first. Format follows Keep a Changelog; versions follow 
 
 ### Added
 
+- People have a label of their own in the store. They shared one with ledger accounts, so signing in read both and could stop finding an older person
+  on a very large server. Stores move them when they are opened.
+- Everything that adds up or searches records now reads all of them, not the newest few thousand, and a dump reads every record it counts or refuses.
 - The ledger kernel's whole design is built: exact money, validation in stages, journals and corrections, the hash chain, Merkle proofs,
   checkpoints, and the rules for concurrency, offline work, reconciliation, storage and recovery. A write is counted as committed only
   when the store's read-back matches what was planned, and half a write after a restart is reported as unknown. The database does not yet

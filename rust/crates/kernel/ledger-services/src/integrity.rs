@@ -154,7 +154,7 @@ pub fn integrity_report(
     scope: &BookScope,
     company_id: &str,
 ) -> Result<Value, StoreError> {
-    let mut checks = Records::new(graph, INTEGRITY_CHECK).list(scope, 2000)?;
+    let mut checks = Records::new(graph, INTEGRITY_CHECK).all_or_page(scope, 2000)?;
     checks.reverse();
     checks.retain(|row| field(row, "company_id") == company_id);
 

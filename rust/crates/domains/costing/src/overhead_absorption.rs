@@ -297,7 +297,7 @@ pub fn rates<G: Graph + ?Sized>(
 ) -> Result<Value, StoreError> {
     let wanted = cost_centre_id.unwrap_or_default();
     let mut rows = Vec::new();
-    for row in Records::new(graph, ABSORPTION_RATE).list(scope, 500)? {
+    for row in Records::new(graph, ABSORPTION_RATE).all_or_page(scope, 500)? {
         if !wanted.is_empty() && stored_text(&row, "cost_centre_id") != wanted {
             continue;
         }
@@ -309,7 +309,7 @@ pub fn rates<G: Graph + ?Sized>(
 /// `/analyses`: every rate the caller has had recorded.
 pub fn analyses<G: Graph + ?Sized>(graph: &G, scope: &BookScope) -> Result<Value, StoreError> {
     let mut rows = Vec::new();
-    for row in Records::new(graph, OAR_ANALYSIS).list(scope, 500)? {
+    for row in Records::new(graph, OAR_ANALYSIS).all_or_page(scope, 500)? {
         rows.push(analysis_json(&row)?);
     }
     Ok(json!({ "analyses": rows }))

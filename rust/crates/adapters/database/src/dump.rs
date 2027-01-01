@@ -23,6 +23,7 @@ use crate::{Graph, PlatformRecords, RecordKind, StoreError};
 /// A kind missing from here cannot be moved, so the list is held by a test that reads the constants out of this crate's
 /// source rather than trusting anybody to remember.
 pub const KINDS: &[RecordKind] = &[
+    PERSON,
     IDEMPOTENCY_CLAIM,
     ACCESS_POLICY,
     ACCESS_POLICY_REVISION,
@@ -495,16 +496,32 @@ impl Dump {
                      build that wrote them. Nothing was changed."
                 ))
             })?;
-            // one more than allowed is asked for, which is how a kind that does not fit is told from one that just does
-            let asked = limit_per_kind.min(usize::MAX / 2 - 1) + 1;
-            let rows = PlatformRecords::new(graph, *kind).list(asked)?;
-            if rows.len() == asked {
+            // the store counts the kind first, and then all of it is read in one listing in the order it was written: a
+            // listing capped at a limit could agree with another capped the same way while records lay beyond both
+            let held = PlatformRecords::new(graph, *kind);
+            let counted = held.count()?;
+            let rows = held.list(counted.saturating_add(1))?;
+            if rows.len() != counted {
                 return Err(StoreError::Invalid(format!(
-                    "this store holds more than {limit_per_kind} {label} records, so a dump of that many would leave \
-                     some out. Nothing was changed."
+                    "the store counted {counted} {label} records and then listed {}, so it changed while it was read. \
+                     Stop what writes to it and take the dump again. Nothing was changed.",
+                    rows.len()
+                )));
+            }
+            if rows.len() > limit_per_kind {
+                return Err(StoreError::Invalid(format!(
+                    "this store holds {} {label} records, more than {limit_per_kind}, so a dump of that many would \
+                     leave some out. Nothing was changed.",
+                    rows.len()
                 )));
             }
             for mut record in rows {
+                // a store written before people had a label of their own holds them as `Account`, with no Book
+                let kind = &if is_person_under_old_label(&label, &record) {
+                    PERSON
+                } else {
+                    *kind
+                };
                 if *kind == SYNC_DEVICE {
                     crate::sync_device::restored(&mut record)?;
                 } else if *kind == AUTHENTICATED_SESSION {
@@ -547,6 +564,11 @@ impl Dump {
             .map(|(from, label, to)| Edge { from, label, to })
             .collect();
         Ok(Self { records, edges })
+    }
+
+    /// Take every record and edge the store holds, however many there are.
+    pub fn everything<G: Graph + ?Sized>(graph: &G) -> Result<Self, StoreError> {
+        Self::take(graph, usize::MAX)
     }
 
     /// The dump as text, one JSON object per line.
@@ -617,12 +639,20 @@ impl Dump {
         let mut restored = Restored::default();
         // a dump lists the newest first and a store numbers what it is given in turn, so the oldest is written first
         for entry in self.records.iter().rev() {
-            let kind = &known(&entry.kind).ok_or_else(|| {
-                StoreError::Invalid(format!(
-                    "this dump holds a {}, which this build does not know",
-                    entry.kind
-                ))
-            })?;
+            let kind = &known(&entry.kind)
+                .map(|kind| {
+                    if is_person_under_old_label(&entry.kind, &entry.record) {
+                        PERSON
+                    } else {
+                        kind
+                    }
+                })
+                .ok_or_else(|| {
+                    StoreError::Invalid(format!(
+                        "this dump holds a {}, which this build does not know",
+                        entry.kind
+                    ))
+                })?;
             if *kind == SYNC_DEVICE {
                 let mut device = entry.record.clone();
                 crate::sync_device::restored(&mut device)?;

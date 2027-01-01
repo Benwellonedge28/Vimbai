@@ -69,7 +69,7 @@ pub fn list_reports<G: Graph + ?Sized>(
     let kind = optional(query, "report_type");
     let standard = optional(query, "ifrs_standard");
     let status = optional(query, "status");
-    let rows = Records::new(graph, IFRS_REPORT).list(scope, 1000)?;
+    let rows = Records::new(graph, IFRS_REPORT).all_or_page(scope, 1000)?;
     let kept: Vec<Value> = rows
         .into_iter()
         .filter(|row| {
@@ -144,7 +144,7 @@ pub fn list_notes<G: Graph + ?Sized>(
     scope: &BookScope,
     report_id: &str,
 ) -> Result<Value, StoreError> {
-    let rows = Records::new(graph, DISCLOSURE_NOTE).list(scope, 1000)?;
+    let rows = Records::new(graph, DISCLOSURE_NOTE).all_or_page(scope, 1000)?;
     let mut kept: Vec<Value> = rows
         .into_iter()
         .filter(|row| row.get("report_id").and_then(Value::as_str) == Some(report_id))

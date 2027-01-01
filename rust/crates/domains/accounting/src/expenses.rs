@@ -358,7 +358,7 @@ pub fn list_expenses(
     let limit = vimbai_store::query::query_page(query, 100, 1000);
 
     let mut kept: Vec<Value> = Records::new(graph, EXPENSES_JOURNAL)
-        .list(scope, 1000)?
+        .all_or_page(scope, 1000)?
         .into_iter()
         .filter(|row| {
             start

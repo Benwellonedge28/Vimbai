@@ -283,7 +283,7 @@ pub fn reopen_period<G: Graph + ?Sized>(
     let fields = prepare_reopen(payload)?;
     let month = field(&fields, "period");
     let reopened_on = field(&fields, "reopened_on");
-    let records = Records::new(graph, CLOSED_PERIOD).list(scope, 4000)?;
+    let records = Records::new(graph, CLOSED_PERIOD).all_or_page(scope, 4000)?;
     let Some(record) = records
         .iter()
         .find(|record| field(record, "period") == month && field(record, "reopened_on").is_empty())

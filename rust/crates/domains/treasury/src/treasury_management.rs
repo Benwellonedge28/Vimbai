@@ -36,7 +36,7 @@ fn flows_for(
     company_id: &str,
 ) -> Result<Vec<Value>, StoreError> {
     let mut mine: Vec<Value> = Records::new(graph, TREASURY_CASH_FLOW)
-        .list(scope, 4000)?
+        .all_or_page(scope, 4000)?
         .into_iter()
         .filter(|row| field(row, "company_id") == company_id)
         .collect();
@@ -114,7 +114,7 @@ fn stored_position(
     company_id: &str,
 ) -> Result<Option<Value>, StoreError> {
     let mut mine: Vec<Value> = Records::new(graph, TREASURY_CASH_POSITION)
-        .list(scope, 2000)?
+        .all_or_page(scope, 2000)?
         .into_iter()
         .filter(|row| field(row, "company_id") == company_id)
         .collect();

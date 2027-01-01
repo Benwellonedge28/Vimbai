@@ -121,7 +121,7 @@ pub fn list_recurring(
     let wanted_book = optional(query, "book_id");
     let limit = query_page(query, 200, 2000);
     let mut rows: Vec<Value> = Records::new(graph, PERSONAL_RECURRING)
-        .list(scope, 2000)?
+        .all_or_page(scope, 2000)?
         .into_iter()
         .filter(|row| row.get("active").and_then(Value::as_bool).unwrap_or(true))
         .filter(|row| {
@@ -142,7 +142,7 @@ fn recurring_of(
     recurring_id: &str,
 ) -> Result<Value, StoreError> {
     Records::new(graph, PERSONAL_RECURRING)
-        .list(scope, 2000)?
+        .all_or_page(scope, 2000)?
         .into_iter()
         .find(|row| field(row, "id") == recurring_id)
         .ok_or(StoreError::NotFound)
@@ -417,9 +417,9 @@ pub fn list_debts(
     query: &Value,
 ) -> Result<Value, StoreError> {
     let today = text(query, "today");
-    let payments = Records::new(graph, PERSONAL_PAYMENT).list(scope, 5000)?;
+    let payments = Records::new(graph, PERSONAL_PAYMENT).all_or_page(scope, 5000)?;
     let mut rows = Vec::new();
-    for debt in Records::new(graph, PERSONAL_DEBT).list(scope, 2000)? {
+    for debt in Records::new(graph, PERSONAL_DEBT).all_or_page(scope, 2000)? {
         let id = field(&debt, "id").to_string();
         let mine: Vec<Value> = payments
             .iter()
@@ -441,9 +441,9 @@ pub fn debt_states(
     scope: &BookScope,
     today: &str,
 ) -> Result<Vec<Value>, StoreError> {
-    let payments = Records::new(graph, PERSONAL_PAYMENT).list(scope, 5000)?;
+    let payments = Records::new(graph, PERSONAL_PAYMENT).all_or_page(scope, 5000)?;
     let mut states = Vec::new();
-    for debt in Records::new(graph, PERSONAL_DEBT).list(scope, 2000)? {
+    for debt in Records::new(graph, PERSONAL_DEBT).all_or_page(scope, 2000)? {
         let id = field(&debt, "id").to_string();
         let mine: Vec<Value> = payments
             .iter()
@@ -478,7 +478,7 @@ fn debt_of(
     debt_id: &str,
 ) -> Result<Value, StoreError> {
     Records::new(graph, PERSONAL_DEBT)
-        .list(scope, 2000)?
+        .all_or_page(scope, 2000)?
         .into_iter()
         .find(|row| field(row, "id") == debt_id)
         .ok_or(StoreError::NotFound)
@@ -490,7 +490,7 @@ fn payments_of(
     debt_id: &str,
 ) -> Result<Vec<Value>, StoreError> {
     Ok(Records::new(graph, PERSONAL_PAYMENT)
-        .list(scope, 5000)?
+        .all_or_page(scope, 5000)?
         .into_iter()
         .filter(|row| field(row, "debt_id") == debt_id)
         .collect())
@@ -659,7 +659,7 @@ fn investment_of(
     investment_id: &str,
 ) -> Result<Value, StoreError> {
     Records::new(graph, PERSONAL_INVESTMENT)
-        .list(scope, 2000)?
+        .all_or_page(scope, 2000)?
         .into_iter()
         .find(|row| field(row, "id") == investment_id)
         .ok_or(StoreError::NotFound)

@@ -316,7 +316,7 @@ pub fn list_contracts<G: Graph + ?Sized>(
     scope: &BookScope,
     company_id: &str,
 ) -> Result<Value, StoreError> {
-    let rows = Records::new(graph, REVENUE_CONTRACT).list(scope, 1000)?;
+    let rows = Records::new(graph, REVENUE_CONTRACT).all_or_page(scope, 1000)?;
     let mine: Vec<Value> = rows
         .into_iter()
         .filter(|row| row.get("company_id").and_then(Value::as_str) == Some(company_id))

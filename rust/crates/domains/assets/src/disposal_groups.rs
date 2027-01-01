@@ -71,7 +71,7 @@ pub fn list_groups<G: Graph + ?Sized>(
     scope: &BookScope,
     status: Option<&str>,
 ) -> Result<Value, StoreError> {
-    let rows = kept(graph, DISPOSAL_GROUP).list(scope, 1000)?;
+    let rows = kept(graph, DISPOSAL_GROUP).all_or_page(scope, 1000)?;
     Ok(Value::Array(
         rows.into_iter()
             .filter(|row| match status {
@@ -95,7 +95,7 @@ fn assets_of<G: Graph + ?Sized>(
     scope: &BookScope,
     group_id: &str,
 ) -> Result<Vec<Value>, StoreError> {
-    let rows = kept(graph, DISPOSAL_ASSET).list(scope, 1000)?;
+    let rows = kept(graph, DISPOSAL_ASSET).all_or_page(scope, 1000)?;
     Ok(rows
         .into_iter()
         .filter(|row| row.get("group_id").and_then(Value::as_str) == Some(group_id))

@@ -294,7 +294,7 @@ fn configuration_of<G: Graph + ?Sized>(
     organization_id: &str,
 ) -> Result<Option<Value>, StoreError> {
     Ok(Records::new(graph, STANDARDS_CONFIG)
-        .list(scope, 1000)?
+        .all_or_page(scope, 1000)?
         .into_iter()
         .find(|row| field(row, "organization_id") == organization_id))
 }
@@ -451,7 +451,7 @@ pub fn account_mappings<G: Graph + ?Sized>(
     standard_type: &str,
 ) -> Result<Value, StoreError> {
     let rows: Vec<Value> = Records::new(graph, ACCOUNT_MAPPING)
-        .list(scope, 1000)?
+        .all_or_page(scope, 1000)?
         .into_iter()
         .filter(|row| field(row, "standard_type") == standard_type)
         .collect();
@@ -507,7 +507,7 @@ pub fn create_policy<G: Graph + ?Sized>(
     });
 
     let records = Records::new(graph, ACCOUNTING_POLICY);
-    for row in records.list(scope, 1000)? {
+    for row in records.all_or_page(scope, 1000)? {
         let same = field(&row, "organization_id") == organization_id
             && field(&row, "standard_type") == standard_type
             && field(&row, "policy_area") == policy_area;
@@ -527,7 +527,7 @@ pub fn list_policies<G: Graph + ?Sized>(
 ) -> Result<Value, StoreError> {
     let standard = optional(query, "standard_type");
     let rows: Vec<Value> = Records::new(graph, ACCOUNTING_POLICY)
-        .list(scope, 1000)?
+        .all_or_page(scope, 1000)?
         .into_iter()
         .filter(|row| {
             field(row, "organization_id") == organization_id
@@ -550,7 +550,7 @@ pub fn policy_for_area<G: Graph + ?Sized>(
 ) -> Result<Value, StoreError> {
     let standard = text(query, "standard_type");
     Records::new(graph, ACCOUNTING_POLICY)
-        .list(scope, 1000)?
+        .all_or_page(scope, 1000)?
         .into_iter()
         .find(|row| {
             field(row, "organization_id") == organization_id
@@ -604,7 +604,7 @@ pub fn run_compliance_check<G: Graph + ?Sized>(
     }
 
     let records = Records::new(graph, COMPLIANCE_CHECK);
-    for row in records.list(scope, 1000)? {
+    for row in records.all_or_page(scope, 1000)? {
         if field(&row, "organization_id") == organization_id {
             records.delete(scope, field(&row, "id"))?;
         }
@@ -640,7 +640,7 @@ pub fn compliance_history<G: Graph + ?Sized>(
     organization_id: &str,
 ) -> Result<Value, StoreError> {
     let rows: Vec<Value> = Records::new(graph, COMPLIANCE_CHECK)
-        .list(scope, 1000)?
+        .all_or_page(scope, 1000)?
         .into_iter()
         .filter(|row| field(row, "organization_id") == organization_id)
         .collect();

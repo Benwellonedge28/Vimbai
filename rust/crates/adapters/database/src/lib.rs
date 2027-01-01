@@ -640,6 +640,24 @@ pub const EXPENSES_JOURNAL: RecordKind =
 
 /// The records accounting-service owns: the chart of accounts and the journal written against it.
 pub const LEDGER_ACCOUNT: RecordKind = RecordKind::new("Account", "OWNS_LEDGER_ACCOUNT");
+
+/// A person who signs in: their name, their address, their password's hash, their sessions' epoch.
+///
+/// People were once written under `Account`, the label a ledger account has too, so a read of the people read every
+/// ledger account of every Book with them, and signing in looked through the newest 100,000 of both. A person is a
+/// `Person` now. Opening a store moves the rows written before under the old label (migration `0007_people_apart`), and
+/// a dump taken from a store that still mixes them carries each one under the right label, told apart by the Book a
+/// ledger account belongs to and a person does not.
+pub const PERSON: RecordKind = RecordKind::new("Person", "OWNS_PERSON");
+
+/// Whether a record read under the shared old label `Account` is a person rather than a ledger account: a ledger
+/// account always belongs to a Book, and a person never does.
+pub fn is_person_under_old_label(label: &str, record: &Value) -> bool {
+    label == LEDGER_ACCOUNT.label
+        && record
+            .get("book_id")
+            .is_none_or(|book| book.is_null() || book.as_str() == Some(""))
+}
 pub const JOURNAL_ENTRY: RecordKind = RecordKind::new("JournalEntry", "OWNS_JOURNAL_ENTRY");
 
 /// A predecessor supplied by the posting command. Ordinary records and legacy imports may omit it.
@@ -2471,6 +2489,49 @@ pub trait Graph {
         Ok(rows.into_iter().map(unwrap_node).collect())
     }
 
+    /// A platform kind's records in the order of their ids, from after `after`, at most `limit` of them.
+    ///
+    /// This is the read that reaches every record: a listing newest first and capped answers "the latest few", and a
+    /// caller that needs all of them pages through this instead, so nothing older than the cap is quietly left out.
+    fn store_page_platform(
+        &self,
+        kind: RecordKind,
+        after: Option<&str>,
+        limit: usize,
+    ) -> Result<Vec<Value>, StoreError> {
+        let cypher = format!(
+            "MATCH (x:{label})\nWHERE $after IS NULL OR x.id > $after\nRETURN x\nORDER BY x.id\nLIMIT $limit",
+            label = kind.label
+        );
+        let rows = self.run(Statement::new(
+            &cypher,
+            json!({ "after": after, "limit": limit as i64 }),
+        ))?;
+        Ok(rows.into_iter().map(unwrap_node).collect())
+    }
+
+    /// How many records of a platform kind the store holds, counted by the store rather than by reading them.
+    fn store_count_platform(&self, kind: RecordKind) -> Result<usize, StoreError> {
+        let cypher = format!(
+            "MATCH (x:{label})\nRETURN count(x) AS n",
+            label = kind.label
+        );
+        let rows = self.run(Statement::new(&cypher, json!({})))?;
+        rows.first()
+            .and_then(|row| {
+                row.get("n")
+                    .and_then(Value::as_u64)
+                    .or_else(|| row.as_u64())
+            })
+            .map(|n| n as usize)
+            .ok_or_else(|| {
+                StoreError::Graph(format!(
+                    "the store did not count its {} records",
+                    kind.label
+                ))
+            })
+    }
+
     /// Remove a platform record. Answers whether one was there, because a delete reports nothing on any graph.
     fn store_remove_platform(&self, kind: RecordKind, id: &str) -> Result<bool, StoreError> {
         let cypher = format!(
@@ -2995,6 +3056,18 @@ impl<'a, G: Graph + ?Sized> Records<'a, G> {
         self.graph.store_list(self.kind, scope, u32::MAX as usize)
     }
 
+    /// Every record in the Book, newest first, when the caller is not walking pages; the next page after the cursor, of at
+    /// most `page`, when it is.
+    ///
+    /// A read capped at a fixed number, and then searched or added up, answered for the newest few thousand and said
+    /// nothing about the rest. This reads all of them. A caller following a cursor still gets pages, so a walk ends.
+    pub fn all_or_page(&self, scope: &BookScope, page: usize) -> Result<Vec<Value>, StoreError> {
+        match scope.after.as_deref() {
+            Some(_) => self.list(scope, page),
+            None => self.every_newest_first(scope),
+        }
+    }
+
     pub fn list(&self, scope: &BookScope, limit: usize) -> Result<Vec<Value>, StoreError> {
         match scope.after.as_deref() {
             Some(after) => self.graph.store_list_after(self.kind, scope, after, limit),
@@ -3315,7 +3388,7 @@ mod platform_tests {
     use super::*;
     use crate::fake::MemoryGraph;
 
-    const ACCOUNT: RecordKind = RecordKind::new("Account", "OWNS_ACCOUNT");
+    const ACCOUNT: RecordKind = PERSON;
 
     fn account(id: &str, username: &str, created: &str) -> Value {
         json!({
@@ -3457,7 +3530,7 @@ mod platform_tests {
     #[test]
     fn the_label_is_readable_so_a_diagnostic_can_name_what_was_missing() {
         let graph = MemoryGraph::new();
-        assert_eq!(PlatformRecords::new(&graph, ACCOUNT).label(), "Account");
+        assert_eq!(PlatformRecords::new(&graph, ACCOUNT).label(), "Person");
     }
 }
 
@@ -3582,6 +3655,63 @@ impl<'a, G: Graph + ?Sized> PlatformRecords<'a, G> {
     /// Every record under the label, newest first. Capped, because an unbounded read is not a listing.
     pub fn list(&self, limit: usize) -> Result<Vec<Value>, StoreError> {
         self.graph.store_list_platform(self.kind, limit)
+    }
+
+    /// One page of this kind in the order of the ids, after the id given. A page shorter than `size` is the last.
+    pub fn page(&self, after: Option<&str>, size: usize) -> Result<Vec<Value>, StoreError> {
+        self.graph
+            .store_page_platform(self.kind, after, size.max(1))
+    }
+
+    /// Every record of this kind, newest first, as `list` orders them but with none left out: for a caller that used to
+    /// read the newest few thousand and then looked for one, or added them up.
+    pub fn every_newest_first(&self) -> Result<Vec<Value>, StoreError> {
+        let mut all = self.every()?;
+        // the ids fix a tie, so two written in the same instant come back in the same order every time
+        all.sort_by(|left, right| {
+            let written = |row: &Value| crate::read::field(row, "created_at").to_owned();
+            written(right)
+                .cmp(&written(left))
+                .then_with(|| crate::read::field(right, "id").cmp(crate::read::field(left, "id")))
+        });
+        Ok(all)
+    }
+
+    /// How many of this kind the store holds.
+    pub fn count(&self) -> Result<usize, StoreError> {
+        self.graph.store_count_platform(self.kind)
+    }
+
+    /// Every record of this kind, read a page at a time in the order of the ids, so none is left out however many
+    /// there are. A record with no id cannot be paged past, so it stops the read rather than looping on it.
+    pub fn every(&self) -> Result<Vec<Value>, StoreError> {
+        const PAGE: usize = 1000;
+        let mut all = Vec::new();
+        let mut after: Option<String> = None;
+        loop {
+            let page = self.page(after.as_deref(), PAGE)?;
+            let last = page.len() < PAGE;
+            if let Some(tail) = page.last() {
+                let id = tail
+                    .get("id")
+                    .and_then(Value::as_str)
+                    .ok_or_else(|| {
+                        StoreError::Invalid(format!("a {} record has no id", self.kind.label))
+                    })?
+                    .to_string();
+                if after.as_deref() == Some(id.as_str()) {
+                    return Err(StoreError::Graph(format!(
+                        "the store paged {} records without moving past {id}",
+                        self.kind.label
+                    )));
+                }
+                after = Some(id);
+            }
+            all.extend(page);
+            if last {
+                return Ok(all);
+            }
+        }
     }
 
     /// Remove a record by id. Answers whether one was there.

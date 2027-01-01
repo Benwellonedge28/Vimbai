@@ -5,7 +5,7 @@ use vimbai_common::hash::sha256_hex;
 
 use crate::{read::field, RecordKind, StoreError};
 
-pub(crate) const ACCOUNT: RecordKind = RecordKind::new("Account", "OWNS_ACCOUNT");
+pub(crate) const ACCOUNT: RecordKind = crate::PERSON;
 
 pub fn factor_binding(account: &Value) -> String {
     let evidence = json!([

@@ -91,6 +91,12 @@ pub const SCHEMA: &[Step] = &[
         up: "CREATE INDEX IF NOT EXISTS protected_ledger_by_book ON records (kind, book_id, id);",
         down: "DROP INDEX IF EXISTS protected_ledger_by_book;",
     },
+    // people were written under `Account`, the label a ledger account has too; a person belongs to no Book
+    Step {
+        name: "0007_people_apart",
+        up: "UPDATE records SET kind = 'Person' WHERE kind = 'Account' AND (book_id IS NULL OR book_id = '');",
+        down: "UPDATE records SET kind = 'Account' WHERE kind = 'Person';",
+    },
 ];
 
 /// A device's store in one file.
@@ -2231,6 +2237,45 @@ impl Graph for SqliteGraph {
     ) -> Result<Vec<Value>, StoreError> {
         let connection = self.lock()?;
         listed(&connection, kind.label, None, limit)
+    }
+
+    fn store_page_platform(
+        &self,
+        kind: RecordKind,
+        after: Option<&str>,
+        limit: usize,
+    ) -> Result<Vec<Value>, StoreError> {
+        let connection = self.lock()?;
+        let mut statement = connection
+            .prepare(
+                "SELECT props FROM records
+                 WHERE kind = ?1 AND (?2 IS NULL OR id > ?2)
+                 ORDER BY id
+                 LIMIT ?3",
+            )
+            .map_err(graph)?;
+        let rows = statement
+            .query_map(params![kind.label, after, limit as i64], |row| {
+                row.get::<_, String>(0)
+            })
+            .map_err(graph)?;
+        let mut answer = Vec::new();
+        for row in rows {
+            answer.push(unquote(&row.map_err(graph)?)?);
+        }
+        Ok(answer)
+    }
+
+    fn store_count_platform(&self, kind: RecordKind) -> Result<usize, StoreError> {
+        let connection = self.lock()?;
+        let counted: i64 = connection
+            .query_row(
+                "SELECT count(*) FROM records WHERE kind = ?1",
+                params![kind.label],
+                |row| row.get(0),
+            )
+            .map_err(graph)?;
+        Ok(counted as usize)
     }
 
     fn store_remove_platform(&self, kind: RecordKind, id: &str) -> Result<bool, StoreError> {

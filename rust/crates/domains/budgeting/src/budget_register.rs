@@ -192,7 +192,7 @@ pub fn create<G: Graph + ?Sized>(
 
 /// `/budgets`: every plan on the Book, newest first.
 pub fn list_budgets<G: Graph + ?Sized>(graph: &G, scope: &BookScope) -> Result<Value, StoreError> {
-    let mut rows = Records::new(graph, BOOK_BUDGET).list(scope, 500)?;
+    let mut rows = Records::new(graph, BOOK_BUDGET).all_or_page(scope, 500)?;
     rows.sort_by_key(|row| std::cmp::Reverse(text(row, "start_date")));
     let mut out = Vec::with_capacity(rows.len());
     for row in &rows {

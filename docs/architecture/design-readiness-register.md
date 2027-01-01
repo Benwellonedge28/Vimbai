@@ -218,7 +218,9 @@ Settled from the designs' own text:
   belongs to `ledger-core`, the next part.
 - **Fixed:** alerts, events and notifications counted, or sent to, the newest 500 or 1,000 only. Marking all notifications as read left older ones
   unread. All are read now. Tested.
-- **Open:** other places in `rust/crates` still read a fixed number of records. Most only show a list.
+- **Fixed:** 227 places in `rust/crates` and `rust/apps` read a fixed number of records and then searched them or added them up, among them the chart
+  ledger services reads, costing, compliance, equity, the worker's rules and checking that an organization's name is free. They read every record now.
+  Corrected on 2027-01-01. Listings that a person reads a page at a time keep their page, and a cursor still walks past it.
 - **Fixed:** an unreadable amount counted as zero in budgeting, personal money, investments, trade finance, partnerships, tax returns, leave, donors and
   cost splitting. It is an error now. A tax band with an unreadable limit was taken for the top band, and a discount with an unreadable minimum
   was given on every invoice. Corrected on 2026-12-26, partly tested; each page says which.
@@ -292,8 +294,9 @@ Settled from the designs' own text:
   earlier is not repaired: what it left out is still in the old store, or in `store.json.migrated` on a device.
 - **Fixed:** leave entered twice with the same date, or with none, carried the first balance forward and not the last. Corrected on 2026-12-26 in
   `rust/crates/domains/payroll/src/benefits.rs`, with tests.
-- **Open:** a person's account and a ledger account are stored under one label, `Account`. A ledger account cannot be used to sign in, but signing in
-  reads the newest 100,000 of both together, so on a server with very many Books an older person could stop being found.
+- **Fixed:** a person's account and a ledger account were stored under one label, `Account`, and signing in read the newest 100,000 of both together,
+  so on a server with very many Books an older person could stop being found. A person is a `Person` now, moved there when the store opens, and signing
+  in and registering read every person. Corrected on 2027-01-01, with tests on every store.
 - **Fixed:** the app's payroll screen took tax and contributions off at rates nobody chose: PAYE 25%, NSSA 3% and pension 5%, and 7% and 3% from the
   employer. It now uses the pay runs, which take off only what was entered. Corrected on 2026-12-26, with tests. Months posted earlier keep those
   rates and are not changed.

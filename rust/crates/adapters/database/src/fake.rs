@@ -202,9 +202,17 @@ impl MemoryGraph {
             .map(|rows| {
                 rows.iter()
                     .filter_map(|row| {
+                        let label = row.get("label")?.as_str()?;
+                        let props = row.get("props")?.clone();
+                        // a file written before people had a label of their own holds them as `Account`
+                        let label = if crate::is_person_under_old_label(label, &props) {
+                            crate::PERSON.label
+                        } else {
+                            label
+                        };
                         Some(Node {
-                            label: row.get("label")?.as_str()?.to_string(),
-                            props: row.get("props")?.clone(),
+                            label: label.to_string(),
+                            props,
                         })
                     })
                     .collect()
@@ -282,7 +290,7 @@ impl Graph for MemoryGraph {
         let account = nodes
             .iter_mut()
             .find(|node| {
-                node.label == crate::totp_session::ACCOUNT.label
+                node.label == crate::PERSON.label
                     && field(&node.props, "id") == write.account_id
                     && node.props.get("book_id").is_none_or(Value::is_null)
             })
@@ -855,6 +863,41 @@ impl Graph for MemoryGraph {
             .into_iter()
             .map(|props| json!({ "x": props }))
             .collect())
+    }
+
+    fn store_page_platform(
+        &self,
+        kind: RecordKind,
+        after: Option<&str>,
+        limit: usize,
+    ) -> Result<Vec<Value>, StoreError> {
+        let nodes = self
+            .nodes
+            .lock()
+            .expect("the memory graph is never poisoned");
+        let mut rows: Vec<&Value> = nodes
+            .iter()
+            .filter(|node| node.label == kind.label)
+            .map(|node| &node.props)
+            .filter(|props| {
+                let id = crate::read::field(props, "id");
+                after.is_none_or(|after| id > after)
+            })
+            .collect();
+        rows.sort_by(|left, right| {
+            crate::read::field(left, "id").cmp(crate::read::field(right, "id"))
+        });
+        Ok(rows.into_iter().take(limit).cloned().collect())
+    }
+
+    fn store_count_platform(&self, kind: RecordKind) -> Result<usize, StoreError> {
+        Ok(self
+            .nodes
+            .lock()
+            .expect("the memory graph is never poisoned")
+            .iter()
+            .filter(|node| node.label == kind.label)
+            .count())
     }
 
     fn kinds_held(&self) -> Result<Vec<String>, StoreError> {

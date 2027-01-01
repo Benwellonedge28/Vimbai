@@ -378,7 +378,7 @@ pub(crate) fn open_for_purpose<G: Graph + ?Sized>(
     match opened {
         Ok(_) => Ok(Some(number)),
         Err(error) => {
-            let held = records.list(scope, 2000)?;
+            let held = records.all_or_page(scope, 2000)?;
             match held.iter().find(|row| text(row, "role") == purpose) {
                 Some(row) => Ok(Some(text(row, "account_number"))),
                 None => Err(error),

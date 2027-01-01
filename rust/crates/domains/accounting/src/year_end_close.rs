@@ -249,7 +249,7 @@ pub fn list_closed_years<G: Graph + ?Sized>(
     let asked = text(query, "year");
     let years = financial_years(graph, scope)?;
     let mut rows: Vec<Value> = Records::new(graph, YEAR_END_CLOSE)
-        .list(scope, 5000)?
+        .all_or_page(scope, 5000)?
         .into_iter()
         .filter(|row| asked.trim().is_empty() || field(row, "year") == asked.trim())
         .map(|mut row| {

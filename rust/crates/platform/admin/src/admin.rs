@@ -374,7 +374,7 @@ fn write_override(
 ) -> Result<(), StoreError> {
     let records = Records::new(graph, FEATURE_OVERRIDE);
     let held = records
-        .list(scope, 500)?
+        .all_or_page(scope, 500)?
         .into_iter()
         .find(|held| held.get("feature_id").and_then(Value::as_str) == Some(id));
     let mut fields = json!({"feature_id": id});
@@ -467,7 +467,7 @@ pub fn set_org_feature(
 ) -> Result<Value, StoreError> {
     known_feature(id)?;
     let records = Records::new(graph, ORG_FEATURE);
-    let held = records.list(scope, 500)?.into_iter().find(|held| {
+    let held = records.all_or_page(scope, 500)?.into_iter().find(|held| {
         held.get("organization_id").and_then(Value::as_str) == Some(organization)
             && held.get("feature_id").and_then(Value::as_str) == Some(id)
     });
@@ -657,7 +657,7 @@ pub fn cancel_schedule(
     id: &str,
 ) -> Result<Value, StoreError> {
     let records = Records::new(graph, SCHEDULE);
-    let held = records.list(scope, 500)?.into_iter().find(|held| {
+    let held = records.all_or_page(scope, 500)?.into_iter().find(|held| {
         held.get("id").and_then(Value::as_str) == Some(id)
             || held.get("feature_id").and_then(Value::as_str) == Some(id)
     });
@@ -1126,13 +1126,13 @@ pub fn stats(graph: &(impl Graph + ?Sized), scope: &BookScope) -> Result<Value, 
         .filter(|held| held.get("status").and_then(Value::as_str) == Some("approved"))
         .count();
 
-    let schedules = Records::new(graph, SCHEDULE).list(scope, 500)?;
+    let schedules = Records::new(graph, SCHEDULE).all_or_page(scope, 500)?;
     let scheduled = schedules
         .iter()
         .filter(|held| held.get("status").and_then(Value::as_str) == Some("scheduled"))
         .count();
 
-    let org_configs = Records::new(graph, ORG_FEATURE).list(scope, 500)?;
+    let org_configs = Records::new(graph, ORG_FEATURE).all_or_page(scope, 500)?;
     let mut configured: Vec<String> = Vec::new();
     for held in &org_configs {
         let pair = format!(

@@ -130,7 +130,7 @@ pub fn record_transaction<G: Graph + ?Sized>(
 
     // the fund's figures describe its whole history, so they are recomputed rather than added to
     let history: Vec<Value> = Records::new(graph, FUND_TRANSACTION)
-        .list(scope, 1000)?
+        .all_or_page(scope, 1000)?
         .into_iter()
         .filter(|row| row.get("fund_id").and_then(Value::as_str) == Some(fund_id.as_str()))
         .collect();
@@ -162,7 +162,7 @@ pub fn list_transactions<G: Graph + ?Sized>(
     // reading a fund's transactions requires the fund itself to be visible
     Records::new(graph, FUND).get(scope, fund_id)?;
     let mut rows: Vec<Value> = Records::new(graph, FUND_TRANSACTION)
-        .list(scope, 1000)?
+        .all_or_page(scope, 1000)?
         .into_iter()
         .filter(|row| row.get("fund_id").and_then(Value::as_str) == Some(fund_id))
         .collect();

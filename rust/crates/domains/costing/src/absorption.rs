@@ -26,7 +26,7 @@ pub fn list_product_costs<G: Graph + ?Sized>(
     product_id: Option<&str>,
     period: Option<&str>,
 ) -> Result<Value, StoreError> {
-    let rows = Records::new(graph, PRODUCT_COST).list(scope, 500)?;
+    let rows = Records::new(graph, PRODUCT_COST).all_or_page(scope, 500)?;
     let costs: Vec<Value> = rows
         .into_iter()
         .filter(|record| {
@@ -44,7 +44,7 @@ pub fn latest_product_cost<G: Graph + ?Sized>(
     scope: &BookScope,
     product_id: &str,
 ) -> Result<Value, StoreError> {
-    let rows = Records::new(graph, PRODUCT_COST).list(scope, 500)?;
+    let rows = Records::new(graph, PRODUCT_COST).all_or_page(scope, 500)?;
     rows.into_iter()
         .find(|record| text_matches(record, "product_id", Some(product_id)))
         .ok_or(StoreError::NotFound)

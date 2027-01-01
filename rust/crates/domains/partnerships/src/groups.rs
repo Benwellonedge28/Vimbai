@@ -83,7 +83,7 @@ pub fn list_groups(
         .is_none()
         .then(|| text(payload, "status"));
     let rows: Vec<Value> = Records::new(graph, COMMUNITY_GROUP)
-        .list(scope, 2000)?
+        .all_or_page(scope, 2000)?
         .into_iter()
         .filter(|row| match &wanted {
             Some(status) if !status.is_empty() => {
@@ -164,7 +164,7 @@ fn members_of(
     group_id: &str,
 ) -> Result<Vec<Value>, StoreError> {
     Ok(Records::new(graph, GROUP_MEMBER)
-        .list(scope, 2000)?
+        .all_or_page(scope, 2000)?
         .into_iter()
         .filter(|row| row.get("group_id").and_then(Value::as_str) == Some(group_id))
         .collect())
@@ -235,7 +235,7 @@ pub fn list_contributions(
 ) -> Result<Value, StoreError> {
     let wanted = payload.get("cycle").and_then(Value::as_i64);
     let rows: Vec<Value> = Records::new(graph, GROUP_CONTRIBUTION)
-        .list(scope, 2000)?
+        .all_or_page(scope, 2000)?
         .into_iter()
         .filter(|row| row.get("group_id").and_then(Value::as_str) == Some(group_id))
         .filter(|row| match wanted {
@@ -273,7 +273,7 @@ pub fn list_payouts(
     group_id: &str,
 ) -> Result<Value, StoreError> {
     let rows: Vec<Value> = Records::new(graph, GROUP_PAYOUT)
-        .list(scope, 2000)?
+        .all_or_page(scope, 2000)?
         .into_iter()
         .filter(|row| row.get("group_id").and_then(Value::as_str) == Some(group_id))
         .collect();

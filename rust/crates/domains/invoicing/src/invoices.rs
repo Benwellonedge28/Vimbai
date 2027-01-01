@@ -51,7 +51,7 @@ pub fn customer_known<G: Graph + ?Sized>(
     customer_id: &str,
 ) -> Result<bool, StoreError> {
     Ok(Records::new(graph, CUSTOMER)
-        .list(scope, 500)?
+        .all_or_page(scope, 500)?
         .iter()
         .any(|row| text(row, "customer_id") == customer_id))
 }
@@ -138,7 +138,7 @@ pub fn create_invoice_customer(
     // the identifier is what invoices point at, so two customers may not share one
     let records = Records::new(graph, CUSTOMER);
     if records
-        .list(scope, 500)?
+        .all_or_page(scope, 500)?
         .iter()
         .any(|row| text(row, "customer_id") == wanted)
     {
@@ -179,7 +179,7 @@ pub fn invoice_customer(
 ) -> Result<Value, StoreError> {
     let wanted = customer_id.to_string();
     Records::new(graph, CUSTOMER)
-        .list(scope, 500)?
+        .all_or_page(scope, 500)?
         .into_iter()
         .find(|row| text(row, "customer_id") == wanted)
         .ok_or(StoreError::NotFound)
@@ -221,7 +221,7 @@ fn held_invoice(
 ) -> Result<Option<Value>, StoreError> {
     let wanted = invoice_number.to_string();
     Ok(Records::new(graph, INVOICE)
-        .list(scope, 500)?
+        .all_or_page(scope, 500)?
         .into_iter()
         .find(|row| text(row, "invoice_number") == wanted))
 }
@@ -525,7 +525,7 @@ pub fn invoice_payments(
     let wanted = invoice_number.to_string();
     Ok(Value::Array(
         Records::new(graph, PAYMENT)
-            .list(scope, 500)?
+            .all_or_page(scope, 500)?
             .into_iter()
             .filter(|row| text(row, "invoice_number") == wanted)
             .collect(),

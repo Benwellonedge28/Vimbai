@@ -195,7 +195,7 @@ pub fn results<G: Graph + ?Sized>(
 ) -> Result<Value, StoreError> {
     let wanted = cost_type.unwrap_or_default();
     let mut rows = Vec::new();
-    for row in Records::new(graph, APPORTIONMENT_RESULT).list(scope, 500)? {
+    for row in Records::new(graph, APPORTIONMENT_RESULT).all_or_page(scope, 500)? {
         if !wanted.is_empty() && stored_text(&row, "cost_type") != wanted {
             continue;
         }

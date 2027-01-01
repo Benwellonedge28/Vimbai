@@ -82,7 +82,7 @@ fn found(
     wanted: &str,
 ) -> Result<Option<Value>, StoreError> {
     Ok(Records::new(graph, kind)
-        .list(scope, 5000)?
+        .all_or_page(scope, 5000)?
         .into_iter()
         .find(|row| text(row, field) == wanted))
 }
@@ -149,7 +149,7 @@ pub fn pos_devices(
         Some(one_of(&asked, &DEVICE_STATES, "status")?)
     };
     let rows = Records::new(graph, DEVICE)
-        .list(scope, 5000)?
+        .all_or_page(scope, 5000)?
         .into_iter()
         .filter(|row| {
             wanted
@@ -316,7 +316,7 @@ pub fn pos_transactions(
     } as usize;
 
     let mut rows: Vec<Value> = Records::new(graph, TAKING)
-        .list(scope, 5000)?
+        .all_or_page(scope, 5000)?
         .into_iter()
         .filter(|row| device.is_empty() || text(row, "device_id") == device)
         .filter(|row| {
