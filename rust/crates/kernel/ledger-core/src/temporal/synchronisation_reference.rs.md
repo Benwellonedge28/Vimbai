@@ -1,3 +1,15 @@
+# src/temporal/synchronisation_reference.rs
+
+## As built, 2027-01-01
+
+Where a record stands on a device: when it reached the device and when the device took it in, kept apart from where the server recorded it. Only the server's position is the ledger's.
+
+| Rule | Where it is tested |
+| --- | --- |
+| A record the device took in is not final until the server records it | `a_record_the_device_took_in_is_not_final_until_the_server_records_it` in this file |
+
+## The design
+
 <!-- Ledger Core synchronisation reference; planned design only, no implementation claimed. -->
 
 # Ownership

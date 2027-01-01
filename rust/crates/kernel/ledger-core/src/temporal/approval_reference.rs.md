@@ -1,3 +1,15 @@
+# src/temporal/approval_reference.rs
+
+## As built, 2027-01-01
+
+An approval is of one revision of a record, at the time it was given. Approving does not move the day the record takes effect.
+
+| Rule | Where it is tested |
+| --- | --- |
+| An approval covers only the revision it approved and not the effective day | `an_approval_covers_only_the_revision_it_approved_and_not_the_effective_day` in this file |
+
+## The design
+
 <!-- Ledger Core approval reference; planned design only, no implementation claimed. -->
 
 # Ownership

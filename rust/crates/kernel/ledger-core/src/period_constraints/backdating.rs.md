@@ -1,3 +1,15 @@
+# src/period_constraints/backdating.rs
+
+## As built, 2027-01-01
+
+A backdated entry keeps both dates: the past day it takes effect and the real time it was recorded. It is allowed only under a policy that permits it, and the policy is recorded with it.
+
+| Rule | Where it is tested |
+| --- | --- |
+| A backdated entry needs a policy and keeps both dates | `a_backdated_entry_needs_a_policy_and_keeps_both_dates` in this file |
+
+## The design
+
 <!-- Backdating owner evidence; planned design only, no implementation claimed. -->
 
 # Ownership

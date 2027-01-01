@@ -1,3 +1,15 @@
+# src/temporal/valid_interval.rs
+
+## As built, 2027-01-01
+
+A span of days something is valid for: from its first day, up to but not including its end. An open end runs on. Spans on different calendars are not compared.
+
+| Rule | Where it is tested |
+| --- | --- |
+| The end day is outside and spans on two calendars do not compare | `the_end_day_is_outside_and_spans_on_two_calendars_do_not_compare` in this file |
+
+## The design
+
 <!-- Ledger Core valid interval; planned design only, no implementation claimed. -->
 
 # Ownership

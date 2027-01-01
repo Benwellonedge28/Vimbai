@@ -1,3 +1,15 @@
+# src/period_constraints/open_period.rs
+
+## As built, 2027-01-01
+
+An ordinary entry may go into a period only when the period holds its day and is open, as the period's owner says. Checking this reserves nothing; the commit checks it again.
+
+| Rule | Where it is tested |
+| --- | --- |
+| An open period takes its own days only | `an_open_period_takes_its_own_days_only` in this file |
+
+## The design
+
 <!-- Open Period owner evidence; planned design only, no implementation claimed. -->
 
 # Ownership

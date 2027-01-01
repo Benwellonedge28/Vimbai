@@ -1,3 +1,15 @@
+# src/temporal/historical_rate.rs
+
+## As built, 2027-01-01
+
+Verifying a past conversion uses the rate recorded for that day as known then. Today's quote is never used to check an old entry.
+
+| Rule | Where it is tested |
+| --- | --- |
+| An old entry is checked at its own days rate not todays | `an_old_entry_is_checked_at_its_own_days_rate_not_todays` in this file |
+
+## The design
+
 <!-- Ledger Core historical rate; planned design only, no implementation claimed. -->
 
 # Ownership

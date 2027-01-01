@@ -1,3 +1,15 @@
+# src/temporal/bitemporal/correction_history.rs
+
+## As built, 2027-01-01
+
+A correction keeps a link to what it corrects and the two cuts it was made at. Looking back from before the correction shows the original; looking back from after shows both.
+
+| Rule | Where it is tested |
+| --- | --- |
+| Before the correction the original stands alone | `before_the_correction_the_original_stands_alone` in this file |
+
+## The design
+
 # Ownership
 
 This file owns the temporal / bitemporal / correction history financial integrity contract over supplied exact records and independently supplied immutable evidence.

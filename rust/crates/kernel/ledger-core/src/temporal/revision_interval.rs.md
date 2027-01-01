@@ -1,3 +1,15 @@
+# src/temporal/revision_interval.rs
+
+## As built, 2027-01-01
+
+How long a version of a record was the known one: from the position it was recorded at until the position a newer version replaced it. A version not replaced is still known; nothing closes it by the clock.
+
+| Rule | Where it is tested |
+| --- | --- |
+| A replaced version was known until its replacement and a current one still is | `a_replaced_version_was_known_until_its_replacement_and_a_current_one_still_is` in this file |
+
+## The design
+
 <!-- Ledger Core revision interval; planned design only, no implementation claimed. -->
 
 # Ownership

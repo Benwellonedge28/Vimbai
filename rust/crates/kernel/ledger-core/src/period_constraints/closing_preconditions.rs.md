@@ -1,3 +1,15 @@
+# src/period_constraints/closing_preconditions.rs
+
+## As built, 2027-01-01
+
+Before a period's closing entries are checked: its owner has confirmed the inputs (such as the bank reconciled) and the period is still at the edition those inputs were read at.
+
+| Rule | Where it is tested |
+| --- | --- |
+| Closing waits for every confirmed input and an unchanged period | `closing_waits_for_every_confirmed_input_and_an_unchanged_period` in this file |
+
+## The design
+
 <!-- Closing Preconditions owner evidence; planned design only, no implementation claimed. -->
 
 # Ownership

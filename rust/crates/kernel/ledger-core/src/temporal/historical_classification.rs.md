@@ -1,3 +1,15 @@
+# src/temporal/historical_classification.rs
+
+## As built, 2027-01-01
+
+An old entry is read with the chart and dimension editions it was posted under, even if an account has since been renamed or moved under another heading.
+
+| Rule | Where it is tested |
+| --- | --- |
+| A renamed account reads by its name when the entry was posted | `a_renamed_account_reads_by_its_name_when_the_entry_was_posted` in this file |
+
+## The design
+
 <!-- Ledger Core historical classification; planned design only, no implementation claimed. -->
 
 # Ownership
