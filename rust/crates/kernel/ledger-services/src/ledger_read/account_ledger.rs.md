@@ -53,3 +53,7 @@ New local acceptance (NotRun): Read account A with one USD line while B has EUR 
 
 
 Historical reference LS94-02 (NotRun) is unresolved at the exact pinned master; no named original case was found. The local case above is newly specified, not a claim the historical case was recovered. Verify the module outcome and prove a refused operation does not advance the cut or mutate the source.
+
+## As built, 2027-01-01
+
+Built in `account_ledger.rs`. Tested by `opening_movements_running_and_closing_agree`, `a_gap_leaves_no_closing_position`. The ledger kernel's own types are reused rather than made again.

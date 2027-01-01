@@ -45,3 +45,7 @@ Use versioned fields for Book/account, opening cut, movement window, closing cut
 # Testing
 
 **Proposed; NotRun.** Given Opening balance and movements were retrieved at two incomparable checkpoints. Expected: Return mismatch, not a combined closing position; only a qualified matching cut may produce it. Test the original outcome at this module boundary; retain prior source state when local qualification refuses.
+
+## As built, 2027-01-01
+
+Built in `closing_position.rs`. The ledger kernel's own types are reused rather than made again.

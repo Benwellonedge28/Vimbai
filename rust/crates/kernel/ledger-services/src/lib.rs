@@ -32,6 +32,8 @@ pub mod control_account;
 pub mod double_entry;
 pub mod foundation;
 pub mod integrity;
+pub mod journal_read;
+pub mod ledger_read;
 pub mod principles;
 pub mod state_machine;
 pub mod statements;

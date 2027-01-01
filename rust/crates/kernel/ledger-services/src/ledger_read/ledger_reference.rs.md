@@ -51,3 +51,7 @@ Historical named case `LS94-02` (NotRun), exact verified owner master line 12372
 File-specific proposed acceptance (NotRun): Two ledger records use name General but IDs L1 and L2 differ; readback retains each stable identity independently.
 
 LS94-02 (NotRun), in the [owning master](../../LEDGER-SERVICES-DESIGN.md). Verify the module outcome and prove a refused operation does not advance the cut or mutate the source.
+
+## As built, 2027-01-01
+
+Built in `ledger_reference.rs`. Tested by `two_general_ledgers_of_two_books_are_two`. The ledger kernel's own types are reused rather than made again.

@@ -51,3 +51,7 @@ Historical named case `LS94-01` (NotRun), exact verified owner master line 12371
 File-specific proposed acceptance (NotRun): Two synthetic requests share selector J but cut C1 and C2; persisted descriptions remain distinct.
 
 LS94-01 (NotRun), in the [owning master](../../LEDGER-SERVICES-DESIGN.md). Verify the module outcome and prove a refused operation does not advance the cut or mutate the source.
+
+## As built, 2027-01-01
+
+Built in `request.rs`. Tested by `one_selector_at_two_cuts_is_two_requests`. The ledger kernel's own types are reused rather than made again.

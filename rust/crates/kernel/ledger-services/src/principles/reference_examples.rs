@@ -15,7 +15,10 @@ pub struct Example {
 
 impl Example {
     pub fn shown(&self, places: u32) -> (String, String) {
-        (self.amount.to_fixed(places.into()), self.amount.to_every_place())
+        (
+            self.amount.to_fixed(places.into()),
+            self.amount.to_every_place(),
+        )
     }
 }
 

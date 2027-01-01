@@ -45,3 +45,7 @@ Use versioned fields for Book, journal and line IDs, permission scope, verified 
 # Testing
 
 **Proposed; NotRun.** Given A complete journal request receives a valid header but one required line is absent. Expected: Return incomplete without a full-authority total. Do not disclose restricted missing line details. Test the original outcome at this module boundary; retain prior source state when local qualification refuses.
+
+## As built, 2027-01-01
+
+Built in `journal_reader.rs`. Tested by `a_draft_is_kept_apart_from_the_journal`. The ledger kernel's own types are reused rather than made again.

@@ -51,3 +51,7 @@ Historical named case `LS94-01` (NotRun), exact verified owner master line 12371
 File-specific proposed acceptance (NotRun): Fixture expects A,B but observes A,C with equal values; mark B missing and C unexpected.
 
 LS94-01 (NotRun), in the [owning master](../../../LEDGER-SERVICES-DESIGN.md). Verify the module outcome and prove a refused operation does not advance the cut or mutate the source.
+
+## As built, 2027-01-01
+
+Built in `completeness.rs`. Tested by `expected_a_and_b_observed_a_and_c`. The ledger kernel's own types are reused rather than made again.

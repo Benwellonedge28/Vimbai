@@ -51,3 +51,7 @@ Historical named case `LS94-01` (NotRun), exact verified owner master line 12371
 File-specific proposed acceptance (NotRun): A first page at snapshot S1 observes keys A,B while requested continuation snapshot S2 differs; return original page metadata S1 and mismatch.
 
 LS94-01 (NotRun), in the [owning master](../../LEDGER-SERVICES-DESIGN.md). Verify the module outcome and prove a refused operation does not advance the cut or mutate the source.
+
+## As built, 2027-01-01
+
+Built in `pagination.rs`. Tested by `a_cursor_brought_to_another_snapshot_is_refused_and_pages_do_not_overlap`. The ledger kernel's own types are reused rather than made again.
