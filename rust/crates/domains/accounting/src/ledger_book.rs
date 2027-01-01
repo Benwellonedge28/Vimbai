@@ -52,6 +52,9 @@ use vimbai_ledger_core::double_entry::{validate_money_lines, ValidationError};
 use vimbai_ledger_core::hash_chain::{
     chain_state_from_digests, compute_entry_hash, journal_link_order, EntryDigest, GENESIS_HASH,
 };
+use vimbai_ledger_core::integrity::hash_chains::stored_journal::{
+    is_format_one, stamp_stored, BOOK_FIELD, FORMAT_FIELD, FORMAT_ONE,
+};
 use vimbai_store::amounts::{wire, WIRE_AMOUNT_SCALE};
 use vimbai_store::read::{field, flag, optional, or_default, refused, text};
 use vimbai_store::read::{journal_amount, money_or_nothing};
@@ -796,10 +799,12 @@ fn recover_protected_entry(
     lines.sort_by_key(|line| line["line_no"].as_u64());
     entry["lines"] = json!(lines);
     let id = field(&entry, "id");
-    let stamp = compute_entry_hash(field(&entry, "prev_hash"), &entry_payload(id, &entry))
-        .map_err(|_| {
-            StoreError::Conflict("protected journal has an invalid integrity stamp".into())
-        })?;
+    let stamp = if is_format_one(&entry) {
+        stamp_stored(field(&entry, "prev_hash"), &entry).map_err(|error| error.to_string())
+    } else {
+        compute_entry_hash(field(&entry, "prev_hash"), &entry_payload(id, &entry))
+    }
+    .map_err(|_| StoreError::Conflict("protected journal has an invalid integrity stamp".into()))?;
     if stamp != field(&entry, "entry_hash") {
         return Err(StoreError::Conflict(
             "protected journal contents changed after posting".into(),
@@ -887,6 +892,11 @@ fn write_posting<G: Graph + ?Sized>(
         body[RECORDED_IN] = json!(code);
     }
 
+    // a new entry is committed under format 1, which also vouches for its Book, and for its money when it was recorded in money the
+    // Book used to keep
+    body[FORMAT_FIELD] = json!(FORMAT_ONE);
+    body[BOOK_FIELD] = json!(scope.book_id);
+
     let prev_hash = graph.store_journal_tip(scope)?;
 
     // the lines are children of the entry, not fields on it, so they are put back for the stamp: the chain has to vouch
@@ -895,7 +905,7 @@ fn write_posting<G: Graph + ?Sized>(
     if let Some(object) = stamping.as_object_mut() {
         object.insert("lines".into(), Value::Array(lines.clone()));
     }
-    let stamp = compute_entry_hash(&prev_hash, &entry_payload(&entry_id, &stamping))
+    let stamp = stamp_stored(&prev_hash, &stamping)
         .map_err(|reason| refused(&format!("cannot stamp the entry: {reason}")))?;
 
     let mut stored_body = body.clone();
@@ -1439,10 +1449,14 @@ pub fn prepare_protected_reversal<G: Graph + ?Sized>(
     }
     lines.sort_by_key(|line| line["line_no"].as_u64());
     original["lines"] = json!(lines);
-    let stamp = compute_entry_hash(
-        field(&original, "prev_hash"),
-        &entry_payload(entry_id, &original),
-    )
+    let stamp = if is_format_one(&original) {
+        stamp_stored(field(&original, "prev_hash"), &original).map_err(|error| error.to_string())
+    } else {
+        compute_entry_hash(
+            field(&original, "prev_hash"),
+            &entry_payload(entry_id, &original),
+        )
+    }
     .map_err(|_| StoreError::Conflict("original journal cannot be verified for reversal".into()))?;
     if stamp != field(&original, "entry_hash") {
         return Err(StoreError::Conflict(
@@ -1582,6 +1596,9 @@ pub(crate) fn journal_stamp_matches(entry: &Value) -> bool {
     } else {
         predecessor
     };
+    if is_format_one(entry) {
+        return stamp_stored(predecessor, entry).is_ok_and(|hash| hash == stamp);
+    }
     let matches =
         |payload: &Value| compute_entry_hash(predecessor, payload).is_ok_and(|hash| hash == stamp);
     matches(&entry_payload(id, entry)) || matches(&legacy_payload(id, entry))
@@ -1627,8 +1644,13 @@ pub fn verify_journal_snapshot_at(
                 .unwrap_or(false)
         };
 
-        let exact = entry_payload(&entry_id, entry);
-        let payload = if matches(&exact) {
+        let exact = if is_format_one(entry) {
+            // committed under format 1: the kernel stamps the stored facts themselves
+            entry.clone()
+        } else {
+            entry_payload(&entry_id, entry)
+        };
+        let payload = if is_format_one(entry) || matches(&exact) {
             exact
         } else {
             let older = legacy_payload(&entry_id, entry);
@@ -3362,7 +3384,9 @@ mod tests {
                 account("4000", "revenue", "credit"),
             ],
             vec![],
-            vec![json!({"id": "e-9", "created_at": "2026-01-01T00:00:00", "entry_hash": "abc"})],
+            vec![
+                json!({"id": "e-9", "created_at": "2026-01-01T00:00:00", "entry_hash": "ab".repeat(32)}),
+            ],
             vec![json!({"id": "e-1"})],
         ]);
         let answer = create_entry(
@@ -3375,7 +3399,8 @@ mod tests {
             ]}),
         )
         .expect("entry");
-        assert_eq!(answer["prev_hash"], json!("abc"));
+        assert_eq!(answer["prev_hash"], json!("ab".repeat(32)));
+        assert_eq!(answer["hash_format"], json!("1"));
         let stamp = answer["entry_hash"].as_str().expect("stamp");
         assert_eq!(stamp.len(), 64);
     }
@@ -3397,6 +3422,41 @@ mod tests {
         assert_eq!(answer["valid"], json!(true));
         assert_eq!(answer["entries_checked"], json!(1));
         assert_eq!(answer["legacy_stamped"], json!([]));
+    }
+
+    #[test]
+    fn a_history_that_moves_from_the_old_stamp_to_format_one_verifies_and_a_change_after_the_move_is_found(
+    ) {
+        let line = |debit: &str, credit: &str, account: &str| json!({"account_number": account, "debit": debit, "credit": credit, "description": "", "line_no": 1});
+        let mut old = json!({"id": "e-1", "entry_date": "2026-03-15", "description": "sale",
+                             "reference_number": "", "source_module": "Manual", "status": "posted",
+                             "created_at": "2026-03-15T10:00:00",
+                             "lines": [line("10.000000", "0.000000", "1000")]});
+        let first = compute_entry_hash(GENESIS_HASH, &entry_payload("e-1", &old)).expect("stamp");
+        old["entry_hash"] = json!(first);
+        old["prev_hash"] = json!(GENESIS_HASH);
+        let mut new = json!({"id": "e-2", "entry_date": "2026-03-16", "description": "rent",
+                             "reference_number": "", "source_module": "Manual", "status": "posted",
+                             "created_at": "2026-03-16T10:00:00", "hash_format": "1", "ledger_book": "book-1",
+                             "lines": [line("5.000000", "0.000000", "6000")]});
+        let second = stamp_stored(&first, &new).expect("stamp");
+        new["entry_hash"] = json!(second);
+        new["prev_hash"] = json!(first);
+        assert!(journal_stamp_matches(&new));
+        let whole = verify_journal_snapshot(vec![old.clone(), new.clone()]);
+        assert_eq!(
+            (whole["valid"].clone(), whole["entries_checked"].clone()),
+            (json!(true), json!(2)),
+            "{whole}"
+        );
+        let mut moved = new.clone();
+        moved["ledger_book"] = json!("book-2");
+        assert!(!journal_stamp_matches(&moved));
+        let mut edited = new;
+        edited["lines"][0]["account_number"] = json!("6100");
+        assert!(!journal_stamp_matches(&edited));
+        let broken = verify_journal_snapshot(vec![old, edited]);
+        assert_eq!(broken["valid"], json!(false), "{broken}");
     }
 
     #[test]

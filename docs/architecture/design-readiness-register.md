@@ -453,8 +453,9 @@ ledger-services (709). All of ledger-core's are named; the earlier figure of 502
   the terms change part-way, the person making the change chooses how the remaining instalments are reshaped. The choice is built.
 - **Decided by the owner, 2027-01-01:** the ledger keeps six decimal places and refuses more, reverses an entry only whole, and uses format 1
   of the commitment bytes for new entries while the legacy formats stay verifiable.
-- **Known limits of the ledger's new door, 2027-01-01:** Accounting does not post through it yet; it moves once golden vectors exist and both
-  databases pass. Checkpoints, proofs and the legacy chain's move into `integrity` are not built.
+- **Known limits of the ledger's new door, 2027-01-01:** Accounting stamps new entries under format 1 but keeps its own checks rather than
+  posting through the door, because it does not store line identities, currencies per line or dimensions yet. Lines in the Book's own money
+  are committed with no currency code. Checkpoints, proofs and the legacy chain's move into `integrity` are not built.
 - **Known limits of what happened before it is posted, 2026-12-30:** nothing is posted from an event yet, and an event's counterparty is the name the
   Book writes. Kinds of event are a fixed list of six. A quantity in another unit than its order's is refused rather than converted.
 - **Known limits of sales paid over time, 2026-12-29:** a sale's buyer is the name the Book writes, not yet a customer from "Everyone you bill"; nothing is

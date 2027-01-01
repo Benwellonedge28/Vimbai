@@ -46,11 +46,12 @@ fn entry(number: usize, amount: &str) -> Entry {
         id: EntryId::new(&format!("e{number}")).expect("an entry"),
         operation: OperationId::new(&format!("op-{number}")).expect("an operation"),
         scope: book(),
-        effective: read_date("2027-01-01").expect("a day"),
+        effective: Some(read_date("2027-01-01").expect("a day")),
         recorded_at: "2027-01-01T09:00:00Z".to_owned(),
         description: Some(format!("sale {number}")),
         reference: None,
         source_module: "accounting".to_owned(),
+        status: "posted".to_owned(),
         reverses: None,
         policy_revision: 1,
         lines: vec![

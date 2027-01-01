@@ -2674,8 +2674,9 @@ Every Rust file above has a specification. Sixty-six had none. Seven pages now c
 
 ### Still open
 
-1. **Moving Accounting's writer to format 1** waits for golden vectors in `test_vectors/` and both database backends passing with it.
-   Until then Accounting posts through the legacy chain.
+1. **Accounting's posting path** stamps under format 1 but does not yet go through `validate_posting`; it keeps its own double-entry and
+   reversal checks, which agree with the kernel's. Moving it means carrying line identities, currencies and dimensions Accounting does
+   not store yet.
 2. **Merkle and privacy proofs** wait for an approved profile and provider. Nothing else depends on them.
 3. The 300 OVL findings still need closing with evidence from code.
 
@@ -2686,7 +2687,11 @@ The first package of P17 is in the crate beside the legacy files: `foundation` (
 `canonicalisation` (format 1), `integrity` (digest, genesis, format 1 chain and its walk), `transaction/idempotency` and `posting`
 (`validate_posting`, the one door). Every file's page says what it does and where it is tested. An unbalanced, changed or repeated entry
 is refused or caught, in `src/tests.rs`, `rust/tests/financial-integrity/tests/posting_door.rs` and `rust/tests/scale/tests/long_chain.rs`.
-Accounting does not call the new door yet.
+
+Accounting's writer moved to format 1 the same day: a new journal entry is stamped by `integrity/hash_chains/stored_journal.rs`, which
+commits its Book, and an older history that moves to format 1 part-way verifies as one. Three golden vectors in
+`test_vectors/canonicalisation/`, worked out by an encoder written separately from the specification, are reproduced exactly by
+`tests/golden_vectors.rs`.
 
 None of these stops the first three waves (W00 to W02), apart from the privacy proof file in W02, or the legacy half of `integrity`. No test named in any
 of these pages has been run.

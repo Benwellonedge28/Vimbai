@@ -1,0 +1,15 @@
+# integrity/hash_chains/stored_journal.rs
+
+## As built, 2027-01-01
+
+Format 1 for the journal as Accounting stores it. `entry_from_stored` reads a stored entry's facts into an `Entry`; `stamp_stored`
+commits it after the stamp before it and gives 64 hexadecimal characters; `is_format_one` tells an entry written under format 1 by its
+`hash_format`. The stored journal is ordered by its links, so its entries are committed at sequence 0. The Book is committed from
+`ledger_book`; the money is committed as `recorded_in` or `currency` when the entry says one, and as no code when the lines are in the
+Book's own money. The time it was recorded is set by the store after the stamp is taken, so it is committed as empty. An amount that cannot be read is damage, never zero. `hash_chain::chain_state_from_digests` uses it for any entry
+that says format 1, so a history that moves from the old stamp to format 1 is walked as one.
+
+| Rule | Where it is tested |
+| --- | --- |
+| The same stored entry stamps the same; any changed fact, Book, money or status changes the stamp; damage is refused | `a_stored_entry_stamps_the_same_every_time_and_differently_when_any_fact_changes` in this file |
+| The independent golden vectors are reproduced byte for byte | `every_format_one_golden_vector_is_reproduced_exactly` in `tests/golden_vectors.rs` |

@@ -4,11 +4,14 @@
 
 This section describes the current code. Everything below it is the earlier design; where it says no Rust file exists, it is out of date.
 
-The general ledger: accounts, the journal, drafts, and the statements worked out from them.
+The general ledger: accounts, the journal, drafts, and the statements worked out from them. Since 2027-01-01 a new journal entry is
+stamped under format 1 by Ledger Core (`stamp_stored`), with `hash_format` and `ledger_book` stored beside it; an entry stamped before
+keeps its old stamp and still verifies, and every check of a stamp tries format 1 for an entry that says so.
 
 | Rule | Where it is tested |
 | --- | --- |
 | A balance sheet tells the profit of this financial year from that of earlier years not closed yet | `a_year_from_july_to_june_is_traded_closed_and_reported` in `rust/apps/api-server/tests/financial_year_http.rs` |
+| A new entry is stamped under format 1, committing its Book; a history that moves from the old stamp to format 1 verifies, and a change after the move is found | `a_history_that_moves_from_the_old_stamp_to_format_one_verifies_and_a_change_after_the_move_is_found` in this file |
 | Balances and statements are worked out from every entry of the Book, not only the newest 4,000 | `the_reports_and_the_guard_on_an_account_see_every_entry`, on the store the app uses |
 | An account cannot be deleted while any entry uses it, however old. Before 2026-12-26 only the newest 2,000 entries were looked at | `the_reports_and_the_guard_on_an_account_see_every_entry`, on the store the app uses |
 | A period holds its whole first and last day, sent as days or as moments. Until 2026-12-27 a sale dated `2026-03-01` was left out of a period sent as `2026-03-01T00:00:00.000` | `a_window_sent_as_moments_still_holds_its_first_and_last_day` |

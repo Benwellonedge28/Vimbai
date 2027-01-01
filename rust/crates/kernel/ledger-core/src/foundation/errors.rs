@@ -8,6 +8,8 @@ pub enum LedgerError {
     Unreadable { what: &'static str, said: String },
     /// An entry needs at least two lines.
     TooFewLines,
+    /// An entry needs the day it counts in the books.
+    NoDay,
     /// A line that is not one debit or one credit above zero, with its place in the entry, counted from 1.
     LineNotSingleSided { line: usize },
     /// A line with an amount below zero.
@@ -48,6 +50,7 @@ impl LedgerError {
         match self {
             Self::Unreadable { .. } => "ledger.unreadable",
             Self::TooFewLines => "ledger.too_few_lines",
+            Self::NoDay => "ledger.no_day",
             Self::LineNotSingleSided { .. } => "ledger.line_not_single_sided",
             Self::NegativeAmount { .. } => "ledger.negative_amount",
             Self::UnreadableCurrency { .. } => "ledger.unreadable_currency",
@@ -73,6 +76,7 @@ impl fmt::Display for LedgerError {
         match self {
             Self::Unreadable { what, said } => write!(f, "{said:?} is not {what}"),
             Self::TooFewLines => write!(f, "an entry needs at least two lines"),
+            Self::NoDay => write!(f, "an entry needs the day it counts in the books"),
             Self::LineNotSingleSided { line } => write!(
                 f,
                 "line {line} must be a debit or a credit above zero, not both or neither"

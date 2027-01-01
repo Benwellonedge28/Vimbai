@@ -2,7 +2,7 @@
 //!
 //! Header: 1 purpose, 2 format, 3 digest algorithm, 4 scope, 5 sequence, 6 predecessor (32 bytes), 7 the entry.
 //! Entry: 1 id, 2 operation, 3 effective day, 4 recorded at, 5 description, 6 reference, 7 source module, 8 the entry it reverses,
-//! 9 policy revision, 10 lines. Line: 1 id, 2 account, 3 debit, 4 credit, 5 currency, 6 description, 7 dimensions (1 key, 2 value).
+//! 9 policy revision, 10 lines, 11 status. Line: 1 id, 2 account, 3 debit, 4 credit, 5 currency, 6 description, 7 dimensions (1 key, 2 value).
 
 use vimbai_common::validation::WorkBudget;
 
@@ -40,7 +40,10 @@ pub fn entry_record(out: &mut Encoder<'_>, number: u16, entry: &Entry) -> Result
     out.record(number, |record| {
         record.identifier(1, EntryId::KIND, entry.id.as_str())?;
         record.identifier(2, OperationId::KIND, entry.operation.as_str())?;
-        record.date(3, &entry.effective.to_string())?;
+        match entry.effective {
+            Some(day) => record.date(3, &day.to_string())?,
+            None => record.optional_text(3, None)?,
+        }
         record.text(4, &entry.recorded_at)?;
         record.optional_text(5, entry.description.as_deref())?;
         record.optional_text(6, entry.reference.as_deref())?;
@@ -62,7 +65,8 @@ pub fn entry_record(out: &mut Encoder<'_>, number: u16, entry: &Entry) -> Result
                 pair.text(1, key)?;
                 pair.text(2, value)
             })
-        })
+        })?;
+        record.text(11, &entry.status)
     })
 }
 
