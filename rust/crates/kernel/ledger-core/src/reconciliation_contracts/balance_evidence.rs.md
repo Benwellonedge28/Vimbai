@@ -1,3 +1,15 @@
+# src/reconciliation_contracts/balance_evidence.rs
+
+## As built, 2027-01-01
+
+Two balances are compared only when they are for the same point, the same currency and the same basis. Otherwise the comparison says which of the three differs and gives no difference.
+
+| Rule | Where it is tested |
+| --- | --- |
+| Balances at two points are not compared | `balances_at_two_points_are_not_compared` in this file |
+
+## The design
+
 <!-- Balance Evidence owner evidence; planned design only, no implementation claimed. -->
 
 # Ownership

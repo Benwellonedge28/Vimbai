@@ -5,3 +5,4 @@ pub mod deprecation;
 pub mod legacy_analytics;
 pub mod legacy_double_entry;
 pub mod legacy_journal_line;
+pub mod legacy_validation_report;

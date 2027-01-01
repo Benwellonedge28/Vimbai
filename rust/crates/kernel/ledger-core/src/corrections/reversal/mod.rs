@@ -7,5 +7,6 @@ pub mod exact_match;
 pub mod full_reversal;
 pub mod line_multiplicity;
 pub mod partial_reversal;
+pub mod verification;
 
 pub use full_reversal::check_full_reversal;

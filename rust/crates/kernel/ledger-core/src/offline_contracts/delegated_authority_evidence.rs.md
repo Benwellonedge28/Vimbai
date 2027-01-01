@@ -1,3 +1,15 @@
+# src/offline_contracts/delegated_authority_evidence.rs
+
+## As built, 2027-01-01
+
+A device may act for the owner only within what it was granted: the Book, the kind of operation, the edition of the grant and how long it lasts. On reconnecting, the grant is checked again before anything done offline is accepted.
+
+| Rule | Where it is tested |
+| --- | --- |
+| A grant revised while offline no longer covers the work | `a_grant_revised_while_offline_no_longer_covers_the_work` in this file |
+
+## The design
+
 <!-- Delegated Authority Evidence owner evidence; planned design only, no implementation claimed. -->
 
 # Ownership

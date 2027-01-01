@@ -1,3 +1,15 @@
+# tests/deterministic_execution.rs
+
+## As built, 2027-01-01
+
+Determinism across the public face: amounts that arrive in any order, in any number of pages, give the same exact total, and the result is read back in the order of their ids.
+
+| Rule | Where it is tested |
+| --- | --- |
+| The same amounts in another order or paging give the same total in id order | `the_same_amounts_in_another_order_or_paging_give_the_same_total_in_id_order` in this file |
+
+## The design
+
 # Ownership
 
 This file owns the Ledger Core `tests/deterministic_execution` contract for implementation acceptance runner. Its implementation or test destination, `rust/crates/kernel/ledger-core/tests/deterministic_execution.rs`, is planned in the [pinned crate design](https://github.com/Benwellonedge28/Vimbai/blob/2187ba166dcc30a77bdfd54f24547caff9a3f0cb/rust/crates/kernel/ledger-core/LEDGER-DESIGN.md) and is not implemented at this commit.

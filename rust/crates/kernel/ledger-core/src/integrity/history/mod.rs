@@ -2,6 +2,7 @@
 
 pub mod continuity;
 pub mod duplicate_entries;
+pub mod fork_detection;
 pub mod missing_entries;
 pub mod ordering;
 pub mod predecessor;

@@ -1,3 +1,15 @@
+# src/corrections/reversal/verification.rs
+
+## As built, 2027-01-01
+
+Checking a reversal that was given, without applying it: an exact mirror of its original, or the reason it is not, or a note that the original was not available to compare.
+
+| Rule | Where it is tested |
+| --- | --- |
+| A reversal is a mirror a mismatch or unchecked for want of its original | `a_reversal_is_a_mirror_a_mismatch_or_unchecked_for_want_of_its_original` in this file |
+
+## The design
+
 # Ownership
 
 This file owns the corrections / reversal / verification financial integrity contract over supplied exact records and independently supplied immutable evidence.

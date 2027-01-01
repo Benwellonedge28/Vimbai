@@ -1,3 +1,15 @@
+# src/posting/verification/committed_record.rs
+
+## As built, 2027-01-01
+
+A committed record is known by the store's own reference to it. A validated intent, however complete, is not a committed record.
+
+| Rule | Where it is tested |
+| --- | --- |
+| Without the stores reference an entry is only validated | `without_the_stores_reference_an_entry_is_only_validated` in this file |
+
+## The design
+
 # Ownership
 
 This file owns the posting / verification / committed record financial integrity contract over supplied exact records and independently supplied immutable evidence.

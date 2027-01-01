@@ -1,3 +1,15 @@
+# src/interoperability/financial_manifest.rs
+
+## As built, 2027-01-01
+
+A manifest of financial records sent to another system. Each expected record is present, withheld on purpose, or left out; the three are reported apart, and a manifest with anything left out is incomplete.
+
+| Rule | Where it is tested |
+| --- | --- |
+| Withheld and left out are told apart | `withheld_and_left_out_are_told_apart` in this file |
+
+## The design
+
 # Ownership
 
 This file owns the Ledger Core `interoperability/financial_manifest` contract for staged migration verifier. Its implementation or test destination, `rust/crates/kernel/ledger-core/src/interoperability/financial_manifest.rs`, is planned in the [pinned crate design](https://github.com/Benwellonedge28/Vimbai/blob/2187ba166dcc30a77bdfd54f24547caff9a3f0cb/rust/crates/kernel/ledger-core/LEDGER-DESIGN.md) and is not implemented at this commit.

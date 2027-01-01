@@ -1,3 +1,15 @@
+# src/distributed_contracts/replication/segment_contract.rs
+
+## As built, 2027-01-01
+
+A copied segment is named by its ledger, its Book and the span of places it covers. The same span in another Book is another segment.
+
+| Rule | Where it is tested |
+| --- | --- |
+| The same span in two books is two segments | `the_same_span_in_two_books_is_two_segments` in this file |
+
+## The design
+
 # Ownership
 
 This file owns the distributed contracts / replication / segment contract financial integrity contract over supplied exact records and independently supplied immutable evidence.

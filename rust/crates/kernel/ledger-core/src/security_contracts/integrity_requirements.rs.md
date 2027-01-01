@@ -1,3 +1,15 @@
+# src/security_contracts/integrity_requirements.rs
+
+## As built, 2027-01-01
+
+Integrity evidence is for one exact edition, from a named verifier, over a stated part of the history. Evidence over part of the history is never read as covering all of it.
+
+| Rule | Where it is tested |
+| --- | --- |
+| Evidence through forty does not cover fifty | `evidence_through_forty_does_not_cover_fifty` in this file |
+
+## The design
+
 # Ownership
 
 This file owns the Ledger Core `security_contracts/integrity_requirements` contract for protected ledger predicate caller. Its implementation or test destination, `rust/crates/kernel/ledger-core/src/security_contracts/integrity_requirements.rs`, is planned in the [pinned crate design](https://github.com/Benwellonedge28/Vimbai/blob/2187ba166dcc30a77bdfd54f24547caff9a3f0cb/rust/crates/kernel/ledger-core/LEDGER-DESIGN.md) and is not implemented at this commit.

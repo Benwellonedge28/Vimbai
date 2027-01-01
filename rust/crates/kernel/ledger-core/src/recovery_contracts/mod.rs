@@ -4,3 +4,4 @@ pub mod backup_manifest_binding;
 pub mod failure_classification;
 pub mod missing_history;
 pub mod recovery_boundary;
+pub mod restoration_requirements;

@@ -7,6 +7,7 @@ pub mod effect;
 pub mod effect_set;
 pub mod intent;
 pub mod provenance;
+pub mod rejection;
 pub mod request;
 pub mod validated_intent;
 pub mod verification;

@@ -2,9 +2,11 @@
 //! nothing itself.
 
 pub mod actor_reference;
+pub mod approval_binding;
 pub mod authorisation_binding;
 pub mod disclosure_constraints;
 pub mod evidence_freshness;
+pub mod integrity_requirements;
 pub mod key_reference;
 pub mod policy_binding;
 pub mod replay_constraints;

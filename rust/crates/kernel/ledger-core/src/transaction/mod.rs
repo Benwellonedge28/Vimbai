@@ -10,4 +10,5 @@ pub mod ordering;
 pub mod outcome;
 pub mod provenance;
 pub mod receipt;
+pub mod transition_constraints;
 pub mod verification;

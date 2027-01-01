@@ -4,3 +4,4 @@ pub mod commitment_binding;
 pub mod provider_contract;
 pub mod public_inputs;
 pub mod statement;
+pub mod verification;
