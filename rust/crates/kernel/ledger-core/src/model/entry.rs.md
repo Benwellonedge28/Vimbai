@@ -1,3 +1,9 @@
+## As built, 2027-01-01
+
+This section describes the current code. Everything below it is the earlier design; where it says no Rust file exists, it is out of date.
+
+`Entry`: id, operation, scope, effective day, recording time as the caller stated it, description, reference, source module, the entry it reverses, policy revision and its lines in recorded order.
+
 <!-- Ledger Core entry; planned design only, no implementation claimed. -->
 
 # Ownership

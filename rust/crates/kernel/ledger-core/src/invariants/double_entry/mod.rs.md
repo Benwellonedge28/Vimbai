@@ -1,3 +1,14 @@
+## As built, 2027-01-01
+
+This section describes the current code. Everything below it is the earlier design; where it says no Rust file exists, it is out of date.
+
+`check_double_entry` runs the minimum structure, the line structure and the balance, in that order, so the same entry is always refused for the same first reason.
+
+| Rule | Where it is tested |
+| --- | --- |
+| An entry balances in each currency within six places or is refused | `an_entry_balances_in_each_currency_within_six_places_or_is_refused` in `src/tests.rs` |
+| From outside the kernel | `an_unbalanced_entry_is_refused_and_nothing_is_written` in `rust/tests/financial-integrity/tests/posting_door.rs` |
+
 # Ownership
 
 This file owns the invariants / double entry / mod financial integrity contract over supplied exact records and independently supplied immutable evidence.

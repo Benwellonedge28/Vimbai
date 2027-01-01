@@ -1,3 +1,9 @@
+## As built, 2027-01-01
+
+This section describes the current code. Everything below it is the earlier design; where it says no Rust file exists, it is out of date.
+
+`Line`: id, account, debit, credit, currency, description (absent differs from empty) and dimensions, one value to a key. `mirrored` gives what a reversal must hold.
+
 <!-- Ledger Core line; planned design only, no implementation claimed. -->
 
 # Ownership

@@ -6,6 +6,10 @@ Notable changes, newest first. Format follows Keep a Changelog; versions follow 
 
 ### Added
 
+- The ledger kernel has one door to posting. It refuses an entry for another Book, an unbalanced entry, a line with both a debit and a
+  credit, and an amount with a digit past six decimal places, which is never rounded. The same operation sent twice is posted once, and
+  other content under it is refused. An entry is reversed only whole, once. Each entry gets a commitment that covers its Book, currencies,
+  dimensions and every line, linked to the one before it, so a change anywhere is found where it happened. Accounting moves to it next.
 - What happened can be written down before anything is posted, in the app under "What happened, before it is posted" and at
   `/accounting/economic-events`: an order taken, goods delivered or accepted, money received or paid, with the day it happened, who it was
   with and the sale it belongs to. An amount nobody gave stays missing, never zero. A correction is written as a new event, and the events

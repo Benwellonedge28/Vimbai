@@ -1,3 +1,9 @@
+## As built, 2027-01-01
+
+This section describes the current code. Everything below it is the earlier design; where it says no Rust file exists, it is out of date.
+
+Declares `duplicate_equivalence`.
+
 # Ownership
 
 This file owns the transaction / idempotency / mod financial integrity contract over supplied exact records and independently supplied immutable evidence.

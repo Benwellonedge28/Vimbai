@@ -1,3 +1,13 @@
+## As built, 2027-01-01
+
+This section describes the current code. Everything below it is the earlier design; where it says no Rust file exists, it is out of date.
+
+`JOURNAL_PLACES` is 6, as the owner decided on 2027-01-01. `within_journal_scale` is false for a nonzero digit past the sixth place; nothing is rounded. `journal_text` writes every amount with exactly six places, so `1.5` and `1.500000` encode alike.
+
+| Rule | Where it is tested |
+| --- | --- |
+| A seventh place is refused and trailing zeros are not | `a_seventh_place_is_refused_and_trailing_zeros_are_not` in `this file` |
+
 # Ownership
 
 This file owns the monetary / precision / scale constraints financial integrity contract over supplied exact records and independently supplied immutable evidence.

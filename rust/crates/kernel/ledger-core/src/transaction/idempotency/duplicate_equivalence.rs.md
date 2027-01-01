@@ -1,3 +1,14 @@
+## As built, 2027-01-01
+
+This section describes the current code. Everything below it is the earlier design; where it says no Rust file exists, it is out of date.
+
+`admit` and `content_digest`: an operation already posted with the same encoded content is a repeat, which writes nothing; with other content it is refused and the first stands. A new operation under an entry id already used is refused.
+
+| Rule | Where it is tested |
+| --- | --- |
+| A repeated operation posts once and other content under it is refused | `a_repeated_operation_posts_once_and_other_content_under_it_is_refused` in `src/tests.rs` |
+| From outside the kernel | `a_repeated_entry_is_posted_once` in `rust/tests/financial-integrity/tests/posting_door.rs` |
+
 # Ownership
 
 This file owns the transaction / idempotency / duplicate equivalence financial integrity contract over supplied exact records and independently supplied immutable evidence.

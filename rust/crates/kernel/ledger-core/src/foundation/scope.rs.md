@@ -1,3 +1,13 @@
+## As built, 2027-01-01
+
+This section describes the current code. Everything below it is the earlier design; where it says no Rust file exists, it is out of date.
+
+`LedgerScope`: the Book, and its organisation where there is one. `require` refuses a record of another scope.
+
+| Rule | Where it is tested |
+| --- | --- |
+| A reversal in another Book is refused | `a_reversal_is_the_whole_mirror_once_and_never_a_part` in `src/tests.rs` |
+
 <!-- Scope owner evidence; planned design only, no implementation claimed. -->
 
 # Ownership

@@ -2666,13 +2666,27 @@ Every Rust file above has a specification. Sixty-six had none. Seven pages now c
 [merkle](src/integrity/merkle/mod.rs.md), [checkpoints](src/integrity/checkpoints/mod.rs.md), [proofs](src/integrity/proofs/mod.rs.md),
 [privacy_proofs](src/integrity/privacy_proofs/mod.rs.md) and [commitment_plan.rs](src/posting/commitment_plan.rs.md).
 
+### Decided by the owner, 2027-01-01
+
+- **Format 1 of the commitment bytes** is approved for new entries. The legacy formats stay readable and verifiable.
+- **Six decimal places** stay the journal's limit. A nonzero digit past them is refused, never rounded.
+- **Partial reversals** stay unsupported. An entry is reversed whole, once, and a new entry is posted.
+
 ### Still open
 
-1. **Format 1 of the commitment bytes** is proposed in [canonicalisation](src/canonicalisation/mod.rs.md) and needs approval before any
-   writer uses it. The legacy format carries on until then.
+1. **Moving Accounting's writer to format 1** waits for golden vectors in `test_vectors/` and both database backends passing with it.
+   Until then Accounting posts through the legacy chain.
 2. **Merkle and privacy proofs** wait for an approved profile and provider. Nothing else depends on them.
-3. **Partial reversals and more than six decimal places** each need their own approved change.
-4. The 300 OVL findings still need closing with evidence from code.
+3. The 300 OVL findings still need closing with evidence from code.
+
+### As built, 2027-01-01
+
+The first package of P17 is in the crate beside the legacy files: `foundation` (errors, identifiers, scope), `monetary/precision`
+(the six-place limit), `model` (entry, line), `invariants/double_entry`, `corrections/reversal` (whole reversals only),
+`canonicalisation` (format 1), `integrity` (digest, genesis, format 1 chain and its walk), `transaction/idempotency` and `posting`
+(`validate_posting`, the one door). Every file's page says what it does and where it is tested. An unbalanced, changed or repeated entry
+is refused or caught, in `src/tests.rs`, `rust/tests/financial-integrity/tests/posting_door.rs` and `rust/tests/scale/tests/long_chain.rs`.
+Accounting does not call the new door yet.
 
 None of these stops the first three waves (W00 to W02), apart from the privacy proof file in W02, or the legacy half of `integrity`. No test named in any
 of these pages has been run.

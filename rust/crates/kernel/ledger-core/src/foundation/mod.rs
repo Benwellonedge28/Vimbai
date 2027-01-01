@@ -1,0 +1,5 @@
+//! What every part of the kernel shares: its errors, the identities it names and the scope a record belongs to.
+
+pub mod errors;
+pub mod identifiers;
+pub mod scope;
