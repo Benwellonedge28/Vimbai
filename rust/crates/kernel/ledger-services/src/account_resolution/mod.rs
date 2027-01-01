@@ -6,9 +6,11 @@
 pub mod ambiguity;
 pub mod batch_resolution;
 pub mod candidates;
+pub mod compatibility;
 pub mod eligibility;
 pub mod historical_resolution;
 pub mod inactive_account;
+pub mod lookup;
 pub mod missing_account;
 pub mod purpose;
 pub mod purpose_reference;
