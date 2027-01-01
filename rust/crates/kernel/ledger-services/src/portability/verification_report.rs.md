@@ -45,3 +45,7 @@ Carry the schema version, scoped IDs and actual grade with PortableRef, FormatEd
 # Testing
 
 **Proposed; NotRun.** Given: A package decodes and round-trips USD 123456789012345678901.550001. Its history member points to a different original journal with an equal amount. Expected: Exact Money round-trip passes while semantic equivalence fails. No live import or activation follows from parseability. In this module, round-trip an edition with exact amounts and then substitute one equally valued but different linked destination identity. Check the stated invariant, typed result or refusal, comparable cut and absence of unintended writes.
+
+## As built, 2027-01-01
+
+Built in `verification_report.rs`. The ledger kernel's own types are reused rather than made again.

@@ -45,3 +45,7 @@ Carry the schema version, scoped IDs and actual grade with DeviceGeneration, Loc
 # Testing
 
 **Proposed; NotRun.** Given: An offline sale is locally saved and its upload accepted. Its original operation has no Core posting receipt, and the restored device lacks current writer authority. Expected: Retain provisional work and transport status; no posted label or writer authority. Reevaluate current scope before remote reads. In this module, lose connection after local save, restore on another device, and confirm only records with authoritative matching outcomes. Check the stated invariant, typed result or refusal, comparable cut and absence of unintended writes.
+
+## As built, 2027-01-01
+
+Built in `portable_recovery_evidence.rs`. The ledger kernel's own types are reused rather than made again.

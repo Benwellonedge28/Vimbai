@@ -55,3 +55,7 @@ Historical named case `LS97-05` (NotRun), exact verified owner master line 12334
 File-specific proposed acceptance (NotRun): A fixture supplies owner L receipt at position 4 while another range unobserved; readback reports narrow evidence and unresolved other coverage.
 
 [LS97-05 acceptance](../../LEDGER-SERVICES-DESIGN.md) (NotRun). In this module, vary epoch or remove one participant outcome while preserving equal reported offsets. Check the stated invariant, typed result or refusal, comparable cut and absence of unintended writes.
+
+## As built, 2027-01-01
+
+Built in `finality_evidence.rs`. The ledger kernel's own types are reused rather than made again.

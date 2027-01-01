@@ -55,3 +55,7 @@ Carry the schema version, scoped IDs and actual grade with DeviceGeneration, Loc
 **File-specific proposed acceptance (NotRun):** Two mock device-local selection records share label and counts but cite distinct Book cuts; reader retains independent metadata and leaves missing outcome provisional.
 
 Original acceptance trace: `LS97-04`. This is design qualification only; execution and owner acceptance remain NotRun.
+
+## As built, 2027-01-01
+
+Built in `local_scope.rs`. The ledger kernel's own types are reused rather than made again.

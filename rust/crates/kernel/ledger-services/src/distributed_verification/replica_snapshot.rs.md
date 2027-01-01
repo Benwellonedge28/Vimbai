@@ -55,3 +55,7 @@ Historical named case `LS97-05` (NotRun), exact verified owner master line 12334
 File-specific proposed acceptance (NotRun): Replica R1 observation cut C1 differs intended C2; return C1 observed and C2 requested.
 
 [LS97-05 acceptance](../../LEDGER-SERVICES-DESIGN.md) (NotRun). In this module, vary epoch or remove one participant outcome while preserving equal reported offsets. Check the stated invariant, typed result or refusal, comparable cut and absence of unintended writes.
+
+## As built, 2027-01-01
+
+Built in `replica_snapshot.rs`. The ledger kernel's own types are reused rather than made again.

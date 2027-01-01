@@ -55,3 +55,7 @@ Historical named case `LS97-03` (NotRun), exact verified Candidate 100 owner mas
 File-specific proposed acceptance (NotRun): Two equal-sized fixture manifests differ one line ID; report line-set mismatch even if sums equal.
 
 [LS97-03 acceptance](../../LEDGER-SERVICES-DESIGN.md) (NotRun). In this module, round-trip an edition with exact amounts and then substitute one equally valued but different linked destination identity. Check the stated invariant, typed result or refusal, comparable cut and absence of unintended writes.
+
+## As built, 2027-01-01
+
+Built in `journal_manifest.rs`. The ledger kernel's own types are reused rather than made again.

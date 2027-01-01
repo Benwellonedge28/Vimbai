@@ -55,3 +55,7 @@ Historical named case `LS97-04` (NotRun), exact verified owner master line 12332
 File-specific proposed acceptance (NotRun): Synthetic local and authoritative historical views differ member ID at same position; return both references and mismatch.
 
 [LS97-04 acceptance](../../LEDGER-SERVICES-DESIGN.md) (NotRun). In this module, lose connection after local save, restore on another device, and confirm only records with authoritative matching outcomes. Check the stated invariant, typed result or refusal, comparable cut and absence of unintended writes.
+
+## As built, 2027-01-01
+
+Built in `conflicting_history.rs`. The ledger kernel's own types are reused rather than made again.

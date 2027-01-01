@@ -45,3 +45,7 @@ Carry the schema version, scoped IDs and actual grade with BudgetPolicy, Checkpo
 # Testing
 
 **Proposed; NotRun.** Given: The worker exhausts budget after durably delivering row 50; row 51 was fetched but never acknowledged. Expected: Return partial with typed exhaustion and resume after 50; row 51 is delivered once in the resulting applied set, with no inferred financial effect. In this module, force exhaustion or cancellation at a durable boundary and compare subsequent remaining work with an uninterrupted run. Check the stated invariant, typed result or refusal, comparable cut and absence of unintended writes.
+
+## As built, 2027-01-01
+
+Built in `query_budget.rs`. The ledger kernel's own types are reused rather than made again.

@@ -55,3 +55,7 @@ Historical named case `LS96-09` (NotRun), exact verified owner master line 12364
 File-specific proposed acceptance (NotRun): Historical result P references dependency X edition 1 while latest observation X edition 2; report earlier result and changed edition instead of asserting current verification.
 
 [LS96-09 acceptance](../../LEDGER-SERVICES-DESIGN.md) (NotRun). In this module, compare full and optimized runs under identical inputs, then introduce a stale index or change in source lineage and verify downgrade or explicit fallback. Check the stated invariant, typed result or refusal, comparable cut and absence of unintended writes.
+
+## As built, 2027-01-01
+
+Built in `incremental_verification.rs`. The ledger kernel's own types are reused rather than made again.

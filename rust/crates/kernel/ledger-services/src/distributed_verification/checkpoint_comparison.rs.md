@@ -55,3 +55,7 @@ Historical named case `LS97-05` (NotRun), exact verified owner master line 12334
 File-specific proposed acceptance (NotRun): Two positions both 800 but lineages L1,L2 differ; report incomparable checkpoints.
 
 [LS97-05 acceptance](../../LEDGER-SERVICES-DESIGN.md) (NotRun). In this module, vary epoch or remove one participant outcome while preserving equal reported offsets. Check the stated invariant, typed result or refusal, comparable cut and absence of unintended writes.
+
+## As built, 2027-01-01
+
+Built in `checkpoint_comparison.rs`. The ledger kernel's own types are reused rather than made again.

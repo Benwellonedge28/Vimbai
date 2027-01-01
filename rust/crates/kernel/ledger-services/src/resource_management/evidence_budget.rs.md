@@ -45,3 +45,7 @@ Carry the schema version, scoped IDs and actual grade with BudgetPolicy, Checkpo
 # Testing
 
 **Proposed; NotRun.** Given: The worker exhausts budget after durably delivering row 50; row 51 was fetched but never acknowledged. Expected: Return partial with typed exhaustion and resume after 50; row 51 is delivered once in the resulting applied set, with no inferred financial effect. At this module, retain separate scoped records from before and after an unavailable required observation; preserve the previously qualified value and make local coverage visibly incomplete.
+
+## As built, 2027-01-01
+
+Built in `evidence_budget.rs`. The ledger kernel's own types are reused rather than made again.

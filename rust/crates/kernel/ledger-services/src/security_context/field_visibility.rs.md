@@ -55,3 +55,7 @@ Carry the schema version, scoped IDs and actual grade with ActorRef, ScopedResou
 **File-specific proposed acceptance (NotRun):** Two synthetic view descriptors cite different supplied field-manifest edition pointers. Reader reports metadata independently and never returns raw field value.
 
 Original acceptance trace: `LS97-06`. This is design qualification only; execution and owner acceptance remain NotRun.
+
+## As built, 2027-01-01
+
+Built in `field_visibility.rs`. The ledger kernel's own types are reused rather than made again.

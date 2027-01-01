@@ -55,3 +55,7 @@ Carry the schema version, scoped IDs and actual grade with DeviceGeneration, Loc
 **File-specific proposed acceptance (NotRun):** Two mock local observations share label and amount, one contains only local receipt and other a matching supplied durable-owner result reference. Reader shows provisional versus receipt-linked states without posting.
 
 Original acceptance trace: `LS97-04`. This is design qualification only; execution and owner acceptance remain NotRun.
+
+## As built, 2027-01-01
+
+Built in `mod.rs`. The ledger kernel's own types are reused rather than made again.

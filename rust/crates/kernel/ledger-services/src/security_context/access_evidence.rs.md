@@ -55,3 +55,7 @@ Carry the schema version, scoped IDs and actual grade with ActorRef, ScopedResou
 **File-specific proposed acceptance (NotRun):** Two hypothetical action-review rows share title but differ source edition and supplied review-pointer coverage. Reader returns metadata only and makes no decision.
 
 Original acceptance trace: `LS97-06`. This is design qualification only; execution and owner acceptance remain NotRun.
+
+## As built, 2027-01-01
+
+Built in `access_evidence.rs`. The ledger kernel's own types are reused rather than made again.

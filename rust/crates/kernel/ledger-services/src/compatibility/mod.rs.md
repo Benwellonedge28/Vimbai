@@ -55,3 +55,7 @@ Historical named case `LS97-07` (NotRun), exact verified owner master line 12338
 File-specific proposed acceptance (NotRun): A legacy result remains readable but current observation incomplete; output both representations with distinct grade.
 
 [LS97-07 acceptance](../../LEDGER-SERVICES-DESIGN.md) (NotRun). In this module, compare golden legacy shape with a stronger request where required owner evidence is absent. Check the stated invariant, typed result or refusal, comparable cut and absence of unintended writes.
+
+## As built, 2027-01-01
+
+Built in `mod.rs`. The ledger kernel's own types are reused rather than made again.

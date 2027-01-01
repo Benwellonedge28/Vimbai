@@ -45,3 +45,7 @@ Carry the schema version, scoped IDs and actual grade with PlanVersion, InputCut
 # Testing
 
 **Proposed; NotRun.** Given: The index reports position 120 but has missing position 119 and a fast plan yields the same aggregate total as a full scan. Expected: Do not qualify the index read at cut 120. Fall back explicitly to a qualifying owner read if allowed, or report insufficient coverage. At this module, retain separate scoped records from before and after an unavailable required observation; preserve the previously qualified value and make local coverage visibly incomplete.
+
+## As built, 2027-01-01
+
+Built in `performance_evidence.rs`. The ledger kernel's own types are reused rather than made again.

@@ -55,3 +55,7 @@ Historical named case `LS97-05` (NotRun), exact verified owner master line 12334
 File-specific proposed acceptance (NotRun): Fixture participant A has observed committed receipt, participant B unavailable; show A observed, B unknown, no combined committed label.
 
 [LS97-05 acceptance](../../../LEDGER-SERVICES-DESIGN.md) (NotRun). In this module, vary epoch or remove one participant outcome while preserving equal reported offsets. Check the stated invariant, typed result or refusal, comparable cut and absence of unintended writes.
+
+## As built, 2027-01-01
+
+Built in `participant_outcome.rs`. The ledger kernel's own types are reused rather than made again.

@@ -45,3 +45,7 @@ Carry the schema version, scoped IDs and actual grade with SafeErrorCode, Observ
 # Testing
 
 **Proposed; NotRun.** LS97-08 acceptance (NotRun). In this module, exercise an observation and an indeterminate case, checking that no remediation or ledger write occurs. Check the stated invariant, typed result or refusal, comparable cut and absence of unintended writes. Named owner fixture LS97-08: Given: A bounded diagnostic reaches a source gap after two completed checks; the third failed to start. Expected: Return explicit incomplete work, keep safe completed observations and no fabricated cause or automatic remediation.
+
+## As built, 2027-01-01
+
+Built in `resource_diagnostics.rs`. The ledger kernel's own types are reused rather than made again.

@@ -45,3 +45,7 @@ Carry the schema version, scoped IDs and actual grade with ActorRef, ScopedResou
 # Testing
 
 **Proposed; NotRun.** Given: A reviewer may read a Book but lacks export permission and has lost access to a linked second Book before resuming. Expected: Refuse export and do not reveal second-Book identity through links, errors or logs. First-Book read remains subject to current scope. In this module, change the access decision before resumption and assert restricted references are not recoverable from results or diagnostics. Check the stated invariant, typed result or refusal, comparable cut and absence of unintended writes.
+
+## As built, 2027-01-01
+
+Built in `caller_reference.rs`. The ledger kernel's own types are reused rather than made again.
