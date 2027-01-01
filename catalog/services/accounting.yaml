@@ -100,6 +100,7 @@ services:
   - POST /accounting/account-groups/change
   - POST /accounting/account-groups/place
   - POST /accounting/accounts
+  - POST /accounting/accounts/reclassify
   - POST /accounting/accruals
   - POST /accounting/accruals/reverse
   - POST /accounting/bad-debts
