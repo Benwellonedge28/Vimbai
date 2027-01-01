@@ -542,4 +542,78 @@ const Map<String, String> wordsFr = {
   '{payoutamount} - cycle {cyclenumber}': '{payoutamount}, cycle {cyclenumber}',
   'Your savings groups': 'vos groupes d\'épargne',
   'This savings group': 'ce groupe d\'épargne',
+  'Amount (USD)': 'Montant (USD)',
+  'Annual revenue (USD, optional)':
+      'Chiffre d\'affaires annuel (USD, facultatif)',
+  'Annual revenue must be a number, such as 50000':
+      'Le chiffre d\'affaires annuel doit être un nombre, par exemple 50000',
+  'Assets: {assets}': 'Actifs : {assets}',
+  'Business': 'Entreprise',
+  'Close': 'Fermer',
+  'Could not load organizations - are you offline?':
+      'Impossible de charger les organisations. Êtes-vous hors ligne ?',
+  'Creditors (owed)': 'Créanciers (dû)',
+  'Customer': 'Client',
+  'Donor name': 'Nom du donateur',
+  'Financial position': 'Situation financière',
+  'Liabilities: {liabilities}': 'Passifs : {liabilities}',
+  'Net assets: {netassets}': 'Actifs nets : {netassets}',
+  'New organization': 'Nouvelle organisation',
+  'No organizations yet. Create one for your spaza shop, company, trust, church or NGO - Vimbai scales from a sole trader to a national federation.':
+      'Aucune organisation pour l\'instant. Créez-en une pour votre boutique, votre société, votre fondation, votre église ou votre ONG. Vimbai convient aussi bien à un commerçant seul qu\'à une fédération nationale.',
+  'No shareholders yet.': 'Aucun actionnaire pour l\'instant.',
+  'Non-profit': 'Association à but non lucratif',
+  'Nothing owed to vendors.': 'Rien n\'est dû aux fournisseurs.',
+  'Organization name': 'Nom de l\'organisation',
+  'Partnership': 'Société de personnes',
+  'Private company': 'Société privée',
+  'Public company (PLC)': 'Société anonyme cotée',
+  'Purchase recorded - it is now owed to the vendor':
+      'Achat enregistré. Il est maintenant dû au fournisseur.',
+  'Receipt {receiptno} issued': 'Reçu {receiptno} émis',
+  'Record donation': 'Enregistrer un don',
+  'Record purchase': 'Enregistrer un achat',
+  'Record purchase (on credit)': 'Enregistrer un achat (à crédit)',
+  'Record revenue': 'Enregistrer un revenu',
+  'Record sale': 'Enregistrer une vente',
+  'Shareholders': 'Actionnaires',
+  'That donation was not recorded: {reason}':
+      'Ce don n\'a pas été enregistré : {reason}',
+  'That purchase was not recorded: {reason}':
+      'Cet achat n\'a pas été enregistré : {reason}',
+  'That sale was not recorded: {reason}':
+      'Cette vente n\'a pas été enregistrée : {reason}',
+  'That was not created: {reason}': 'Rien n\'a été créé : {reason}',
+  'The creditors could not be read just now: {reason}':
+      'Les créanciers n\'ont pas pu être lus pour l\'instant : {reason}',
+  'The reports could not be read just now: {reason}':
+      'Les rapports n\'ont pas pu être lus pour l\'instant : {reason}',
+  'The shareholders could not be read just now: {reason}':
+      'Les actionnaires n\'ont pas pu être lus pour l\'instant : {reason}',
+  'Total net: {totalnet}': 'Total net : {totalnet}',
+  'Total owed: {totalowed} USD': 'Total dû : {totalowed} USD',
+  'Vendor name': 'Nom du fournisseur',
+  'View reports': 'Voir les rapports',
+  'What was bought': 'Ce qui a été acheté',
+  '{fund}: net {net}': '{fund} : net {net}',
+  '{name} - creditors': '{name}, créanciers',
+  '{name} - reports': '{name}, rapports',
+  '{name} - shareholders': '{name}, actionnaires',
+  '{name}: {shares} shares ({amountpaid} paid in). Investor verify code: {verifycode}':
+      '{name} : {shares} actions ({amountpaid} versés). Code de vérification de l\'investisseur : {verifycode}',
+  '{size} ({kind}), revenue {revenue} USD':
+      '{size} ({kind}), chiffre d\'affaires {revenue} USD',
+  '{vendor}: owed {owed} USD': '{vendor} : dû {owed} USD',
+  'not issued': 'non émis',
+  'non-profit': 'à but non lucratif',
+  'business': 'entreprise',
+  'partnership': 'société de personnes',
+  'private company': 'société privée',
+  'public company (PLC)': 'société anonyme cotée',
+  'Sole trader': 'Commerçant seul',
+  'Small (community trust / business)':
+      'Petite (fondation locale ou entreprise)',
+  'Medium (single office)': 'Moyenne (un seul bureau)',
+  'Large (multi-branch)': 'Grande (plusieurs agences)',
+  'Extra-large (federation / group)': 'Très grande (fédération ou groupe)',
 };
