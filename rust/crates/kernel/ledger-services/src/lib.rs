@@ -38,4 +38,5 @@ pub mod ledger_read;
 pub mod principles;
 pub mod state_machine;
 pub mod statements;
+pub mod subsidiary_ledgers;
 pub mod trial_balance;

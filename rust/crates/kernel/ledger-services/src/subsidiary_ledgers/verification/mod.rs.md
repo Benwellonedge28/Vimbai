@@ -55,3 +55,7 @@ Historical named case `LS96-04` (NotRun), exact verified owner master line 12354
 File-specific proposed acceptance (NotRun): Fixture expected S1 and S2 but S2 unobserved; amount equality alone does not qualify full coverage.
 
 [LS96-04 acceptance](../../../LEDGER-SERVICES-DESIGN.md) (NotRun). In this module, use a complete relationship, then substitute an equal-valued different subsidiary or withhold one required partition. Check the stated invariant, typed result or refusal, comparable cut and absence of unintended writes.
+
+## As built, 2027-01-01
+
+Built in `mod.rs`. The ledger kernel's own types are reused rather than made again.

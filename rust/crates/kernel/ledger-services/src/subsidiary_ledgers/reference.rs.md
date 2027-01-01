@@ -45,3 +45,7 @@ Carry the schema version, scoped IDs and actual grade with SubledgerRef, ScopedM
 # Testing
 
 **Proposed; NotRun.** LS96-04 acceptance (NotRun). In this module, use a complete relationship, then substitute an equal-valued different subsidiary or withhold one required partition. Check the stated invariant, typed result or refusal, comparable cut and absence of unintended writes. Named owner fixture LS96-04: Given: Control and subsidiary totals both show USD 120.00, but one expected subsidiary was replaced by a different equal-valued identity and one opening balance is missing. Expected: No qualified reconciliation; preserve mapping mismatch and absent opening separately. A missing input cannot be rendered as zero.
+
+## As built, 2027-01-01
+
+Built in `reference.rs`. The ledger kernel's own types are reused rather than made again.
