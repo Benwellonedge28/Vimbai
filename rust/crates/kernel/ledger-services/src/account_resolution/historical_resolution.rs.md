@@ -45,3 +45,7 @@ Carry the schema version, scoped IDs and actual grade with ChartCut, Selector, E
 # Testing
 
 **Proposed; NotRun.** LS96-01 acceptance (NotRun). In this module, present a complete unique mapping, then introduce wrong account kind or another eligible candidate while preserving the legacy answer. Check the stated invariant, typed result or refusal, comparable cut and absence of unintended writes. Named owner fixture LS96-01: Given: Two active revenue accounts use the same role. A legacy consumer still receives a first match, while a protected request also supplies an explicit liability account number for a revenue posting. Expected: Protected role lookup returns Ambiguous; explicit selection returns wrong kind and does not fall back. No posting proceeds. Legacy responses stay readable.
+
+## As built, 2027-01-01
+
+Built in `historical_resolution.rs`. Tested by `a_role_that_has_since_moved_is_answered_as_it_stood`. The ledger kernel's own types are reused rather than made again.

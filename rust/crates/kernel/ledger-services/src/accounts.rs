@@ -47,50 +47,31 @@ pub fn account_for_purpose<G: Graph + ?Sized>(
     purpose: &str,
     kind: &str,
 ) -> Result<String, StoreError> {
-    let accounts = accounts(graph, scope)?;
+    use crate::account_resolution::{resolve, ChartSnapshot, Resolution, ResolutionRequest};
+    let chart = ChartSnapshot::complete(0, accounts(graph, scope)?);
     if !named.trim().is_empty() {
-        if !accounts
-            .iter()
-            .any(|account| field(account, "account_number") == named.trim())
-        {
-            return Err(refused(&format!(
+        // a named account is used as named, or refused; it is never replaced by another
+        return match resolve(&chart, &ResolutionRequest::explicit(named, "")) {
+            Resolution::Qualified { number, .. } => Ok(number),
+            Resolution::Ineligible { number, why } => Err(refused(
+                &crate::account_resolution::inactive_account::said(&number, &why),
+            )),
+            _ => Err(refused(&format!(
                 "Account {named} is not in this Book's chart, so nothing can be posted to it."
-            )));
-        }
-        return Ok(named.trim().to_string());
+            ))),
+        };
     }
     let wanted = purpose.trim().to_lowercase();
-    let held = accounts
-        .iter()
-        .find(|account| {
-            (kind.is_empty() || field(account, "account_type") == kind)
-                && field(account, "role").eq_ignore_ascii_case(&wanted)
-        })
-        .or_else(|| {
-            // a Book opened before the chart carried roles: its accounts are still found by what they are called, by the
-            // whole purpose first and then by the element it belongs to, so `depreciation_expense` still finds the
-            // account an older chart calls Depreciation
-            let words = wanted.replace('_', " ");
-            let element = words.split(' ').next().unwrap_or(&words).to_string();
-            let roleless = |account: &&Value| field(account, "role").trim().is_empty();
-            accounts
-                .iter()
-                .filter(|account| kind.is_empty() || field(account, "account_type") == kind)
-                .find(|account| {
-                    roleless(account) && account_name(account).to_lowercase().contains(&words)
-                })
-                .or_else(|| {
-                    accounts
-                        .iter()
-                        .filter(|account| kind.is_empty() || field(account, "account_type") == kind)
-                        .find(|account| {
-                            roleless(account)
-                                && account_name(account).to_lowercase().contains(&element)
-                        })
-                })
-        });
-    held.map(|account| field(account, "account_number").to_string())
-        .ok_or_else(|| match never_opened(&wanted) {
+    match resolve(&chart, &ResolutionRequest::purpose(&wanted, kind)) {
+        Resolution::Qualified { number, .. } | Resolution::Compatibility { number, .. } => Ok(number),
+        Resolution::Ambiguous(found) => Err(refused(&format!(
+            "More than one account is set aside for {wanted}: {}. Keep the purpose on one of them.",
+            found.iter().map(|one| format!("{} {}", one.number, one.name)).collect::<Vec<_>>().join(", ")
+        ))),
+        Resolution::Ineligible { number, why } => {
+            Err(refused(&crate::account_resolution::inactive_account::said(&number, &why)))
+        }
+        _ => Err(match never_opened(&wanted) {
             // a control account, a money account or the owners' own: a posting never invents one, and the person is told
             // which setting is missing rather than asked for an account number (ADR-015)
             Some(setting) => refused(&format!(
@@ -100,7 +81,8 @@ pub fn account_for_purpose<G: Graph + ?Sized>(
             None => refused(&format!(
                 "This Book has no account set aside for {wanted}, so say which account it belongs in."
             )),
-        })
+        }),
+    }
 }
 
 /// The purposes a posting never opens an account for, with the words for the setting a person makes instead.
