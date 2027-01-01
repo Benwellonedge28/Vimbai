@@ -8,7 +8,7 @@ use vimbai_ledger_services::journal_read::journal_reader::{from_rows, Journal};
 fn entry(id: &str, day: &str, account: &str, amount: &str) -> Value {
     json!({"id": id, "status": "posted", "entry_date": day, "created_at": format!("{day}T09:00:00Z"), "lines": [
         {"account_number": account, "debit": amount, "credit": "0", "line_no": 1},
-        {"account_number": "4000", "debit": "0", "credit": amount, "line_no": 2}]})
+        {"account_number": "sales", "debit": "0", "credit": amount, "line_no": 2}]})
 }
 
 fn journal(rows: &[Value]) -> Journal {
@@ -23,8 +23,10 @@ fn main() {
     let mut evidence = Evidence::of_journal(
         ServiceScope::book("u", "b").expect("a scope"),
         1,
-        journal(&[entry("e1", "2026-03-02", "1000", "5")]),
-        ["1000".to_owned(), "4000".to_owned()].into_iter().collect(),
+        journal(&[entry("e1", "2026-03-02", "cash", "5")]),
+        ["cash".to_owned(), "sales".to_owned()]
+            .into_iter()
+            .collect(),
     );
     evidence.expected_entries = Some(vec!["e1".into(), "e0".into()]);
     let result = run(&IntegrityRequest::everything("b", 1), &evidence, "example");

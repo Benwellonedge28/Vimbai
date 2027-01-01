@@ -8,7 +8,7 @@ use vimbai_ledger_services::journal_read::journal_reader::{from_rows, Journal};
 fn entry(id: &str, day: &str, account: &str, amount: &str) -> Value {
     json!({"id": id, "status": "posted", "entry_date": day, "created_at": format!("{day}T09:00:00Z"), "lines": [
         {"account_number": account, "debit": amount, "credit": "0", "line_no": 1},
-        {"account_number": "4000", "debit": "0", "credit": amount, "line_no": 2}]})
+        {"account_number": "sales", "debit": "0", "credit": amount, "line_no": 2}]})
 }
 
 fn journal(rows: &[Value]) -> Journal {

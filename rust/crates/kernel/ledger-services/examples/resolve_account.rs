@@ -10,8 +10,8 @@ fn main() {
     let chart = ChartSnapshot::complete(
         1,
         vec![
-            json!({"account_number": "6100", "name": "Fuel", "account_type": "expense"}),
-            json!({"account_number": "6101", "name": "Fuel", "account_type": "expense"}),
+            json!({"account_number": "fuel", "name": "Fuel", "account_type": "expense"}),
+            json!({"account_number": "fuel-van", "name": "Fuel", "account_type": "expense"}),
         ],
     );
     println!(

@@ -17,10 +17,15 @@ use vimbai_ledger_services::trial_balance::request::{Kind, TrialBalanceRequest};
 fn main() {
     let rows = [
         json!({"id": "e1", "status": "posted", "entry_date": "2026-03-01", "lines": [
-            {"account_number": "1000", "debit": "6", "credit": "0"}, {"account_number": "1100", "debit": "4", "credit": "0"},
-            {"account_number": "4000", "debit": "0", "credit": "10"}]}),
+            {"account_number": "cash", "debit": "6", "credit": "0"}, {"account_number": "receivables", "debit": "4", "credit": "0"},
+            {"account_number": "sales", "debit": "0", "credit": "10"}]}),
     ];
-    let chart: BTreeSet<String> = ["1000".to_owned(), "1100".to_owned(), "4000".to_owned()].into();
+    let chart: BTreeSet<String> = [
+        "cash".to_owned(),
+        "receivables".to_owned(),
+        "sales".to_owned(),
+    ]
+    .into();
     let built = build(
         &journal(&rows),
         &TrialBalanceRequest {

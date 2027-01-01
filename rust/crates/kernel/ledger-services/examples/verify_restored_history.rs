@@ -8,7 +8,7 @@ use vimbai_ledger_services::journal_read::journal_reader::{from_rows, Journal};
 fn entry(id: &str, day: &str, account: &str, amount: &str) -> Value {
     json!({"id": id, "status": "posted", "entry_date": day, "created_at": format!("{day}T09:00:00Z"), "lines": [
         {"account_number": account, "debit": amount, "credit": "0", "line_no": 1},
-        {"account_number": "4000", "debit": "0", "credit": amount, "line_no": 2}]})
+        {"account_number": "sales", "debit": "0", "credit": amount, "line_no": 2}]})
 }
 
 fn journal(rows: &[Value]) -> Journal {
@@ -20,15 +20,15 @@ use vimbai_ledger_services::recovery_verification::compare;
 
 fn main() {
     let source = journal(&[
-        entry("e1", "2026-03-01", "1000", "1"),
-        entry("e2", "2026-03-02", "1000", "2"),
-        entry("e3", "2026-03-03", "1000", "3"),
+        entry("e1", "2026-03-01", "cash", "1"),
+        entry("e2", "2026-03-02", "cash", "2"),
+        entry("e3", "2026-03-03", "cash", "3"),
     ]);
     let restored = journal(&[
-        entry("e1", "2026-03-01", "1000", "1"),
-        entry("e2", "2026-03-02", "1000", "2"),
+        entry("e1", "2026-03-01", "cash", "1"),
+        entry("e2", "2026-03-02", "cash", "2"),
     ]);
-    let chart: BTreeSet<String> = ["1000".to_owned(), "4000".to_owned()].into();
+    let chart: BTreeSet<String> = ["cash".to_owned(), "sales".to_owned()].into();
     let report = compare(&source, &restored, &chart, &chart);
     println!(
         "missing {:?}; ready to switch to: {}",

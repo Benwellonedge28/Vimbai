@@ -6,9 +6,9 @@ use std::collections::BTreeSet;
 use vimbai_ledger_services::performance::batch_lookup::look_up;
 
 fn main() {
-    let chart: BTreeSet<String> = (0..1001).map(|n| format!("{}", 10_000 + n)).collect();
+    let chart: BTreeSet<String> = (0..1001).map(|n| format!("account-{n}")).collect();
     let asked: Vec<String> = (0..1001)
-        .map(|n| format!("{}", 10_000 + n))
+        .map(|n| format!("account-{n}"))
         .chain(["missing".to_owned()])
         .collect();
     let asked: Vec<&str> = asked.iter().map(String::as_str).collect();

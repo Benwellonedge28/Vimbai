@@ -8,7 +8,7 @@ use vimbai_ledger_services::journal_read::journal_reader::{from_rows, Journal};
 fn entry(id: &str, day: &str, account: &str, amount: &str) -> Value {
     json!({"id": id, "status": "posted", "entry_date": day, "created_at": format!("{day}T09:00:00Z"), "lines": [
         {"account_number": account, "debit": amount, "credit": "0", "line_no": 1},
-        {"account_number": "4000", "debit": "0", "credit": amount, "line_no": 2}]})
+        {"account_number": "sales", "debit": "0", "credit": amount, "line_no": 2}]})
 }
 
 fn journal(rows: &[Value]) -> Journal {
@@ -22,12 +22,12 @@ use vimbai_ledger_services::trial_balance::request::{Kind, TrialBalanceRequest};
 
 fn main() {
     let mut rows: Vec<Value> = (0..1000)
-        .map(|n| entry(&format!("e{n}"), "2026-03-02", "1000", "1"))
+        .map(|n| entry(&format!("e{n}"), "2026-03-02", "cash", "1"))
         .collect();
     rows.push(json!({"id": "fx", "status": "posted", "entry_date": "2026-03-02", "lines": [
-        {"account_number": "1000", "debit": "20", "credit": "0", "currency": "USD", "line_no": 1},
-        {"account_number": "4000", "debit": "0", "credit": "20", "currency": "EUR", "line_no": 2}]}));
-    let chart: BTreeSet<String> = ["1000".to_owned(), "4000".to_owned()].into();
+        {"account_number": "cash", "debit": "20", "credit": "0", "currency": "USD", "line_no": 1},
+        {"account_number": "sales", "debit": "0", "credit": "20", "currency": "EUR", "line_no": 2}]}));
+    let chart: BTreeSet<String> = ["cash".to_owned(), "sales".to_owned()].into();
     let request = TrialBalanceRequest {
         kind: Kind::Closing,
         window: Window::default(),

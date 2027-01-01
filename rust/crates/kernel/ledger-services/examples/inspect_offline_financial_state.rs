@@ -10,7 +10,7 @@ use vimbai_ledger_services::offline_verification::Confirmation;
 fn main() {
     let pending = [Pending {
         operation: "o1".into(),
-        account: "1000".into(),
+        account: "cash".into(),
         currency: "USD".into(),
         amount: Money::parse("5").expect("an amount"),
         status: Confirmation::AcceptedForSync,
@@ -18,7 +18,7 @@ fn main() {
     let balance = of(
         &Money::parse("100").expect("an amount"),
         &pending,
-        "1000",
+        "cash",
         "USD",
     );
     println!(

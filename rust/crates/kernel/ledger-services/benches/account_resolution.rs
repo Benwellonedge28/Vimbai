@@ -8,7 +8,7 @@ use vimbai_ledger_services::account_resolution::resolver::resolve;
 use vimbai_ledger_services::account_resolution::result::Resolution;
 
 fn main() {
-    let accounts = (0..1001).map(|n| json!({"account_number": format!("{}", 5000 + n), "name": "Office costs", "account_type": "expense"})).collect();
+    let accounts = (0..1001).map(|n| json!({"account_number": format!("office-{n}"), "name": "Office costs", "account_type": "expense"})).collect();
     let chart = ChartSnapshot::complete(1, accounts);
     let started = std::time::Instant::now();
     let found = resolve(

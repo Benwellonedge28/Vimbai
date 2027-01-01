@@ -278,12 +278,15 @@ fn maths_with_no_door_is_written_down_rather_than_forgotten() {
             "{module} is no longer reported dead"
         );
     }
-    // The ledger kernel's design (RECONCILED-REQUIREMENTS section 88.58) is built ahead of the database and application
-    // layers that will call it, by Samuel's decision on 2027-01-01, so its modules are left out of this sanity ratio until
-    // P18 and P19 give them doors. Every other crate is held to it as before.
+    // The ledger kernel's design (RECONCILED-REQUIREMENTS section 88.58) and the ledger services design over it are built
+    // ahead of the application routes that will call them, by Samuel's decisions on 2027-01-01 ("finish the ledger design
+    // first", then "the whole design" of the services), so their modules are left out of this sanity ratio until P19 gives
+    // them doors. Every other crate is held to it as before.
     let outside_the_ledger_design = dead
         .iter()
-        .filter(|module| !module.starts_with("vimbai-ledger-core::"))
+        .filter(|module| {
+            !module.starts_with("vimbai-ledger-core::") && !module.starts_with("ledger_services::")
+        })
         .count();
     let reached = reachability::reachable(&root()).len();
     assert!(

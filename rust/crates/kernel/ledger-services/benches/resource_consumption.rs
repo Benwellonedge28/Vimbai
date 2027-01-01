@@ -15,9 +15,6 @@ fn main() {
     let whole = sum(&amounts, &mut of(2000, 0));
     let elapsed = started.elapsed();
     assert!(short.is_err());
-    assert_eq!(
-        whole.expect("a total"),
-        Money::parse("1001").expect("an amount")
-    );
+    assert_eq!(whole.expect("a total"), Money::from_i64(1001));
     println!("the same 1,001 amounts under two budgets in {elapsed:?}; the small one stopped and said so, the large one finished");
 }

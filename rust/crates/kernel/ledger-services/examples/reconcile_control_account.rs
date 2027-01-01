@@ -12,7 +12,7 @@ fn main() {
     let member = |id: &str, amount: &str| Member {
         id: id.into(),
         name: id.into(),
-        control_account: "1100".into(),
+        control_account: "receivables".into(),
         balances: [("USD".to_owned(), Money::parse(amount).expect("an amount"))].into(),
     };
     let control: BTreeMap<String, Money> =
