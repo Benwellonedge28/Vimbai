@@ -10,6 +10,7 @@ import 'package:flutter/material.dart';
 
 import 'package:vimbai_mobile_client/core/api/amount.dart';
 import 'package:vimbai_mobile_client/features/facts/data/fact_posting.dart';
+import 'package:vimbai_mobile_client/core/locale/language.dart';
 
 class RecordFactPage extends StatefulWidget {
   const RecordFactPage({super.key, this.posting});
@@ -278,6 +279,21 @@ class _Posting extends StatelessWidget {
               ),
             if (answer.posted && answer.entryId.isNotEmpty)
               _line(theme, 'Entry', answer.entryId),
+            if (answer.opensAccount.isNotEmpty)
+              Padding(
+                padding: const EdgeInsets.only(top: 8),
+                child: Text(
+                  answer.posted
+                      ? context.sayWith(
+                          'A new account, {name}, was opened for this and marked provisional. You can rename it or move its balance later.',
+                          {'name': answer.opensAccount},
+                        )
+                      : context.sayWith(
+                          'This opens a new account, {name}, marked provisional. You can rename it or move its balance later.',
+                          {'name': answer.opensAccount},
+                        ),
+                ),
+              ),
             const SizedBox(height: 8),
             Text(
               answer.posted

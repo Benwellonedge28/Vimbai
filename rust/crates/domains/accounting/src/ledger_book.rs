@@ -71,7 +71,7 @@ use vimbai_store::{
 /// an account did should count them as though the business had traded again.
 pub const CLOSING_ENTRY_MODULE: &str = vimbai_ledger_services::statements::CLOSING_ENTRY_MODULE;
 
-const REFERENCE_CHECKED: [&str; 20] = [
+const REFERENCE_CHECKED: [&str; 23] = [
     // each time an entry comes back it is posted once: the reference names the entry and the day
     super::repeating_entries::SOURCE,
     "Banking",
@@ -111,6 +111,13 @@ const REFERENCE_CHECKED: [&str; 20] = [
     // a tax is paid over once for the amount it was paid: the reference names the day, the tax account and the figure,
     // so pressing the same payment twice cannot pay the same tax twice while a second, different payment is its own entry
     "TaxLedger",
+    // a receipt is a document with a number: the same number twice is the same money recorded twice. Until 2027-01-01 the
+    // second was refused only when the Book happened to lack the account it would have been credited to
+    "CashReceiptsJournal",
+    // a fact stated with a reference is one event: the same reference twice is the same money recorded twice
+    "facts",
+    // a balance is moved once on a day: the reference names both accounts and the day
+    RECLASSIFICATION_MODULE,
     "Invoicing",
     "Multimodal",
     "SupplyChain",
@@ -435,6 +442,92 @@ pub fn account_balance<G: Graph + ?Sized>(
     )?;
     let (debit, credit) = totals(&rows);
     Ok(balance_of(account, &debit, &credit))
+}
+
+/// The source module of a reclassification: a balance moved from one account to another by a posted entry.
+pub const RECLASSIFICATION_MODULE: &str = "Reclassification";
+
+/// Move an account's whole balance on a day to another account of the same type, by a posted transfer entry.
+///
+/// This is how a provisional account a posting opened is moved into the account a person wants it in (ADR-015, item 4):
+/// the history of both accounts is kept, the entry says where the balance came from and why, and its reference names both
+/// accounts and the day, so pressing it twice moves nothing twice. An account with nothing in it has nothing to move.
+pub fn reclassify<G: Graph + ?Sized>(
+    graph: &G,
+    scope: &BookScope,
+    payload: &Value,
+) -> Result<Value, StoreError> {
+    let from = text(payload, "from_account");
+    let to = text(payload, "to_account");
+    let day = text(payload, "entry_date");
+    if from.trim().is_empty() || to.trim().is_empty() || day.trim().is_empty() {
+        return Err(refused(
+            "Say which account the balance moves from, which it moves to, and the day it moves.",
+        ));
+    }
+    if from == to {
+        return Err(refused(
+            "A balance cannot be moved to the account it is already in.",
+        ));
+    }
+    let source = require_account(graph, scope, &from)?;
+    let target = require_account(graph, scope, &to)?;
+    if field(&source, "account_type") != field(&target, "account_type") {
+        return Err(refused(&format!(
+            "Account {from} is {} and account {to} is {}. A reclassification moves a balance between accounts of the \
+             same kind; anything else is a correction to post as its own entry.",
+            field(&source, "account_type"),
+            field(&target, "account_type")
+        )));
+    }
+    let rows = movements(&entries(graph, scope)?, &from, None, Some(&day))?;
+    let (debit, credit) = totals(&rows);
+    let net = debit.minus(&credit);
+    if net.is_zero() {
+        return Err(refused(&format!(
+            "Account {from} holds nothing on {day}, so there is no balance to move."
+        )));
+    }
+    let magnitude = if net > zero() {
+        net.clone()
+    } else {
+        zero().minus(&net)
+    };
+    let amount = wire(&magnitude);
+    let nothing = wire(&zero());
+    let (to_line, from_line) = if net > zero() {
+        (
+            json!({"account_number": to, "debit": amount, "credit": nothing}),
+            json!({"account_number": from, "debit": nothing, "credit": amount}),
+        )
+    } else {
+        (
+            json!({"account_number": to, "debit": nothing, "credit": amount}),
+            json!({"account_number": from, "debit": amount, "credit": nothing}),
+        )
+    };
+    let why = text(payload, "reason");
+    let description = if why.trim().is_empty() {
+        format!(
+            "Balance of {from} {} moved to {to} {}",
+            field(&source, "name"),
+            field(&target, "name")
+        )
+    } else {
+        format!("Balance of {from} moved to {to}: {}", why.trim())
+    };
+    create_entry(
+        graph,
+        scope,
+        &json!({
+            "entry_date": day,
+            "description": description,
+            "status": "posted",
+            "source_module": RECLASSIFICATION_MODULE,
+            "reference_number": format!("RECLASS-{from}-{to}-{day}"),
+            "lines": [to_line, from_line],
+        }),
+    )
 }
 
 /// `GET /accounts/{number}/period-activity`: what the account did between two dates.

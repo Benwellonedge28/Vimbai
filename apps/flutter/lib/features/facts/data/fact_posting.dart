@@ -65,6 +65,7 @@ class FactAnswer {
     required this.entryId,
     this.settledCustomer = '',
     this.settledDocument = '',
+    this.opensAccount = '',
   });
 
   /// False for a rehearsal, which answers the posting without making it.
@@ -95,6 +96,10 @@ class FactAnswer {
   /// The invoice the payment cleared, when the engine named one. Empty when it paid the oldest debt.
   final String settledDocument;
 
+  /// The name of the account the fact opens (a rehearsal) or opened (a posting) because the Book had none the words named.
+  /// Such an account is provisional: it can be renamed, or its balance moved to another account, later. Empty otherwise.
+  final String opensAccount;
+
   /// True when this money settled a debt the Book already held, rather than earning something now.
   bool get settlesDebt => settledCustomer.isNotEmpty;
 
@@ -107,6 +112,7 @@ class FactAnswer {
     final settles = json['settles'] is Map<String, dynamic>
         ? json['settles'] as Map<String, dynamic>
         : const <String, dynamic>{};
+    final opening = json['opened'] ?? json['would_open'];
     return FactAnswer(
       posted: json['posted'] == true,
       kind: FactKind.values.firstWhere(
@@ -121,6 +127,9 @@ class FactAnswer {
       entryId: (json['entry_id'] as String?) ?? '',
       settledCustomer: (settles['customer_name'] as String?) ?? '',
       settledDocument: (settles['document'] as String?) ?? '',
+      opensAccount: opening is Map<String, dynamic>
+          ? (opening['name'] as String?) ?? ''
+          : '',
     );
   }
 }

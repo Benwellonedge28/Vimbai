@@ -1551,4 +1551,8 @@ const Map<String, String> wordsFr = {
       'Chaque remise court d\'un jour à un autre.',
   'The engine decides the figure, and says why not when it refuses.':
       'Le moteur décide du montant, et dit pourquoi quand il refuse.',
+  'A new account, {name}, was opened for this and marked provisional. You can rename it or move its balance later.':
+      'Un nouveau compte, {name}, a été ouvert pour ceci et marqué provisoire. Vous pourrez le renommer ou déplacer son solde plus tard.',
+  'This opens a new account, {name}, marked provisional. You can rename it or move its balance later.':
+      'Ceci ouvre un nouveau compte, {name}, marqué provisoire. Vous pourrez le renommer ou déplacer son solde plus tard.',
 };

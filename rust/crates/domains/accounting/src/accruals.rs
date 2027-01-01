@@ -1862,17 +1862,20 @@ mod tests {
     }
 
     #[test]
-    fn a_book_without_an_accrual_account_says_which_one_is_missing() {
+    fn a_book_without_an_accrual_account_opens_one_marked_provisional() {
         let graph = MemoryGraph::new();
         let scope = scope();
         crate::chart::seed_opening_chart(&graph, &scope, "personal").expect("a chart");
-        let refused = record_accrual(
+        let accrued = record_accrual(
             &graph,
             &scope,
             &json!({"period": "2026-11", "amount": "10.00", "expense_account": "6400"}),
         )
-        .expect_err("no accrued account");
-        assert!(format!("{refused}").contains("no account set aside for accrued"));
+        .expect("the accrued account is opened, not asked for (ADR-015)");
+        assert_eq!(accrued["accrued_account"], json!("2200"));
+        let opened = crate::ledger_book::get_account(&graph, &scope, "2200").expect("opened");
+        assert_eq!(opened["provisional"], json!(true));
+        assert_eq!(opened["account_type"], json!("liability"));
     }
 
     // ---- prepayments ----

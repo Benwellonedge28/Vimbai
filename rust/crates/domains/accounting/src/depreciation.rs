@@ -34,7 +34,6 @@ use vimbai_store::{
 };
 
 use crate::periods;
-use crate::subsidiary_journals::account_for_purpose;
 use crate::subsidiary_journals::post_payload;
 
 /// The account the charge is a cost of, and the account that holds the wear.
@@ -86,13 +85,7 @@ fn account_or_open<G: Graph + ?Sized>(
     purpose: &str,
     kind: &str,
 ) -> Result<String, StoreError> {
-    match account_for_purpose(graph, scope, named, purpose, kind) {
-        Err(StoreError::Invalid(reason)) if named.trim().is_empty() => {
-            crate::chart::open_for_purpose(graph, scope, purpose)?
-                .ok_or(StoreError::Invalid(reason))
-        }
-        found => found,
-    }
+    crate::chart::account_for(graph, scope, named, purpose, kind)
 }
 
 /// What the register calls its assets, so a charge can be spoken about as the thing it belongs to rather than by an id

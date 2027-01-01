@@ -71,6 +71,19 @@ async fn create_account(
     ))
 }
 
+/// `POST /accounts/reclassify`: move an account's balance on a day to another account of its kind, by a posted transfer.
+async fn reclassify_account(
+    State(graph): GraphState,
+    headers: HeaderMap,
+    payload: Option<Json<Value>>,
+) -> Response {
+    let scope = match scope_of(&headers) {
+        Ok(scope) => scope,
+        Err(response) => return *response,
+    };
+    answer(book::reclassify(graph.as_ref(), &scope, &body_of(payload)))
+}
+
 async fn list_accounts(
     State(graph): GraphState,
     headers: HeaderMap,
@@ -3106,6 +3119,10 @@ pub fn router(graph: GraphHandle) -> Router {
             .route(
                 &format!("{prefix}/accounts"),
                 post(create_account).get(list_accounts),
+            )
+            .route(
+                &format!("{prefix}/accounts/reclassify"),
+                post(reclassify_account),
             )
             .route(
                 &format!("{prefix}/accounts/:account_number"),

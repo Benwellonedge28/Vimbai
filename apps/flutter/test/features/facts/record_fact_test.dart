@@ -123,6 +123,32 @@ Future<_FakeFacts> _screen(
 }
 
 void main() {
+  test(
+    'a fact that opens an account says so, before and after it is posted',
+    () {
+      final rehearsed = FactAnswer.fromJson({
+        'posted': false,
+        'what': 'spent',
+        'would_post': {'amount': '12.500000'},
+        'would_open': {'name': 'Courier fees', 'provisional': true},
+      }, FactKind.spent);
+      expect(rehearsed.opensAccount, 'Courier fees');
+      final posted = FactAnswer.fromJson({
+        'posted': true,
+        'what': 'spent',
+        'posting': {'amount': '12.500000'},
+        'opened': {'name': 'Courier fees', 'provisional': true},
+      }, FactKind.spent);
+      expect(posted.opensAccount, 'Courier fees');
+      final plain = FactAnswer.fromJson({
+        'posted': true,
+        'what': 'spent',
+        'opened': null,
+      }, FactKind.spent);
+      expect(plain.opensAccount, '');
+    },
+  );
+
   testWidgets('money going out is asked for as a fact, not as two accounts', (
     tester,
   ) async {

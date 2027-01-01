@@ -6,6 +6,10 @@ Notable changes, newest first. Format follows Keep a Changelog; versions follow 
 
 ### Added
 
+- A posting that needs an ordinary account the Book does not have opens it, marked provisional, instead of asking for an account
+  number; a fact stated in words that name nothing opens a cost or kind of trade by those words, and its preview says so.
+  A missing receivables, payables, tax, suspense, inventory, money or owners' account is refused, naming the setting to make.
+- A provisional account's balance can be moved to another account by a posted transfer (`POST /accounting/accounts/reclassify`).
 - People have a label of their own in the store. They shared one with ledger accounts, so signing in read both and could stop finding an older person
   on a very large server. Stores move them when they are opened.
 - Everything that adds up or searches records now reads all of them, not the newest few thousand, and a dump reads every record it counts or refuses.
@@ -98,6 +102,7 @@ Notable changes, newest first. Format follows Keep a Changelog; versions follow 
 
 ### Fixed
 
+- A receipt or a fact recorded twice with the same number was accepted; it is now refused.
 - The profit and loss left out an account whose period ran against its usual side, such as a month whose refunds were more than its sales,
   so its profit could disagree with the entries. It now shows that account with a negative figure.
 - The ledger no longer reads an amount written with an exponent, such as 2.5e1, or with a space around it, as a number. A stored entry or a sent amount written that way is refused, as an amount with more than six places already is.

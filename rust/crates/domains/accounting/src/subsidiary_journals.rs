@@ -51,9 +51,9 @@ use crate::cash_rounding::rounded_cash;
 use crate::ledger_book;
 use crate::periods;
 use crate::taxes;
-pub(crate) use vimbai_ledger_services::accounts::{
-    account_for_purpose, account_name, account_named,
-};
+// every posting path asks the one function that finds an account or opens it (ADR-015)
+pub(crate) use crate::chart::{account_for as account_for_purpose, account_named};
+pub(crate) use vimbai_ledger_services::accounts::account_name;
 use vimbai_store::read::{field, money, money_or_nothing, optional, or_default, refused, text};
 use vimbai_store::write::remember;
 

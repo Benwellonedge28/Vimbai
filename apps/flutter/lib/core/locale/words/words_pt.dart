@@ -1533,4 +1533,8 @@ const Map<String, String> wordsPt = {
       'Cada desconto vai de um dia a outro.',
   'The engine decides the figure, and says why not when it refuses.':
       'O motor decide o valor, e diz porquê quando recusa.',
+  'A new account, {name}, was opened for this and marked provisional. You can rename it or move its balance later.':
+      'Uma nova conta, {name}, foi aberta para isto e marcada como provisória. Pode renomeá-la ou mover o seu saldo mais tarde.',
+  'This opens a new account, {name}, marked provisional. You can rename it or move its balance later.':
+      'Isto abre uma nova conta, {name}, marcada como provisória. Pode renomeá-la ou mover o seu saldo mais tarde.',
 };
