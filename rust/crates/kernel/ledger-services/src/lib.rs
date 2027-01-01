@@ -24,6 +24,7 @@
 //! entry. The kernel compares the two sides for equality: there is no money tolerance anywhere in this crate or
 //! in the kernel, and a cent out of balance is refused.
 
+pub mod account_reference;
 pub mod account_resolution;
 pub mod accounts;
 pub mod context;
@@ -31,5 +32,6 @@ pub mod control_account;
 pub mod double_entry;
 pub mod foundation;
 pub mod integrity;
+pub mod principles;
 pub mod state_machine;
 pub mod statements;

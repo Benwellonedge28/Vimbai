@@ -45,3 +45,7 @@ Carry the schema version, scoped IDs and actual grade with RuleEdition, TypedDra
 # Testing
 
 **Proposed; NotRun.** Given: A template outputs balanced movements in exact Money but has an unresolved account classification and no authorized effect. Expected: Arithmetic validation may pass; return draft only. No approval, posting, or settlement proof is emitted. In this module, compare a balanced illustrative draft with missing required classification, and assert no effect occurs. Check the stated invariant, typed result or refusal, comparable cut and absence of unintended writes.
+
+## As built, 2027-01-01
+
+Built in `validation.rs`. Tested by `a_filled_draft_balances_and_an_unfilled_one_says_what_is_missing`. The ledger kernel's own types are reused rather than made again.

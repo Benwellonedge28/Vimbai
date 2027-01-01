@@ -55,3 +55,7 @@ Historical named case `LS97-10` (NotRun), exact verified owner master line 12344
 File-specific proposed acceptance (NotRun): Two catalogue entries display Revenue but distinct source IDs; retain both typed definitions and no financial effect.
 
 [LS97-10 acceptance](../../LEDGER-SERVICES-DESIGN.md) (NotRun). In this module, compare a balanced illustrative draft with missing required classification, and assert no effect occurs. Check the stated invariant, typed result or refusal, comparable cut and absence of unintended writes.
+
+## As built, 2027-01-01
+
+Built in `account_types.rs`. Tested by `every_type_has_a_kind_and_a_side_and_an_unknown_one_has_neither`. The ledger kernel's own types are reused rather than made again.

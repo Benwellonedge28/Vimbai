@@ -45,3 +45,7 @@ Carry the schema version, scoped IDs and actual grade with RuleEdition, TypedDra
 # Testing
 
 **Proposed; NotRun.** Given: A template outputs balanced movements in exact Money but has an unresolved account classification and no authorized effect. Expected: Arithmetic validation may pass; return draft only. No approval, posting, or settlement proof is emitted. At this module, retain separate scoped records from before and after an unavailable required observation; preserve the previously qualified value and make local coverage visibly incomplete.
+
+## As built, 2027-01-01
+
+Built in `normal_balance.rs`. Tested by `an_unknown_type_has_no_side`. The ledger kernel's own types are reused rather than made again.

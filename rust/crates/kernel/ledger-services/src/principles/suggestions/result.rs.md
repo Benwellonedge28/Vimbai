@@ -55,3 +55,7 @@ Historical named case `LS97-10` (NotRun), exact verified owner master line 12344
 File-specific proposed acceptance (NotRun): Two synthetic candidates are returned and classification of one missing; preserve both and no approval or posting reference.
 
 [LS97-10 acceptance](../../../LEDGER-SERVICES-DESIGN.md) (NotRun). In this module, compare a balanced illustrative draft with missing required classification, and assert no effect occurs. Check the stated invariant, typed result or refusal, comparable cut and absence of unintended writes.
+
+## As built, 2027-01-01
+
+Built in `result.rs`. Tested by `one_fit_several_fits_and_none_are_three_answers`. The ledger kernel's own types are reused rather than made again.
