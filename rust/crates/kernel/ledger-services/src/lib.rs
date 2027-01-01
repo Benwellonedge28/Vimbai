@@ -29,3 +29,4 @@ pub mod control_account;
 pub mod double_entry;
 pub mod integrity;
 pub mod state_machine;
+pub mod statements;

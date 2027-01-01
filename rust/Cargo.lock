@@ -3588,6 +3588,7 @@ dependencies = [
  "tempfile",
  "vimbai-ledger-core",
  "vimbai_common",
+ "vimbai_ledger_services",
  "vimbai_service_accounting",
  "vimbai_service_costing",
  "vimbai_service_treasury",

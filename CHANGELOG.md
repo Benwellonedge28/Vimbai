@@ -98,6 +98,8 @@ Notable changes, newest first. Format follows Keep a Changelog; versions follow 
 
 ### Fixed
 
+- The profit and loss left out an account whose period ran against its usual side, such as a month whose refunds were more than its sales,
+  so its profit could disagree with the entries. It now shows that account with a negative figure.
 - The ledger no longer reads an amount written with an exponent, such as 2.5e1, or with a space around it, as a number. A stored entry or a sent amount written that way is refused, as an amount with more than six places already is.
 - A reversal of an entry recorded in money the Book used to keep now says that money itself, so the two are plainly in the same money.
 - A household bill of the 29th, 30th or 31st moved to the 28th after its first month and stayed there. It now keeps its own day and uses the last day of a

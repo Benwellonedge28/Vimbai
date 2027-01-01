@@ -11,6 +11,7 @@ description = "The financial-integrity suite: the ledger invariants proven from 
 
 [dev-dependencies]
 vimbai-ledger-core = { path = "../../crates/kernel/ledger-core" }
+vimbai_ledger_services = { path = "../../crates/kernel/ledger-services" }
 vimbai_common = { path = "../../crates/common" }
 vimbai_service_accounting = { path = "../../crates/domains/accounting" }
 vimbai_store = { path = "../../crates/adapters/database" }

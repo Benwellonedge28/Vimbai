@@ -28,8 +28,9 @@
 //!   otherwise, so an account whose normal side is not the literal `debit` is treated as credit-normal;
 //! * a trial balance moves a negative balance to the other column, and calls itself balanced only when
 //!   the two columns are equal to the last digit;
-//! * the income statement reads the period's activity, not the closing balance, and leaves an account
-//!   out entirely when its net movement runs against its natural side;
+//! * the income statement reads the period's activity, not the closing balance. Until 2027-01-01 it left an account out
+//!   when its period ran against its natural side, so its profit could disagree with the entries; it now shows that
+//!   account with a negative figure, worked out by `vimbai_ledger_services::statements`;
 //! * the balance sheet lists every asset, liability and equity account whether or not anything moved,
 //!   and carries no profit for the period, so it can legitimately fail to balance;
 //! * an account is refused for deletion while any journal line touches it;
@@ -68,7 +69,7 @@ use vimbai_store::{
 /// The source modules whose reference numbers the service keeps unique.
 /// The module that closes a year. Its entries are not trading: they move a year's profit to equity, so no report of what
 /// an account did should count them as though the business had traded again.
-pub const CLOSING_ENTRY_MODULE: &str = "YearEndClose";
+pub const CLOSING_ENTRY_MODULE: &str = vimbai_ledger_services::statements::CLOSING_ENTRY_MODULE;
 
 const REFERENCE_CHECKED: [&str; 20] = [
     // each time an entry comes back it is posted once: the reference names the entry and the day
@@ -123,10 +124,6 @@ fn zero() -> Money {
 
 fn is_zero(value: &Money) -> bool {
     *value == zero()
-}
-
-fn positive(value: &Money) -> bool {
-    *value > zero() && !is_zero(value)
 }
 
 // --- the chart of accounts ---
@@ -2080,50 +2077,10 @@ fn income_statement_from(
 ) -> Result<Value, StoreError> {
     let from = optional(query, "start_date").ok_or_else(|| refused("start_date is required"))?;
     let until = optional(query, "end_date").ok_or_else(|| refused("end_date is required"))?;
-
-    let mut revenues = Vec::new();
-    let mut expenses = Vec::new();
-    let mut total_revenue = zero();
-    let mut total_expense = zero();
-
-    for account in accounts_of_type(chart, "revenue") {
-        let number = field(account, "account_number").to_string();
-        let (debit, credit) = totals(&movements(
-            all.iter().filter(|entry| trading(entry)),
-            &number,
-            Some(&from),
-            Some(&until),
-        )?);
-        let net = credit.minus(&debit);
-        // an account whose period runs against its natural side is left out entirely
-        if positive(&net) {
-            total_revenue = total_revenue.plus(&net);
-            revenues.push(json!({"category": field(account, "name"), "amount": wire(&net)}));
-        }
-    }
-
-    for account in accounts_of_type(chart, "expense") {
-        let number = field(account, "account_number").to_string();
-        let (debit, credit) = totals(&movements(
-            all.iter().filter(|entry| trading(entry)),
-            &number,
-            Some(&from),
-            Some(&until),
-        )?);
-        let net = debit.minus(&credit);
-        if positive(&net) {
-            total_expense = total_expense.plus(&net);
-            expenses.push(json!({"category": field(account, "name"), "amount": wire(&net)}));
-        }
-    }
-
-    Ok(json!({
-        "start_date": from,
-        "end_date": until,
-        "revenues": revenues,
-        "expenses": expenses,
-        "net_income": wire(&total_revenue.minus(&total_expense)),
-    }))
+    // the ledger's services add it up, so the profit is the entries' profit: an account whose period ran against its
+    // usual side, such as a month whose refunds were more than its sales, is shown with a negative figure, not left out
+    let ledger = vimbai_ledger_services::statements::Ledger::read(chart, all)?;
+    Ok(ledger.profit_and_loss(&from, &until).to_json())
 }
 
 /// `GET /balance-sheet/`: every asset, liability and equity account as of a date.
@@ -3036,7 +2993,7 @@ mod tests {
     }
 
     #[test]
-    fn the_income_statement_reads_the_period_and_hides_accounts_running_the_other_way() {
+    fn the_income_statement_reads_the_period_and_shows_accounts_running_the_other_way() {
         let graph = FakeGraph::queue(vec![
             vec![
                 entry(
@@ -3066,10 +3023,14 @@ mod tests {
             &json!({"start_date": "2026-03-01", "end_date": "2026-03-31"}),
         )
         .expect("income statement");
-        // revenue nets to -500 and is left out; expenses net to -1100 and are left out too
-        assert_eq!(answer["revenues"], json!([]));
-        assert_eq!(answer["expenses"], json!([]));
-        assert_eq!(answer["net_income"], json!("0.000000"));
+        // revenue nets to -500 and expenses to -1100; both are shown, so the profit is the entries' profit. Until
+        // 2027-01-01 both were left out and the profit read 0.
+        assert_eq!(
+            answer["revenues"],
+            json!([{"category": "revenue 4000", "amount": "-500.000000"}])
+        );
+        assert_eq!(answer["expenses"][0]["amount"], json!("-1100.000000"));
+        assert_eq!(answer["net_income"], json!("600.000000"));
     }
 
     #[test]
