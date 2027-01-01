@@ -55,3 +55,7 @@ Historical named case `LS97-09` (NotRun), exact verified Candidate 100 owner mas
 File-specific proposed acceptance (NotRun): Round-trip synthetic decimal 123.456 with currency tag C and scope B; assert all exact fields retained.
 
 [LS97-09 acceptance](../../LEDGER-SERVICES-DESIGN.md) (NotRun). In this module, contrast same-looking values with different namespaces, editions, or evidence grade. Check the stated invariant, typed result or refusal, comparable cut and absence of unintended writes.
+
+## As built, 2027-01-01
+
+Built in `types.rs`. Tested by `an_exact_amount_its_currency_and_its_scope_all_round_trip`. The ledger kernel's own types are reused rather than made again.

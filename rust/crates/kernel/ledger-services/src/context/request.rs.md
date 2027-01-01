@@ -55,3 +55,7 @@ Historical named case `LS96-06` (NotRun), exact verified owner master line 12358
 File-specific proposed acceptance (NotRun): A request names selection A and cut C1; source unavailable preserves requested metadata and actual unknown outcome.
 
 [LS96-06 acceptance](../../LEDGER-SERVICES-DESIGN.md) (NotRun). In this module, restart under the same historical cut after caller access changes and prove no records are disclosed under invalid scope. Check the stated invariant, typed result or refusal, comparable cut and absence of unintended writes.
+
+## As built, 2027-01-01
+
+Built in `request.rs`. Tested by `a_request_whose_source_is_unavailable_keeps_what_it_asked`. The ledger kernel's own types are reused rather than made again.

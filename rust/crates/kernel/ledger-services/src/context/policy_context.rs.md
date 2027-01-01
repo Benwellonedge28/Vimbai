@@ -55,3 +55,7 @@ Carry the schema version, scoped IDs and actual grade with CallerContext, Scope,
 **File-specific proposed acceptance (NotRun):** Two fixture context records cite same historic policy version but different supplied current review-pointer coverage; catalogue retains both statuses without authorization.
 
 Original acceptance trace: `LS96-06`. This is design qualification only; execution and owner acceptance remain NotRun.
+
+## As built, 2027-01-01
+
+Built in `policy_context.rs`. Tested by `one_historic_policy_with_two_present_reviews_keeps_both`. The ledger kernel's own types are reused rather than made again.

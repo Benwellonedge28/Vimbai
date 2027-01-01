@@ -55,3 +55,7 @@ Carry the schema version, scoped IDs and actual grade with CallerContext, Scope,
 **File-specific proposed acceptance (NotRun):** Two synthetic contexts share a request title but differ cut, caller-pointer and budget metadata; catalogue preserves them independently without deciding authorization.
 
 Original acceptance trace: `LS96-06`. This is design qualification only; execution and owner acceptance remain NotRun.
+
+## As built, 2027-01-01
+
+Built in `mod.rs`. Tested by `two_contexts_with_one_title_but_other_cuts_callers_and_budgets_stay_two`. The ledger kernel's own types are reused rather than made again.

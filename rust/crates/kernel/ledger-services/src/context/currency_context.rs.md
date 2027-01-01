@@ -45,3 +45,7 @@ Carry the schema version, scoped IDs and actual grade with CallerContext, Scope,
 # Testing
 
 **Proposed; NotRun.** Given: The same authorized original snapshot exists, but the caller lost Book access between batches. Expected: Refuse continuation without disclosing rows or neighboring-scope IDs. A historical right to inspect is not current right. At this module, retain separate scoped records from before and after an unavailable required observation; preserve the previously qualified value and make local coverage visibly incomplete.
+
+## As built, 2027-01-01
+
+Built in `currency_context.rs`. Tested by `a_missing_rate_is_its_own_answer`. The ledger kernel's own types are reused rather than made again.

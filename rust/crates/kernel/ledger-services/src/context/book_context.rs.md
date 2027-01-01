@@ -55,3 +55,7 @@ Historical named case `LS96-06` (NotRun), exact verified owner master line 12358
 File-specific proposed acceptance (NotRun): Two context records share Book label B but stable IDs B1 and B2; round-trip preserves both identities and each cut.
 
 [LS96-06 acceptance](../../LEDGER-SERVICES-DESIGN.md) (NotRun). In this module, restart under the same historical cut after caller access changes and prove no records are disclosed under invalid scope. Check the stated invariant, typed result or refusal, comparable cut and absence of unintended writes.
+
+## As built, 2027-01-01
+
+Built in `book_context.rs`. Tested by `two_books_labelled_b_keep_their_ids_and_editions`. The ledger kernel's own types are reused rather than made again.

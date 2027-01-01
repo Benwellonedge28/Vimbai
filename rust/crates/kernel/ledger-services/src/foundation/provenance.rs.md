@@ -55,3 +55,7 @@ Historical named case `LS97-09` (NotRun), exact verified Candidate 100 owner mas
 File-specific proposed acceptance (NotRun): Source S edition V1 observed day 2 is captured day 6; both dates and source edition survive serialization.
 
 [LS97-09 acceptance](../../LEDGER-SERVICES-DESIGN.md) (NotRun). In this module, contrast same-looking values with different namespaces, editions, or evidence grade. Check the stated invariant, typed result or refusal, comparable cut and absence of unintended writes.
+
+## As built, 2027-01-01
+
+Built in `provenance.rs`. Tested by `both_dates_and_the_edition_survive_being_written_and_read`. The ledger kernel's own types are reused rather than made again.

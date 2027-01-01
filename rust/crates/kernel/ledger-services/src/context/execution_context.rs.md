@@ -55,3 +55,7 @@ Carry the schema version, scoped IDs and actual grade with CallerContext, Scope,
 **File-specific proposed acceptance (NotRun):** Two synthetic execution-context records share operation ID but differ budget labels; financial payload edition remains unchanged and reader preserves both without executing tasks.
 
 Original acceptance trace: `LS96-06`. This is design qualification only; execution and owner acceptance remain NotRun.
+
+## As built, 2027-01-01
+
+Built in `execution_context.rs`. Tested by `two_budgets_for_one_operation_stay_two_and_cancel_stops_a_read`. The ledger kernel's own types are reused rather than made again.

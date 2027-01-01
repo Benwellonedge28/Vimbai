@@ -25,8 +25,10 @@
 //! in the kernel, and a cent out of balance is refused.
 
 pub mod accounts;
+pub mod context;
 pub mod control_account;
 pub mod double_entry;
+pub mod foundation;
 pub mod integrity;
 pub mod state_machine;
 pub mod statements;

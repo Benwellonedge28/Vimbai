@@ -55,3 +55,7 @@ Historical named case `LS97-09` (NotRun), exact verified Candidate 100 owner mas
 File-specific proposed acceptance (NotRun): Two aggregate observations both 10 but cut C1 versus C2; return numeric agreement and incomparable cut.
 
 [LS97-09 acceptance](../../LEDGER-SERVICES-DESIGN.md) (NotRun). In this module, contrast same-looking values with different namespaces, editions, or evidence grade. Check the stated invariant, typed result or refusal, comparable cut and absence of unintended writes.
+
+## As built, 2027-01-01
+
+Built in `consistency.rs`. Tested by `two_tens_at_two_cuts_agree_in_number_and_cannot_be_compared`. The ledger kernel's own types are reused rather than made again.

@@ -55,3 +55,7 @@ Historical named case `LS97-09` (NotRun), exact verified owner master line 12342
 File-specific proposed acceptance (NotRun): Two observed results with same display amount but distinct source edition preserve both qualified descriptors.
 
 [LS97-09 acceptance](../../LEDGER-SERVICES-DESIGN.md) (NotRun). In this module, contrast same-looking values with different namespaces, editions, or evidence grade. Check the stated invariant, typed result or refusal, comparable cut and absence of unintended writes.
+
+## As built, 2027-01-01
+
+Built in `mod.rs`. Tested by `two_results_of_the_same_amount_from_different_editions_are_kept_apart`. The ledger kernel's own types are reused rather than made again.
