@@ -616,4 +616,76 @@ const Map<String, String> wordsFr = {
   'Medium (single office)': 'Moyenne (un seul bureau)',
   'Large (multi-branch)': 'Grande (plusieurs agences)',
   'Extra-large (federation / group)': 'Très grande (fédération ou groupe)',
+  'As 2026-01. Its own month is the first share.':
+      'Sous la forme 2026-01. Ce mois-là prend la première part.',
+  'Cash entries': 'Écritures de caisse',
+  'Cash entry {cashentryid}': 'Écriture de caisse {cashentryid}',
+  'Confirm restoration': 'Confirmer la restauration',
+  'Confirm the schedule against the original payment documents. Vimbai will add the register row using the existing journal and cash entry.':
+      'Vérifiez l\'échéancier avec les pièces de paiement d\'origine. Vimbai ajoutera la ligne du registre à partir de l\'écriture de journal et de l\'écriture de caisse existantes.',
+  'Draft total · {total}': 'Total provisoire · {total}',
+  'Every month of it has been used up.': 'Tous ses mois ont été utilisés.',
+  'How many months it covers': 'Combien de mois il couvre',
+  'Journal {journalentryid}': 'Journal {journalentryid}',
+  'Journal {journalid}': 'Journal {journalid}',
+  'Money already paid for something used over several months is not one month\'s cost. It is kept as something the business still has, and each month takes its share out of it.':
+      'L\'argent déjà payé pour quelque chose utilisé sur plusieurs mois n\'est pas la charge d\'un seul mois. Il reste un bien de l\'entreprise, et chaque mois en prend sa part.',
+  'Monthly release history': 'Historique des parts mensuelles',
+  'Nothing has been paid up front yet. Anything recorded here appears until its months are used up.':
+      'Rien n\'a encore été payé d\'avance. Ce qui est enregistré ici reste affiché jusqu\'à ce que ses mois soient utilisés.',
+  'Optional: insurance, rent in advance, a licence.':
+      'Facultatif : une assurance, un loyer d\'avance, une licence.',
+  'Original expense account': 'Compte de charge d\'origine',
+  'Original months of cover': 'Mois couverts à l\'origine',
+  'Original start month': 'Mois de début d\'origine',
+  'Paid from': 'Payé depuis',
+  'Paid from {name}': 'Payé depuis {name}',
+  'Possible cash entry {cashcandidateid}':
+      'Écriture de caisse possible {cashcandidateid}',
+  'Preview register': 'Aperçu du registre',
+  'Preview register · {reference}': 'Aperçu du registre · {reference}',
+  'Restore register': 'Restaurer le registre',
+  'Restore this register?': 'Restaurer ce registre ?',
+  'Review the original journal and cash entry before releasing another month.':
+      'Vérifiez l\'écriture de journal et l\'écriture de caisse d\'origine avant de passer un autre mois.',
+  'Some months need journal review before they can be confirmed.':
+      'Certains mois doivent être vérifiés dans le journal avant d\'être confirmés.',
+  'Still to be used': 'Reste à utiliser',
+  'The account the money sits in': 'Le compte où se trouve l\'argent',
+  'The cost each month takes its share into.':
+      'La charge dans laquelle chaque mois prend sa part.',
+  'The ledger credits this one; the cash book moves the other.':
+      'Le grand livre crédite celui-ci ; le livre de caisse fait bouger l\'autre.',
+  'The month the cover starts': 'Le mois où la couverture commence',
+  'The policy number, or whatever you would call it.':
+      'Le numéro de police, ou le nom que vous lui donnez.',
+  'Unregistered prepayments': 'Paiements d\'avance non enregistrés',
+  'Use the original payment documents to confirm the schedule.':
+      'Utilisez les pièces de paiement d\'origine pour confirmer l\'échéancier.',
+  'Use up {nextmonth} · {nextamount}': 'Utiliser {nextmonth} · {nextamount}',
+  'What it becomes as it is used':
+      'Ce qu\'il devient à mesure qu\'il est utilisé',
+  'What it was for': 'À quoi il servait',
+  'What was paid': 'Ce qui a été payé',
+  'Your reference': 'Votre référence',
+  '{stilltouse} still to be used of {total} paid, over {months} months from {coversfrom}.':
+      '{stilltouse} reste à utiliser sur {total} payés, sur {months} mois à partir de {coversfrom}.',
+  'Choose the cost': 'Choisir la charge',
+  'Recording...': 'Enregistrement…',
+  'Record what was paid': 'Enregistrer ce qui a été payé',
+  'No cash-only prepayment candidates found.':
+      'Aucun paiement d\'avance trouvé dans la seule caisse.',
+  'No unregistered prepayment journals found.':
+      'Aucune écriture de paiement d\'avance non enregistrée trouvée.',
+  'Scanning cash book': 'Lecture du livre de caisse',
+  'Scanning journal': 'Lecture du journal',
+  'Scan next page': 'Lire la page suivante',
+  'Scan cash book': 'Lire le livre de caisse',
+  'Scan journal': 'Lire le journal',
+  'Checking evidence': 'Vérification des preuves',
+  'Check evidence': 'Vérifier les preuves',
+  'Verified': 'Vérifié',
+  'Verified from journal history':
+      'Vérifié à partir de l\'historique du journal',
+  'Needs journal review': 'À vérifier dans le journal',
 };

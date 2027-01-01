@@ -602,4 +602,75 @@ const Map<String, String> wordsEs = {
   'Medium (single office)': 'Mediana (una sola oficina)',
   'Large (multi-branch)': 'Grande (varias sucursales)',
   'Extra-large (federation / group)': 'Muy grande (federación o grupo)',
+  'As 2026-01. Its own month is the first share.':
+      'Con el formato 2026-01. Ese mes se lleva la primera parte.',
+  'Cash entries': 'Asientos de caja',
+  'Cash entry {cashentryid}': 'Asiento de caja {cashentryid}',
+  'Confirm restoration': 'Confirmar la restauración',
+  'Confirm the schedule against the original payment documents. Vimbai will add the register row using the existing journal and cash entry.':
+      'Confirma el calendario con los documentos de pago originales. Vimbai añadirá la fila del registro a partir del asiento de diario y del asiento de caja existentes.',
+  'Draft total · {total}': 'Total provisional · {total}',
+  'Every month of it has been used up.': 'Ya se usaron todos sus meses.',
+  'How many months it covers': 'Cuántos meses cubre',
+  'Journal {journalentryid}': 'Diario {journalentryid}',
+  'Journal {journalid}': 'Diario {journalid}',
+  'Money already paid for something used over several months is not one month\'s cost. It is kept as something the business still has, and each month takes its share out of it.':
+      'El dinero ya pagado por algo que se usa durante varios meses no es el gasto de un solo mes. Se guarda como algo que la empresa todavía tiene, y cada mes toma su parte.',
+  'Monthly release history': 'Historial de las partes mensuales',
+  'Nothing has been paid up front yet. Anything recorded here appears until its months are used up.':
+      'Todavía no se ha pagado nada por adelantado. Lo que se registre aquí aparece hasta que se usen sus meses.',
+  'Optional: insurance, rent in advance, a licence.':
+      'Opcional: un seguro, un alquiler por adelantado, una licencia.',
+  'Original expense account': 'Cuenta de gasto original',
+  'Original months of cover': 'Meses de cobertura originales',
+  'Original start month': 'Mes de inicio original',
+  'Paid from': 'Pagado desde',
+  'Paid from {name}': 'Pagado desde {name}',
+  'Possible cash entry {cashcandidateid}':
+      'Posible asiento de caja {cashcandidateid}',
+  'Preview register': 'Vista previa del registro',
+  'Preview register · {reference}': 'Vista previa del registro · {reference}',
+  'Restore register': 'Restaurar el registro',
+  'Restore this register?': '¿Restaurar este registro?',
+  'Review the original journal and cash entry before releasing another month.':
+      'Revisa el asiento de diario y el asiento de caja originales antes de liberar otro mes.',
+  'Some months need journal review before they can be confirmed.':
+      'Algunos meses necesitan revisión en el diario antes de confirmarse.',
+  'Still to be used': 'Pendiente de usar',
+  'The account the money sits in': 'La cuenta donde queda el dinero',
+  'The cost each month takes its share into.':
+      'El gasto al que cada mes lleva su parte.',
+  'The ledger credits this one; the cash book moves the other.':
+      'El mayor abona esta; el libro de caja mueve la otra.',
+  'The month the cover starts': 'El mes en que empieza la cobertura',
+  'The policy number, or whatever you would call it.':
+      'El número de póliza, o como lo llamarías.',
+  'Unregistered prepayments': 'Pagos anticipados no registrados',
+  'Use the original payment documents to confirm the schedule.':
+      'Usa los documentos de pago originales para confirmar el calendario.',
+  'Use up {nextmonth} · {nextamount}': 'Usar {nextmonth} · {nextamount}',
+  'What it becomes as it is used': 'En qué se convierte a medida que se usa',
+  'What it was for': 'Para qué era',
+  'What was paid': 'Lo que se pagó',
+  'Your reference': 'Tu referencia',
+  '{stilltouse} still to be used of {total} paid, over {months} months from {coversfrom}.':
+      '{stilltouse} pendiente de usar de {total} pagados, durante {months} meses desde {coversfrom}.',
+  'Choose the cost': 'Elegir el gasto',
+  'Recording...': 'Registrando…',
+  'Record what was paid': 'Registrar lo que se pagó',
+  'No cash-only prepayment candidates found.':
+      'No se encontró ningún pago anticipado solo en caja.',
+  'No unregistered prepayment journals found.':
+      'No se encontró ningún asiento de pago anticipado sin registrar.',
+  'Scanning cash book': 'Leyendo el libro de caja',
+  'Scanning journal': 'Leyendo el diario',
+  'Scan next page': 'Leer la página siguiente',
+  'Scan cash book': 'Leer el libro de caja',
+  'Scan journal': 'Leer el diario',
+  'Checking evidence': 'Comprobando las pruebas',
+  'Check evidence': 'Comprobar las pruebas',
+  'Verified': 'Verificado',
+  'Verified from journal history':
+      'Verificado a partir del historial del diario',
+  'Needs journal review': 'Necesita revisión en el diario',
 };
