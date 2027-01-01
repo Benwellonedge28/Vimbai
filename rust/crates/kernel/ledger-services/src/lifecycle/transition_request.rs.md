@@ -51,3 +51,7 @@ LS94-07 (NotRun), in the [owning master](../../LEDGER-SERVICES-DESIGN.md). Verif
 **File-specific proposed acceptance (NotRun):** Two synthetic requests share target label but cite different subject editions; view keeps distinct records as requested with no lifecycle operation.
 
 Original acceptance trace: `LS94-07`. This is design qualification only; execution and owner acceptance remain NotRun.
+
+## As built, 2027-01-01
+
+Built in `transition_request.rs`. The ledger kernel's own types are reused rather than made again.

@@ -51,3 +51,7 @@ LS94-07 (NotRun), in the [owning master](../../../LEDGER-SERVICES-DESIGN.md). Ve
 **File-specific proposed acceptance (NotRun):** Mock lifecycle label includes confirmed but receipt belongs to another original operation; reader marks unresolved without posting.
 
 Original acceptance trace: `LS94-07`. This is design qualification only; execution and owner acceptance remain NotRun.
+
+## As built, 2027-01-01
+
+Built in `confirm_posting.rs`. The ledger kernel's own types are reused rather than made again.

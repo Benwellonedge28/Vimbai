@@ -51,3 +51,7 @@ Historical named case `LS94-07` (NotRun), exact verified owner master line 12377
 File-specific proposed acceptance (NotRun): Two events share timestamp but positions 4 and 5; return ordered positions 4,5 after reversed retrieval.
 
 LS94-07 (NotRun), in the [owning master](../../../LEDGER-SERVICES-DESIGN.md). Verify the module outcome and prove a refused operation does not advance the cut or mutate the source.
+
+## As built, 2027-01-01
+
+Built in `ordering.rs`. The ledger kernel's own types are reused rather than made again.

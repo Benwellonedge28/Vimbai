@@ -55,3 +55,7 @@ LS95-03 (NotRun), in the owning [Ledger Services design](../../LEDGER-SERVICES-D
 **File-specific proposed acceptance (NotRun):** Two mock trace records share action label but differ operation and review-reference IDs; view retains separately supplied metadata and no permission issuance.
 
 Original acceptance trace: `LS95-03`. This is design qualification only; execution and owner acceptance remain NotRun.
+
+## As built, 2027-01-01
+
+Built in `approval_references.rs`. The ledger kernel's own types are reused rather than made again.

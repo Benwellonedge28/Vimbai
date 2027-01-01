@@ -51,3 +51,7 @@ LS94-07 (NotRun), in the [owning master](../../LEDGER-SERVICES-DESIGN.md). Verif
 **File-specific proposed acceptance (NotRun):** Two mock transition records share target label but current revision differs and review pointer matches earlier one only. Reader reports differing evidence metadata and no transition or journal.
 
 Original acceptance trace: `LS94-07`. This is design qualification only; execution and owner acceptance remain NotRun.
+
+## As built, 2027-01-01
+
+Built in `preconditions.rs`. The ledger kernel's own types are reused rather than made again.

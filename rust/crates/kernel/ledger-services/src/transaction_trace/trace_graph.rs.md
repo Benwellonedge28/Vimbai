@@ -45,3 +45,7 @@ Carry schema version and scoped stable IDs with TraceScope, TypedNodeId, LinkPro
 # Testing
 
 **Proposed; NotRun.** Given: An authorized A-side trace has a linked B-side Book outside the reader's permissions. An external settlement observation exists but no authoritative application receipt. Expected: Return a limited A-side trace without disclosing the B-side identifier. Do not display the source observation as applied settlement or ledger posting proof. Test the original outcome at this module boundary; retain prior source state when local qualification refuses.
+
+## As built, 2027-01-01
+
+Built in `trace_graph.rs`. Tested by `a_loop_is_visited_once_and_a_short_budget_says_what_it_left`, `links_of_a_kind_not_asked_for_are_not_followed`. The ledger kernel's own types are reused rather than made again.

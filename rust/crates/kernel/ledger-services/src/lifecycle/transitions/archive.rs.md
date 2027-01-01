@@ -51,3 +51,7 @@ LS94-07 (NotRun), in the [owning master](../../../LEDGER-SERVICES-DESIGN.md). Ve
 **File-specific proposed acceptance (NotRun):** Two simulated archive review records cite different subject editions, only one has supplied outcome pointer; reader shows distinct statuses without archive or deletion.
 
 Original acceptance trace: `LS94-07`. This is design qualification only; execution and owner acceptance remain NotRun.
+
+## As built, 2027-01-01
+
+Built in `archive.rs`. The ledger kernel's own types are reused rather than made again.

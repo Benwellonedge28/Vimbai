@@ -55,3 +55,7 @@ Historical named case `LS95-03` (NotRun), exact verified owner master line 12387
 File-specific proposed acceptance (NotRun): Fixture one trace node has narrow verified result while another unobserved; summary shows first observed and second unknown.
 
 LS95-03 (NotRun), in the owning [Ledger Services design](../../LEDGER-SERVICES-DESIGN.md). Exercise a qualifying result and then alter the exact input implicated by this rule. Assert the grade, evidence reference and preserved prior edition rather than only checking success.
+
+## As built, 2027-01-01
+
+Built in `integrity_links.rs`. The ledger kernel's own types are reused rather than made again.

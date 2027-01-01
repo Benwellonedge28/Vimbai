@@ -51,3 +51,7 @@ LS94-07 (NotRun), in the [owning master](../../../LEDGER-SERVICES-DESIGN.md). Ve
 **File-specific proposed acceptance (NotRun):** Mock source E1 and proposed E2 share title; returned-for-revision observation references E1; view keeps E1 historical and E2 proposed without mutation.
 
 Original acceptance trace: `LS94-07`. This is design qualification only; execution and owner acceptance remain NotRun.
+
+## As built, 2027-01-01
+
+Built in `return_for_revision.rs`. The ledger kernel's own types are reused rather than made again.

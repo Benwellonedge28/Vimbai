@@ -51,3 +51,7 @@ Historical named case `LS94-07` (NotRun), exact verified owner master line 12377
 File-specific proposed acceptance (NotRun): Event E describes approval and receipt missing; preserve E with evidence ID R and absent financial outcome.
 
 LS94-07 (NotRun), in the [owning master](../../../LEDGER-SERVICES-DESIGN.md). Verify the module outcome and prove a refused operation does not advance the cut or mutate the source.
+
+## As built, 2027-01-01
+
+Built in `evidence.rs`. The ledger kernel's own types are reused rather than made again.

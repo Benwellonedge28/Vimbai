@@ -51,3 +51,7 @@ LS94-07 (NotRun), in the [owning master](../../LEDGER-SERVICES-DESIGN.md). Verif
 **File-specific proposed acceptance (NotRun):** Two synthetic lifecycle policies share title but cite different edition IDs; one lacks review pointer. Reader preserves policies and no business state change.
 
 Original acceptance trace: `LS94-07`. This is design qualification only; execution and owner acceptance remain NotRun.
+
+## As built, 2027-01-01
+
+Built in `lifecycle_policy.rs`. The ledger kernel's own types are reused rather than made again.

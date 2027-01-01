@@ -51,3 +51,7 @@ LS94-07 (NotRun), in the [owning master](../../LEDGER-SERVICES-DESIGN.md). Verif
 **File-specific proposed acceptance (NotRun):** Two fictional transition observations share proposed target but one pending and other supplied confirmed-result pointer; reader shows both with no executed transition.
 
 Original acceptance trace: `LS94-07`. This is design qualification only; execution and owner acceptance remain NotRun.
+
+## As built, 2027-01-01
+
+Built in `transition.rs`. Tested by `posting_needs_a_receipt_and_a_stale_revision_is_refused`. The ledger kernel's own types are reused rather than made again.

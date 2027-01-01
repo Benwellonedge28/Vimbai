@@ -51,3 +51,7 @@ Historical named case `LS94-07` (NotRun), exact verified owner master line 12377
 File-specific proposed acceptance (NotRun): Synthetic history contains E1 and E2 at old cut C1 while one later event at C2; old cut view retains E1,E2 only.
 
 LS94-07 (NotRun), in the [owning master](../../../LEDGER-SERVICES-DESIGN.md). Verify the module outcome and prove a refused operation does not advance the cut or mutate the source.
+
+## As built, 2027-01-01
+
+Built in `reader.rs`. The ledger kernel's own types are reused rather than made again.

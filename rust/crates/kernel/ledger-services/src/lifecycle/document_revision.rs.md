@@ -51,3 +51,7 @@ Historical named case `LS94-07` (NotRun), exact verified owner master line 12377
 File-specific proposed acceptance (NotRun): A record D shows revision V1 at old cut and V2 later; read old cut returns stable V1 and original status observations.
 
 LS94-07 (NotRun), in the [owning master](../../LEDGER-SERVICES-DESIGN.md). Verify the module outcome and prove a refused operation does not advance the cut or mutate the source.
+
+## As built, 2027-01-01
+
+Built in `document_revision.rs`. The ledger kernel's own types are reused rather than made again.
