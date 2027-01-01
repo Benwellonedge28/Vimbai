@@ -1,3 +1,11 @@
+# src/validation/batch/mod.rs
+
+## As built, 2027-01-01
+
+Checks over entries sent together.
+
+## The design
+
 # Ownership
 
 This file owns the validation / batch / mod financial integrity contract over supplied exact records and independently supplied immutable evidence.

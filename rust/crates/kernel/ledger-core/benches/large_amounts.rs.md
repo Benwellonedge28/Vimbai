@@ -1,3 +1,11 @@
+# benches/large_amounts.rs
+
+## As built, 2027-01-01
+
+Arithmetic on amounts of 10, 30 and 100 digits. Run with `cargo bench -p vimbai-ledger-core --bench large_amounts`. Every sum is checked exactly: no rounding, no wrapping.
+
+## The design
+
 # Ownership
 
 This file owns arbitrary-precision magnitude fixture for the kernel/ledger-core/benches benchmark design. The exact planned path is identified at [`rust/crates/kernel/ledger-core/LEDGER-DESIGN.md`](../LEDGER-DESIGN.md#L1956). It establishes a documentary contract and proposed qualification criterion, not current executable behavior.

@@ -1,3 +1,15 @@
+# src/invariants/double_entry/non_negative.rs
+
+## As built, 2027-01-01
+
+Debit and credit amounts are never negative: a line's direction is which side carries the amount, not its sign.
+
+| Rule | Where it is tested |
+| --- | --- |
+| A negative debit is refused even when the entry balances | `a_negative_debit_is_refused_even_when_the_entry_balances` in this file |
+
+## The design
+
 # Ownership
 
 This file owns the invariants / double entry / non negative financial integrity contract over supplied exact records and independently supplied immutable evidence.

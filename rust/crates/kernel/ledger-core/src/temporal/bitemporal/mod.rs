@@ -4,3 +4,4 @@ pub mod correction_history;
 pub mod effective_history;
 pub mod model;
 pub mod recorded_history;
+pub mod verification;

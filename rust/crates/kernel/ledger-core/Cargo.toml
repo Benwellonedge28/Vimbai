@@ -23,3 +23,7 @@ default = []
 [[bench]]
 name = "resource_consumption"
 harness = false
+
+[[bench]]
+name = "large_amounts"
+harness = false

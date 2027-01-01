@@ -11,3 +11,4 @@ pub mod open_period;
 pub mod period_reference;
 pub mod period_snapshot;
 pub mod reopening_evidence;
+pub mod verification;

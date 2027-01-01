@@ -1,3 +1,15 @@
+# src/validation/structural/references.rs
+
+## As built, 2027-01-01
+
+A reference to another record must be of the kind and Book the schema expects. One that cannot be resolved stays visibly unresolved; it is never filled in.
+
+| Rule | Where it is tested |
+| --- | --- |
+| A reference of another kind or book is refused and a missing one stays unresolved | `a_reference_of_another_kind_or_book_is_refused_and_a_missing_one_stays_unresolved` in this file |
+
+## The design
+
 # Ownership
 
 This file owns the validation / structural / references financial integrity contract over supplied exact records and independently supplied immutable evidence.

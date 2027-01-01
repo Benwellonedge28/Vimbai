@@ -8,6 +8,7 @@ pub mod contract;
 pub mod digest;
 pub mod genesis;
 pub mod hash_chains;
+pub mod history;
 pub mod merkle;
 pub mod privacy_proofs;
 pub mod proofs;

@@ -1,3 +1,15 @@
+# src/compatibility/legacy_journal_line.rs
+
+## As built, 2027-01-01
+
+A line as an old entry stored it, kept exactly as it was beside what could be read from it. Reading an old line cannot bring back places that were never stored, and a line that cannot be read keeps its original text.
+
+| Rule | Where it is tested |
+| --- | --- |
+| An old line keeps its original text whether or not it reads | `an_old_line_keeps_its_original_text_whether_or_not_it_reads` in this file |
+
+## The design
+
 <!-- Ledger Core legacy journal line; planned design only, no implementation claimed. -->
 
 # Ownership

@@ -16,3 +16,4 @@ pub mod policy_snapshot;
 pub mod policy_version;
 pub mod recognition_constraints;
 pub mod statistical_constraints;
+pub mod verification;

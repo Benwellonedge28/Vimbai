@@ -3,8 +3,14 @@
 //! source of truth: when it and the entries disagree, the entries win.
 
 pub mod balance_reference;
+pub mod control_totals;
+pub mod discrepancy;
+pub mod movement;
+pub mod opening_balance;
+pub mod projection_contract;
 pub mod running_balance;
 pub mod snapshot_contract;
+pub mod trial_balance_constraints;
 pub mod verification;
 
 pub use running_balance::{balances_of, BalanceKey, Balances};

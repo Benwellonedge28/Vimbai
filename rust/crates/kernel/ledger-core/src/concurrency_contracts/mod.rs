@@ -1,6 +1,7 @@
 //! What a writer must show about the state it read. The store enforces it; the kernel states the rule.
 
 pub mod compare_and_swap;
+pub mod concurrent_period_closure;
 pub mod conflict;
 pub mod conflict_classification;
 pub mod expected_state;

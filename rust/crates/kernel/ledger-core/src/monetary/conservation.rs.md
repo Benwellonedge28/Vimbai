@@ -1,3 +1,15 @@
+# src/monetary/conservation.rs
+
+## As built, 2027-01-01
+
+A split keeps every unit of what it splits. The parts are added exactly; whatever is left over is named as a residual to be placed under a stated rule, never dropped into rounding.
+
+| Rule | Where it is tested |
+| --- | --- |
+| One hundred in three parts of thirty three leaves one named | `one_hundred_in_three_parts_of_thirty_three_leaves_one_named` in this file |
+
+## The design
+
 <!-- Ledger Core conservation; planned design only, no implementation claimed. -->
 
 # Ownership

@@ -1,3 +1,15 @@
+# src/balance_integrity/discrepancy.rs
+
+## As built, 2027-01-01
+
+A difference between what a balance should be and what was kept: both figures, the signed difference and why it is thought to have happened. Reporting it changes nothing; any correction is a new entry made by its owner.
+
+| Rule | Where it is tested |
+| --- | --- |
+| The difference is signed and exact | `the_difference_is_signed_and_exact` in this file |
+
+## The design
+
 <!-- Ledger Core discrepancy; planned design only, no implementation claimed. -->
 
 # Ownership

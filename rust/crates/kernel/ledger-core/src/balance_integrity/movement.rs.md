@@ -1,3 +1,15 @@
+# src/balance_integrity/movement.rs
+
+## As built, 2027-01-01
+
+Movements counted by the entry and line that made them, so an entry read twice is counted once and a correction stays its own movement.
+
+| Rule | Where it is tested |
+| --- | --- |
+| An entry read twice is counted once | `an_entry_read_twice_is_counted_once` in this file |
+
+## The design
+
 <!-- Ledger Core movement; planned design only, no implementation claimed. -->
 
 # Ownership

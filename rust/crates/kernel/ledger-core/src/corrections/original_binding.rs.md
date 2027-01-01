@@ -1,3 +1,15 @@
+# src/corrections/original_binding.rs
+
+## As built, 2027-01-01
+
+A correction names the exact entry it corrects: its Book, its id and the commitment it was stamped with. A correction compared against an entry that was changed, or from another Book, is refused.
+
+| Rule | Where it is tested |
+| --- | --- |
+| A correction binds to the stamped original and nothing else | `a_correction_binds_to_the_stamped_original_and_nothing_else` in this file |
+
+## The design
+
 # Ownership
 
 This file owns the Ledger Core `corrections/original_binding` contract for correction predicate caller. Its implementation or test destination, `rust/crates/kernel/ledger-core/src/corrections/original_binding.rs`, is planned in the [pinned crate design](https://github.com/Benwellonedge28/Vimbai/blob/2187ba166dcc30a77bdfd54f24547caff9a3f0cb/rust/crates/kernel/ledger-core/LEDGER-DESIGN.md) and is not implemented at this commit.

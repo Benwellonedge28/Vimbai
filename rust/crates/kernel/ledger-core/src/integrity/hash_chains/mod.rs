@@ -2,6 +2,7 @@
 
 pub mod chain_head;
 pub mod entry_commitment;
+pub mod legacy;
 pub mod stored_journal;
 pub mod verification;
 

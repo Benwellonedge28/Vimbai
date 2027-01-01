@@ -1,3 +1,15 @@
+# src/balance_integrity/projection_contract.rs
+
+## As built, 2027-01-01
+
+A figure worked out from the ledger, such as a report's balance, stands only with the editions it was worked out from and all of its sources covered. Without them it is shown as unqualified.
+
+| Rule | Where it is tested |
+| --- | --- |
+| A figure without its editions or with missing sources is unqualified | `a_figure_without_its_editions_or_with_missing_sources_is_unqualified` in this file |
+
+## The design
+
 <!-- Ledger Core projection contract; planned design only, no implementation claimed. -->
 
 # Ownership

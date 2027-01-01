@@ -1,3 +1,16 @@
+# tests/exact_money.rs
+
+## As built, 2027-01-01
+
+Money across the public face: a very large amount with six places survives being read and written, and zero, nothing and a millionth are three different answers.
+
+| Rule | Where it is tested |
+| --- | --- |
+| A twenty one digit amount survives the round trip | `a_twenty_one_digit_amount_survives_the_round_trip` in this file |
+| Zero nothing and a millionth are different | `zero_nothing_and_a_millionth_are_different` in this file |
+
+## The design
+
 # Ownership
 
 This file owns the Ledger Core `tests/exact_money` contract for implementation acceptance runner. Its implementation or test destination, `rust/crates/kernel/ledger-core/tests/exact_money.rs`, is planned in the [pinned crate design](https://github.com/Benwellonedge28/Vimbai/blob/2187ba166dcc30a77bdfd54f24547caff9a3f0cb/rust/crates/kernel/ledger-core/LEDGER-DESIGN.md) and is not implemented at this commit.

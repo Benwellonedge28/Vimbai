@@ -1,3 +1,15 @@
+# src/balance_integrity/opening_balance.rs
+
+## As built, 2027-01-01
+
+An opening balance must be shown, at the point the period starts. An opening nobody has shown is unknown, not zero.
+
+| Rule | Where it is tested |
+| --- | --- |
+| An unshown opening is not zero and one from another point does not count | `an_unshown_opening_is_not_zero_and_one_from_another_point_does_not_count` in this file |
+
+## The design
+
 <!-- Ledger Core opening balance; planned design only, no implementation claimed. -->
 
 # Ownership

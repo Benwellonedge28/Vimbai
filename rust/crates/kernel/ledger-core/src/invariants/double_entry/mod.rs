@@ -4,6 +4,7 @@
 pub mod balance;
 pub mod line_structure;
 pub mod minimum_structure;
+pub mod non_negative;
 
 use crate::foundation::errors::LedgerError;
 use crate::model::entry::Entry;

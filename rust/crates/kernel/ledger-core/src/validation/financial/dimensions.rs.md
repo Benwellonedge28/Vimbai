@@ -1,3 +1,15 @@
+# src/validation/financial/dimensions.rs
+
+## As built, 2027-01-01
+
+Each line's dimensions checked against the schema edition the entry cites, separately from its amounts: a line can have right figures and wrong dimensions, or the other way round.
+
+| Rule | Where it is tested |
+| --- | --- |
+| A balanced entry can still fail on its dimensions | `a_balanced_entry_can_still_fail_on_its_dimensions` in this file |
+
+## The design
+
 # Ownership
 
 This file owns the validation / financial / dimensions financial integrity contract over supplied exact records and independently supplied immutable evidence.

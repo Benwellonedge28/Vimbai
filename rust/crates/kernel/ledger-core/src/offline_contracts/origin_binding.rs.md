@@ -1,3 +1,15 @@
+# src/offline_contracts/origin_binding.rs
+
+## As built, 2027-01-01
+
+Work done offline is joined to the server's answer by its operation, the exact content sent and where it came from. An answer that differs in any of the three is not the answer to this work.
+
+| Rule | Where it is tested |
+| --- | --- |
+| An answer for edited content is not the answer to the original | `an_answer_for_edited_content_is_not_the_answer_to_the_original` in this file |
+
+## The design
+
 # Ownership
 
 This file owns the Ledger Core `offline_contracts/origin_binding` contract for offline reconciliation adapter. Its implementation or test destination, `rust/crates/kernel/ledger-core/src/offline_contracts/origin_binding.rs`, is planned in the [pinned crate design](https://github.com/Benwellonedge28/Vimbai/blob/2187ba166dcc30a77bdfd54f24547caff9a3f0cb/rust/crates/kernel/ledger-core/LEDGER-DESIGN.md) and is not implemented at this commit.

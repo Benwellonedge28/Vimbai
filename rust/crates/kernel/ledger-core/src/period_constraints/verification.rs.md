@@ -1,3 +1,15 @@
+# src/period_constraints/verification.rs
+
+## As built, 2027-01-01
+
+At commit the period is read again. An open period seen when the entry was prepared does not prove it is open now: the period read back must be the same edition and still open.
+
+| Rule | Where it is tested |
+| --- | --- |
+| A period closed since the entry was prepared stops it | `a_period_closed_since_the_entry_was_prepared_stops_it` in this file |
+
+## The design
+
 # Ownership
 
 This file owns the Ledger Core `period_constraints/verification` contract for commit-time period guard. Its source destination, `rust/crates/kernel/ledger-core/src/period_constraints/verification.rs`, is planned in the [pinned crate design](https://github.com/Benwellonedge28/Vimbai/blob/2187ba166dcc30a77bdfd54f24547caff9a3f0cb/rust/crates/kernel/ledger-core/LEDGER-DESIGN.md) and is not implemented at this commit.
