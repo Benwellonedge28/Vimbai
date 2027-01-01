@@ -1,3 +1,15 @@
+# currency/rounding_constraints.rs
+
+## As built, 2027-01-01
+
+Rounding happens only where a policy says, in the way it says, and what is rounded away is kept as a residual to be posted. An entry is never rounded just to make it balance.
+
+| Rule | Where it is tested |
+| --- | --- |
+| What is rounded away is kept and adds back to the whole | `what_is_rounded_away_is_kept_and_adds_back_to_the_whole` in this file |
+
+## The design
+
 <!-- Ledger Core rounding constraints; planned design only, no implementation claimed. -->
 
 # Ownership

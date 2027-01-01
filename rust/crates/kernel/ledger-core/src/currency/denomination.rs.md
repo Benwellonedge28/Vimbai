@@ -1,3 +1,15 @@
+# currency/denomination.rs
+
+## As built, 2027-01-01
+
+How a money is written: the places the ledger keeps (six, for every money) and the places it is usually shown in (two for dollars, none for yen). Showing fewer places never changes what is kept.
+
+| Rule | Where it is tested |
+| --- | --- |
+| What is kept has six places and a short display never hides a digit unnoticed | `what_is_kept_has_six_places_and_a_short_display_never_hides_a_digit_unnoticed` in this file |
+
+## The design
+
 <!-- Ledger Core denomination; planned design only, no implementation claimed. -->
 
 # Ownership

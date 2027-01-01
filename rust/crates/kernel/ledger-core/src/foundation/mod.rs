@@ -3,6 +3,7 @@
 pub mod capabilities;
 pub mod contracts;
 pub mod errors;
+pub mod evidence;
 pub mod identifiers;
 pub mod results;
 pub mod scope;

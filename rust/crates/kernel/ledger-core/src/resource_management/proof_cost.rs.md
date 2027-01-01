@@ -1,3 +1,15 @@
+# resource_management/proof_cost.rs
+
+## As built, 2027-01-01
+
+What checking a piece of evidence costs, charged by its size before it is looked at. Running out leaves it unchecked; it never lowers what the evidence must show.
+
+| Rule | Where it is tested |
+| --- | --- |
+| Evidence too large for the budget is left unchecked and never passed | `evidence_too_large_for_the_budget_is_left_unchecked_and_never_passed` in this file |
+
+## The design
+
 # Ownership
 
 This file owns the Ledger Core `resource_management/proof_cost` contract for financial validation executor. Its implementation or test destination, `rust/crates/kernel/ledger-core/src/resource_management/proof_cost.rs`, is planned in the [pinned crate design](https://github.com/Benwellonedge28/Vimbai/blob/2187ba166dcc30a77bdfd54f24547caff9a3f0cb/rust/crates/kernel/ledger-core/LEDGER-DESIGN.md) and is not implemented at this commit.

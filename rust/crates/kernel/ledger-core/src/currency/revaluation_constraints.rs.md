@@ -1,3 +1,15 @@
+# currency/revaluation_constraints.rs
+
+## As built, 2027-01-01
+
+Revaluing a balance held in another money: the difference between its value at the old rate and at the new one is a new, dated amount. The original movements are never rewritten at the new rate.
+
+| Rule | Where it is tested |
+| --- | --- |
+| The difference is a new amount and the held balance is unchanged | `the_difference_is_a_new_amount_and_the_held_balance_is_unchanged` in this file |
+
+## The design
+
 <!-- Ledger Core revaluation constraints; planned design only, no implementation claimed. -->
 
 # Ownership

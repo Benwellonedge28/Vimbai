@@ -1,3 +1,15 @@
+# resource_management/canonicalisation_cost.rs
+
+## As built, 2027-01-01
+
+What making canonical bytes cost. The encoder charges every field; when the budget runs out there are no bytes and no digest, never a digest of part of a record.
+
+| Rule | Where it is tested |
+| --- | --- |
+| A record too costly for the budget gives no bytes at all | `a_record_too_costly_for_the_budget_gives_no_bytes_at_all` in this file |
+
+## The design
+
 # Ownership
 
 This file owns the Ledger Core `resource_management/canonicalisation_cost` contract for financial validation executor. Its implementation or test destination, `rust/crates/kernel/ledger-core/src/resource_management/canonicalisation_cost.rs`, is planned in the [pinned crate design](https://github.com/Benwellonedge28/Vimbai/blob/2187ba166dcc30a77bdfd54f24547caff9a3f0cb/rust/crates/kernel/ledger-core/LEDGER-DESIGN.md) and is not implemented at this commit.

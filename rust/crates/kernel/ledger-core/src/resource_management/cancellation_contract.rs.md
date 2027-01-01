@@ -1,3 +1,15 @@
+# resource_management/cancellation_contract.rs
+
+## As built, 2027-01-01
+
+A check that is told to stop stops between records, keeps what it already found, and says it was cancelled, not that it finished or that the input was wrong.
+
+| Rule | Where it is tested |
+| --- | --- |
+| Stopped after the first of three it keeps the first and leaves two unread | `stopped_after_the_first_of_three_it_keeps_the_first_and_leaves_two_unread` in this file |
+
+## The design
+
 # Ownership
 
 This file owns the Ledger Core `resource_management/cancellation_contract` contract for financial validation executor. Its implementation or test destination, `rust/crates/kernel/ledger-core/src/resource_management/cancellation_contract.rs`, is planned in the [pinned crate design](https://github.com/Benwellonedge28/Vimbai/blob/2187ba166dcc30a77bdfd54f24547caff9a3f0cb/rust/crates/kernel/ledger-core/LEDGER-DESIGN.md) and is not implemented at this commit.

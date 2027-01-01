@@ -1,3 +1,15 @@
+# dimensions/combination_constraints.rs
+
+## As built, 2027-01-01
+
+Rules across dimensions, checked on exactly what a line carries: when one key has a value, another key must have one of a set. A missing key is not guessed; a rule on a key the line does not carry is a breach only if that key is required.
+
+| Rule | Where it is tested |
+| --- | --- |
+| Sales may only be in the north | `sales_may_only_be_in_the_north` in this file |
+
+## The design
+
 <!-- Ledger Core combination constraints; planned design only, no implementation claimed. -->
 
 # Ownership

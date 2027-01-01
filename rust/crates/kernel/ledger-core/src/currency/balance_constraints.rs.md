@@ -1,3 +1,15 @@
+# currency/balance_constraints.rs
+
+## As built, 2027-01-01
+
+An entry with lines in several monies balances in each money on its own. Two monies are only linked by a stated rate, and that link is a separate fact the caller names; equal figures in different monies never balance each other.
+
+| Rule | Where it is tested |
+| --- | --- |
+| Ten dollars against ten euros does not balance | `ten_dollars_against_ten_euros_does_not_balance` in this file |
+
+## The design
+
 <!-- Ledger Core balance constraints; planned design only, no implementation claimed. -->
 
 # Ownership

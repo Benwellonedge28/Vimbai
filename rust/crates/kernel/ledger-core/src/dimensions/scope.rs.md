@@ -1,3 +1,15 @@
+# dimensions/scope.rs
+
+## As built, 2027-01-01
+
+Which Books a dimension may be used in. A dimension set up for an organisation is not thereby open to every Book in it; it is open to the Books it names.
+
+| Rule | Where it is tested |
+| --- | --- |
+| A dimension is open only to the books it names | `a_dimension_is_open_only_to_the_books_it_names` in this file |
+
+## The design
+
 <!-- Ledger Core scope; planned design only, no implementation claimed. -->
 
 # Ownership

@@ -1,3 +1,15 @@
+# resource_management/validation_cost.rs
+
+## As built, 2027-01-01
+
+Running the mandatory checks within a budget: each is run in order while there is room, and any left over is reported as not run, never skipped as though optional. A run with a check not run is incomplete, not passed.
+
+| Rule | Where it is tested |
+| --- | --- |
+| With room for two of three checks the third is not run and the whole has not passed | `with_room_for_two_of_three_checks_the_third_is_not_run_and_the_whole_has_not_passed` in this file |
+
+## The design
+
 # Ownership
 
 This file owns the Ledger Core `resource_management/validation_cost` contract for financial validation executor. Its implementation or test destination, `rust/crates/kernel/ledger-core/src/resource_management/validation_cost.rs`, is planned in the [pinned crate design](https://github.com/Benwellonedge28/Vimbai/blob/2187ba166dcc30a77bdfd54f24547caff9a3f0cb/rust/crates/kernel/ledger-core/LEDGER-DESIGN.md) and is not implemented at this commit.

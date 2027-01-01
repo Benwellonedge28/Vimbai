@@ -1,3 +1,15 @@
+# dimensions/schema_reference.rs
+
+## As built, 2027-01-01
+
+The schema a Book's dimensions follow, pinned by name and edition: each key with the values it allows, whether a posting must carry it, and the rules across keys. A line is checked against the schema it names and no other.
+
+| Rule | Where it is tested |
+| --- | --- |
+| A schema is referred to by its name and edition together | `a_schema_is_referred_to_by_its_name_and_edition_together` in this file |
+
+## The design
+
 <!-- Ledger Core schema reference; planned design only, no implementation claimed. -->
 
 # Ownership

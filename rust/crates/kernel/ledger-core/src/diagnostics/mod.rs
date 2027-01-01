@@ -3,8 +3,10 @@
 
 pub mod error_codes;
 pub mod invariant_reference;
+pub mod machine_readable;
 pub mod performance_evidence;
 pub mod redaction;
 pub mod remediation;
 pub mod severity;
 pub mod validation_context;
+pub mod verification_summary;

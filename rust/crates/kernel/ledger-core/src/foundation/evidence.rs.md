@@ -1,3 +1,15 @@
+# foundation/evidence.rs
+
+## As built, 2027-01-01
+
+A reference to evidence another component holds: who owns it, which Book it is about, which edition of the thing it speaks to, and what it says is true. A reference is not the evidence; the kernel never makes one on its owner's behalf, and never takes one that speaks to another Book or another edition as though it spoke to this one.
+
+| Rule | Where it is tested |
+| --- | --- |
+| Evidence about another book or another edition does not stand for this one | `evidence_about_another_book_or_another_edition_does_not_stand_for_this_one` in this file |
+
+## The design
+
 <!-- Evidence owner evidence; planned design only, no implementation claimed. -->
 
 # Ownership
