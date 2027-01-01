@@ -1,5 +1,44 @@
 # Vimbai Ledger Core — Qualification Criteria
 
+## As built, 2027-01-01
+
+This section states what the code and tests show today. The design below it is kept as written.
+
+### Purpose
+
+What must be shown before the ledger kernel is called ready for real money, and what does not count. Requirements: sections 38, 47 and
+70 of [RECONCILED-REQUIREMENTS.md](../../../RECONCILED-REQUIREMENTS.md). Finishing documents never qualifies anything.
+
+### Gates
+
+| Gate | What must be shown | Evidence kept | Refused when |
+| --- | --- | --- | --- |
+| G0 primitives | Typed errors, budgets, identifiers; no unsafe code | `xtask safety`, unit tests | any unsafe code or untyped failure |
+| G1 money and time | Exact Money only; six places; no rounding | LC-002 to LC-004 tests | any float or silent rounding |
+| G2 predicates | Each invariant has a passing positive and failing negative test | the invariant catalogue | a Held row without a test |
+| G3 canonical bytes | Independent vectors reproduced; historical stamps still verify | golden vectors; Accounting's legacy tests | any vector differs |
+| G4 effects | Atomic commit, uncertain outcome resolved by reading | Database's journal append tests | partial commit observable |
+| G5 authority and restore | Provisional versus final; verified restore | Offline Sync, Recovery | not built: refused |
+| G6 independent verification | A second implementation agrees on every vector | the independent format 1 encoder | disagreement |
+| G7 consumers | Every consumer posts through the door | LC-008 row | a second writer |
+| G8 evidence | All of the above kept and reproducible | CI runs on the PR | missing evidence |
+
+### Evidence record
+
+Each piece of evidence names: the commit, the command, the platform, the outcome and the date. CI runs on the draft pull request are the
+record for G0 to G4 and G6 today.
+
+### Current state
+
+G0 to G3 and G6 are met for the built files. G4 is met by Database's tests for the journal. G5 is refused because it is not built. G7 is
+met for Accounting. The kernel is not qualified as a whole, and nothing in this repository should say it is.
+
+### Approval
+
+Qualification needs the owner's approval after an independent review. Neither has happened.
+
+## The design
+
 **Status:** proposed normative design; implementation and independent qualification pending.
 
 **Authority:** `LEDGER-DESIGN.md`, sections 38, 47, 70; latest alias dispositions control physical paths.

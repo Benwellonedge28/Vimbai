@@ -1,3 +1,18 @@
+# foundation/versions.rs
+
+## As built, 2027-01-01
+
+`SchemaVersion`, `StateEdition` and `PolicyEdition` are separate types, so one is never compared with another; `Versions` carries the
+three for one record, with the policy optional and restored as missing. `SUPPORTED_FORMATS` lists the integrity formats this build
+verifies, and `supported_contract` refuses any contract version but this build's.
+
+| Rule | Where it is tested |
+| --- | --- |
+| A missing policy is restored missing, not as the schema's or the state's number | `a_missing_policy_is_restored_missing_and_not_as_another_number` in this file |
+| An unknown contract or integrity version is refused | `an_unknown_contract_or_integrity_version_is_refused` in this file |
+
+## The design
+
 # Ownership
 
 This file owns the Ledger Core `foundation/versions` contract for ledger validation entry point. Its source destination, `rust/crates/kernel/ledger-core/src/foundation/versions.rs`, is planned in the [pinned crate design](https://github.com/Benwellonedge28/Vimbai/blob/2187ba166dcc30a77bdfd54f24547caff9a3f0cb/rust/crates/kernel/ledger-core/LEDGER-DESIGN.md) and is not implemented at this commit.

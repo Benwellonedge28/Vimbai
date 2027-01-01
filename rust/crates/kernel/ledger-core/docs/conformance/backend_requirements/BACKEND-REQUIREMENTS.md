@@ -1,5 +1,30 @@
 # Vimbai Ledger Core — Backend Requirements
 
+## As built, 2027-01-01
+
+This section states what the code and tests show today. The design below it is kept as written.
+
+### Purpose
+
+What a store must guarantee for the ledger's rules to hold once entries are written. Requirements: sections 24, 25, 38 and 83 of
+[RECONCILED-REQUIREMENTS.md](../../../RECONCILED-REQUIREMENTS.md). Database (`rust/crates/adapters/database`) owns the executable tests;
+this page states what they must show, for Postgres and SQLite alike (ADR-007, ADR-011).
+
+| Requirement | Meaning | Test in Database |
+| --- | --- | --- |
+| Atomic effect | An entry and all its lines are written together or not at all | rollback checks in `tests/journal_append.rs` |
+| One tip | Two appends racing for the same predecessor: one wins, the other is refused | `check_conflicting_appends` |
+| Authoritative tip | The tip read for a new stamp is the store's, not a cache's | `check_authoritative_tip` |
+| Uniqueness | A reference taken once in a source is refused a second time | `check_posting_identity` |
+| Append only | No update or delete of a posted entry or line | Accounting offers no change to a posted entry; a store-level refusal test is open for P18 |
+| Durability | An acknowledged write survives a restart | Postgres and SQLite commit semantics; a restart test is open for P18 |
+| Isolation | A reader sees a whole entry or none of it | open for P18 |
+| Uncertain outcome | A write whose answer was lost is found by reading, never assumed | posting receipts; a lost-answer test is open for P18 |
+
+A backend that cannot meet a row is not used for a Book's journal.
+
+## The design
+
 **Status:** proposed normative design; implementation and independent qualification pending.
 
 **Authority:** `LEDGER-DESIGN.md`, sections 24–25, 38, 83; latest alias dispositions control physical paths.

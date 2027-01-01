@@ -1,5 +1,31 @@
 # Vimbai Ledger Core — Failure Model
 
+## As built, 2027-01-01
+
+This section states what the code and tests show today. The design below it is kept as written.
+
+### Purpose
+
+What happens to the ledger when something breaks, and which guarantee belongs to which part. Requirements: sections 24 to 30, 55 to 58
+and 67 of [RECONCILED-REQUIREMENTS.md](../../../RECONCILED-REQUIREMENTS.md). Pure verification is the kernel's; physical durability,
+isolation and recovery are the store's and are tested there.
+
+| Failure | Expected outcome | Owner | Status |
+| --- | --- | --- | --- |
+| Crash before the store commits | Nothing was posted; the request can be made again and posts once | Database | Held elsewhere: `check_expense_receipt_rollback` and the other rollback checks in `rust/crates/adapters/database/tests/journal_append.rs` |
+| Crash after commit, before the answer | Uncertain; a read by operation or receipt finds the entry; a second request is answered with it | Accounting, Database | Held elsewhere: posting receipts |
+| Two posts racing for the same tip | One links to the tip; the other is validated again against the new tip | Database, Accounting | Held elsewhere: `check_conflicting_appends` and `check_authoritative_tip` in `rust/crates/adapters/database/tests/journal_append.rs` |
+| Corrupted entry on disk | Verification breaks at that entry and names its position | Kernel | Held (`a_changed_entry_breaks_the_chain_where_it_changed`) |
+| Missing entries at the end | Found short against a trusted checkpoint | Kernel | Held in the kernel (CHK-01) |
+| Work budget runs out mid-check | `BudgetExhausted`; no partial result is reported as success (LC-020) | Kernel | Held in code; no test drives it yet |
+| Kept balance disagrees with entries | `BalanceDiscrepancy`; the entries win | Kernel | Held |
+| Network partition between devices | Provisional on the device; final only when the server accepts | Offline Sync | Open |
+| Restore from a backup | Verified against its own chain and a checkpoint before use | Recovery contracts, Database | Open |
+
+The kernel never reports that an entry is durable; only a store receipt does.
+
+## The design
+
 **Status:** proposed normative design; implementation and independent qualification pending.
 
 **Authority:** `LEDGER-DESIGN.md`, sections 24–30, 55–58, 67; latest alias dispositions control physical paths.

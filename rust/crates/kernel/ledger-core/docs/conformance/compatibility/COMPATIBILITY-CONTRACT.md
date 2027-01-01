@@ -1,5 +1,42 @@
 # Vimbai Ledger Core — Compatibility Contract
 
+## As built, 2027-01-01
+
+This section states what the code and tests show today. The design below it is kept as written.
+
+### Purpose
+
+What stays working for existing callers and existing data as the ledger changes. Requirements: sections 35, 41 and 65 of
+[RECONCILED-REQUIREMENTS.md](../../../RECONCILED-REQUIREMENTS.md).
+
+### Historical formats
+
+Every entry stamped under a legacy format keeps its stamp and verifies under it, forever. New entries are stamped under format 1 from
+2027-01-01. A history that moves part-way verifies as one (`a_history_that_moves_from_the_old_stamp_to_format_one_verifies_and_a_change_after_the_move_is_found`).
+No stored stamp is ever rewritten.
+
+### Legacy facades
+
+`double_entry.rs`, `hash_chain.rs` and `reversal.rs` at the crate root remain for the callers that use them, and give the same answers
+they always did. They are retired only after every caller has moved and the owner approves.
+
+### Six-decimal interchange
+
+Amounts cross the kernel's boundary as six-place decimal text. An amount with a nonzero seventh place is refused, never rounded; trailing
+zeros are accepted. This holds for every consumer and every export.
+
+### Migration gates
+
+A migration of stored data is allowed only when: the old and new forms of every entry verify; balances computed both ways agree to the
+last digit; and the owner has approved it. None is planned now.
+
+### Consumer compatibility
+
+Accounting calls `admit_stored`; its older callers' tests pass unchanged. Any new consumer posts through the door, and a consumer that
+cannot is not added.
+
+## The design
+
 **Status:** proposed normative design; implementation and independent qualification pending.
 
 **Authority:** `LEDGER-DESIGN.md`, sections 35, 41, 65; latest alias dispositions control physical paths.

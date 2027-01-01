@@ -1,5 +1,43 @@
 # Vimbai Ledger Core — Conformance Contract
 
+## As built, 2027-01-01
+
+This section states what the code and tests show today. The design below it is kept as written.
+
+### Purpose
+
+What any implementation of the ledger's rules must agree on, so a second implementation (another platform, an auditor's tool) can be
+checked against this one. Requirements: sections 34, 38 and 66 of [RECONCILED-REQUIREMENTS.md](../../../RECONCILED-REQUIREMENTS.md).
+
+### Shared vectors
+
+`test_vectors/canonicalisation/format-one-journal.json` holds entries with the exact bytes' digests they must produce. Every vector
+has: the format, the facts, the expected stamp, and the predecessor. An implementation conforms when it reproduces every stamp exactly.
+The vectors were produced by an encoder written separately from this crate, from the [commitment protocol](../../specifications/protocols/COMMITMENT-PROTOCOL.md)
+alone, and the crate reproduces them (`tests/golden_vectors.rs`).
+
+### Expected outcomes
+
+For validation, an implementation conforms when it gives the same outcome, accepted or the same refusal kind, as this crate on every
+case in `src/tests.rs` and `rust/tests/financial-integrity`. Refusal kinds are the `LedgerError` codes (`ledger.unbalanced` and so on);
+messages may differ.
+
+### Independent oracle rules
+
+An expected outcome is never produced by running this crate and saving what it said. It comes from the protocol text, a hand
+calculation or an independent implementation. Historical bytes are kept, never regenerated.
+
+### Determinism
+
+The same facts give the same bytes and outcome on every platform and run (LC-044). Map and set order never reaches the bytes: fields
+are numbered and dimensions sorted by key.
+
+### No competing validator
+
+A conforming implementation is a checker, not a second authority: only the kernel's door decides what is posted (LC-008, LC-043).
+
+## The design
+
 **Status:** proposed normative design; implementation and independent qualification pending.
 
 **Authority:** `LEDGER-DESIGN.md`, sections 34, 38, 66; latest alias dispositions control physical paths.

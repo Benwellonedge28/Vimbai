@@ -1,5 +1,79 @@
 # Vimbai Ledger Core — Financial Semantics
 
+## As built, 2027-01-01
+
+This section states what the code and tests show today. The design below it is kept as written.
+
+### Purpose
+
+What a posted entry means, stated once, so every component that reads or writes the ledger reads it the same way. Sections 7 to 20 and 71
+to 78 of [RECONCILED-REQUIREMENTS.md](../../../RECONCILED-REQUIREMENTS.md) are the requirements; the predicates named here are in the
+[invariant catalogue](../invariants/INVARIANT-CATALOGUE.md), which stays the single authority for each rule.
+
+### Scope
+
+The meaning of an entry, a line, a scope, a reversal and a committed history. Not in scope: which accounts exist (Accounting's chart),
+what a policy allows (Accounting and Books), who may post (Security), and how an entry is stored (Database).
+
+### Definitions
+
+| Term | Meaning | In code |
+| --- | --- | --- |
+| Book | The one scope a ledger history belongs to; an organisation may hold several | `foundation::scope::LedgerScope` |
+| Entry | A dated set of lines posted together, with the operation that asked for it | `model::entry::Entry` |
+| Line | One movement on one account in one currency: a debit or a credit, never both | `model::line::Line` |
+| Amount | An exact decimal of Common `Money`, at most six places in a journal | `vimbai_common::Money`, `monetary::precision` |
+| Figure | An amount that may be known, absent, withheld or unknown | `foundation::types::Figure` |
+| Operation | The request that produced an entry; the same operation posts once | `foundation::identifiers::OperationId` |
+| Reversal | A new entry that is the whole mirror of an earlier one | `corrections::reversal` |
+| Commitment | A digest over the canonical bytes of an entry and the commitment before it | `integrity::hash_chains` |
+| Checkpoint | A commitment at a position, vouched for from outside the ledger | `integrity::checkpoints` |
+
+### Semantics
+
+1. **Movement.** A line with debit d and credit c moves d − c on its account in its currency. Exactly one of d and c is above zero.
+2. **Effect of an entry.** The effect of entry E on account a in currency k is Σ over E's lines on (a, k) of (debit − credit). For every k the
+   effects on all accounts sum to zero (LC-001). Effects in different currencies are never added (LC-017).
+3. **Scope.** An entry, every line in it, the entry a reversal takes back, a kept balance and a checkpoint belong to one Book, and the
+   kernel refuses any mixture (LC-010). An identifier means nothing outside its scope and namespace (`foundation::types::Namespaced`).
+4. **Time.** An entry has the day it takes effect, which may be absent for a draft and must be present to post, and the time it was
+   recorded, which the store sets. The effective day decides which period and balance it counts in; the recorded time decides nothing
+   financial.
+5. **Balance.** The balance of (a, k) after position n is the sum of the effects of entries 1..n. A kept balance at n, moved forward by the
+   effects of n+1..m, equals the balance at m; where it does not, the entries win (`balance_integrity`).
+6. **Correction.** A posted entry is never changed or removed (LC-012, LC-013). A mistake is answered by a reversal, whose effect is the
+   exact negation of the original's on every (account, currency, dimensions), followed where needed by a new entry. A reversal is whole
+   and happens once (LC-014, LC-015); a partial reversal is refused, by the owner's decision of 2027-01-01.
+7. **Money of a reversal.** A reversal is in the currency of the entry it takes back, even after the Book changes the money it keeps
+   (LC-016).
+8. **Repeat.** Two postings under one operation are one posting when their content is the same and a refusal when it differs (LC-022).
+9. **History.** The committed history of a Book is the ordered list of its entries' commitments from its genesis. A walk that verifies
+   shows the entries supplied are linked and unchanged; it does not show none are missing after the last (LC-029). Only a trusted
+   checkpoint shows that.
+
+### Assumptions
+
+- Amounts enter the kernel already as `Money`; parsing text is the caller's and refuses rather than guesses.
+- The chart, the period rules and the policy in force are supplied by their owners; the kernel does not look them up.
+
+### Exclusions
+
+Tax, valuation, revenue recognition, consolidation and reporting are meanings Accounting and Books give to effects. The kernel keeps
+the effects exact and leaves their meaning to them.
+
+### Example and counterexample
+
+Sale of 25.00 USD: lines (cash, debit 25.00) and (sales, credit 25.00); the effect is +25.00 on cash and −25.00 on sales, summing to zero.
+Counterexample: a reversal with (cash, credit 12.50) and (sales, debit 12.50) has effects that do not negate the original's, and is
+refused as `PartialReversalUnsupported` (`a_reversal_is_the_whole_mirror_once_and_never_a_part`).
+
+### Open obligations
+
+Allocation (section 18), dimensions beyond being carried and committed (16), period constraints (18) and policy evidence (17) are not yet
+given semantics in code; their rows in the invariant catalogue are Open.
+
+## The design
+
 **Status:** proposed normative design; implementation and independent qualification pending.
 
 **Authority:** `LEDGER-DESIGN.md`, sections 7–20, 71–78; latest alias dispositions control physical paths.

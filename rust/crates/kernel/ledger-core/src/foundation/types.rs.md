@@ -1,3 +1,18 @@
+# foundation/types.rs
+
+## As built, 2027-01-01
+
+`Figure` holds a figure as known (zero included), absent, withheld or unknown, and writes and reads each so none is taken for another;
+text that is neither an amount nor one of the three words is refused, never read as zero. `Namespaced` pairs a name with the namespace it
+was issued in, so two names that print the same in different namespaces are different.
+
+| Rule | Where it is tested |
+| --- | --- |
+| Zero, absent, withheld and unknown stay four facts through writing and reading | `zero_absent_withheld_and_unknown_stay_four_different_facts` in this file |
+| The same name in two namespaces is two names | `the_same_name_in_two_namespaces_is_two_names` in this file |
+
+## The design
+
 # Ownership
 
 This file owns the Ledger Core `foundation/types` contract for ledger validation entry point. Its source destination, `rust/crates/kernel/ledger-core/src/foundation/types.rs`, is planned in the [pinned crate design](https://github.com/Benwellonedge28/Vimbai/blob/2187ba166dcc30a77bdfd54f24547caff9a3f0cb/rust/crates/kernel/ledger-core/LEDGER-DESIGN.md) and is not implemented at this commit.

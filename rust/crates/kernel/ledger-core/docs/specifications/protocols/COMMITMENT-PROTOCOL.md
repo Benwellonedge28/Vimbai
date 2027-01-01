@@ -1,5 +1,65 @@
 # Vimbai Ledger Core — Commitment Protocol
 
+## As built, 2027-01-01
+
+This section states what the code and tests show today. The design below it is kept as written.
+
+### Purpose
+
+The exact bytes the ledger commits to, how one commitment binds the one before it, and what a commitment does and does not prove.
+Requirements: sections 21 to 28, 59 to 65 and 83 of [RECONCILED-REQUIREMENTS.md](../../../RECONCILED-REQUIREMENTS.md). The field numbers
+here are normative; the code that produces them is `canonicalisation/journal_encoding.rs`, and the vectors in
+`test_vectors/canonicalisation/format-one-journal.json` are reproduced byte for byte.
+
+### Framing
+
+Every field is written as: field number (2 bytes), type code (1 byte), length (8 bytes), value; all big-endian. Type codes: 1 text (UTF-8),
+2 number (u64), 3 list, 4 amount (six-place text), 5 identifier (kind byte then text), 6 date (ISO text), 7 absent, 8 raw bytes,
+9 record. An absent value is written as type 7 with length 0, never as an empty text.
+
+### Format 1 journal commitment
+
+Header: 1 purpose code (1 = journal), 2 format ("1"), 3 algorithm ("sha-256"), 4 scope record (1 Book, 2 organisation or absent),
+5 sequence, 6 predecessor digest (32 bytes), 7 the entry record.
+
+Entry record: 1 id, 2 operation, 3 effective day or absent, 4 recorded at, 5 description or absent, 6 reference or absent, 7 source
+module, 8 the entry it reverses or absent, 9 policy revision, 10 lines, 11 status.
+
+Line record: 1 id, 2 account, 3 debit, 4 credit, 5 currency, 6 description or absent, 7 dimensions (a list of records, 1 key, 2 value,
+in key order).
+
+The digest is SHA-256 of these bytes, tagged with the purpose. Digests of different purposes never compare equal, so a journal
+commitment cannot be offered as a checkpoint or a genesis.
+
+### Stored entries
+
+Accounting's stored journal commits at sequence 0 and is ordered by its links; the operation is `journal:{id}`; line ids are their
+positions from 1; an entry in the Book's own money commits currency ""; the recorded time is committed empty because the store sets it
+after the stamp (`integrity/hash_chains/stored_journal.rs`). An entry is format 1 when it says `hash_format` = "1"; older entries keep
+the legacy stamp and verify under it.
+
+### Genesis and linking
+
+The first entry's predecessor is the Book's genesis digest: purpose 5, format, and the scope. Each later entry's predecessor is the
+digest of the entry before it. Changing any fact of any entry changes its digest and breaks the next link.
+
+### Receipts and finality
+
+A commitment is not a receipt. A store receipt says an entry was durably written; the kernel neither issues nor assumes one. Finality
+across devices is Offline Sync's and distributed contracts', which are not built.
+
+### What a commitment proves
+
+That the facts supplied give the stored digest and follow the digest before. It does not prove that no entry is missing after the
+last, or that the whole history was not rebuilt; a trusted checkpoint does (`integrity/checkpoints`).
+
+### Versioning
+
+A change to any field number, type, order or the algorithm is a new format with a new name (LC-033). Formats the build verifies are
+`foundation::versions::SUPPORTED_FORMATS`; any other is refused (LC-027).
+
+## The design
+
 **Status:** proposed normative design; implementation and independent qualification pending.
 
 **Authority:** `LEDGER-DESIGN.md`, sections 21–28, 59–65, 83; latest alias dispositions control physical paths.

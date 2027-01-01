@@ -1,5 +1,50 @@
 # Vimbai Ledger Core — Portable Verification
 
+## As built, 2027-01-01
+
+This section states what the code and tests show today. The design below it is kept as written.
+
+### Purpose
+
+How someone outside Vimbai, offline, can check a Book's history: what they are given, what they can conclude and what they cannot.
+Requirements: sections 31, 34 and 64 to 66 of [RECONCILED-REQUIREMENTS.md](../../../RECONCILED-REQUIREMENTS.md).
+
+### The evidence bundle
+
+1. The Book's identity and scope.
+2. Its entries in link order, each with its facts as committed and its stamp.
+3. The format each entry was stamped under.
+4. Any checkpoints, each with its trust reference: who issued it, whether it was kept apart, the signature evidence and the key's
+   state at signing and now.
+
+### What the verifier does
+
+1. Rebuild each entry's canonical bytes from its facts under its format and check the stamp.
+2. Check each entry names the stamp before it, the first the Book's genesis.
+3. Check each checkpoint against the history (`integrity::checkpoints::verify_checkpoint`).
+
+All three need only the bundle and the [commitment protocol](../../specifications/protocols/COMMITMENT-PROTOCOL.md): no network, no
+server and no key beyond the public key named in the signature evidence (LC-045, LC-046).
+
+### What may be concluded
+
+- Verified walk: the entries given are linked and unchanged.
+- And a trusted checkpoint matched: nothing was removed up to its position, and the history was not rebuilt up to it.
+- Entries after the last checkpoint are linked and unchanged, and no more (LC-029).
+
+A checkpoint that is not kept apart, or whose signature is over other bytes, lends no trust.
+
+### Historical formats
+
+Entries stamped before format 1 are verified under the legacy stamp; the verifier must know both, and a history that moves from one to
+the other part-way verifies as one.
+
+### Not built
+
+A bundle export command. The security crate's checkpoint candidate is the start of one.
+
+## The design
+
 **Status:** proposed normative design; implementation and independent qualification pending.
 
 **Authority:** `LEDGER-DESIGN.md`, sections 31, 34, 64–66; latest alias dispositions control physical paths.

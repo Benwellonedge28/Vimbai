@@ -1,5 +1,62 @@
 # Vimbai Ledger Core — Mathematical Foundations
 
+## As built, 2027-01-01
+
+This section states what the code and tests show today. The design below it is kept as written.
+
+### Purpose
+
+The arithmetic the ledger's rules rest on, so that each rule can be checked by hand. Requirements: sections 14 to 20, 51 and 59 of
+[RECONCILED-REQUIREMENTS.md](../../../RECONCILED-REQUIREMENTS.md).
+
+### Number system
+
+Amounts are elements of the decimals D = { m · 10⁻ˢ : m ∈ ℤ, s ∈ ℕ } as Common `Money` holds them, with exact addition, subtraction
+and comparison. The journal restricts to D₆ = { m · 10⁻⁶ }: an amount with a nonzero digit past the sixth place is not in D₆ and is
+refused, never mapped into it (LC-003, LC-004). Trailing zeros do not change an amount: 25 = 25.00 = 25.000000.
+
+No binary fraction is used at any step (LC-002). Addition in D is associative and commutative, so a sum is the same in any order and
+over any grouping; `sums_a_long_column_without_drift` checks this over long columns.
+
+### Signed movement
+
+A line ℓ = (a, k, d, c, δ) has account a, currency k, debit d ∈ D₆, credit c ∈ D₆ and dimensions δ, with d ≥ 0, c ≥ 0 and exactly one
+of d, c above zero. Its signed movement is μ(ℓ) = d − c.
+
+### Conservation
+
+For an entry E and currency k: Σ_{ℓ ∈ E, k(ℓ) = k} μ(ℓ) = 0 (LC-001). Because the sum is exact, "balanced" has no tolerance: a difference
+of 10⁻⁶ is unbalanced at any size (`the_smallest_difference_is_out_of_balance_at_any_size`).
+
+### Balances
+
+For account a and currency k, B_n(a, k) = Σ_{i ≤ n} Σ_{ℓ ∈ E_i, (a,k)} μ(ℓ). Then B_m = B_n + Σ_{n < i ≤ m} (…), which is what lets a kept
+balance be moved forward by the later entries alone; `kept_balances_move_forward_with_only_the_new_entries_and_are_checked_against_the_entries`
+checks B_m computed both ways agrees.
+
+### Reversal as a multiset
+
+Let key(ℓ) = (a, k, d, c, δ). The mirror of ℓ is (a, k, c, d, δ). A reversal R of E is valid iff the multiset { key(ℓ) : ℓ ∈ R } equals
+the multiset { mirror(ℓ) : ℓ ∈ E }. Multiplicity counts: two equal lines in E need two equal mirrored lines in R (LC-014). It follows
+that for every (a, k), the effect of R is minus the effect of E, so E and R together move nothing.
+
+### Currencies
+
+Amounts in different currencies are in different groups and are never added. A conversion is a separate, stated fact (a rate and its
+source), made by Accounting, not an operation of the kernel.
+
+### Allocation (open)
+
+An allocation of x ∈ D₆ into parts p₁..pₙ ∈ D₆ must satisfy Σ pᵢ = x exactly, with any residual placed by a stated rule rather than
+dropped (LC-018). `monetary/allocation` is not built.
+
+### Digests
+
+A commitment is SHA-256 over canonical bytes that encode every fact once with its field number, type and length. Two different sets
+of facts give different bytes, so equal digests mean equal facts up to SHA-256's collision resistance, which is assumed, not proved here.
+
+## The design
+
 **Status:** proposed normative design; implementation and independent qualification pending.
 
 **Authority:** `LEDGER-DESIGN.md`, sections 14–20, 51, 59; latest alias dispositions control physical paths.

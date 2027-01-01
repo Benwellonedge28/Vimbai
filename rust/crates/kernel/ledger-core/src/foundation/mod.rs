@@ -3,3 +3,5 @@
 pub mod errors;
 pub mod identifiers;
 pub mod scope;
+pub mod types;
+pub mod versions;

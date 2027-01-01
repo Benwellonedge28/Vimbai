@@ -1,5 +1,49 @@
 # Vimbai Ledger Core — Threat Model
 
+## As built, 2027-01-01
+
+This section states what the code and tests show today. The design below it is kept as written.
+
+### Purpose
+
+How someone could make the ledger say something false, and what stops them. Requirements: sections 28, 55, 60 and 77 of
+[RECONCILED-REQUIREMENTS.md](../../../RECONCILED-REQUIREMENTS.md). Keys, signing, access and authentication belong to Security; this page
+names where the kernel relies on them rather than setting their policy.
+
+### Assets
+
+The committed history of each Book; the balances derived from it; the evidence that it is complete.
+
+### Actors
+
+A member posting through the app; a member with more rights than they should use; someone who can write to the database directly; an
+attacker with a copy of the database; a faulty or malicious synchronising device.
+
+### Threats and controls
+
+| Id | Threat | Control | Status |
+| --- | --- | --- | --- |
+| T-01 | An entry changed in the database after posting | Its commitment no longer verifies (LC-012, LC-026) | Held |
+| T-02 | Entries deleted from the end of the history | Only a trusted checkpoint shows it (LC-029) | Held in the kernel; taking and keeping checkpoints apart is open |
+| T-03 | The whole history rebuilt with consistent new commitments | A checkpoint kept apart conflicts; one made by the rebuilder is never trusted (LC-028) | Held in the kernel; as T-02 |
+| T-04 | An entry from another Book inserted or replayed | Scope is checked and committed (LC-010, LC-034) | Held |
+| T-05 | A request replayed to post twice | Same operation and content posts once; other content is refused (LC-022) | Held |
+| T-06 | A half reversal to move part of a balance quietly | Whole reversals only (LC-014, LC-015) | Held |
+| T-07 | A reversal in another currency to profit from a rate | A reversal is in the original's currency (LC-016) | Held |
+| T-08 | Amounts with hidden extra places rounded in someone's favour | Seven places are refused, nothing is rounded (LC-003, LC-004) | Held |
+| T-09 | A downgrade to an older, weaker stamp for new entries | New entries are format 1; an entry that says format 1 is checked only as format 1 (LC-027) | Held |
+| T-10 | A valid signature over other bytes offered for a checkpoint | The signature must be over this checkpoint's digest | Held |
+| T-11 | Amounts or account names leaked through error messages | Errors name positions and currencies, not amounts (LC-037) | Held in code; no redaction test |
+| T-12 | A work-heavy request to exhaust the server | Every check spends a caller's budget (LC-036) | Held in code; no exhaustion test |
+| T-13 | A device replaying old state during sync | Offline Sync and distributed contracts | Open |
+
+### Residual risk
+
+Until checkpoints are taken, signed and kept apart by Security and Ledger Services, a person who can rewrite the whole database can
+rebuild a Book's history without the kernel noticing. This is the largest open risk.
+
+## The design
+
 **Status:** proposed normative design; implementation and independent qualification pending.
 
 **Authority:** `LEDGER-DESIGN.md`, sections 28, 55, 60, 77; latest alias dispositions control physical paths.

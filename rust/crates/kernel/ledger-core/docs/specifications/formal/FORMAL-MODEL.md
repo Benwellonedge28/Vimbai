@@ -1,5 +1,67 @@
 # Vimbai Ledger Core — Formal Model
 
+## As built, 2027-01-01
+
+This section states what the code and tests show today. The design below it is kept as written.
+
+### Purpose
+
+A typed model of the ledger small enough to reason about: its state, the moves it allows, what must always hold and what must
+eventually happen. Requirements: sections 51 to 59 and 69 of [RECONCILED-REQUIREMENTS.md](../../../RECONCILED-REQUIREMENTS.md). The
+model is checked by tests, not by a model checker; section "Limits" says what that leaves unproven.
+
+### State
+
+For one Book b, the state is S = (H, R, P) where:
+
+- H = ⟨(E₁, h₁), …, (Eₙ, hₙ)⟩ is the committed history: entries with their commitments, hᵢ = C(Eᵢ, hᵢ₋₁), h₀ = G(b).
+- R ⊆ ids(H) × ids(H) is the reversal relation: (o, r) when Eᵣ reverses Eₒ.
+- P : OperationId ⇀ (ids(H) × Digest) maps each committed operation to its entry and content digest.
+
+C is the commitment function of the [commitment protocol](../protocols/COMMITMENT-PROTOCOL.md); G is the genesis digest.
+
+### Transition
+
+post(S, E) → S' or refusal:
+
+1. scope(E) = b, else refuse `ScopeMismatch`.
+2. If op(E) ∈ dom(P): if content(E) = P(op(E)).digest then S' = S (already posted) else refuse `ConflictingRepeat`.
+3. E satisfies the line and balance predicates, else refuse.
+4. If E reverses o: o ∈ ids(H), o ∉ dom(R), and lines(E) is the mirror multiset of lines(Eₒ), else refuse.
+5. S' = (H · (E, C(E, hₙ)), R ∪ {(o, id(E))} if a reversal, P[op(E) ↦ (id(E), content(E))]).
+
+There is no transition that changes or removes an element of H.
+
+### Safety properties
+
+For every reachable S:
+
+- S1 (balance): every E in H balances in every currency.
+- S2 (integrity): every hᵢ = C(Eᵢ, hᵢ₋₁).
+- S3 (reversal): R is a partial injection, each pair is a whole mirror, and no entry is reversed twice.
+- S4 (idempotence): at most one entry per operation.
+- S5 (scope): every entry in H is of b.
+
+Each holds in the initial state (H empty) and is kept by post, by construction of steps 1 to 5.
+
+### Liveness
+
+L1: a request that passes the checks and whose predecessor is still the tip is committed once the store answers. L2: an uncertain
+commit is resolved by reading P. Both depend on the store (P18) and are not claims of the kernel alone.
+
+### Refinement
+
+`posting::validate_posting` implements steps 1 to 5 over an in-memory `held` list. `integrity::hash_chains::stored_journal::admit_stored`
+implements steps 1, 3 and 4 for Accounting's stored journal; step 2 is carried out by Accounting's receipts and references, and the
+sequence is replaced by link order. This difference is recorded in [LEDGER-DESIGN.md](../../../LEDGER-DESIGN.md) as still open.
+
+### Limits
+
+The properties are shown by tests over chosen and generated histories (`src/tests.rs`, `rust/tests/scale`), not proved for all
+histories. Concurrency, crash and partition are outside this model; see the [failure model](../../assurance/failure_models/FAILURE-MODEL.md).
+
+## The design
+
 **Status:** proposed normative design; implementation and independent qualification pending.
 
 **Authority:** `LEDGER-DESIGN.md`, sections 51–59, 69; latest alias dispositions control physical paths.
