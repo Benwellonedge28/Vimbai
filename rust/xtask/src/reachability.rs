@@ -342,6 +342,34 @@ fn build(root: &Path) -> Graph {
                 edges.insert((node.0.clone(), target));
             }
         }
+        // A module names its own children by their bare names: `checks::run(check)` in a module that declares `mod checks;`
+        // is a call into `checks` as surely as `crate::..::checks::run` is. Only names the file itself declares as modules
+        // are read this way, so a local variable or a type that happens to share a name is not mistaken for one.
+        for name in declared_children(&source) {
+            let marker = format!("{name}::");
+            for at in find_all(&source, &marker) {
+                if at > 0 {
+                    let before = source[..at].chars().next_back().unwrap_or(' ');
+                    if before.is_ascii_alphanumeric() || before == '_' || before == ':' {
+                        continue;
+                    }
+                }
+                // a re-export is not a call: what reaches it is whatever calls the name it exports, which the
+                // re-export map resolves, so `pub use corporate::tax;` alone reaches nothing
+                let line_start = source[..at].rfind('\n').map_or(0, |newline| newline + 1);
+                let line = source[line_start..].trim_start();
+                if ["use ", "pub use ", "pub(crate) use "]
+                    .iter()
+                    .any(|start| line.starts_with(start))
+                {
+                    continue;
+                }
+                let mut target = node.1.clone();
+                target.push(name.clone());
+                target.extend(leading_module_path(&source[at + marker.len()..]));
+                edges.insert((node.0.clone(), target));
+            }
+        }
         for at in find_all(&source, "vimbai_") {
             let rest = &source[at + "vimbai_".len()..];
             let Some(end) = rest.find("::") else {
@@ -363,6 +391,25 @@ fn build(root: &Path) -> Graph {
         graph.edges.insert(node, edges);
     }
     graph
+}
+
+/// The modules a file declares with `mod name;`, `pub mod name;` or `pub(crate) mod name;`.
+fn declared_children(source: &str) -> Vec<String> {
+    let mut found = Vec::new();
+    for line in source.lines() {
+        let trimmed = line.trim();
+        let rest = trimmed
+            .strip_prefix("pub mod ")
+            .or_else(|| trimmed.strip_prefix("pub(crate) mod "))
+            .or_else(|| trimmed.strip_prefix("mod "));
+        if let Some(name) = rest.and_then(|rest| rest.strip_suffix(';')) {
+            let name = name.trim();
+            if is_module_segment(name) && name != "tests" {
+                found.push(name.to_string());
+            }
+        }
+    }
+    found
 }
 
 fn is_module_segment(text: &str) -> bool {
@@ -620,5 +667,11 @@ mod tests {
         local_use(&tree.tree, &node, node.1.clone(), &mut edges);
         let paths: Vec<_> = edges.iter().map(|(_, path)| path.join("::")).collect();
         assert_eq!(paths, ["a::c::d", "a::c::e", "a::f"]);
+    }
+
+    #[test]
+    fn a_module_reads_only_the_children_it_declares() {
+        let source = "pub mod checks;\nmod plan;\n#[cfg(test)]\nmod tests;\nfn run() { checks::scope::check(); other::thing(); }";
+        assert_eq!(declared_children(source), ["checks", "plan"]);
     }
 }
