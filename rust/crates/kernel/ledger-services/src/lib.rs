@@ -27,6 +27,7 @@
 pub mod account_reference;
 pub mod account_resolution;
 pub mod accounts;
+pub mod balances;
 pub mod context;
 pub mod control_account;
 pub mod double_entry;
@@ -37,3 +38,4 @@ pub mod ledger_read;
 pub mod principles;
 pub mod state_machine;
 pub mod statements;
+pub mod trial_balance;
