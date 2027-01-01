@@ -847,4 +847,109 @@ const Map<String, String> wordsPt = {
   'Say what the measure is called.': 'Diga como se chama a medida.',
   'This Book measures nothing yet, so there is nothing to work from. Add a plain measure first.':
       'Este livro ainda não mede nada, por isso não há de onde partir. Acrescente primeiro uma medida simples.',
+  'Employing people cost {cost} once the employer\'s own {employer} is counted. The wages sit in account {wagesaccount}, what is held for others in {deductionsaccount}, and what the staff are owed in {netaccount}.':
+      'Empregar pessoas custou {cost} contando a parte do empregador, {employer}. Os salários estão na conta {wagesaccount}, o que é retido para outros em {deductionsaccount} e o que é devido ao pessoal em {netaccount}.',
+  'What comes off everybody\'s pay, such as pension or social security, and what the business pays on top. Nothing is taken off unless you enter it here or under a person, so check the rates you use.':
+      'O que é descontado no salário de todos, como a pensão ou a segurança social, e o que a empresa paga por cima. Nada é descontado se não o escrever aqui ou numa pessoa, por isso confirme as taxas que usa.',
+  '1 person': '1 pessoa',
+  '{count} people': '{count} pessoas',
+  'Add at least one person and what they are paid, then work out the run.':
+      'Acrescente pelo menos uma pessoa e o que recebe, e depois calcule o processamento.',
+  'Also: {name}, {size}. {kind}.': 'Também: {name}, {size}. {kind}.',
+  'An extra payment': 'Um pagamento extra',
+  'Another line for everybody': 'Outra linha para todos',
+  'Another person': 'Outra pessoa',
+  'Cancel this run': 'Cancelar este processamento',
+  'Dated the last day of {period}. No money moves: the wages that were paid belong in the cash book.':
+      'Com data do último dia de {period}. Nenhum dinheiro se move: os salários pagos vão para o livro de caixa.',
+  'For everybody': 'Para todos',
+  'For people already paid for this month, such as a bonus':
+      'Para pessoas já pagas este mês, como um prémio',
+  'Give {what} either a percentage or an amount, and not both.':
+      'Dê a {what} uma percentagem ou um valor, não os dois.',
+  'Gross pay, and what comes off this person alone. An amount here takes the place of a line of the same name for everybody, so enter 0 for somebody who does not pay it.':
+      'Salário bruto, e o que se desconta só a esta pessoa. Um valor aqui substitui a linha com o mesmo nome para todos, por isso escreva 0 para quem não a paga.',
+  'Gross {gross}, {withheld} off, takes home {net}':
+      'Bruto {gross}, {withheld} descontados, líquido {net}',
+  'In the books': 'Nos livros',
+  'Month': 'Mês',
+  'Not now': 'Agora não',
+  'One of the lines for everybody has no name.':
+      'Uma das linhas para todos não tem nome.',
+  'One of the people on this run has no name.':
+      'Uma das pessoas deste processamento não tem nome.',
+  'Post it to the books': 'Lançá-lo nos livros',
+  'Post it': 'Lançar',
+  'Post the wages for {period}': 'Lançar os salários de {period}',
+  'Remove': 'Remover',
+  'Say what {who} is paid, or clear their row.':
+      'Diga quanto {who} recebe, ou limpe a linha.',
+  'Say which month this payroll is for, as 2026-11.':
+      'Diga a que mês se refere este processamento, no formato 2026-11.',
+  'Start another run': 'Começar outro processamento',
+  'Start from {monthbefore}': 'Partir de {monthbefore}',
+  'The books now say': 'Os livros dizem agora',
+  'The pay runs of {month} could not be read: {reason}':
+      'Não foi possível ler os processamentos de {month}: {reason}',
+  'The payroll for {period} is in the books.':
+      'O processamento de {period} está nos livros.',
+  'The payroll period, as 2026-11':
+      'O período do processamento, no formato 2026-11',
+  'The work cost {cost}: {gross} of wages and {employer} the business adds on top. {net} is owed to the staff, and {held} is held for the tax authority, the pension fund and anybody else it is owed to.':
+      'O trabalho custou {cost}: {gross} de salários e {employer} que a empresa acrescenta. {net} é devido ao pessoal e {held} fica retido para a autoridade tributária, o fundo de pensões e quem mais tiver direito.',
+  'There is no pay run for {month} to start from.':
+      'Não há processamento de {month} de onde partir.',
+  'These figures do not add up, so they will not be posted.':
+      'Estes números não batem certo, por isso não serão lançados.',
+  'This approves the run and puts it into the books. No money moves. Reference {reference}; once it is in the books it cannot be edited.':
+      'Isto aprova o processamento e lança-o nos livros. Nenhum dinheiro se move. Referência {reference}; depois de estar nos livros não pode ser alterado.',
+  'This payroll costs {cost} {currency}':
+      'Este processamento custa {cost} {currency}',
+  'What each person gets': 'O que cada pessoa recebe',
+  'What it does': 'O que faz',
+  'What this posts': 'O que isto lança',
+  'Who is paid': 'Quem é pago',
+  'Work it out again': 'Calcular de novo',
+  'Work out the run': 'Calcular o processamento',
+  'You have changed something since. Work the run out again before it goes into the books.':
+      'Alterou algo desde então. Calcule o processamento de novo antes de ir para os livros.',
+  'approved, not in the books yet': 'aprovado, ainda não nos livros',
+  'being put into the books': 'a ser lançado nos livros',
+  'cancelled': 'cancelado',
+  'in the books': 'nos livros',
+  'worked out, not approved': 'calculado, não aprovado',
+  '{percent}% of gross pay': '{percent}% do salário bruto',
+  '{period} · reference {reference}, dated {entrydate}. Gross wages {gross}, {withheld} withheld, {owed} owed to staff.':
+      '{period} · referência {reference}, com data de {entrydate}. Salários brutos {gross}, {withheld} retidos, {owed} devidos ao pessoal.',
+  '{reference}: {state}. {people}, {period}.':
+      '{reference}: {state}. {people}, {period}.',
+  '{state} · {people} · costs {cost}': '{state} · {people} · custa {cost}',
+  'Percent of gross pay': 'Percentagem do salário bruto',
+  'On no more pay than (if there is a limit)':
+      'Sobre um salário não superior a (se houver limite)',
+  'Or a fixed amount': 'Ou um valor fixo',
+  'Gross pay': 'Salário bruto',
+  'Income tax (if any)': 'Imposto sobre o rendimento (se houver)',
+  'Medical aid (if any)': 'Seguro de saúde (se houver)',
+  'Other deductions (if any)': 'Outros descontos (se houver)',
+  'Net pay out': 'Líquido pago',
+  'Paid by the business on top': 'Pago pela empresa por cima',
+  'Cost to the business': 'Custo para a empresa',
+  'Added to pay': 'Acrescentado ao salário',
+  'Taken off: income tax': 'Descontado: imposto sobre o rendimento',
+  'Taken off: social security': 'Descontado: segurança social',
+  'Taken off: pension': 'Descontado: pensão',
+  'Taken off: medical aid': 'Descontado: seguro de saúde',
+  'Taken off: something else': 'Descontado: outra coisa',
+  'pay': 'o salário',
+  'income tax': 'o imposto sobre o rendimento',
+  'medical aid': 'o seguro de saúde',
+  'other deductions': 'os outros descontos',
+  'percentage': 'a percentagem',
+  'amount': 'o valor',
+  'ceiling': 'o limite',
+  '{who}\'s {what} cannot be less than nothing.':
+      'Para {who}, {what} não pode ser menos do que nada.',
+  '{who}\'s {what} is not an amount: "{text}".':
+      'Para {who}, {what} não é um valor: "{text}".',
 };
