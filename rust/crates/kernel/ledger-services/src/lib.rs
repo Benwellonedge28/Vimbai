@@ -30,6 +30,7 @@ pub mod accounts;
 pub mod balances;
 pub mod context;
 pub mod control_account;
+pub mod control_accounts;
 pub mod double_entry;
 pub mod foundation;
 pub mod integrity;

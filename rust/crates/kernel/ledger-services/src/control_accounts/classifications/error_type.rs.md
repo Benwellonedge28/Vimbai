@@ -57,3 +57,7 @@ New local acceptance (NotRun): A record stores legacy reason L and mapped reason
 Historical reference LS95-01 below is unresolved in the exact pinned master or missing linked suite; it is retained as historical context, not recovered execution or case evidence.
 
 LS95-01 (NotRun), in the owning [Ledger Services design](../../../LEDGER-SERVICES-DESIGN.md). Exercise a qualifying result and then alter the exact input implicated by this rule. Assert the grade, evidence reference and preserved prior edition rather than only checking success.
+
+## As built, 2027-01-01
+
+Built in `error_type.rs`. Tested by `an_old_word_keeps_its_own_spelling_and_is_not_guessed`. The ledger kernel's own types are reused rather than made again.

@@ -55,3 +55,7 @@ LS95-01 (NotRun), in the owning [Ledger Services design](../../../LEDGER-SERVICE
 **File-specific proposed acceptance (NotRun):** Two mock assignment records cite same discrepancy but different revisions; reader preserves both and supplied unresolved review status without reassignment or adjustment.
 
 Original acceptance trace: `LS95-01`. This is design qualification only; execution and owner acceptance remain NotRun.
+
+## As built, 2027-01-01
+
+Built in `assignment.rs`. The ledger kernel's own types are reused rather than made again.
