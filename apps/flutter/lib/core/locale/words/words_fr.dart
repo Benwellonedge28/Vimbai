@@ -966,4 +966,55 @@ const Map<String, String> wordsFr = {
       'Pour {who}, {what} ne peut pas être inférieur à zéro.',
   '{who}\'s {what} is not an amount: "{text}".':
       'Pour {who}, {what} n\'est pas un montant : « {text} ».',
+  'What one unit of that money is worth in the Book\'s money. Needed whenever a money is named.':
+      'Ce que vaut une unité de cette monnaie dans la monnaie du livre. Nécessaire dès qu\'une monnaie est indiquée.',
+  'A code such as USD. Leave empty when the customer pays in the money this Book keeps.':
+      'Un code comme USD. Laissez vide si le client paie dans la monnaie de ce livre.',
+  'A one-off discount': 'Une remise ponctuelle',
+  'Add a line': 'Ajouter une ligne',
+  'An invoice bills a customer for what you sold them. Raising one here does not post to the ledger: the entry that records the sale is still yours to make in Journal entries.':
+      'Une facture réclame au client ce que vous lui avez vendu. En émettre une ici ne passe rien au grand livre : l\'écriture qui enregistre la vente reste à faire par vous dans Écritures de journal.',
+  'Billed in another money': 'Facturé dans une autre monnaie',
+  'Customer name': 'Nom du client',
+  'Discount': 'Remise',
+  'Due on a day you do not work: {why}.':
+      'Échéance un jour où vous ne travaillez pas : {why}.',
+  'How the Book will name this invoice':
+      'Comment le livre nommera cette facture',
+  'Invoice number': 'Numéro de facture',
+  'Lines': 'Lignes',
+  'No invoices raised yet': 'Aucune facture émise pour l\'instant',
+  'Off the total, before tax. Leave empty for none.':
+      'Sur le total, avant taxes. Laissez vide s\'il n\'y en a pas.',
+  'Quantity': 'Quantité',
+  'Raise an invoice': 'Émettre une facture',
+  'Remove this line': 'Retirer cette ligne',
+  'The rate': 'Le taux',
+  'This Book has no customers yet, so name the first one here.':
+      'Ce livre n\'a pas encore de clients : nommez le premier ici.',
+  'Total': 'Total',
+  'Unit price': 'Prix unitaire',
+  'What was sold': 'Ce qui a été vendu',
+  'Who owes what': 'Qui doit quoi',
+  'Nothing is owing on this Book\'s invoices.':
+      'Rien n\'est dû sur les factures de ce livre.',
+  'Choose a customer, or name a new one.':
+      'Choisissez un client, ou nommez-en un nouveau.',
+  'Give at least one line a description, a quantity and a price.':
+      'Donnez à au moins une ligne une description, une quantité et un prix.',
+  'Make it {day}': 'La mettre au {day}',
+  'Payment due {day}': 'À payer le {day}',
+  'Raise it': 'L\'émettre',
+  'Raised {day}': 'Émise le {day}',
+  'Raising…': 'Émission…',
+  'The due date cannot be before the invoice date.':
+      'L\'échéance ne peut pas précéder la date de la facture.',
+  'The invoices': 'Les factures',
+  '{invoicenumber} raised for {total}': '{invoicenumber} émise pour {total}',
+  '{owing} still to come in across {count} invoices.':
+      '{owing} restent à encaisser sur {count} factures.',
+  '{owing} still to come in on 1 invoice.':
+      '{owing} restent à encaisser sur 1 facture.',
+  '{reading} The engine gives this without being asked.':
+      '{reading} Le moteur l\'accorde sans qu\'on le demande.',
 };

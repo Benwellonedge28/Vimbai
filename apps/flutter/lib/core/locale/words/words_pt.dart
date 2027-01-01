@@ -952,4 +952,54 @@ const Map<String, String> wordsPt = {
       'Para {who}, {what} não pode ser menos do que nada.',
   '{who}\'s {what} is not an amount: "{text}".':
       'Para {who}, {what} não é um valor: "{text}".',
+  'What one unit of that money is worth in the Book\'s money. Needed whenever a money is named.':
+      'Quanto vale uma unidade dessa moeda na moeda do livro. Necessário sempre que se indica uma moeda.',
+  'A code such as USD. Leave empty when the customer pays in the money this Book keeps.':
+      'Um código como USD. Deixe vazio quando o cliente paga na moeda deste livro.',
+  'A one-off discount': 'Um desconto pontual',
+  'Add a line': 'Acrescentar uma linha',
+  'An invoice bills a customer for what you sold them. Raising one here does not post to the ledger: the entry that records the sale is still yours to make in Journal entries.':
+      'Uma fatura cobra ao cliente o que lhe vendeu. Emiti-la aqui não lança nada no razão: o lançamento que regista a venda continua a ser seu, em Lançamentos de diário.',
+  'Billed in another money': 'Faturado noutra moeda',
+  'Customer name': 'Nome do cliente',
+  'Discount': 'Desconto',
+  'Due on a day you do not work: {why}.':
+      'Vence num dia em que não trabalha: {why}.',
+  'How the Book will name this invoice': 'Como o livro vai chamar esta fatura',
+  'Invoice number': 'Número da fatura',
+  'Lines': 'Linhas',
+  'No invoices raised yet': 'Ainda não há faturas emitidas',
+  'Off the total, before tax. Leave empty for none.':
+      'Sobre o total, antes de impostos. Deixe vazio se não houver.',
+  'Quantity': 'Quantidade',
+  'Raise an invoice': 'Emitir uma fatura',
+  'Remove this line': 'Remover esta linha',
+  'The rate': 'A taxa',
+  'This Book has no customers yet, so name the first one here.':
+      'Este livro ainda não tem clientes, por isso indique aqui o primeiro.',
+  'Total': 'Total',
+  'Unit price': 'Preço unitário',
+  'What was sold': 'O que foi vendido',
+  'Who owes what': 'Quem deve o quê',
+  'Nothing is owing on this Book\'s invoices.':
+      'Nada está em dívida nas faturas deste livro.',
+  'Choose a customer, or name a new one.':
+      'Escolha um cliente, ou indique um novo.',
+  'Give at least one line a description, a quantity and a price.':
+      'Dê a pelo menos uma linha uma descrição, uma quantidade e um preço.',
+  'Make it {day}': 'Passar para {day}',
+  'Payment due {day}': 'Pagamento a {day}',
+  'Raise it': 'Emitir',
+  'Raised {day}': 'Emitida a {day}',
+  'Raising…': 'A emitir…',
+  'The due date cannot be before the invoice date.':
+      'A data de vencimento não pode ser anterior à data da fatura.',
+  'The invoices': 'As faturas',
+  '{invoicenumber} raised for {total}': '{invoicenumber} emitida por {total}',
+  '{owing} still to come in across {count} invoices.':
+      '{owing} ainda por receber em {count} faturas.',
+  '{owing} still to come in on 1 invoice.':
+      '{owing} ainda por receber em 1 fatura.',
+  '{reading} The engine gives this without being asked.':
+      '{reading} O motor dá-o sem ser pedido.',
 };
