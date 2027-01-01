@@ -6,6 +6,9 @@ Notable changes, newest first. Format follows Keep a Changelog; versions follow 
 
 ### Added
 
+- The whole ledger services design is built (704 source pages, 14 benches, 11 examples): reconciliation that leaves ties for a person, fourteen integrity checks with a grade earned only from mandatory checks over the whole Book, queries and pages over the posted journal, the Book as known on a day, document lifecycles marked posted only with the ledger's receipt, traces, corrections judged by the kernel's mirror rule, restore checks, and the rest.
+- Seven routes open the ledger services to a Book: `GET /accounting/ledger/checks`, `GET /accounting/ledger/diagnostics`, `POST /accounting/ledger/query`, `GET /accounting/ledger/accounts/{account}/statement`, `GET /accounting/ledger/as-known`, `POST /accounting/ledger/reconcile` and `GET /accounting/ledger/entries/{entry}/trace`.
+
 - A posting that needs an ordinary account the Book does not have opens it, marked provisional, instead of asking for an account
   number; a fact stated in words that name nothing opens a cost or kind of trade by those words, and its preview says so.
   A missing receivables, payables, tax, suspense, inventory, money or owners' account is refused, naming the setting to make.

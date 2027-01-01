@@ -57,7 +57,12 @@ services:
   - GET /accounting/journal-entries/{}
   - GET /accounting/jurisdiction
   - GET /accounting/jurisdictions
+  - GET /accounting/ledger/accounts/{}/statement
+  - GET /accounting/ledger/as-known
   - GET /accounting/ledger/checkpoint-candidate
+  - GET /accounting/ledger/checks
+  - GET /accounting/ledger/diagnostics
+  - GET /accounting/ledger/entries/{}/trace
   - GET /accounting/ledger/integrity
   - GET /accounting/ledger/recovery-readiness
   - GET /accounting/ledgers/{}
@@ -132,6 +137,8 @@ services:
   - POST /accounting/journal-reviews/{}/{}
   - POST /accounting/jurisdiction
   - POST /accounting/jurisdiction/{}/end
+  - POST /accounting/ledger/query
+  - POST /accounting/ledger/reconcile
   - POST /accounting/measures
   - POST /accounting/measures/standard
   - POST /accounting/offline-device-quarantines

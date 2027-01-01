@@ -16,6 +16,7 @@ use accounting::foreign_currency::functional_currency;
 use accounting::fx_revaluation;
 use accounting::fx_settlement;
 use accounting::ledger_book as book;
+use accounting::ledger_checks;
 use accounting::measures;
 use accounting::opening_balances;
 use accounting::payroll;
@@ -3111,6 +3112,122 @@ async fn list_estimations(State(graph): GraphState, headers: HeaderMap) -> Respo
     answer(papers::list_profit_estimations(graph.as_ref(), &scope))
 }
 
+/// The ledger services' reads are open to a Book whose journal is not protected; a protected journal is read only through its
+/// protected reports, which check who may read it, so these refuse it rather than go round that check.
+fn ledger_checks_open(
+    graph: &(impl store::Graph + ?Sized),
+    scope: &store::BookScope,
+) -> Result<(), store::StoreError> {
+    match crate::journal_trust::mode(graph, &scope.book_id)? {
+        crate::journal_trust::JournalMode::Legacy => Ok(()),
+        crate::journal_trust::JournalMode::Protected(_) => Err(store::StoreError::BadRequest(
+            "A Book with a protected journal is read through its protected reports; these ledger checks are not open to it yet."
+                .into(),
+        )),
+    }
+}
+
+/// `GET /ledger/checks`: every integrity check over the Book and the grade it earned.
+async fn ledger_integrity_checks(State(graph): GraphState, headers: HeaderMap) -> Response {
+    let scope = match scope_of(&headers) {
+        Ok(scope) => scope,
+        Err(response) => return *response,
+    };
+    answer(
+        ledger_checks_open(graph.as_ref(), &scope)
+            .and_then(|()| ledger_checks::integrity(graph.as_ref(), &scope)),
+    )
+}
+
+/// `GET /ledger/diagnostics`: what looks wrong in the Book's records.
+async fn ledger_diagnostics(State(graph): GraphState, headers: HeaderMap) -> Response {
+    let scope = match scope_of(&headers) {
+        Ok(scope) => scope,
+        Err(response) => return *response,
+    };
+    answer(
+        ledger_checks_open(graph.as_ref(), &scope)
+            .and_then(|()| ledger_checks::diagnostics(graph.as_ref(), &scope)),
+    )
+}
+
+/// `POST /ledger/query`: posted lines by filter, a page at a time, with totals.
+async fn ledger_query(
+    State(graph): GraphState,
+    headers: HeaderMap,
+    payload: Option<Json<Value>>,
+) -> Response {
+    let scope = match scope_of(&headers) {
+        Ok(scope) => scope,
+        Err(response) => return *response,
+    };
+    let asked = body_of(payload);
+    answer(
+        ledger_checks_open(graph.as_ref(), &scope)
+            .and_then(|()| ledger_checks::query(graph.as_ref(), &scope, &asked)),
+    )
+}
+
+/// `GET /ledger/accounts/{account_number}/statement`: one account's statement with its running balance.
+async fn ledger_account_statement(
+    State(graph): GraphState,
+    headers: HeaderMap,
+    Path(account_number): Path<String>,
+    RawQuery(query): RawQuery,
+) -> Response {
+    let scope = match scope_of(&headers) {
+        Ok(scope) => scope,
+        Err(response) => return *response,
+    };
+    let asked = query_object(query.as_deref());
+    answer(
+        ledger_checks_open(graph.as_ref(), &scope).and_then(|()| {
+            ledger_checks::statement(graph.as_ref(), &scope, &account_number, &asked)
+        }),
+    )
+}
+
+/// `GET /ledger/as-known`: the Book's movements in a window as they had been recorded by a moment.
+async fn ledger_as_known(
+    State(graph): GraphState,
+    headers: HeaderMap,
+    RawQuery(query): RawQuery,
+) -> Response {
+    let scope = match scope_of(&headers) {
+        Ok(scope) => scope,
+        Err(response) => return *response,
+    };
+    let asked = query_object(query.as_deref());
+    answer(
+        ledger_checks_open(graph.as_ref(), &scope)
+            .and_then(|()| ledger_checks::as_known(graph.as_ref(), &scope, &asked)),
+    )
+}
+
+/// `POST /ledger/reconcile`: two lists of rows matched, ties left for a person.
+async fn ledger_reconcile(headers: HeaderMap, payload: Option<Json<Value>>) -> Response {
+    if let Err(response) = scope_of(&headers) {
+        return *response;
+    }
+    answer(ledger_checks::reconcile(&body_of(payload)))
+}
+
+/// `GET /ledger/entries/{entry_id}/trace`: the entries linked to one.
+async fn ledger_trace(
+    State(graph): GraphState,
+    headers: HeaderMap,
+    Path(entry_id): Path<String>,
+) -> Response {
+    let scope = match scope_of(&headers) {
+        Ok(scope) => scope,
+        Err(response) => return *response,
+    };
+    answer(
+        ledger_checks_open(graph.as_ref(), &scope)
+            .and_then(|()| ledger_checks::trace(graph.as_ref(), &scope, &entry_id)),
+    )
+}
+
 /// The service's own paths, and the same routes under the record prefix.
 pub fn router(graph: GraphHandle) -> Router {
     let mut router = Router::new();
@@ -3176,6 +3293,28 @@ pub fn router(graph: GraphHandle) -> Router {
                 post(reverse_entry),
             )
             .route(&format!("{prefix}/ledger/integrity"), get(integrity))
+            .route(
+                &format!("{prefix}/ledger/checks"),
+                get(ledger_integrity_checks),
+            )
+            .route(
+                &format!("{prefix}/ledger/diagnostics"),
+                get(ledger_diagnostics),
+            )
+            .route(&format!("{prefix}/ledger/query"), post(ledger_query))
+            .route(
+                &format!("{prefix}/ledger/accounts/:account_number/statement"),
+                get(ledger_account_statement),
+            )
+            .route(&format!("{prefix}/ledger/as-known"), get(ledger_as_known))
+            .route(
+                &format!("{prefix}/ledger/reconcile"),
+                post(ledger_reconcile),
+            )
+            .route(
+                &format!("{prefix}/ledger/entries/:entry_id/trace"),
+                get(ledger_trace),
+            )
             .route(
                 &format!("{prefix}/ledger/checkpoint-candidate"),
                 get(checkpoint_candidate),
