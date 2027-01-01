@@ -7,8 +7,11 @@ This section describes the current code. Everything below it is the earlier desi
 The general ledger: accounts, the journal, drafts, and the statements worked out from them. Since 2027-01-01 a new journal entry is
 stamped under format 1 by Ledger Core (`stamp_stored`), with `hash_format` and `ledger_book` stored beside it; an entry stamped before
 keeps its old stamp and still verifies, and every check of a stamp tries format 1 for an entry that says so.
-Just before it stamps, `write_posting` also runs Ledger Core's `check_stored` over the entry as stored. Accounting's own checks run
-first and give the friendlier reason; the kernel's check is the backstop, so an entry the kernel would refuse is never stamped.
+Every entry is stamped through Ledger Core's door for stored entries, `admit_stored`: it checks the entry is for this Book, holds to
+the ledger's line and balance rules, and, for a reversal, is the whole mirror of the entry it takes back, which `write_posting` is now
+given rather than its id. Accounting's own checks run first and give the friendlier reason; the door is the backstop, so an entry the
+ledger would refuse is never stamped. A reversal now says the money of the entry it takes back when that entry said one, so the two are
+in the same money on their face and not only by the rule that reads it.
 
 | Rule | Where it is tested |
 | --- | --- |

@@ -53,7 +53,7 @@ use vimbai_ledger_core::hash_chain::{
     chain_state_from_digests, compute_entry_hash, journal_link_order, EntryDigest, GENESIS_HASH,
 };
 use vimbai_ledger_core::integrity::hash_chains::stored_journal::{
-    check_stored, is_format_one, stamp_stored, BOOK_FIELD, FORMAT_FIELD, FORMAT_ONE,
+    admit_stored, is_format_one, stamp_stored, BOOK_FIELD, FORMAT_FIELD, FORMAT_ONE,
 };
 use vimbai_store::amounts::{wire, WIRE_AMOUNT_SCALE};
 use vimbai_store::read::{field, flag, optional, or_default, refused, text};
@@ -838,7 +838,7 @@ fn write_posting<G: Graph + ?Sized>(
     scope: &BookScope,
     payload: &Value,
     draft: Option<&Value>,
-    reverses: Option<&str>,
+    reverses: Option<&Value>,
     receipt: Option<vimbai_store::PostingReceipt>,
     security: Option<&JournalSecurityGuard>,
 ) -> Result<Value, StoreError> {
@@ -886,7 +886,7 @@ fn write_posting<G: Graph + ?Sized>(
 
     let mut body = body;
     if let Some(original) = reverses {
-        body["reverses_entry_id"] = json!(original);
+        body["reverses_entry_id"] = json!(field(original, "id"));
     }
     if let Some(code) = former_money(graph, scope, field(payload, RECORDED_IN))? {
         body[RECORDED_IN] = json!(code);
@@ -905,11 +905,10 @@ fn write_posting<G: Graph + ?Sized>(
     if let Some(object) = stamping.as_object_mut() {
         object.insert("lines".into(), Value::Array(lines.clone()));
     }
-    // the ledger's own rules, whatever this module has already checked, before anything is stamped
-    check_stored(&stamping)
+    // the ledger's one door, whatever this module has already checked: the entry is for this Book, it holds to the ledger's rules,
+    // a reversal is the whole mirror of the entry it takes back, and only then is it stamped
+    let stamp = admit_stored(&scope.book_id, &stamping, reverses, &prev_hash)
         .map_err(|reason| refused(&format!("The ledger refused this entry: {reason}.")))?;
-    let stamp = stamp_stored(&prev_hash, &stamping)
-        .map_err(|reason| refused(&format!("cannot stamp the entry: {reason}")))?;
 
     let mut stored_body = body.clone();
     stored_body["entry_hash"] = json!(stamp);
@@ -1401,20 +1400,13 @@ pub(crate) fn write_reversal<G: Graph + ?Sized>(
     receipt: Option<vimbai_store::PostingReceipt>,
 ) -> Result<Value, StoreError> {
     let posting = reversal_posting(original, corrected)?;
-    write_posting(
-        graph,
-        scope,
-        &posting,
-        None,
-        Some(field(original, "id")),
-        receipt,
-        None,
-    )
+    write_posting(graph, scope, &posting, None, Some(original), receipt, None)
 }
 
 /// Exact, verified original and complete inverse posting prepared by accounting.
 pub struct PreparedReversal {
     target: JournalReversalTarget,
+    original: Value,
     posting: Value,
     debit_total: Money,
 }
@@ -1426,6 +1418,11 @@ impl PreparedReversal {
 
     pub fn posting(&self) -> &Value {
         &self.posting
+    }
+
+    /// The verified entry this reversal takes back, with its lines.
+    pub fn original(&self) -> &Value {
+        &self.original
     }
 
     pub fn debit_total(&self) -> &Money {
@@ -1477,6 +1474,7 @@ pub fn prepare_protected_reversal<G: Graph + ?Sized>(
     let debit_total = protected_journal_amount(&posting)?;
     Ok(PreparedReversal {
         target,
+        original,
         posting,
         debit_total,
     })
@@ -1499,7 +1497,7 @@ pub fn commit_protected_reversal<G: Graph + ?Sized>(
         scope,
         posting,
         None,
-        Some(target.entry_id()),
+        Some(reversal.original()),
         None,
         Some(security),
     );
@@ -1534,7 +1532,7 @@ fn reversal_posting(original: &Value, corrected: Option<&str>) -> Result<Value, 
 
     let description = field(original, "description");
     let reference = field(original, "reference_number");
-    Ok(json!({
+    let mut posting = json!({
         "entry_date": corrected
             .map(str::to_owned)
             .filter(|date| !date.is_empty())
@@ -1555,7 +1553,14 @@ fn reversal_posting(original: &Value, corrected: Option<&str>) -> Result<Value, 
         "source_module": if trading(original) { "Manual" } else { CLOSING_ENTRY_MODULE },
         "status": "posted",
         "lines": lines,
-    }))
+    });
+    // a reversal is in the money of the entry it takes back, so the two always come to nothing; an entry that said its money says it
+    // again here
+    let kept_in = field(original, RECORDED_IN);
+    if !kept_in.is_empty() {
+        posting[RECORDED_IN] = json!(kept_in);
+    }
+    Ok(posting)
 }
 
 /// `DELETE /journal-entries/{id}`: a draft can go, a posted entry cannot.

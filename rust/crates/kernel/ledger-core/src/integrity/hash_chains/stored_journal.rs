@@ -154,6 +154,51 @@ pub fn stamp_stored(prev_hash: &str, stored: &Value) -> Result<String, LedgerErr
     )
 }
 
+/// The one door for an entry a Book stores: the entry is for this Book, it holds to the ledger's line and balance rules, a reversal is
+/// the whole mirror of the entry it takes back, and only then is it stamped after the stamp before it. `original` is the stored entry
+/// a reversal takes back, as read from this Book; an original older than format 1 carries no Book of its own and is this Book's.
+pub fn admit_stored(
+    book: &str,
+    stored: &Value,
+    original: Option<&Value>,
+    prev_hash: &str,
+) -> Result<String, LedgerError> {
+    let entry = entry_from_stored(stored)?;
+    LedgerScope::book(BookId::new(book)?).require(&entry.scope)?;
+    check_stored(stored)?;
+    if let Some(named) = &entry.reverses {
+        let Some(original) = original else {
+            return Err(LedgerError::UnknownOriginal {
+                entry: named.to_string(),
+            });
+        };
+        let mut read = exact(original);
+        if text(&read, BOOK_FIELD).is_empty() {
+            read[BOOK_FIELD] = Value::String(book.to_owned());
+        }
+        let taken_back = entry_from_stored(&read)?;
+        crate::corrections::reversal::check_full_reversal(&entry, &[taken_back])?;
+    }
+    stamp_stored(prev_hash, stored)
+}
+
+/// A stored entry with any amount written as a JSON number turned into its decimal text, as the oldest entries keep them. A number
+/// with more places than six is still refused when it is read.
+fn exact(stored: &Value) -> Value {
+    let mut copy = stored.clone();
+    if let Some(lines) = copy.get_mut("lines").and_then(Value::as_array_mut) {
+        for line in lines {
+            for key in ["debit", "credit"] {
+                if let Some(Value::Number(number)) = line.get(key) {
+                    let said = number.to_string();
+                    line[key] = Value::String(said);
+                }
+            }
+        }
+    }
+    copy
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -221,5 +266,64 @@ mod tests {
         damaged["lines"][0]["debit"] = json!("lots");
         assert!(stamp_stored(&zero, &damaged).is_err());
         assert!(stamp_stored("not hex", &stored()).is_err());
+    }
+
+    fn reversal_of(original: &Value) -> Value {
+        let mut back = original.clone();
+        back["id"] = json!("e-2");
+        back["reverses_entry_id"] = json!("e-1");
+        for line in back["lines"].as_array_mut().unwrap() {
+            let (debit, credit) = (line["debit"].clone(), line["credit"].clone());
+            line["debit"] = credit;
+            line["credit"] = debit;
+        }
+        back
+    }
+
+    #[test]
+    fn the_door_for_a_stored_entry_checks_its_book_its_balance_and_a_whole_reversal_before_it_stamps(
+    ) {
+        let tip = "ab".repeat(32);
+        let entry = stored();
+        assert_eq!(
+            admit_stored("book-1", &entry, None, &tip).unwrap(),
+            stamp_stored(&tip, &entry).unwrap()
+        );
+        assert!(matches!(
+            admit_stored("book-2", &entry, None, &tip),
+            Err(LedgerError::ScopeMismatch { .. })
+        ));
+
+        let back = reversal_of(&entry);
+        assert!(admit_stored("book-1", &back, Some(&entry), &tip).is_ok());
+        assert!(matches!(
+            admit_stored("book-1", &back, None, &tip),
+            Err(LedgerError::UnknownOriginal { .. })
+        ));
+        // half a reversal is not a reversal
+        let mut half = back.clone();
+        for line in half["lines"].as_array_mut().unwrap() {
+            for key in ["debit", "credit"] {
+                if line[key] == json!("25.000000") {
+                    line[key] = json!("12.500000");
+                }
+            }
+        }
+        assert!(matches!(
+            admit_stored("book-1", &half, Some(&entry), &tip),
+            Err(LedgerError::PartialReversalUnsupported | LedgerError::ReversalMismatch(_))
+        ));
+        // the same amounts on other accounts are not the mirror
+        let mut elsewhere = back.clone();
+        elsewhere["lines"][0]["account_number"] = json!("1100");
+        assert!(admit_stored("book-1", &elsewhere, Some(&entry), &tip).is_err());
+        // an original from before format 1 names no Book and keeps its amounts as numbers
+        let mut older = entry.clone();
+        older.as_object_mut().unwrap().remove("ledger_book");
+        older["lines"][0]["debit"] = json!(25);
+        older["lines"][1]["credit"] = json!(25);
+        older["lines"][0]["credit"] = json!(0);
+        older["lines"][1]["debit"] = json!(0);
+        assert!(admit_stored("book-1", &back, Some(&older), &tip).is_ok());
     }
 }

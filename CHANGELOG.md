@@ -6,8 +6,9 @@ Notable changes, newest first. Format follows Keep a Changelog; versions follow 
 
 ### Added
 
-- Every journal entry the Book writes is now checked by the ledger kernel's own rules before it is stamped, so an unbalanced entry, a line
-  with both sides or an amount past six decimal places is refused with the kernel's reason.
+- Every journal entry the Book writes now goes through the ledger kernel's door before it is stamped: an entry for another Book, an
+  unbalanced entry, a line with both sides, an amount past six decimal places, or a reversal that is not the whole mirror of the entry it
+  takes back is refused with the kernel's reason.
 - The list of Books, its settings, personal finance, group savings, the note shown when something could not be read, and the pages for sales paid over time, what happened before it is posted, and the reporting standard, now show every word in French,
   Portuguese and Spanish, including sentences with dates and amounts in them.
 - The ledger kernel has one door to posting. It refuses an entry for another Book, an unbalanced entry, a line with both a debit and a
@@ -82,6 +83,7 @@ Notable changes, newest first. Format follows Keep a Changelog; versions follow 
 
 ### Fixed
 
+- A reversal of an entry recorded in money the Book used to keep now says that money itself, so the two are plainly in the same money.
 - A household bill of the 29th, 30th or 31st moved to the 28th after its first month and stayed there. It now keeps its own day and uses the last day of a
   shorter month only in that month. Bills that already moved have to be given their day again.
 - A subscription ran for 30, 90 or 365 days, so it ended some days early or late. It now runs for a month, three months or a year, and a cycle that is not

@@ -2674,9 +2674,10 @@ Every Rust file above has a specification. Sixty-six had none. Seven pages now c
 
 ### Still open
 
-1. **Accounting's posting path** stamps under format 1, and since 2027-01-01 every entry it writes is first checked by the kernel's own
-   line and balance rules (`check_stored`), so the two can no longer disagree. It does not yet call `validate_posting` itself: that needs
-   line identities, per-line currencies and dimensions Accounting does not store yet.
+1. **Accounting's posting path** stamps under format 1 through `admit_stored`, the door for stored entries, which checks the Book, the
+   line and balance rules and a whole reversal before it stamps. What it does not share with `validate_posting` yet: repeats are caught
+   by Accounting's own receipts and references rather than the kernel's operation identities, and a stored entry commits at sequence 0,
+   ordered by its links. Line identities, per-line currencies and dimensions wait for Accounting to store them.
 2. **Merkle and privacy proofs** wait for an approved profile and provider. Nothing else depends on them.
 3. The 300 OVL findings still need closing with evidence from code.
 
