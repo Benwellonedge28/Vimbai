@@ -55,3 +55,7 @@ Historical named case `LS95-06` (NotRun), exact verified owner master line 12393
 File-specific proposed acceptance (NotRun): A projection totals 10 matching expected total, but position 9 missing; report numeric agreement and incomplete source coverage.
 
 LS95-06 (NotRun), in the owning [Ledger Services design](../../LEDGER-SERVICES-DESIGN.md). Exercise a qualifying result and then alter the exact input implicated by this rule. Assert the grade, evidence reference and preserved prior edition rather than only checking success.
+
+## As built, 2027-01-01
+
+Built in `verification.rs`. Tested by `a_kept_balance_that_drifted_is_named`. The ledger kernel's own types are reused rather than made again.

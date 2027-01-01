@@ -45,3 +45,7 @@ Carry schema version and scoped stable IDs with SnapshotRef, ScopeDigest, Namesp
 # Testing
 
 **Proposed; NotRun.** Given: Opening and movement reads return two snapshots with identical end position 100 but from different adapter generations. The first expires during retry. Expected: Reject the mixed cut; return Stale on expiry and restart both reads under an explicitly obtained snapshot. Do not splice old opening to new movement. Test the original outcome at this module boundary; retain prior source state when local qualification refuses.
+
+## As built, 2027-01-01
+
+Built in `scope_binding.rs`. The ledger kernel's own types are reused rather than made again.

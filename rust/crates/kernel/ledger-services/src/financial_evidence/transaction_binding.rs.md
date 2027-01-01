@@ -55,3 +55,7 @@ Historical named case `LS95-05` (NotRun), exact verified owner master line 12391
 File-specific proposed acceptance (NotRun): A synthetic trace references operation O and effect E but missing transaction reference; display O,E and missing transaction independently.
 
 LS95-05 (NotRun), in the owning [Ledger Services design](../../LEDGER-SERVICES-DESIGN.md). Exercise a qualifying result and then alter the exact input implicated by this rule. Assert the grade, evidence reference and preserved prior edition rather than only checking success.
+
+## As built, 2027-01-01
+
+Built in `transaction_binding.rs`. The ledger kernel's own types are reused rather than made again.
