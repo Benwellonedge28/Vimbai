@@ -9,6 +9,7 @@ import 'package:vimbai_mobile_client/features/other_calendars/data/other_calenda
 import 'package:vimbai_mobile_client/features/trend/data/month_trend.dart'
     show monthNames;
 import 'package:vimbai_mobile_client/features/working_days/data/working_days.dart';
+import 'package:vimbai_mobile_client/core/locale/language.dart';
 import 'package:vimbai_mobile_client/features/year_end/data/financial_year.dart'
     show yearDayWords;
 
@@ -93,7 +94,7 @@ class _WorkingDaysPageState extends State<WorkingDaysPage> {
   Future<void> _addOpenDay() async {
     final day = await showDatePicker(
       context: context,
-      helpText: 'A day you open although it is closed',
+      helpText: context.say('A day you open although it is closed'),
       initialDate: _today,
       firstDate: DateTime(2000),
       lastDate: DateTime(2100),
@@ -106,7 +107,7 @@ class _WorkingDaysPageState extends State<WorkingDaysPage> {
     final theme = Theme.of(context);
     final held = _held;
     return Scaffold(
-      appBar: AppBar(title: const Text('Working days and holidays')),
+      appBar: AppBar(title: Text(context.say('Working days and holidays'))),
       body: ListView(
         padding: const EdgeInsets.all(16),
         children: [
@@ -117,9 +118,12 @@ class _WorkingDaysPageState extends State<WorkingDaysPage> {
           if (held == null && _busy)
             const Center(child: CircularProgressIndicator()),
           if (held != null) ...[
-            Text('The days you work', style: theme.textTheme.titleMedium),
+            Text(
+              context.say('The days you work'),
+              style: theme.textTheme.titleMedium,
+            ),
             if (held.week == null)
-              const Text('You have not said yet which days you work.'),
+              Text(context.say('You have not said yet which days you work.')),
             const SizedBox(height: 8),
             Wrap(
               spacing: 8,
@@ -127,7 +131,7 @@ class _WorkingDaysPageState extends State<WorkingDaysPage> {
               children: [
                 for (final day in weekdayNames)
                   FilterChip(
-                    label: Text(day),
+                    label: Text(context.say(day)),
                     selected: _chosen.contains(day),
                     onSelected: _busy
                         ? null
@@ -141,7 +145,11 @@ class _WorkingDaysPageState extends State<WorkingDaysPage> {
             if (_weekChanged) ...[
               const SizedBox(height: 8),
               if (held.week != null)
-                const Text('It holds from today on. Days before keep theirs.'),
+                Text(
+                  context.say(
+                    'It holds from today on. Days before keep theirs.',
+                  ),
+                ),
               FilledButton(
                 onPressed: _busy || _chosen.isEmpty
                     ? null
@@ -151,7 +159,7 @@ class _WorkingDaysPageState extends State<WorkingDaysPage> {
                             if (_chosen.contains(day)) day,
                         ], from: _today),
                       ),
-                child: const Text('Keep these days'),
+                child: Text(context.say('Keep these days')),
               ),
             ],
             const Divider(height: 32),
@@ -159,26 +167,28 @@ class _WorkingDaysPageState extends State<WorkingDaysPage> {
               children: [
                 Expanded(
                   child: Text(
-                    'Holidays in ${held.year}',
+                    context.sayWith('Holidays in {year}', {
+                      'year': '${held.year}',
+                    }),
                     style: theme.textTheme.titleMedium,
                   ),
                 ),
                 IconButton(
-                  tooltip: 'The year before',
+                  tooltip: context.say('The year before'),
                   onPressed: _busy ? null : () => _showYear(_year - 1),
                   icon: const Icon(Icons.chevron_left),
                 ),
                 IconButton(
-                  tooltip: 'The next year',
+                  tooltip: context.say('The next year'),
                   onPressed: _busy ? null : () => _showYear(_year + 1),
                   icon: const Icon(Icons.chevron_right),
                 ),
               ],
             ),
             if (held.week == null && held.rules.isNotEmpty)
-              const Text('Say which days you work to see their dates.')
+              Text(context.say('Say which days you work to see their dates.'))
             else if (held.holidays.isEmpty)
-              const Text('None.'),
+              Text(context.say('None.')),
             for (final one in held.holidays)
               ListTile(
                 contentPadding: EdgeInsets.zero,
@@ -191,33 +201,38 @@ class _WorkingDaysPageState extends State<WorkingDaysPage> {
                 ),
               ),
             if (held.holidays.any((one) => one.canDiffer))
-              const Text(
-                'An expected day can still be a day or two earlier or later. Once it is announced, add it under the same name as one day only.',
+              Text(
+                context.say(
+                  'An expected day can still be a day or two earlier or later. Once it is announced, add it under the same name as one day only.',
+                ),
               ),
             const SizedBox(height: 8),
             OutlinedButton.icon(
               onPressed: _busy ? null : _addHoliday,
               icon: const Icon(Icons.add),
-              label: const Text('Add a holiday'),
+              label: Text(context.say('Add a holiday')),
             ),
             if (held.rules.isNotEmpty) ...[
               const SizedBox(height: 16),
-              Text('Holidays you keep', style: theme.textTheme.titleSmall),
+              Text(
+                context.say('Holidays you keep'),
+                style: theme.textTheme.titleSmall,
+              ),
               for (final one in held.rules) _written(one, one.name),
             ],
             const Divider(height: 32),
             Text(
-              'Days you open all the same',
+              context.say('Days you open all the same'),
               style: theme.textTheme.titleMedium,
             ),
-            const Text('Such as a Saturday for counting stock.'),
+            Text(context.say('Such as a Saturday for counting stock.')),
             for (final one in held.openDays)
               _written(one, one.date == null ? '' : yearDayWords(one.date!)),
             const SizedBox(height: 8),
             OutlinedButton.icon(
               onPressed: _busy ? null : _addOpenDay,
               icon: const Icon(Icons.add),
-              label: const Text('Add a day'),
+              label: Text(context.say('Add a day')),
             ),
           ],
         ],
@@ -230,7 +245,7 @@ class _WorkingDaysPageState extends State<WorkingDaysPage> {
     dense: true,
     title: Text(words),
     trailing: IconButton(
-      tooltip: 'Take $words away',
+      tooltip: context.sayWith('Take {words} away', {'words': '${words}'}),
       onPressed: _busy ? null : () => _do(() => _service.remove(one.id)),
       icon: const Icon(Icons.delete_outline),
     ),
@@ -330,10 +345,10 @@ class _HolidayFormState extends State<HolidayForm> {
       key: ValueKey('$label ${all.length}'),
       isExpanded: true,
       initialValue: value,
-      decoration: InputDecoration(labelText: label),
+      decoration: InputDecoration(labelText: context.say(label)),
       items: [
         for (final one in all.entries)
-          DropdownMenuItem(value: one.key, child: Text(one.value)),
+          DropdownMenuItem(value: one.key, child: Text(context.say(one.value))),
       ],
       onChanged: (one) {
         if (one != null) setState(() => chosen(one));
@@ -357,7 +372,7 @@ class _HolidayFormState extends State<HolidayForm> {
       for (var month = 1; month <= 12; month++) month: monthNames[month - 1],
     };
     return AlertDialog(
-      title: const Text('Add a holiday'),
+      title: Text(context.say('Add a holiday')),
       content: SizedBox(
         width: 420,
         child: SingleChildScrollView(
@@ -366,7 +381,7 @@ class _HolidayFormState extends State<HolidayForm> {
             children: [
               TextField(
                 controller: _name,
-                decoration: const InputDecoration(labelText: 'Its name'),
+                decoration: InputDecoration(labelText: context.say('Its name')),
                 onChanged: (_) => setState(() {}),
               ),
               _choice('When it is', _rule, _rules, (one) => _rule = one),
@@ -407,7 +422,9 @@ class _HolidayFormState extends State<HolidayForm> {
                   },
                 ),
                 _choice(
-                  'Month of the ${_calendar!.name} calendar',
+                  context.sayWith('Month of the {calendar} calendar', {
+                    'calendar': _calendar!.name,
+                  }),
                   _otherMonth,
                   {
                     for (var one = 1; one <= _calendar!.months.length; one++)
@@ -426,10 +443,14 @@ class _HolidayFormState extends State<HolidayForm> {
                     signed: true,
                   ),
                   decoration: InputDecoration(
-                    labelText: 'Days after it',
+                    labelText: context.say('Days after it'),
                     helperText: _rule == 'easter'
-                        ? 'Good Friday is -2 and Easter Monday is 1'
-                        : '0 is the day itself and 1 is the day after',
+                        ? context.say(
+                            'Good Friday is -2 and Easter Monday is 1',
+                          )
+                        : context.say(
+                            '0 is the day itself and 1 is the day after',
+                          ),
                   ),
                   onChanged: (_) => setState(() {}),
                 ),
@@ -454,13 +475,13 @@ class _HolidayFormState extends State<HolidayForm> {
       actions: [
         TextButton(
           onPressed: () => Navigator.of(context).pop(),
-          child: const Text('Cancel'),
+          child: Text(context.say('Cancel')),
         ),
         FilledButton(
           onPressed: _complete
               ? () => Navigator.of(context).pop(_holiday)
               : null,
-          child: const Text('Add it'),
+          child: Text(context.say('Add it')),
         ),
       ],
     );
