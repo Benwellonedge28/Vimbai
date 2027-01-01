@@ -1,3 +1,15 @@
+# src/currency/conversion_evidence.rs
+
+## As built, 2027-01-01
+
+A record of a conversion: the amount as entered, the rate used with its source and day, and the result. The record is checked: the result must be the entered amount times the rate, exactly.
+
+| Rule | Where it is tested |
+| --- | --- |
+| A conversion record whose result is not amount times rate is refused | `a_conversion_record_whose_result_is_not_amount_times_rate_is_refused` in this file |
+
+## The design
+
 <!-- Ledger Core conversion evidence; planned design only, no implementation claimed. -->
 
 # Ownership

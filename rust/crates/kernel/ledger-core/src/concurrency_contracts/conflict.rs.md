@@ -1,3 +1,15 @@
+# src/concurrency_contracts/conflict.rs
+
+## As built, 2027-01-01
+
+What a writer is told when its proposal lost a race: which record moved, and that it should read again and decide again. It is never told its proposal was applied.
+
+| Rule | Where it is tested |
+| --- | --- |
+| A conflict names the record and says nothing was applied | `a_conflict_names_the_record_and_says_nothing_was_applied` in this file |
+
+## The design
+
 <!-- Conflict owner evidence; planned design only, no implementation claimed. -->
 
 # Ownership

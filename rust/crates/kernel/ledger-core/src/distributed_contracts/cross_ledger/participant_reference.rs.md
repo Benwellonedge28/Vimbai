@@ -1,3 +1,15 @@
+# src/distributed_contracts/cross_ledger/participant_reference.rs
+
+## As built, 2027-01-01
+
+A ledger taking part in a transfer between ledgers, by its identity and the entry it will write. Each participant writes its own side in its own Book.
+
+| Rule | Where it is tested |
+| --- | --- |
+| A ledger takes part once in a transfer | `a_ledger_takes_part_once_in_a_transfer` in this file |
+
+## The design
+
 # Ownership
 
 This file owns the distributed contracts / cross ledger / participant reference financial integrity contract over supplied exact records and independently supplied immutable evidence.

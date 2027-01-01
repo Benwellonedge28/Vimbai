@@ -2,6 +2,7 @@
 
 pub mod amount_binding;
 pub mod balance_constraints;
+pub mod conversion_evidence;
 pub mod denomination;
 pub mod functional_currency;
 pub mod rate_reference;

@@ -1,3 +1,15 @@
+# src/model/movement.rs
+
+## As built, 2027-01-01
+
+A movement: an account moved by a signed amount in a money. Debits move up, credits down; the movement of an entry is the sum of its lines' movements on each account and money.
+
+| Rule | Where it is tested |
+| --- | --- |
+| Two lines on one account add to one movement | `two_lines_on_one_account_add_to_one_movement` in this file |
+
+## The design
+
 <!-- Ledger Core movement; planned design only, no implementation claimed. -->
 
 # Ownership

@@ -1,3 +1,15 @@
+# src/performance/cost_estimation.rs
+
+## As built, 2027-01-01
+
+An estimate of what a check will cost before it runs, so a caller can set a budget. An estimate is advice: the budget, not the estimate, stops the work.
+
+| Rule | Where it is tested |
+| --- | --- |
+| A longer history is estimated to cost more and a huge one does not wrap | `a_longer_history_is_estimated_to_cost_more_and_a_huge_one_does_not_wrap` in this file |
+
+## The design
+
 # Ownership
 
 This file owns the Ledger Core `performance/cost_estimation` contract for qualified data-path caller. Its implementation or test destination, `rust/crates/kernel/ledger-core/src/performance/cost_estimation.rs`, is planned in the [pinned crate design](https://github.com/Benwellonedge28/Vimbai/blob/2187ba166dcc30a77bdfd54f24547caff9a3f0cb/rust/crates/kernel/ledger-core/LEDGER-DESIGN.md) and is not implemented at this commit.

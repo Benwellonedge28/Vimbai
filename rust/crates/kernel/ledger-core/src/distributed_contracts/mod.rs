@@ -1,4 +1,7 @@
 //! References for ledgers that run in more than one place. Agreement between places is not built.
 
 pub mod authority_reference;
+pub mod cross_ledger;
 pub mod ledger_identity;
+pub mod partition_reference;
+pub mod replica_reference;

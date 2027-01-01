@@ -1,3 +1,15 @@
+# src/validation/context.rs
+
+## As built, 2027-01-01
+
+The context a validation runs in: the Book it is for and whether the entry is a draft or a posting. A posting is held to every rule; a draft may leave some facts unresolved.
+
+| Rule | Where it is tested |
+| --- | --- |
+| Only a posting is held to every rule | `only_a_posting_is_held_to_every_rule` in this file |
+
+## The design
+
 # Ownership
 
 This file owns the Ledger Core `validation/context` contract for qualified posting preparer. Its source destination, `rust/crates/kernel/ledger-core/src/validation/context.rs`, is planned in the [pinned crate design](https://github.com/Benwellonedge28/Vimbai/blob/2187ba166dcc30a77bdfd54f24547caff9a3f0cb/rust/crates/kernel/ledger-core/LEDGER-DESIGN.md) and is not implemented at this commit.

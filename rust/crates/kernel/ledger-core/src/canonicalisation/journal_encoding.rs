@@ -60,11 +60,7 @@ pub fn entry_record(out: &mut Encoder<'_>, number: u16, entry: &Entry) -> Result
             item.amount(4, &journal_text(&line.credit))?;
             item.text(5, &line.currency)?;
             item.optional_text(6, line.description.as_deref())?;
-            let dimensions: Vec<(&String, &String)> = line.dimensions.iter().collect();
-            item.list(7, &dimensions, |pair, (key, value)| {
-                pair.text(1, key)?;
-                pair.text(2, value)
-            })
+            crate::canonicalisation::dimension_encoding::put_dimensions(item, 7, &line.dimensions)
         })?;
         record.text(11, &entry.status)
     })

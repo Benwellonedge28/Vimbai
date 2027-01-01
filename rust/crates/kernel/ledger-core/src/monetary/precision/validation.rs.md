@@ -1,3 +1,15 @@
+# src/monetary/precision/validation.rs
+
+## As built, 2027-01-01
+
+Every amount of an entry is checked for places before anything else uses it, and the first line that breaks the rule is named.
+
+| Rule | Where it is tested |
+| --- | --- |
+| The first line with a seventh place is named | `the_first_line_with_a_seventh_place_is_named` in this file |
+
+## The design
+
 # Ownership
 
 This file owns the monetary / precision / validation financial integrity contract over supplied exact records and independently supplied immutable evidence.

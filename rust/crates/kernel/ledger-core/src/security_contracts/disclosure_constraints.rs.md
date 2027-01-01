@@ -1,3 +1,15 @@
+# src/security_contracts/disclosure_constraints.rs
+
+## As built, 2027-01-01
+
+What a reader may be shown of an entry, by what they may see: everything, its totals only, or nothing of its amounts. Whatever is held back is marked withheld, never shown as zero or empty.
+
+| Rule | Where it is tested |
+| --- | --- |
+| A reader with totals only sees the total and the lines are withheld not zero | `a_reader_with_totals_only_sees_the_total_and_the_lines_are_withheld_not_zero` in this file |
+
+## The design
+
 <!-- Disclosure Constraints owner evidence; planned design only, no implementation claimed. -->
 
 # Ownership

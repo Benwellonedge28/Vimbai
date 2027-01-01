@@ -1,3 +1,11 @@
+# src/performance/mod.rs
+
+## As built, 2027-01-01
+
+Estimates of what checks cost. Budgets decide; estimates advise.
+
+## The design
+
 # Ownership
 
 This file owns the Ledger Core `performance/mod` contract for qualified data-path caller. Its implementation or test destination, `rust/crates/kernel/ledger-core/src/performance/mod.rs`, is planned in the [pinned crate design](https://github.com/Benwellonedge28/Vimbai/blob/2187ba166dcc30a77bdfd54f24547caff9a3f0cb/rust/crates/kernel/ledger-core/LEDGER-DESIGN.md) and is not implemented at this commit.

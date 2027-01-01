@@ -35,16 +35,21 @@ pub mod hash_chain;
 pub mod integrity;
 pub mod interoperability;
 pub mod invariants;
+pub mod journal;
 pub mod model;
 pub mod monetary;
+pub mod performance;
 pub mod period_constraints;
+pub mod persistence_contracts;
 pub mod posting;
 pub mod reconciliation_contracts;
+pub mod recovery_contracts;
 pub mod resource_management;
 pub mod reversal;
 pub mod security_contracts;
 pub mod temporal;
 pub mod transaction;
+pub mod validation;
 
 #[cfg(test)]
 mod tests;

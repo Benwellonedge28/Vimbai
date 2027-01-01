@@ -1,3 +1,15 @@
+# src/accounting_constraints/constraint_set.rs
+
+## As built, 2027-01-01
+
+The accounting checks a posting must pass, together: its accounts are open posting accounts in the chart, its restricted funds each balance, and its policy decision is complete.
+
+| Rule | Where it is tested |
+| --- | --- |
+| A posting to a closed account fails the accounting checks | `a_posting_to_a_closed_account_fails_the_accounting_checks` in this file |
+
+## The design
+
 <!-- Ledger Core constraint set; planned design only, no implementation claimed. -->
 
 # Ownership

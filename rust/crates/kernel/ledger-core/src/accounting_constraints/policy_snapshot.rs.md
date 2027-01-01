@@ -1,3 +1,15 @@
+# src/accounting_constraints/policy_snapshot.rs
+
+## As built, 2027-01-01
+
+The policy as read for a posting: its reference and the edition read. If the policy changed before the commit, the commit is refused rather than posting under a policy nobody checked.
+
+| Rule | Where it is tested |
+| --- | --- |
+| A policy changed after it was read refuses the commit | `a_policy_changed_after_it_was_read_refuses_the_commit` in this file |
+
+## The design
+
 <!-- Ledger Core policy snapshot; planned design only, no implementation claimed. -->
 
 # Ownership

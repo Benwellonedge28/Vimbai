@@ -1,3 +1,15 @@
+# src/invariants/evaluation.rs
+
+## As built, 2027-01-01
+
+Running the invariants on an entry: each check runs on its own, every breach is collected rather than stopping at the first, and the breaches come back in order, line breaches first.
+
+| Rule | Where it is tested |
+| --- | --- |
+| Every breach is found and the line breach comes first | `every_breach_is_found_and_the_line_breach_comes_first` in this file |
+
+## The design
+
 <!-- Ledger Core evaluation; planned design only, no implementation claimed. -->
 
 # Ownership

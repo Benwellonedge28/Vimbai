@@ -2,6 +2,7 @@
 //! forward by only the entries after it, and checked against the entries themselves whenever asked. A kept balance is derived, never a
 //! source of truth: when it and the entries disagree, the entries win.
 
+pub mod balance_reference;
 pub mod running_balance;
 pub mod snapshot_contract;
 pub mod verification;

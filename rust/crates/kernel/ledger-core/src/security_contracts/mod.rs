@@ -2,4 +2,7 @@
 //! nothing itself.
 
 pub mod actor_reference;
+pub mod disclosure_constraints;
+pub mod evidence_freshness;
+pub mod key_reference;
 pub mod policy_binding;

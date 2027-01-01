@@ -1,3 +1,11 @@
+# src/validation/mod.rs
+
+## As built, 2027-01-01
+
+Validation in stages: the entry's shape, then its figures, in the context of its Book and stage.
+
+## The design
+
 # Ownership
 
 This file owns the Ledger Core `validation/mod` contract for qualified posting preparer. Its source destination, `rust/crates/kernel/ledger-core/src/validation/mod.rs`, is planned in the [pinned crate design](https://github.com/Benwellonedge28/Vimbai/blob/2187ba166dcc30a77bdfd54f24547caff9a3f0cb/rust/crates/kernel/ledger-core/LEDGER-DESIGN.md) and is not implemented at this commit.

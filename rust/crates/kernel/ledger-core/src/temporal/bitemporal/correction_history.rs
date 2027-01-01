@@ -9,7 +9,7 @@ pub struct Correction {
 }
 
 /// The corrections known at `known_at`.
-pub fn corrections_known<'a>(all: &'a [Correction], known_at: u64) -> Vec<&'a Correction> {
+pub fn corrections_known(all: &[Correction], known_at: u64) -> Vec<&Correction> {
     all.iter().filter(|one| one.recorded <= known_at).collect()
 }
 

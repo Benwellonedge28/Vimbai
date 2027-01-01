@@ -1,3 +1,15 @@
+# src/concurrency_contracts/compare_and_swap.rs
+
+## As built, 2027-01-01
+
+The rule the store applies when a proposal commits: replace the tip only if it is still the tip the proposal was built on.
+
+| Rule | Where it is tested |
+| --- | --- |
+| Of two entries prepared on one tip only the first commits | `of_two_entries_prepared_on_one_tip_only_the_first_commits` in this file |
+
+## The design
+
 <!-- Compare And Swap owner evidence; planned design only, no implementation claimed. -->
 
 # Ownership

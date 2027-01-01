@@ -8,5 +8,6 @@ pub mod digest;
 pub mod genesis;
 pub mod hash_chains;
 pub mod privacy_proofs;
+pub mod proofs;
 
 pub use digest::Digest;

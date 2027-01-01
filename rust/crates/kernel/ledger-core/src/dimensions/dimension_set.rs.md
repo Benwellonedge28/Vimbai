@@ -1,3 +1,15 @@
+# src/dimensions/dimension_set.rs
+
+## As built, 2027-01-01
+
+All the checks a line's dimensions must pass against its schema, in one place: allowed values, how many, combinations and, for a posting, the required ones.
+
+| Rule | Where it is tested |
+| --- | --- |
+| A draft may lack a required dimension and a posting may not | `a_draft_may_lack_a_required_dimension_and_a_posting_may_not` in this file |
+
+## The design
+
 <!-- Ledger Core dimension set; planned design only, no implementation claimed. -->
 
 # Ownership

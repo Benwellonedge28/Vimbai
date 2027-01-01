@@ -7,6 +7,7 @@ pub mod machine_readable;
 pub mod performance_evidence;
 pub mod redaction;
 pub mod remediation;
+pub mod resource_diagnostics;
 pub mod severity;
 pub mod validation_context;
 pub mod verification_summary;

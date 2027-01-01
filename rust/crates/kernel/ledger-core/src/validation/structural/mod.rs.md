@@ -1,3 +1,11 @@
+# src/validation/structural/mod.rs
+
+## As built, 2027-01-01
+
+Checks of an entry's shape, before its figures.
+
+## The design
+
 # Ownership
 
 This file owns the validation / structural / mod financial integrity contract over supplied exact records and independently supplied immutable evidence.

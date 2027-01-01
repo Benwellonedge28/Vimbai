@@ -1,3 +1,11 @@
+# src/recovery_contracts/mod.rs
+
+## As built, 2027-01-01
+
+What a recovery must show before the ledger is trusted again. Database and Ledger Services run recoveries.
+
+## The design
+
 # Ownership
 
 This file owns the Ledger Core `recovery_contracts/mod` contract for responsible activation owner. Its implementation or test destination, `rust/crates/kernel/ledger-core/src/recovery_contracts/mod.rs`, is planned in the [pinned crate design](https://github.com/Benwellonedge28/Vimbai/blob/2187ba166dcc30a77bdfd54f24547caff9a3f0cb/rust/crates/kernel/ledger-core/LEDGER-DESIGN.md) and is not implemented at this commit.

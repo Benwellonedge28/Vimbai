@@ -1,3 +1,15 @@
+# src/transaction/identity.rs
+
+## As built, 2027-01-01
+
+A transaction's identity before and after it is written. Re-exported from the model so both share one type.
+
+| Rule | Where it is tested |
+| --- | --- |
+| A request is not yet an entry | `a_request_is_not_yet_an_entry` in this file |
+
+## The design
+
 # Ownership
 
 This file owns the Ledger Core `transaction/identity` contract for durable outcome resolver. Its source destination, `rust/crates/kernel/ledger-core/src/transaction/identity.rs`, is planned in the [pinned crate design](https://github.com/Benwellonedge28/Vimbai/blob/2187ba166dcc30a77bdfd54f24547caff9a3f0cb/rust/crates/kernel/ledger-core/LEDGER-DESIGN.md) and is not implemented at this commit.

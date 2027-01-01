@@ -1,3 +1,15 @@
+# src/persistence_contracts/durability_requirements.rs
+
+## As built, 2027-01-01
+
+What a store must promise before its receipt counts: the entry and all its lines written together and kept across a restart. A receipt from a store that does not promise both is not a durable receipt.
+
+| Rule | Where it is tested |
+| --- | --- |
+| A store that may lose a write on restart gives no durable receipt | `a_store_that_may_lose_a_write_on_restart_gives_no_durable_receipt` in this file |
+
+## The design
+
 # Ownership
 
 This file owns the Ledger Core `persistence_contracts/durability_requirements` contract for history, recovery and receipt verifier. Its source destination, `rust/crates/kernel/ledger-core/src/persistence_contracts/durability_requirements.rs`, is planned in the [pinned crate design](https://github.com/Benwellonedge28/Vimbai/blob/2187ba166dcc30a77bdfd54f24547caff9a3f0cb/rust/crates/kernel/ledger-core/LEDGER-DESIGN.md) and is not implemented at this commit.

@@ -1,3 +1,15 @@
+# src/recovery_contracts/recovery_boundary.rs
+
+## As built, 2027-01-01
+
+Where a recovery stops: the last entry it could verify. Everything after it is unverified until shown otherwise, and is never reported as recovered.
+
+| Rule | Where it is tested |
+| --- | --- |
+| Entries past the last verified one are not recovered | `entries_past_the_last_verified_one_are_not_recovered` in this file |
+
+## The design
+
 # Ownership
 
 This file owns the Ledger Core `recovery_contracts/recovery_boundary` contract for responsible activation owner. Its implementation or test destination, `rust/crates/kernel/ledger-core/src/recovery_contracts/recovery_boundary.rs`, is planned in the [pinned crate design](https://github.com/Benwellonedge28/Vimbai/blob/2187ba166dcc30a77bdfd54f24547caff9a3f0cb/rust/crates/kernel/ledger-core/LEDGER-DESIGN.md) and is not implemented at this commit.

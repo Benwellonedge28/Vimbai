@@ -2,4 +2,5 @@
 
 pub mod account;
 pub mod book;
+pub mod cross_scope;
 pub mod organisation;

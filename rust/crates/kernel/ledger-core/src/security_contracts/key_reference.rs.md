@@ -1,3 +1,15 @@
+# src/security_contracts/key_reference.rs
+
+## As built, 2027-01-01
+
+A key named by Security: its id, what it is for and its state. The kernel holds no key material; a key meant for one purpose is not accepted for another.
+
+| Rule | Where it is tested |
+| --- | --- |
+| A checkpoint key does not sign anything else and a revoked key signs nothing | `a_checkpoint_key_does_not_sign_anything_else_and_a_revoked_key_signs_nothing` in this file |
+
+## The design
+
 # Ownership
 
 This file owns the Ledger Core `security_contracts/key_reference` contract for protected ledger predicate caller. Its implementation or test destination, `rust/crates/kernel/ledger-core/src/security_contracts/key_reference.rs`, is planned in the [pinned crate design](https://github.com/Benwellonedge28/Vimbai/blob/2187ba166dcc30a77bdfd54f24547caff9a3f0cb/rust/crates/kernel/ledger-core/LEDGER-DESIGN.md) and is not implemented at this commit.

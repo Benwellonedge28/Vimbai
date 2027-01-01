@@ -1,3 +1,15 @@
+# src/model/provenance.rs
+
+## As built, 2027-01-01
+
+Where an entry came from: the source record, the module that made it, and who asked. Provenance explains an entry; it never changes what the entry says.
+
+| Rule | Where it is tested |
+| --- | --- |
+| An entry typed by hand has a module and no source record | `an_entry_typed_by_hand_has_a_module_and_no_source_record` in this file |
+
+## The design
+
 <!-- Ledger Core provenance; planned design only, no implementation claimed. -->
 
 # Ownership

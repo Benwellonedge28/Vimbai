@@ -1,3 +1,15 @@
+# src/resource_management/budget_context.rs
+
+## As built, 2027-01-01
+
+The budget a caller gives a check, with the reason it was set, such as a phone's limit or a server request's. The reason is reported; it never changes what the check decides.
+
+| Rule | Where it is tested |
+| --- | --- |
+| A budget carries its reason and its limit | `a_budget_carries_its_reason_and_its_limit` in this file |
+
+## The design
+
 # Ownership
 
 This file owns the Ledger Core `resource_management/budget_context` contract for financial validation executor. Its implementation or test destination, `rust/crates/kernel/ledger-core/src/resource_management/budget_context.rs`, is planned in the [pinned crate design](https://github.com/Benwellonedge28/Vimbai/blob/2187ba166dcc30a77bdfd54f24547caff9a3f0cb/rust/crates/kernel/ledger-core/LEDGER-DESIGN.md) and is not implemented at this commit.

@@ -4,6 +4,7 @@ pub mod assignment;
 pub mod canonical_order;
 pub mod cardinality;
 pub mod combination_constraints;
+pub mod dimension_set;
 pub mod reference;
 pub mod required_dimensions;
 pub mod schema_reference;
