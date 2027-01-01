@@ -796,4 +796,71 @@ const Map<String, String> wordsFr = {
   'Choose two different accounts.': 'Choisissez deux comptes différents.',
   'The last day comes before the first.':
       'Le dernier jour vient avant le premier.',
+  'Add a figure you watch, and it appears on How am I doing.':
+      'Ajoutez un chiffre que vous suivez, et il apparaît dans Où en suis-je.',
+  'Add a measure': 'Ajouter une mesure',
+  'Add it': 'L\'ajouter',
+  'As it stands at the end, not what moved':
+      'Tel qu\'il est à la fin, pas ce qui a bougé',
+  'Leave it': 'La garder',
+  'Marketing spend': 'Dépenses de marketing',
+  'Only the money accounts': 'Seulement les comptes d\'argent',
+  'Show it first': 'L\'afficher en premier',
+  'Stop measuring it': 'Ne plus la mesurer',
+  'Stop measuring {label}': 'Ne plus mesurer {label}',
+  'Stop measuring {label}?': 'Ne plus mesurer {label} ?',
+  'The figure leaves the screens. Nothing it counted is changed: the accounts and entries behind it stay exactly as they are.':
+      'Le chiffre quitte les écrans. Rien de ce qu\'il comptait ne change : les comptes et les écritures derrière lui restent tels quels.',
+  'These are the figures this Book reads. Each one is a row, so adding or dropping one changes no code.':
+      'Voici les chiffres que lit ce livre. Chacun est une ligne, donc en ajouter ou en retirer un ne change aucun code.',
+  'This Book measures nothing yet.': 'Ce livre ne mesure rien pour l\'instant.',
+  'What it counts': 'Ce qu\'elle compte',
+  'What it is called': 'Son nom',
+  'Which accounts': 'Quels comptes',
+  'Which documents': 'Quelles pièces',
+  'Which entries': 'Quelles écritures',
+  'not yet posted': 'pas encore passées',
+  'What this Book measures': 'Ce que mesure ce livre',
+  'What its accounts held at the end': 'Ce que ses comptes détenaient à la fin',
+  'What its accounts moved over the period':
+      'Ce que ses comptes ont bougé sur la période',
+  'What money its accounts held at the end':
+      'L\'argent que ses comptes détenaient à la fin',
+  'What money its accounts moved over the period':
+      'L\'argent que ses comptes ont bougé sur la période',
+  'What its {named} accounts held at the end':
+      'Ce que ses comptes {named} détenaient à la fin',
+  'What its {named} accounts moved over the period':
+      'Ce que ses comptes {named} ont bougé sur la période',
+  'What money its {named} accounts held at the end':
+      'L\'argent que ses comptes {named} détenaient à la fin',
+  'What money its {named} accounts moved over the period':
+      'L\'argent que ses comptes {named} ont bougé sur la période',
+  'What is still owed on purchases': 'Ce qui reste dû sur les achats',
+  'What is still owed on sales': 'Ce qui reste dû sur les ventes',
+  'What tax is set aside': 'L\'impôt mis de côté',
+  'How many entries are posted': 'Combien d\'écritures sont passées',
+  'How many entries are not yet posted':
+      'Combien d\'écritures ne sont pas encore passées',
+  'One measure less others': 'Une mesure moins d\'autres',
+  '{from}, on its own': '{from}, seule',
+  '{from} less {minus}': '{from} moins {minus}',
+  'One measure as a share of another': 'Une mesure en part d\'une autre',
+  '{of} as a share of {over}': '{of} en part de {over}',
+  'A figure this Book reads': 'Un chiffre que lit ce livre',
+  'Worked out from {source}': 'Calculé à partir de {source}',
+  '{said}. Shown first.': '{said}. Affiché en premier.',
+  'What accounts of one kind moved, or held':
+      'Ce que des comptes d\'un même type ont bougé ou détenu',
+  'What is still owed on sales or purchases':
+      'Ce qui reste dû sur les ventes ou les achats',
+  'How many entries are in a state': 'Combien d\'écritures sont dans un état',
+  'One measure less another': 'Une mesure moins une autre',
+  'The measure to take a share of': 'La mesure dont on prend une part',
+  'The measure to start from': 'La mesure de départ',
+  'The measure it is a share of': 'La mesure dont elle est une part',
+  'The measure to take away': 'La mesure à retirer',
+  'Say what the measure is called.': 'Dites comment s\'appelle la mesure.',
+  'This Book measures nothing yet, so there is nothing to work from. Add a plain measure first.':
+      'Ce livre ne mesure rien pour l\'instant, il n\'y a donc rien sur quoi s\'appuyer. Ajoutez d\'abord une mesure simple.',
 };
