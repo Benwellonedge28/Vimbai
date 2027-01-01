@@ -51,3 +51,7 @@ Historical named case `LS94-06` (NotRun), exact verified owner master line 12376
 File-specific proposed acceptance (NotRun): Revision A recorded day 3 and adjustment B effective day 1 recorded day 8; cut day 5 retains A.
 
 LS94-06 (NotRun), in the [owning master](../../../LEDGER-SERVICES-DESIGN.md). Verify the module outcome and prove a refused operation does not advance the cut or mutate the source.
+
+## As built, 2027-01-01
+
+Built in `effective_view.rs`. The ledger kernel's own types are reused rather than made again.

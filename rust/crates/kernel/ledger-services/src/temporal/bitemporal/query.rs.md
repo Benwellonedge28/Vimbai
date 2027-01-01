@@ -51,3 +51,7 @@ Historical named case `LS94-06` (NotRun), exact verified owner master line 12376
 File-specific proposed acceptance (NotRun): Round-trip effective interval 1–4 and recorded cutoff 9; verify both remain present.
 
 LS94-06 (NotRun), in the [owning master](../../../LEDGER-SERVICES-DESIGN.md). Verify the module outcome and prove a refused operation does not advance the cut or mutate the source.
+
+## As built, 2027-01-01
+
+Built in `query.rs`. Tested by `an_entry_dated_back_is_not_seen_before_it_was_recorded`. The ledger kernel's own types are reused rather than made again.

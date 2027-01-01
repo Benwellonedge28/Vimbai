@@ -51,3 +51,7 @@ Historical named case `LS94-06` (NotRun), exact verified owner master line 12376
 File-specific proposed acceptance (NotRun): Expected positions 4,5,6, observed 4,6 reports missing 5 and incomplete coverage.
 
 LS94-06 (NotRun), in the [owning master](../../../LEDGER-SERVICES-DESIGN.md). Verify the module outcome and prove a refused operation does not advance the cut or mutate the source.
+
+## As built, 2027-01-01
+
+Built in `historical_completeness.rs`. The ledger kernel's own types are reused rather than made again.

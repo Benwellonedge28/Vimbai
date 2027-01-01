@@ -51,3 +51,7 @@ Historical named case `LS94-06` (NotRun), exact verified owner master line 12376
 File-specific proposed acceptance (NotRun): Report R1 at cut C1 and later adjustment X recorded C2; earlier report is unchanged while adjustment appears in later view.
 
 LS94-06 (NotRun), in the [owning master](../../../LEDGER-SERVICES-DESIGN.md). Verify the module outcome and prove a refused operation does not advance the cut or mutate the source.
+
+## As built, 2027-01-01
+
+Built in `subsequent_adjustments.rs`. The ledger kernel's own types are reused rather than made again.

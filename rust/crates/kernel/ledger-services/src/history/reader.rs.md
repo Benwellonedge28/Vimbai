@@ -53,3 +53,7 @@ New local acceptance (NotRun): Reference R has revision 1 at cut 3 and revision 
 
 
 Historical reference LS94-05 (NotRun) is unresolved at the exact pinned master; no named original case was found. The local case above is newly specified, not a claim the historical case was recovered. Verify the module outcome and prove a refused operation does not advance the cut or mutate the source.
+
+## As built, 2027-01-01
+
+Built in `reader.rs`. The ledger kernel's own types are reused rather than made again.

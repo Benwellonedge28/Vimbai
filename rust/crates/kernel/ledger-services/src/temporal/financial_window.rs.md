@@ -53,3 +53,7 @@ New local acceptance (NotRun): Two entries dated day 2 and day 4 in interval [2,
 
 
 Historical reference LS94-06 (NotRun) is unresolved at the exact pinned master; no named original case was found. The local case above is newly specified, not a claim the historical case was recovered. Verify the module outcome and prove a refused operation does not advance the cut or mutate the source.
+
+## As built, 2027-01-01
+
+Built in `financial_window.rs`. Tested by `the_end_day_belongs_to_the_next_window`. The ledger kernel's own types are reused rather than made again.
