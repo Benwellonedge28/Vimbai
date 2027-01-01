@@ -55,3 +55,7 @@ Historical named case `LS95-02` (NotRun), exact verified owner master line 12385
 File-specific proposed acceptance (NotRun): Two populations have equal totals but differing member IDs; result shows amount agreement and identity mismatch.
 
 LS95-02 (NotRun), in the owning [Ledger Services design](../../../LEDGER-SERVICES-DESIGN.md). Exercise a qualifying result and then alter the exact input implicated by this rule. Assert the grade, evidence reference and preserved prior edition rather than only checking success.
+
+## As built, 2027-01-01
+
+Built in `mod.rs`. The ledger kernel's own types are reused rather than made again.

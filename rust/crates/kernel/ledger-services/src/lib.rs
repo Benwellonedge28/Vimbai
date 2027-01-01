@@ -37,6 +37,7 @@ pub mod integrity;
 pub mod journal_read;
 pub mod ledger_read;
 pub mod principles;
+pub mod reconciliation;
 pub mod state_machine;
 pub mod statements;
 pub mod subsidiary_ledgers;

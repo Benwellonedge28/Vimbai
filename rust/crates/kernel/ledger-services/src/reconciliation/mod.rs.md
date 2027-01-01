@@ -55,3 +55,7 @@ LS95-02 (NotRun), in the owning [Ledger Services design](../../LEDGER-SERVICES-D
 **File-specific proposed acceptance (NotRun):** Two mock candidate descriptors share amount but different original source IDs; ambiguity remains unresolved in view and no allocation or settlement occurs.
 
 Original acceptance trace: `LS95-02`. This is design qualification only; execution and owner acceptance remain NotRun.
+
+## As built, 2027-01-01
+
+Built in `mod.rs`. The ledger kernel's own types are reused rather than made again.

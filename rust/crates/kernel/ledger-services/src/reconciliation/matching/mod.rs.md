@@ -55,3 +55,7 @@ Historical named case `LS95-02` (NotRun), exact verified owner master line 12385
 File-specific proposed acceptance (NotRun): Two synthetic source rows equally match requested label and amount but have different IDs; return both and ambiguity.
 
 LS95-02 (NotRun), in the owning [Ledger Services design](../../../LEDGER-SERVICES-DESIGN.md). Exercise a qualifying result and then alter the exact input implicated by this rule. Assert the grade, evidence reference and preserved prior edition rather than only checking success.
+
+## As built, 2027-01-01
+
+Built in `mod.rs`. Tested by `two_rows_with_the_same_reference_and_amount_are_a_tie_for_a_person`, `a_row_with_no_partner_is_unmatched_only_when_the_whole_range_was_read`, `a_reference_match_is_taken_once`. The ledger kernel's own types are reused rather than made again.

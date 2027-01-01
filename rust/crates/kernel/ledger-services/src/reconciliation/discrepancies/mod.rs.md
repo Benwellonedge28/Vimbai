@@ -55,3 +55,7 @@ Historical named case `LS95-02` (NotRun), exact verified owner master line 12385
 File-specific proposed acceptance (NotRun): Fixture one has missing member and another wrong currency basis; return distinct diagnostic kinds.
 
 LS95-02 (NotRun), in the owning [Ledger Services design](../../../LEDGER-SERVICES-DESIGN.md). Exercise a qualifying result and then alter the exact input implicated by this rule. Assert the grade, evidence reference and preserved prior edition rather than only checking success.
+
+## As built, 2027-01-01
+
+Built in `mod.rs`. The ledger kernel's own types are reused rather than made again.
