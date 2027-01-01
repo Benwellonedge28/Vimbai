@@ -2689,6 +2689,10 @@ The first package of P17 is in the crate beside the legacy files: `foundation` (
 (`validate_posting`, the one door). Every file's page says what it does and where it is tested. An unbalanced, changed or repeated entry
 is refused or caught, in `src/tests.rs`, `rust/tests/financial-integrity/tests/posting_door.rs` and `rust/tests/scale/tests/long_chain.rs`.
 
+Checkpoints are built too (`integrity/checkpoints`): a shortened history, a rebuilt one, another Book's checkpoint and a signature over
+other bytes are each caught, a checkpoint the rebuilder made is never trusted, and the entries after a checkpoint are reported as not
+covered (CHK-01 to CHK-07). Taking, signing and keeping checkpoints apart is still to come.
+
 Accounting's writer moved to format 1 the same day: a new journal entry is stamped by `integrity/hash_chains/stored_journal.rs`, which
 commits its Book, and an older history that moves to format 1 part-way verifies as one. Three golden vectors in
 `test_vectors/canonicalisation/`, worked out by an encoder written separately from the specification, are reproduced exactly by

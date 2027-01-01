@@ -6,6 +6,9 @@ Notable changes, newest first. Format follows Keep a Changelog; versions follow 
 
 ### Added
 
+- The ledger kernel checks a Book's history against a checkpoint: a history with its last entries removed, a rebuilt history, another
+  Book's checkpoint, or a signature checked over other bytes is caught. A checkpoint is trusted only when it was kept apart from the
+  ledger, signed, and signed with a key that was valid then; entries after it are reported as not covered.
 - Every journal entry the Book writes now goes through the ledger kernel's door before it is stamped: an entry for another Book, an
   unbalanced entry, a line with both sides, an amount past six decimal places, or a reversal that is not the whole mirror of the entry it
   takes back is refused with the kernel's reason.

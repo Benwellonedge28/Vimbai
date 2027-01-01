@@ -48,6 +48,8 @@ pub enum LedgerError {
     CoverageMismatch,
     /// Entries that do not start where a kept balance ended.
     IncomparableCut,
+    /// A signature was found valid, but over other bytes than this checkpoint's.
+    SignatureNotOverThisCheckpoint,
 }
 
 impl LedgerError {
@@ -76,6 +78,7 @@ impl LedgerError {
             Self::BalanceDiscrepancy { .. } => "ledger.balance_discrepancy",
             Self::CoverageMismatch => "ledger.coverage_mismatch",
             Self::IncomparableCut => "ledger.incomparable_cut",
+            Self::SignatureNotOverThisCheckpoint => "ledger.signature_not_over_this_checkpoint",
         }
     }
 }
@@ -143,6 +146,10 @@ impl fmt::Display for LedgerError {
             Self::CoverageMismatch => {
                 write!(f, "the figures agree but the entries behind them differ")
             }
+            Self::SignatureNotOverThisCheckpoint => write!(
+                f,
+                "the signature offered was checked over other bytes, so it says nothing about this checkpoint"
+            ),
             Self::IncomparableCut => {
                 write!(f, "these entries do not start where the kept balance ended")
             }

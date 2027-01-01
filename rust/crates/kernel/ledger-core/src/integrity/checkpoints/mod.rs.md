@@ -1,6 +1,30 @@
 # integrity/checkpoints: trusted markers of a history
 
-Design only. Every test is **NotRun**. Parent: [integrity](../mod.rs.md).
+Parent: [integrity](../mod.rs.md). This page covers every file in the folder.
+
+## As built, 2027-01-01
+
+All seven files are built and every acceptance case runs, in `tests.rs`. A `Checkpoint` is a Book, a position from 1 and the commitment
+there; its own digest is made under the checkpoint purpose, with the format and algorithm, so it never equals a journal commitment.
+`verify_checkpoint` refuses another Book's checkpoint and a signature checked over other bytes
+(`LedgerError::SignatureNotOverThisCheckpoint`), then answers `HistoryTooShort`, `Conflict`, `MatchesUntrusted` or `MatchesTrusted`,
+with the positions covered and the entries after it that are not. Trust needs all three: kept apart from the ledger, a signature bound
+to these bytes, and a key valid when it signed; the key's state now is reported beside it. The module holds no key and checks no
+signature. Taking checkpoints, signing them and keeping them apart is Security's and Ledger Services' part, still to come.
+
+| Case | Test in `tests.rs` | Result |
+| --- | --- | --- |
+| CHK-01 | `chk_01_a_history_missing_its_last_entries_is_found_short` | Passes |
+| CHK-02, CHK-03 | `chk_02_and_03_a_rebuilt_history_conflicts_and_a_checkpoint_the_rebuilder_made_is_never_trusted` | Passes |
+| CHK-04 | `chk_04_a_checkpoint_of_another_book_is_refused` | Passes |
+| CHK-05 | `chk_05_a_valid_signature_over_other_bytes_is_refused` | Passes |
+| CHK-06 | `chk_06_entries_after_the_checkpoint_match_but_are_reported_as_not_covered` | Passes |
+| CHK-07 | `chk_07_a_key_revoked_after_signing_reports_both_states` | Passes |
+
+`history_binding.rs` and `sequence_binding.rs` take the commitments in order, as a verified walk gives them, rather than reading history
+themselves; the model has no Merkle root yet, because Merkle trees are not built.
+
+## The design
 
 ## Purpose and scope
 
