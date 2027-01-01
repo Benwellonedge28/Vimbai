@@ -1,3 +1,15 @@
+# src/monetary/amount_validation.rs
+
+## As built, 2027-01-01
+
+Reading an amount someone sent: text with an exact decimal, a missing amount, or something else. Missing is not zero, zero is not missing, and a JSON number, which may already have lost digits, is refused rather than trusted.
+
+| Rule | Where it is tested |
+| --- | --- |
+| Missing zero and a json number are three different answers | `missing_zero_and_a_json_number_are_three_different_answers` in this file |
+
+## The design
+
 <!-- Ledger Core amount validation; planned design only, no implementation claimed. -->
 
 # Ownership

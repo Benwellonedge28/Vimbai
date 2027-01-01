@@ -1,3 +1,15 @@
+# src/model/transaction_reference.rs
+
+## As built, 2027-01-01
+
+Before an entry is written it is known by the operation that asked for it; after a store confirms it, by the entry it became. The two are different facts and one is never taken for the other.
+
+| Rule | Where it is tested |
+| --- | --- |
+| A request has no entry until a store confirms one | `a_request_has_no_entry_until_a_store_confirms_one` in this file |
+
+## The design
+
 <!-- Ledger Core transaction reference; planned design only, no implementation claimed. -->
 
 # Ownership

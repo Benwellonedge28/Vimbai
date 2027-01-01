@@ -47,6 +47,10 @@ pub fn validate_posting(
     budget: &mut WorkBudget,
 ) -> Result<PostingOutcome, LedgerError> {
     book.require(&entry.scope)?;
+    // the history given must be this Book's own; another Book's entries never stand as its repeats or its originals
+    for one in held {
+        book.require(&one.scope)?;
+    }
     if let Admission::Repeat(earlier) = admit(held, &entry, budget)? {
         return Ok(PostingOutcome::AlreadyPosted(earlier));
     }

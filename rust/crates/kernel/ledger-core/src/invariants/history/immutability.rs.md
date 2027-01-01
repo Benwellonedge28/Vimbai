@@ -1,3 +1,15 @@
+# src/invariants/history/immutability.rs
+
+## As built, 2027-01-01
+
+A committed entry read again must be the entry committed. A record with the same identity and different facts is a substitute, and is refused rather than shown.
+
+| Rule | Where it is tested |
+| --- | --- |
+| The same entry with a changed amount is refused | `the_same_entry_with_a_changed_amount_is_refused` in this file |
+
+## The design
+
 # Ownership
 
 This file owns the invariants / history / immutability financial integrity contract over supplied exact records and independently supplied immutable evidence.

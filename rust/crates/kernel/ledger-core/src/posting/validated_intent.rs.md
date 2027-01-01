@@ -2,6 +2,8 @@
 
 This section describes the current code. Everything below it is the earlier design; where it says no Rust file exists, it is out of date.
 
+`validate_posting` refuses a history that holds another Book's entry, rather than treating that Book's operations as this Book's repeats or originals (`the_same_operation_id_in_two_books_posts_in_each_and_neither_sees_the_other` in `tests/foundation.rs`).
+
 `validate_posting` checks scope, repeats, double entry and any reversal, in that order, and gives either `AlreadyPosted` or a `ValidatedIntent` carrying the format 1 commitment at the next place in the Book's history. A validated intent is not a receipt. Accounting does not call it yet; its posting path keeps the legacy chain until it moves.
 
 | Rule | Where it is tested |

@@ -1,3 +1,15 @@
+# src/model/amount.rs
+
+## As built, 2027-01-01
+
+An amount as the model holds it: Common's exact Money with its currency and basis, as `currency::amount_binding` binds them. There is no second amount type.
+
+| Rule | Where it is tested |
+| --- | --- |
+| The model amount is the bound amount | `the_model_amount_is_the_bound_amount` in this file |
+
+## The design
+
 <!-- Ledger Core amount; planned design only, no implementation claimed. -->
 
 # Ownership

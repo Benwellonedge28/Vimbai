@@ -1,3 +1,15 @@
+# src/security_contracts/actor_reference.rs
+
+## As built, 2027-01-01
+
+Who asked for an operation, as Security identified them: an opaque reference to the person or the one acting for them, and the operation it was for. It carries no password, token or permission, and cannot be reused to act again.
+
+| Rule | Where it is tested |
+| --- | --- |
+| A reference given for one operation does not stand for another | `a_reference_given_for_one_operation_does_not_stand_for_another` in this file |
+
+## The design
+
 # Ownership
 
 This file owns the Ledger Core `security_contracts/actor_reference` contract for protected ledger predicate caller. Its implementation or test destination, `rust/crates/kernel/ledger-core/src/security_contracts/actor_reference.rs`, is planned in the [pinned crate design](https://github.com/Benwellonedge28/Vimbai/blob/2187ba166dcc30a77bdfd54f24547caff9a3f0cb/rust/crates/kernel/ledger-core/LEDGER-DESIGN.md) and is not implemented at this commit.

@@ -1,3 +1,15 @@
+# src/security_contracts/policy_binding.rs
+
+## As built, 2027-01-01
+
+The business policy an entry was decided under is kept apart from the access decision that let someone post it. An old policy edition grants no access today, and an access decision says nothing about the accounting.
+
+| Rule | Where it is tested |
+| --- | --- |
+| The business policy and the access decision are two facts | `the_business_policy_and_the_access_decision_are_two_facts` in this file |
+
+## The design
+
 # Ownership
 
 This file owns the Ledger Core `security_contracts/policy_binding` contract for protected ledger predicate caller. Its implementation or test destination, `rust/crates/kernel/ledger-core/src/security_contracts/policy_binding.rs`, is planned in the [pinned crate design](https://github.com/Benwellonedge28/Vimbai/blob/2187ba166dcc30a77bdfd54f24547caff9a3f0cb/rust/crates/kernel/ledger-core/LEDGER-DESIGN.md) and is not implemented at this commit.

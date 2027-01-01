@@ -31,8 +31,14 @@ pub fn admit(
     arriving: &Entry,
     budget: &mut WorkBudget,
 ) -> Result<Admission, LedgerError> {
-    let Some(earlier) = held.iter().find(|one| one.operation == arriving.operation) else {
-        if held.iter().any(|one| one.id == arriving.id) {
+    // an operation is one request in one Book: the same id in another Book is another request
+    let mine = |one: &&Entry| one.scope == arriving.scope;
+    let Some(earlier) = held
+        .iter()
+        .filter(mine)
+        .find(|one| one.operation == arriving.operation)
+    else {
+        if held.iter().filter(mine).any(|one| one.id == arriving.id) {
             return Err(LedgerError::DuplicateEntry {
                 entry: arriving.id.to_string(),
             });

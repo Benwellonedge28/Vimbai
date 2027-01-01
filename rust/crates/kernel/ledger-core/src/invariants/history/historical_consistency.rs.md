@@ -1,3 +1,15 @@
+# src/invariants/history/historical_consistency.rs
+
+## As built, 2027-01-01
+
+What the books said as known on a day: only entries recorded by then count. A correction recorded later changes the view from its recording on, never the view as known before it.
+
+| Rule | Where it is tested |
+| --- | --- |
+| A later correction does not change what was known before it | `a_later_correction_does_not_change_what_was_known_before_it` in this file |
+
+## The design
+
 # Ownership
 
 This file owns the invariants / history / historical consistency financial integrity contract over supplied exact records and independently supplied immutable evidence.

@@ -1,3 +1,11 @@
+# src/invariants/scope/mod.rs
+
+## As built, 2027-01-01
+
+Scope rules: an entry is in its Book, its accounts are in that Book's chart, and its organisation is the Book's.
+
+## The design
+
 # Ownership
 
 This file owns the invariants / scope / mod financial integrity contract over supplied exact records and independently supplied immutable evidence.

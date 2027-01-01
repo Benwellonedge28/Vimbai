@@ -1,3 +1,15 @@
+# src/accounting_constraints/policy_version.rs
+
+## As built, 2027-01-01
+
+An entry is verified against the policy edition it was decided under, even after a newer one is in force. A newer edition never re-judges past entries.
+
+| Rule | Where it is tested |
+| --- | --- |
+| A past entry is judged by the edition it was decided under | `a_past_entry_is_judged_by_the_edition_it_was_decided_under` in this file |
+
+## The design
+
 <!-- Ledger Core policy version; planned design only, no implementation claimed. -->
 
 # Ownership

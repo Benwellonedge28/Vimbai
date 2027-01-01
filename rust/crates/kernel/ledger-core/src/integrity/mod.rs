@@ -2,9 +2,11 @@
 //! identity; the chain already written stays verifiable through `crate::hash_chain`.
 
 pub mod algorithm_reference;
+pub mod algorithm_version;
 pub mod checkpoints;
 pub mod digest;
 pub mod genesis;
 pub mod hash_chains;
+pub mod privacy_proofs;
 
 pub use digest::Digest;

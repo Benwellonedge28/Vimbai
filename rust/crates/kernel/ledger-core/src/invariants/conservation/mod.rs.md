@@ -1,3 +1,11 @@
+# src/invariants/conservation/mod.rs
+
+## As built, 2027-01-01
+
+What is conserved: money in each currency, per entry and per batch, and quantities per item and unit.
+
+## The design
+
 # Ownership
 
 This file owns the invariants / conservation / mod financial integrity contract over supplied exact records and independently supplied immutable evidence.

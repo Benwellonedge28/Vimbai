@@ -1,3 +1,15 @@
+# src/model/account_reference.rs
+
+## As built, 2027-01-01
+
+An account as a posting names it: its number in the Book's chart, at the chart's edition. A display name never stands in for the number.
+
+| Rule | Where it is tested |
+| --- | --- |
+| An account is named by its number and never by a display name | `an_account_is_named_by_its_number_and_never_by_a_display_name` in this file |
+
+## The design
+
 <!-- Ledger Core account reference; planned design only, no implementation claimed. -->
 
 # Ownership

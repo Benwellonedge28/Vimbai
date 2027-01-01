@@ -1,3 +1,15 @@
+# src/monetary/rounding/rounding_evidence.rs
+
+## As built, 2027-01-01
+
+What a rounding left behind: the exact value, the rounded value, the policy used and the residual, each kept. This module records a rounding; it does not do one.
+
+| Rule | Where it is tested |
+| --- | --- |
+| A rounding record whose parts do not add back is refused | `a_rounding_record_whose_parts_do_not_add_back_is_refused` in this file |
+
+## The design
+
 # Ownership
 
 This file owns the monetary / rounding / rounding evidence financial integrity contract over supplied exact records and independently supplied immutable evidence.

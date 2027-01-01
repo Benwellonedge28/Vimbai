@@ -1,3 +1,15 @@
+# src/model/revision.rs
+
+## As built, 2027-01-01
+
+The editions an entry goes through: the draft's edits, the one posted edition, and any later correction, which is a new entry. An edit never reaches a posted edition.
+
+| Rule | Where it is tested |
+| --- | --- |
+| A draft can be edited and a posted or corrected entry cannot | `a_draft_can_be_edited_and_a_posted_or_corrected_entry_cannot` in this file |
+
+## The design
+
 <!-- Ledger Core revision; planned design only, no implementation claimed. -->
 
 # Ownership

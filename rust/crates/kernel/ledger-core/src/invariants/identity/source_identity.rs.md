@@ -1,3 +1,15 @@
+# src/invariants/identity/source_identity.rs
+
+## As built, 2027-01-01
+
+A source record is known by its owner and its own stable reference. A label such as "March invoice" could be many records and is never enough.
+
+| Rule | Where it is tested |
+| --- | --- |
+| A source needs its owner and a reference not a label | `a_source_needs_its_owner_and_a_reference_not_a_label` in this file |
+
+## The design
+
 # Ownership
 
 This file owns the invariants / identity / source identity financial integrity contract over supplied exact records and independently supplied immutable evidence.

@@ -1,3 +1,15 @@
+# src/distributed_contracts/authority_reference.rs
+
+## As built, 2027-01-01
+
+Whose word a piece of distributed evidence carries: the owner's namespace and the epoch it was seen in. Evidence from two namespaces, or two epochs, is never compared as though it were one authority's.
+
+| Rule | Where it is tested |
+| --- | --- |
+| Evidence from another namespace or epoch is not compared | `evidence_from_another_namespace_or_epoch_is_not_compared` in this file |
+
+## The design
+
 # Ownership
 
 This file owns the Ledger Core `distributed_contracts/authority_reference` contract for distributed financial verifier. Its implementation or test destination, `rust/crates/kernel/ledger-core/src/distributed_contracts/authority_reference.rs`, is planned in the [pinned crate design](https://github.com/Benwellonedge28/Vimbai/blob/2187ba166dcc30a77bdfd54f24547caff9a3f0cb/rust/crates/kernel/ledger-core/LEDGER-DESIGN.md) and is not implemented at this commit.

@@ -25,7 +25,7 @@ As of 2027-01-01.
 | LC-007 | No invalid empty movement | An entry has ≥ 2 lines and each line moves > 0 | `TooFewLines`, `LineNotSingleSided` | Held: `rejects_a_single_line`, `rejects_a_line_that_moves_nothing` |
 | LC-008 | No duplicate authoritative validation engine | Accounting's writer stamps only through `admit_stored` | — | Held: `rust/crates/domains/accounting/src/ledger_book.rs` calls `admit_stored`; the older `double_entry.rs` remains for legacy readers and is Open for removal |
 | LC-009 | No competing monetary representation | Amounts are `Money`; the written form is six-place text | — | Held: as LC-002 |
-| LC-010 | No inconsistent financial scope | An entry, a reversal's original and a checkpoint are of the Book being written | `ScopeMismatch` | Held: `the_door_for_a_stored_entry_checks_its_book_its_balance_and_a_whole_reversal_before_it_stamps`, `chk_04_a_checkpoint_of_another_book_is_refused` |
+| LC-010 | No inconsistent financial scope | An entry, a reversal's original and a checkpoint are of the Book being written | `ScopeMismatch` | Held: `the_door_for_a_stored_entry_checks_its_book_its_balance_and_a_whole_reversal_before_it_stamps`, `chk_04_a_checkpoint_of_another_book_is_refused`, `the_same_operation_id_in_two_books_posts_in_each_and_neither_sees_the_other` (`tests/foundation.rs`) |
 | LC-011 | No invalid account reference accepted as verified | A line's account exists in the Book's chart | refused by Accounting | Held elsewhere: Accounting's `validated_for_book`; Open in the kernel, which takes no chart |
 | LC-012 | No unauthorised historical mutation | A posted entry's facts give its stored stamp | `ChainBroken` | Held: `a_changed_entry_breaks_the_chain_where_it_changed`, `tampered_payload_is_caught` |
 | LC-013 | No destructive financial correction | A correction is a new entry; the original stays | — | Held: `corrections/reversal` only adds; Accounting has no update of a posted entry |
@@ -33,7 +33,7 @@ As of 2027-01-01.
 | LC-015 | No incorrect reversal amount | As LC-014, amounts compared to six places | as LC-014 | Held: `rejects_wrong_amount`, `the_smallest_difference_is_not_a_mirror` |
 | LC-016 | No silent currency substitution | A reversal is in the original's currency | `ReversalMismatch` | Held: `an_entry_in_money_the_book_used_to_keep_is_taken_back_in_that_money` (`rust/apps/api-server/tests/money_of_the_book_http.rs`) |
 | LC-017 | No meaningless summation of unrelated currencies | Balances and totals are kept per currency | — | Held: `balance_integrity` keys by account and currency; `an_entry_balances_in_each_currency_within_six_places_or_is_refused` |
-| LC-018 | No invalid allocation conservation | An allocation's parts sum to the whole | — | Open: `monetary/allocation` is not built |
+| LC-018 | No invalid allocation conservation | An allocation's parts plus its stated residual equal the whole exactly | `CoverageMismatch` | Held: `an_allocation_is_recorded_only_when_its_parts_and_residual_make_the_whole` (`src/monetary/allocation/allocation_evidence.rs`) |
 | LC-019 | No unsupported policy represented as verified | A policy reference alone stands as claimed, never verified | — | Held in part: `naming_a_policy_does_not_make_it_verified` (`src/accounting_constraints/policy_reference.rs`); checking an entry against a policy is Accounting's and not yet evidenced |
 | LC-020 | No incomplete validation represented as successful | A check that runs out of budget answers `BudgetExhausted`, never success | `BudgetExhausted` | Held: every check takes a `WorkBudget`; Open: no test drives a check to exhaustion yet |
 | LC-021 | No stale context accepted outside commit rules | A write based on an older state edition than the current one is refused | `ConflictingRepeat` | Held in part: `a_write_based_on_an_old_reading_is_refused_and_a_current_one_moves_the_edition_on` (`src/concurrency_contracts/state_version.rs`); the store's use of it is open for P18 |
@@ -69,6 +69,5 @@ As of 2027-01-01.
 
 ### Counting
 
-Four are Open: LC-018, LC-030, LC-031 and LC-032. Seven are held in part, with the missing part named in the row: LC-008, LC-011,
-LC-019, LC-020, LC-021, LC-023 and LC-024. The other 39 are Held. Each Open part closes when its module is built in the waves of section
-88.58.
+Three are Open: LC-030, LC-031 and LC-032. Seven are held in part, with the missing part named in the row: LC-008, LC-011, LC-019,
+LC-020, LC-021, LC-023 and LC-024. The other 40 are Held. Each Open part closes when its module is built in the waves of section 88.58.

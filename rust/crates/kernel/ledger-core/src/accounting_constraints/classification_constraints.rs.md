@@ -1,3 +1,15 @@
+# src/accounting_constraints/classification_constraints.rs
+
+## As built, 2027-01-01
+
+A classification, such as a tax category or a reporting line, is a code in a named scheme that is valid for a span of days. A code is accepted only in its scheme and only on a day it is valid.
+
+| Rule | Where it is tested |
+| --- | --- |
+| A code counts only in its scheme and on days it is valid | `a_code_counts_only_in_its_scheme_and_on_days_it_is_valid` in this file |
+
+## The design
+
 <!-- Ledger Core classification constraints; planned design only, no implementation claimed. -->
 
 # Ownership

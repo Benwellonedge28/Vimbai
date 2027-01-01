@@ -1,3 +1,15 @@
+# src/model/metadata.rs
+
+## As built, 2027-01-01
+
+Which facts of an entry are committed, by format. Facts outside the list, such as a colour or a note's layout, can change without changing what the entry means; facts on it never can.
+
+| Rule | Where it is tested |
+| --- | --- |
+| The committed facts are the format one entry fields and nothing else | `the_committed_facts_are_the_format_one_entry_fields_and_nothing_else` in this file |
+
+## The design
+
 <!-- Ledger Core metadata; planned design only, no implementation claimed. -->
 
 # Ownership

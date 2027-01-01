@@ -1,3 +1,15 @@
+# src/accounting_constraints/statistical_constraints.rs
+
+## As built, 2027-01-01
+
+A statistical figure, such as headcount or floor area, is kept for reports. Having one gives no right to post a journal entry.
+
+| Rule | Where it is tested |
+| --- | --- |
+| A statistic does not post | `a_statistic_does_not_post` in this file |
+
+## The design
+
 <!-- Ledger Core statistical constraints; planned design only, no implementation claimed. -->
 
 # Ownership

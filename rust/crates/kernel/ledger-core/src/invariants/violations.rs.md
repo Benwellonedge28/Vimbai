@@ -1,3 +1,15 @@
+# src/invariants/violations.rs
+
+## As built, 2027-01-01
+
+A breach found while checking an entry: which invariant, and where, at the detail that may be shown. Breaches of a single line come before breaches of the whole, so the first one reported is the one to fix first.
+
+| Rule | Where it is tested |
+| --- | --- |
+| A line breach is reported before an unbalanced whole | `a_line_breach_is_reported_before_an_unbalanced_whole` in this file |
+
+## The design
+
 <!-- Ledger Core violations; planned design only, no implementation claimed. -->
 
 # Ownership

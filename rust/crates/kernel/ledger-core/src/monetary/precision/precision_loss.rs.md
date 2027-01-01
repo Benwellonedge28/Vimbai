@@ -1,3 +1,15 @@
+# src/monetary/precision/precision_loss.rs
+
+## As built, 2027-01-01
+
+Writing an amount in fewer places than it has would lose a digit. That is refused; it is never done by cutting or rounding quietly.
+
+| Rule | Where it is tested |
+| --- | --- |
+| Fewer places than the amount has is refused | `fewer_places_than_the_amount_has_is_refused` in this file |
+
+## The design
+
 # Ownership
 
 This file owns the monetary / precision / precision loss financial integrity contract over supplied exact records and independently supplied immutable evidence.

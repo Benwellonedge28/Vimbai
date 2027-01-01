@@ -1,3 +1,15 @@
+# src/invariants/identity/journal_identity.rs
+
+## As built, 2027-01-01
+
+An entry's identity is its Book and its id together. A number printed on a voucher is not its identity.
+
+| Rule | Where it is tested |
+| --- | --- |
+| The same id in two books is two entries | `the_same_id_in_two_books_is_two_entries` in this file |
+
+## The design
+
 # Ownership
 
 This file owns the invariants / identity / journal identity financial integrity contract over supplied exact records and independently supplied immutable evidence.

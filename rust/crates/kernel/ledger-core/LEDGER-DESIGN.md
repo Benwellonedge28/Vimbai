@@ -2696,8 +2696,12 @@ covered (CHK-01 to CHK-07). Taking, signing and keeping checkpoints apart is sti
 The owner chose on 2027-01-01 to build the whole design before the database step. The files go in the waves of section 88.58 of
 [RECONCILED-REQUIREMENTS.md](RECONCILED-REQUIREMENTS.md). Wave 0 (foundation types and versions, and the sixteen documents under `docs/`,
 each now with an As built section) and wave 1 (diagnostics, results, capabilities, budgets, and the references for currency, dimensions,
-effective dates, policy, invariants, algorithms, state editions, deprecation and contract versions) are built. A module root is
-built with its first child, not before.
+effective dates, policy, invariants, algorithms, state editions, deprecation and contract versions) are built. Wave 2 is built too: resource costs, evidence references, the currency and dimension rules,
+the entry model's references, exact money (validation, comparison, sign, canonical form, allocation and rounding records), accounting
+constraints, the invariants for conservation, history, identity and scope, and references for periods, algorithms, privacy statements,
+security, expected state, legacy analytics, distributed authority, encodings and subsidiary ledgers. Writing `tests/foundation.rs` found that
+the door would answer "already posted" when handed another Book's entry with the same operation id; it now refuses another Book's
+history and looks for repeats only within the entry's own Book. A module root is built with its first child, not before.
 
 Accounting's writer moved to format 1 the same day: a new journal entry is stamped by `integrity/hash_chains/stored_journal.rs`, which
 commits its Book, and an older history that moves to format 1 part-way verifies as one. Three golden vectors in

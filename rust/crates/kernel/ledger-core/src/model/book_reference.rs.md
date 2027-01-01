@@ -1,3 +1,15 @@
+# src/model/book_reference.rs
+
+## As built, 2027-01-01
+
+A Book by its stable identity. Renaming a Book does not change which Book it is, and two Books with the same name are still two.
+
+| Rule | Where it is tested |
+| --- | --- |
+| A renamed book is the same book and two books of one name are two | `a_renamed_book_is_the_same_book_and_two_books_of_one_name_are_two` in this file |
+
+## The design
+
 <!-- Ledger Core book reference; planned design only, no implementation claimed. -->
 
 # Ownership

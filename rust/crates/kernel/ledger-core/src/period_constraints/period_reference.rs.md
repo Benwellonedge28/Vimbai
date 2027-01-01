@@ -1,3 +1,15 @@
+# src/period_constraints/period_reference.rs
+
+## As built, 2027-01-01
+
+An accounting period as a Book's calendar defines it: the Book, the calendar's edition, the period's name and its first and last days. A period of another Book or another calendar edition is not this one, even with the same name.
+
+| Rule | Where it is tested |
+| --- | --- |
+| A period holds its days and the same name in another book is another period | `a_period_holds_its_days_and_the_same_name_in_another_book_is_another_period` in this file |
+
+## The design
+
 <!-- Period Reference owner evidence; planned design only, no implementation claimed. -->
 
 # Ownership

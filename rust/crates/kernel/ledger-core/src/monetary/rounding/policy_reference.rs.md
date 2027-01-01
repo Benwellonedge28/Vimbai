@@ -1,3 +1,15 @@
+# src/monetary/rounding/policy_reference.rs
+
+## As built, 2027-01-01
+
+The rounding policy an amount was rounded under, by name, edition and the scope it applies to. An amount rounded under an earlier edition is read by that edition, never by whatever is in force now.
+
+| Rule | Where it is tested |
+| --- | --- |
+| An amount rounded under edition one is read by edition one | `an_amount_rounded_under_edition_one_is_read_by_edition_one` in this file |
+
+## The design
+
 # Ownership
 
 This file owns the monetary / rounding / policy reference financial integrity contract over supplied exact records and independently supplied immutable evidence.

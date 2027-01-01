@@ -1,3 +1,15 @@
+# src/invariants/scope/organisation.rs
+
+## As built, 2027-01-01
+
+An entry's organisation, when it has one, is the organisation its Book belongs to. Two organisations with the same name are two.
+
+| Rule | Where it is tested |
+| --- | --- |
+| An entry claiming another organisation is refused | `an_entry_claiming_another_organisation_is_refused` in this file |
+
+## The design
+
 # Ownership
 
 This file owns the invariants / scope / organisation financial integrity contract over supplied exact records and independently supplied immutable evidence.

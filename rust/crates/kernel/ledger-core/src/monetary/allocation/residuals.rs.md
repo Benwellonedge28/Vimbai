@@ -1,3 +1,15 @@
+# src/monetary/allocation/residuals.rs
+
+## As built, 2027-01-01
+
+What is left when a whole is split: the whole minus the parts, kept and stated. It is never dropped or added to a part without saying.
+
+| Rule | Where it is tested |
+| --- | --- |
+| A hundred split in three by cents leaves one cent to state | `a_hundred_split_in_three_by_cents_leaves_one_cent_to_state` in this file |
+
+## The design
+
 # Ownership
 
 This file owns the monetary / allocation / residuals financial integrity contract over supplied exact records and independently supplied immutable evidence.

@@ -1,3 +1,15 @@
+# src/monetary/precision/representation.rs
+
+## As built, 2027-01-01
+
+How an amount is held: Common's exact Money, with its sign and every decimal digit, and never a binary fraction.
+
+| Rule | Where it is tested |
+| --- | --- |
+| A tenth is held exactly and three tenths make exactly point three | `a_tenth_is_held_exactly_and_three_tenths_make_exactly_point_three` in this file |
+
+## The design
+
 # Ownership
 
 This file owns the monetary / precision / representation financial integrity contract over supplied exact records and independently supplied immutable evidence.

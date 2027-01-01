@@ -1,3 +1,15 @@
+# src/accounting_constraints/basis_constraints.rs
+
+## As built, 2027-01-01
+
+Figures prepared on different bases, such as cash and accrual, are not combined. Combining needs them on one basis.
+
+| Rule | Where it is tested |
+| --- | --- |
+| Cash and accrual figures are not combined | `cash_and_accrual_figures_are_not_combined` in this file |
+
+## The design
+
 <!-- Ledger Core basis constraints; planned design only, no implementation claimed. -->
 
 # Ownership

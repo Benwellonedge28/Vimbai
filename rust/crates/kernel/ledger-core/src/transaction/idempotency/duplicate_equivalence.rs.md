@@ -2,6 +2,8 @@
 
 This section describes the current code. Everything below it is the earlier design; where it says no Rust file exists, it is out of date.
 
+An operation is one request in one Book: `admit` looks for a repeat only among entries of the arriving entry's own Book, so the same operation id in another Book is never taken for a repeat (`the_same_operation_id_in_two_books_posts_in_each_and_neither_sees_the_other` in `tests/foundation.rs`).
+
 `admit` and `content_digest`: an operation already posted with the same encoded content is a repeat, which writes nothing; with other content it is refused and the first stands. A new operation under an entry id already used is refused.
 
 | Rule | Where it is tested |

@@ -1,3 +1,11 @@
+# src/monetary/rounding/mod.rs
+
+## As built, 2027-01-01
+
+Records of rounding: which policy edition, and what was rounded away.
+
+## The design
+
 # Ownership
 
 This file owns the monetary / rounding / mod financial integrity contract over supplied exact records and independently supplied immutable evidence.

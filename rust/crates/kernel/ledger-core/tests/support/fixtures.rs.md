@@ -1,3 +1,11 @@
+# tests/support/fixtures.rs
+
+## As built, 2027-01-01
+
+Made-up entries for the integration tests, each built for one Book and one fixture version, so two fixtures that print alike are still told apart by their Book and version.
+
+## The design
+
 # Ownership
 
 This file owns pinned synthetic journal fixture provenance for the kernel/ledger-core/tests/support test fixture contract. The exact planned path is identified at [`rust/crates/kernel/ledger-core/LEDGER-DESIGN.md`](../../LEDGER-DESIGN.md#L1830). It establishes a documentary contract and proposed qualification criterion, not current executable behavior.

@@ -1,3 +1,15 @@
+# src/invariants/identity/transaction_identity.rs
+
+## As built, 2027-01-01
+
+The effects of a transaction are bound to its id and its Book, not to its title or its total. Effects claimed under another id or Book are not its effects.
+
+| Rule | Where it is tested |
+| --- | --- |
+| Effects are found by operation and book and not by description | `effects_are_found_by_operation_and_book_and_not_by_description` in this file |
+
+## The design
+
 # Ownership
 
 This file owns the invariants / identity / transaction identity financial integrity contract over supplied exact records and independently supplied immutable evidence.

@@ -1,5 +1,11 @@
 # integrity/privacy_proofs: proving a fact without showing the records
 
+## As built, 2027-01-01
+
+Privacy-preserving proofs. Only the statement of a claim is built; proving needs an approved provider, which there is not.
+
+## The design
+
 Design only and a **future extension**: do not build it until an external proof provider and a reviewed statement are approved.
 Offline accounting must never depend on it. Every test is **NotRun**. Parent: [integrity](../mod.rs.md).
 

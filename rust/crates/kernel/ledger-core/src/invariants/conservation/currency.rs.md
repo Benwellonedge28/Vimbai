@@ -1,3 +1,15 @@
+# src/invariants/conservation/currency.rs
+
+## As built, 2027-01-01
+
+Each money is conserved on its own: debits equal credits in it, whatever the other monies do. Nothing is converted to make it so.
+
+| Rule | Where it is tested |
+| --- | --- |
+| A dollar surplus does not cover a euro deficit | `a_dollar_surplus_does_not_cover_a_euro_deficit` in this file |
+
+## The design
+
 # Ownership
 
 This file owns the invariants / conservation / currency financial integrity contract over supplied exact records and independently supplied immutable evidence.

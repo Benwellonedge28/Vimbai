@@ -1,3 +1,15 @@
+# src/accounting_constraints/commitment_constraints.rs
+
+## As built, 2027-01-01
+
+A commitment, such as an order placed or a budget set aside, is its own kind of record. It is not an accrual and not a payment, and it is never posted to the journal as one.
+
+| Rule | Where it is tested |
+| --- | --- |
+| A commitment or a statistic is never posted as a journal entry | `a_commitment_or_a_statistic_is_never_posted_as_a_journal_entry` in this file |
+
+## The design
+
 <!-- Ledger Core commitment constraints; planned design only, no implementation claimed. -->
 
 # Ownership

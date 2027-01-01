@@ -1,3 +1,15 @@
+# src/monetary/sign.rs
+
+## As built, 2027-01-01
+
+Signed movement: a debit moves an account up by its amount and a credit down. A negative movement comes from a credit; it is never a negative figure on either side.
+
+| Rule | Where it is tested |
+| --- | --- |
+| A credit moves down and a negative figure on a side is refused | `a_credit_moves_down_and_a_negative_figure_on_a_side_is_refused` in this file |
+
+## The design
+
 <!-- Ledger Core sign; planned design only, no implementation claimed. -->
 
 # Ownership

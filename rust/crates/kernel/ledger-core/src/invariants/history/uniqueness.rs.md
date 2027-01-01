@@ -1,3 +1,15 @@
+# src/invariants/history/uniqueness.rs
+
+## As built, 2027-01-01
+
+Each entry counts once: two entries with equal facts and different identities are two entries; the same entry read twice is one.
+
+| Rule | Where it is tested |
+| --- | --- |
+| Equal entries with different ids count twice and a repeated read counts once | `equal_entries_with_different_ids_count_twice_and_a_repeated_read_counts_once` in this file |
+
+## The design
+
 # Ownership
 
 This file owns the invariants / history / uniqueness financial integrity contract over supplied exact records and independently supplied immutable evidence.

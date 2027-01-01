@@ -1,3 +1,11 @@
+# src/distributed_contracts/mod.rs
+
+## As built, 2027-01-01
+
+References for ledgers that run in more than one place. Agreement between places is not built.
+
+## The design
+
 # Ownership
 
 This file owns the Ledger Core `distributed_contracts/mod` contract for distributed financial verifier. Its implementation or test destination, `rust/crates/kernel/ledger-core/src/distributed_contracts/mod.rs`, is planned in the [pinned crate design](https://github.com/Benwellonedge28/Vimbai/blob/2187ba166dcc30a77bdfd54f24547caff9a3f0cb/rust/crates/kernel/ledger-core/LEDGER-DESIGN.md) and is not implemented at this commit.

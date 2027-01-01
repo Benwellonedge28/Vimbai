@@ -1,3 +1,15 @@
+# src/accounting_constraints/consolidation_constraints.rs
+
+## As built, 2027-01-01
+
+A consolidation adjustment belongs to the group's own Book. It never writes into the Book of an entity in the group, whose figures stay as that entity recorded them.
+
+| Rule | Where it is tested |
+| --- | --- |
+| An adjustment goes in the group book and never an entity book | `an_adjustment_goes_in_the_group_book_and_never_an_entity_book` in this file |
+
+## The design
+
 <!-- Ledger Core consolidation constraints; planned design only, no implementation claimed. -->
 
 # Ownership
