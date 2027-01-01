@@ -1,3 +1,11 @@
+# examples/verify_portable_evidence.rs
+
+## As built, 2027-01-01
+
+An example of checking evidence brought from another system. Run with `cargo run -p vimbai-ledger-core --example verify_portable_evidence`. A bundle whose totals look right but that lacks the original record's evidence does not support the claim.
+
+## The design
+
 # Ownership
 
 This file owns inert portable source evidence reference scope and completeness comparison for the kernel/ledger-core/examples example contract. The exact planned path is identified at [`rust/crates/kernel/ledger-core/LEDGER-DESIGN.md`](../LEDGER-DESIGN.md#L1983). It establishes a documentary contract and proposed qualification criterion, not current executable behavior.

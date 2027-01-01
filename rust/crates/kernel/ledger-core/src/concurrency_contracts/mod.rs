@@ -15,4 +15,5 @@ pub mod serialisation_requirements;
 pub mod snapshot_binding;
 pub mod stale_validation;
 pub mod state_version;
+pub mod verification;
 pub mod write_effects;

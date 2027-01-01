@@ -1,3 +1,15 @@
+# src/reconciliation_contracts/completeness.rs
+
+## As built, 2027-01-01
+
+Whether a reconciliation covered everything: the records expected and the records seen are compared one by one. Matching totals over partly different sets do not make it complete.
+
+| Rule | Where it is tested |
+| --- | --- |
+| Swapped records are found though the count is the same | `swapped_records_are_found_though_the_count_is_the_same` in this file |
+
+## The design
+
 <!-- Completeness owner evidence; planned design only, no implementation claimed. -->
 
 # Ownership

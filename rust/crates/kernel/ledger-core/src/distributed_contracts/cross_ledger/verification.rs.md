@@ -1,3 +1,15 @@
+# src/distributed_contracts/cross_ledger/verification.rs
+
+## As built, 2027-01-01
+
+Checking a transfer between ledgers against who should take part: every expected participant reports, no one else does, and the transfer's state follows from their reports alone.
+
+| Rule | Where it is tested |
+| --- | --- |
+| A report from a ledger not in the transfer is named | `a_report_from_a_ledger_not_in_the_transfer_is_named` in this file |
+
+## The design
+
 # Ownership
 
 This file owns the distributed contracts / cross ledger / verification financial integrity contract over supplied exact records and independently supplied immutable evidence.

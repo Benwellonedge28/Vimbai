@@ -1,3 +1,11 @@
+# benches/streaming_history.rs
+
+## As built, 2027-01-01
+
+What streaming a long history costs, and that a stream cut short gives no result. Run with `cargo bench -p vimbai-ledger-core --bench streaming_history`. A thousand of a thousand and one entries is incomplete.
+
+## The design
+
 # Ownership
 
 This file owns complete history comparison with source sequence for the kernel/ledger-core/benches benchmark design. The exact planned path is identified at [`rust/crates/kernel/ledger-core/LEDGER-DESIGN.md`](../LEDGER-DESIGN.md#L1962). It establishes a documentary contract and proposed qualification criterion, not current executable behavior.

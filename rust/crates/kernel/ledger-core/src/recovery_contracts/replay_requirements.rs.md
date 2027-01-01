@@ -1,3 +1,15 @@
+# src/recovery_contracts/replay_requirements.rs
+
+## As built, 2027-01-01
+
+Replaying work after a failure: only work that was accepted, exactly as it was, in its own Book and under its original operation. A replay that would give a new operation id, or change the content, is refused.
+
+| Rule | Where it is tested |
+| --- | --- |
+| A replay under a new operation is refused | `a_replay_under_a_new_operation_is_refused` in this file |
+
+## The design
+
 # Ownership
 
 This file owns the Ledger Core `recovery_contracts/replay_requirements` contract for responsible activation owner. Its implementation or test destination, `rust/crates/kernel/ledger-core/src/recovery_contracts/replay_requirements.rs`, is planned in the [pinned crate design](https://github.com/Benwellonedge28/Vimbai/blob/2187ba166dcc30a77bdfd54f24547caff9a3f0cb/rust/crates/kernel/ledger-core/LEDGER-DESIGN.md) and is not implemented at this commit.

@@ -1,3 +1,15 @@
+# tests/merkle_proofs.rs
+
+## As built, 2027-01-01
+
+Merkle proofs across the public face: a proof speaks only for its own leaf and root, and no proof format is accepted until one is approved.
+
+| Rule | Where it is tested |
+| --- | --- |
+| A path proves its own leaf only and no format is approved | `a_path_proves_its_own_leaf_only_and_no_format_is_approved` in this file |
+
+## The design
+
 # Ownership
 
 This file owns the Ledger Core `tests/merkle_proofs` contract for implementation acceptance runner. Its implementation or test destination, `rust/crates/kernel/ledger-core/tests/merkle_proofs.rs`, is planned in the [pinned crate design](https://github.com/Benwellonedge28/Vimbai/blob/2187ba166dcc30a77bdfd54f24547caff9a3f0cb/rust/crates/kernel/ledger-core/LEDGER-DESIGN.md) and is not implemented at this commit.

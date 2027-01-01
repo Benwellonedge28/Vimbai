@@ -1,3 +1,15 @@
+# src/distributed_contracts/finality_evidence.rs
+
+## As built, 2027-01-01
+
+An entry is final only when its owner says so, at the grade asked for. That a copy reached a replica, or that a message was delivered, is not finality.
+
+| Rule | Where it is tested |
+| --- | --- |
+| Delivery and replication are not finality | `delivery_and_replication_are_not_finality` in this file |
+
+## The design
+
 <!-- Finality Evidence owner evidence; planned design only, no implementation claimed. -->
 
 # Ownership

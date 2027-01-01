@@ -3,8 +3,11 @@
 pub mod append_contract;
 pub mod corruption_evidence;
 pub mod durability_requirements;
+pub mod history_completeness;
 pub mod immutable_record;
 pub mod migration_requirements;
 pub mod predecessor_requirements;
+pub mod projection_consistency;
 pub mod sequence_requirements;
+pub mod snapshot_contract;
 pub mod uniqueness_requirements;

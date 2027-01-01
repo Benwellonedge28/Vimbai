@@ -1,3 +1,15 @@
+# src/recovery_contracts/last_verified_state.rs
+
+## As built, 2027-01-01
+
+The last state a recovery can stand on is the latest cut that was verified complete, not the highest cut anyone saw. A later cut seen only in part is reported beside it as incomplete.
+
+| Rule | Where it is tested |
+| --- | --- |
+| A complete cut at ten stands though fourteen was seen in part | `a_complete_cut_at_ten_stands_though_fourteen_was_seen_in_part` in this file |
+
+## The design
+
 # Ownership
 
 This file owns the Ledger Core `recovery_contracts/last_verified_state` contract for responsible activation owner. Its implementation or test destination, `rust/crates/kernel/ledger-core/src/recovery_contracts/last_verified_state.rs`, is planned in the [pinned crate design](https://github.com/Benwellonedge28/Vimbai/blob/2187ba166dcc30a77bdfd54f24547caff9a3f0cb/rust/crates/kernel/ledger-core/LEDGER-DESIGN.md) and is not implemented at this commit.

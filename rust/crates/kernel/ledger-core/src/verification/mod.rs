@@ -2,5 +2,6 @@
 
 pub mod assurance;
 pub mod completeness;
+pub mod evidence_bundle_verifier;
 pub mod report;
 pub mod request;

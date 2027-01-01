@@ -6,6 +6,7 @@ pub mod constraints;
 pub mod effect;
 pub mod effect_set;
 pub mod intent;
+pub mod preconditions;
 pub mod provenance;
 pub mod rejection;
 pub mod request;

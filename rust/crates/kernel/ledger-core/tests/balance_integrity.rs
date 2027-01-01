@@ -27,3 +27,10 @@ fn only_a_known_opening_gives_a_checked_closing() {
     };
     assert!(opening(&unknown, 0).is_err());
 }
+
+#[test]
+fn a_snapshot_taken_earlier_does_not_hold_the_later_sale() {
+    let (a, b) = support::snapshots::a_and_b("b");
+    assert!(!a.covered().iter().any(|id| id.as_str() == "snap-2"));
+    assert!(b.covered().iter().any(|id| id.as_str() == "snap-2"));
+}

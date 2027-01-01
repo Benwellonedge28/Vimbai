@@ -1,3 +1,15 @@
+# src/posting/preconditions.rs
+
+## As built, 2027-01-01
+
+What must hold when a posting commits: the accounts, the period and the authority it was prepared with are all still at the editions read, and each is checked on its own. An unknown edition is a failed precondition.
+
+| Rule | Where it is tested |
+| --- | --- |
+| Each precondition is named and an unknown one fails | `each_precondition_is_named_and_an_unknown_one_fails` in this file |
+
+## The design
+
 # Ownership
 
 This file owns the Ledger Core `posting/preconditions` contract for Ledger Services and durable adapter. Its source destination, `rust/crates/kernel/ledger-core/src/posting/preconditions.rs`, is planned in the [pinned crate design](https://github.com/Benwellonedge28/Vimbai/blob/2187ba166dcc30a77bdfd54f24547caff9a3f0cb/rust/crates/kernel/ledger-core/LEDGER-DESIGN.md) and is not implemented at this commit.

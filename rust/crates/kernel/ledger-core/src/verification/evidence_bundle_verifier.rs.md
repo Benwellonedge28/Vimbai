@@ -1,3 +1,15 @@
+# src/verification/evidence_bundle_verifier.rs
+
+## As built, 2027-01-01
+
+A bundle of evidence supports a claim only when every item the claim needs is there, from the right owner, for the right edition, and every required result passed.
+
+| Rule | Where it is tested |
+| --- | --- |
+| A needed item that failed or is absent leaves the claim unsupported | `a_needed_item_that_failed_or_is_absent_leaves_the_claim_unsupported` in this file |
+
+## The design
+
 <!-- Ledger Core evidence bundle verifier; planned design only, no implementation claimed. -->
 
 # Ownership

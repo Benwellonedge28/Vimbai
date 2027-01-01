@@ -5,3 +5,4 @@ pub mod outcome_evidence;
 pub mod partial_commit;
 pub mod participant_reference;
 pub mod transaction_binding;
+pub mod verification;

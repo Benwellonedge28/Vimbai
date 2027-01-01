@@ -1,3 +1,15 @@
+# src/interoperability/verification.rs
+
+## As built, 2027-01-01
+
+Checking data brought in from another system, one question at a time: it reads, it is for this Book, its ids are the ones expected, and its amounts are exact. Each answer is reported; passing one says nothing of the others.
+
+| Rule | Where it is tested |
+| --- | --- |
+| A readable file can still fail on ids or amounts | `a_readable_file_can_still_fail_on_ids_or_amounts` in this file |
+
+## The design
+
 # Ownership
 
 This file owns the Ledger Core `interoperability/verification` contract for staged migration verifier. Its implementation or test destination, `rust/crates/kernel/ledger-core/src/interoperability/verification.rs`, is planned in the [pinned crate design](https://github.com/Benwellonedge28/Vimbai/blob/2187ba166dcc30a77bdfd54f24547caff9a3f0cb/rust/crates/kernel/ledger-core/LEDGER-DESIGN.md) and is not implemented at this commit.

@@ -39,3 +39,15 @@ harness = false
 [[bench]]
 name = "reversal_matching"
 harness = false
+
+[[bench]]
+name = "streaming_history"
+harness = false
+
+[[bench]]
+name = "merkle_construction"
+harness = false
+
+[[bench]]
+name = "proof_verification"
+harness = false

@@ -1,5 +1,6 @@
 //! Work done while cut off from the server: provisional until the server accepts it. Sending and syncing are not here.
 
+pub mod authoritative_effect;
 pub mod authority_model;
 pub mod conflict_classification;
 pub mod delegated_authority_evidence;

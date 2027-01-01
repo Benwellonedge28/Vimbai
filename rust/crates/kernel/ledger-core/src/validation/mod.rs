@@ -2,6 +2,7 @@
 
 pub mod batch;
 pub mod completeness;
+pub mod composition;
 pub mod context;
 pub mod contextual;
 pub mod determinism;

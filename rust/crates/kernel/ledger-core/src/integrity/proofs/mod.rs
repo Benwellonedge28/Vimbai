@@ -5,3 +5,4 @@ pub mod consistency;
 pub mod history_segment;
 pub mod inclusion;
 pub mod proof_version;
+pub mod verification;

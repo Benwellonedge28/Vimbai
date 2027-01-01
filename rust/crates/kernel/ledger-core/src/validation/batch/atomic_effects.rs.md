@@ -1,3 +1,15 @@
+# src/validation/batch/atomic_effects.rs
+
+## As built, 2027-01-01
+
+Whether an all-or-none group may go ahead: every member passed and none is missing. The answer is yes or the reasons not; nothing is applied here.
+
+| Rule | Where it is tested |
+| --- | --- |
+| One failed or missing member blocks the group | `one_failed_or_missing_member_blocks_the_group` in this file |
+
+## The design
+
 # Ownership
 
 This file owns the validation / batch / atomic effects financial integrity contract over supplied exact records and independently supplied immutable evidence.

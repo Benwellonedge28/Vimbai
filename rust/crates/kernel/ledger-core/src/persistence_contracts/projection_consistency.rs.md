@@ -1,3 +1,15 @@
+# src/persistence_contracts/projection_consistency.rs
+
+## As built, 2027-01-01
+
+A read model built from the ledger, such as a report table, may run ahead of or behind the ledger itself. An entry shown there but not held in the ledger is not posted, whatever the read model says.
+
+| Rule | Where it is tested |
+| --- | --- |
+| An entry only the report shows is not posted | `an_entry_only_the_report_shows_is_not_posted` in this file |
+
+## The design
+
 <!-- Projection Consistency owner evidence; planned design only, no implementation claimed. -->
 
 # Ownership

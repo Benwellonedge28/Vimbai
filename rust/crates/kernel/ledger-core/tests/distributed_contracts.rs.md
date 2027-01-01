@@ -1,3 +1,15 @@
+# tests/distributed_contracts.rs
+
+## As built, 2027-01-01
+
+Transfers between ledgers across the public face: one side committed and the other silent is partly known, never a success and never a rollback.
+
+| Rule | Where it is tested |
+| --- | --- |
+| One committed side and one silent side is partly known | `one_committed_side_and_one_silent_side_is_partly_known` in this file |
+
+## The design
+
 # Ownership
 
 This file owns the Ledger Core `tests/distributed_contracts` contract for implementation acceptance runner. Its implementation or test destination, `rust/crates/kernel/ledger-core/tests/distributed_contracts.rs`, is planned in the [pinned crate design](https://github.com/Benwellonedge28/Vimbai/blob/2187ba166dcc30a77bdfd54f24547caff9a3f0cb/rust/crates/kernel/ledger-core/LEDGER-DESIGN.md) and is not implemented at this commit.

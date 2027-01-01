@@ -1,3 +1,15 @@
+# src/recovery_contracts/snapshot_verification.rs
+
+## As built, 2027-01-01
+
+A restored snapshot is checked by reading it back where it was restored and comparing the cut it holds with the cut intended. The same row count at another cut is a mismatch, reported with both cuts.
+
+| Rule | Where it is tested |
+| --- | --- |
+| A snapshot from the cut before is a mismatch | `a_snapshot_from_the_cut_before_is_a_mismatch` in this file |
+
+## The design
+
 # Ownership
 
 This file owns the Ledger Core `recovery_contracts/snapshot_verification` contract for responsible activation owner. Its implementation or test destination, `rust/crates/kernel/ledger-core/src/recovery_contracts/snapshot_verification.rs`, is planned in the [pinned crate design](https://github.com/Benwellonedge28/Vimbai/blob/2187ba166dcc30a77bdfd54f24547caff9a3f0cb/rust/crates/kernel/ledger-core/LEDGER-DESIGN.md) and is not implemented at this commit.

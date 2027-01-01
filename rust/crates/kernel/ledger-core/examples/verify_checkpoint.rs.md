@@ -1,3 +1,11 @@
+# examples/verify_checkpoint.rs
+
+## As built, 2027-01-01
+
+An example of checking a checkpoint: a Book of three sales, checked against a checkpoint at the third, then with the third missing. Run with `cargo run -p vimbai-ledger-core --example verify_checkpoint`. A checkpoint with no independent source is only untrusted.
+
+## The design
+
 # Ownership
 
 This file owns inert owner-provided checkpoint reference and expected record-set comparison for the kernel/ledger-core/examples example contract. The exact planned path is identified at [`rust/crates/kernel/ledger-core/LEDGER-DESIGN.md`](../LEDGER-DESIGN.md#L1981). It establishes a documentary contract and proposed qualification criterion, not current executable behavior.

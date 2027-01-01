@@ -1,3 +1,15 @@
+# src/concurrency_contracts/verification.rs
+
+## As built, 2027-01-01
+
+After work runs side by side, what counts is what was committed: the set of entries read back and the operations they came from. The number of calls that said "done" proves nothing; two that report the same count may hold different entries.
+
+| Rule | Where it is tested |
+| --- | --- |
+| The same count can hide a duplicate and a missing operation | `the_same_count_can_hide_a_duplicate_and_a_missing_operation` in this file |
+
+## The design
+
 # Ownership
 
 This file owns the Ledger Core `concurrency_contracts/verification` contract for atomic posting or reversal executor. Its source destination, `rust/crates/kernel/ledger-core/src/concurrency_contracts/verification.rs`, is planned in the [pinned crate design](https://github.com/Benwellonedge28/Vimbai/blob/2187ba166dcc30a77bdfd54f24547caff9a3f0cb/rust/crates/kernel/ledger-core/LEDGER-DESIGN.md) and is not implemented at this commit.
