@@ -1452,4 +1452,28 @@ const Map<String, String> wordsEs = {
   'Amount received': 'Importe recibido',
   '{value} is still owing on this invoice':
       '{value} aún adeudado en esta factura',
+  'Account Type': 'Tipo de cuenta',
+  'Account name': 'Nombre de la cuenta',
+  'Add a bank account': 'Añadir una cuenta bancaria',
+  'Add account': 'Añadir cuenta',
+  'Add it to this Book': 'Añadirla a este libro',
+  'Add the first account': 'Añadir la primera cuenta',
+  'Bank Accounts': 'Cuentas bancarias',
+  'Bank account added to this Book.': 'Cuenta bancaria añadida a este libro.',
+  'Bank account disconnected.': 'Cuenta bancaria retirada.',
+  'Main current account': 'Cuenta corriente principal',
+  'Disconnect': 'Retirar',
+  'Disconnect bank account?': '¿Retirar la cuenta bancaria?',
+  'Last four digits (optional)': 'Últimos cuatro dígitos (opcional)',
+  'Name the account as you would on a statement, for example "Main current account". Its statement can then be kept alongside the entries you post. No number longer than its last four digits is ever stored.':
+      'Nombre la cuenta como en un extracto, por ejemplo «Cuenta corriente principal». Su extracto puede guardarse junto a los asientos que registra. Nunca se guarda un número más largo que sus cuatro últimos dígitos.',
+  'No bank accounts yet': 'Aún no hay cuentas bancarias',
+  'The account was not taken off: {reason}': 'La cuenta no se retiró: {reason}',
+  'The bank account was not added: {reason}':
+      'La cuenta bancaria no se añadió: {reason}',
+  'This keeps a named bank account beside a Book, so its statement can be matched with the entries you post. Add one by name; nothing here logs in to your bank, and only the last four digits of a number are ever kept.':
+      'Esto guarda una cuenta bancaria con nombre junto a un libro, para conciliar su extracto con los asientos que registra. Añada una por su nombre; nada aquí entra en su banco, y solo se guardan los cuatro últimos dígitos de un número.',
+  '{label} will be taken off this Book. Its entries are not touched.':
+      '{label} se retirará de este libro. Sus asientos no se tocan.',
+  'Name the account': 'Ponga nombre a la cuenta',
 };

@@ -1471,4 +1471,29 @@ const Map<String, String> wordsFr = {
   'Amount received': 'Montant reçu',
   '{value} is still owing on this invoice':
       '{value} reste dû sur cette facture',
+  'Account Type': 'Type de compte',
+  'Account name': 'Nom du compte',
+  'Add a bank account': 'Ajouter un compte bancaire',
+  'Add account': 'Ajouter le compte',
+  'Add it to this Book': 'L\'ajouter à ce livre',
+  'Add the first account': 'Ajouter le premier compte',
+  'Bank Accounts': 'Comptes bancaires',
+  'Bank account added to this Book.': 'Compte bancaire ajouté à ce livre.',
+  'Bank account disconnected.': 'Compte bancaire retiré.',
+  'Main current account': 'Compte courant principal',
+  'Disconnect': 'Retirer',
+  'Disconnect bank account?': 'Retirer le compte bancaire ?',
+  'Last four digits (optional)': 'Quatre derniers chiffres (facultatif)',
+  'Name the account as you would on a statement, for example "Main current account". Its statement can then be kept alongside the entries you post. No number longer than its last four digits is ever stored.':
+      'Nommez le compte comme sur un relevé, par exemple « Compte courant principal ». Son relevé peut alors être gardé à côté des écritures que vous passez. Aucun numéro plus long que ses quatre derniers chiffres n’est jamais conservé.',
+  'No bank accounts yet': 'Aucun compte bancaire pour le moment',
+  'The account was not taken off: {reason}':
+      'Le compte n\'a pas été retiré : {reason}',
+  'The bank account was not added: {reason}':
+      'Le compte bancaire n\'a pas été ajouté : {reason}',
+  'This keeps a named bank account beside a Book, so its statement can be matched with the entries you post. Add one by name; nothing here logs in to your bank, and only the last four digits of a number are ever kept.':
+      'Ceci garde un compte bancaire nommé à côté d\'un livre, pour rapprocher son relevé des écritures que vous passez. Ajoutez-en un par son nom ; rien ici ne se connecte à votre banque, et seuls les quatre derniers chiffres d\'un numéro sont conservés.',
+  '{label} will be taken off this Book. Its entries are not touched.':
+      '{label} sera retiré de ce livre. Ses écritures ne sont pas touchées.',
+  'Name the account': 'Nommez le compte',
 };

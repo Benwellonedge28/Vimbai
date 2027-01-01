@@ -1452,4 +1452,29 @@ const Map<String, String> wordsPt = {
   'Amount received': 'Montante recebido',
   '{value} is still owing on this invoice':
       '{value} ainda em dívida nesta fatura',
+  'Account Type': 'Tipo de conta',
+  'Account name': 'Nome da conta',
+  'Add a bank account': 'Adicionar uma conta bancária',
+  'Add account': 'Adicionar conta',
+  'Add it to this Book': 'Adicioná-la a este livro',
+  'Add the first account': 'Adicionar a primeira conta',
+  'Bank Accounts': 'Contas bancárias',
+  'Bank account added to this Book.': 'Conta bancária adicionada a este livro.',
+  'Bank account disconnected.': 'Conta bancária retirada.',
+  'Main current account': 'Conta corrente principal',
+  'Disconnect': 'Retirar',
+  'Disconnect bank account?': 'Retirar a conta bancária?',
+  'Last four digits (optional)': 'Últimos quatro dígitos (opcional)',
+  'Name the account as you would on a statement, for example "Main current account". Its statement can then be kept alongside the entries you post. No number longer than its last four digits is ever stored.':
+      'Dê à conta o nome que tem no extrato, por exemplo "Conta corrente principal". O extrato pode então ficar junto dos lançamentos que faz. Nenhum número além dos últimos quatro dígitos é guardado.',
+  'No bank accounts yet': 'Ainda sem contas bancárias',
+  'The account was not taken off: {reason}':
+      'A conta não foi retirada: {reason}',
+  'The bank account was not added: {reason}':
+      'A conta bancária não foi adicionada: {reason}',
+  'This keeps a named bank account beside a Book, so its statement can be matched with the entries you post. Add one by name; nothing here logs in to your bank, and only the last four digits of a number are ever kept.':
+      'Isto guarda uma conta bancária com nome junto de um livro, para que o extrato possa ser conferido com os lançamentos que faz. Adicione uma pelo nome; nada aqui entra no seu banco, e só os últimos quatro dígitos de um número são guardados.',
+  '{label} will be taken off this Book. Its entries are not touched.':
+      '{label} será retirada deste livro. Os seus lançamentos não são tocados.',
+  'Name the account': 'Dê um nome à conta',
 };

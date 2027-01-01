@@ -3,6 +3,7 @@ import 'package:vimbai_mobile_client/core/widgets/could_not_read.dart';
 import 'package:vimbai_mobile_client/features/banking/data/banking_api_service.dart';
 import 'package:vimbai_mobile_client/features/banking/models/banking_models.dart';
 import 'package:vimbai_mobile_client/features/banking/presentation/bank_account_detail_page.dart';
+import 'package:vimbai_mobile_client/core/locale/language.dart';
 
 class BankAccountsPage extends StatefulWidget {
   const BankAccountsPage({super.key, this.service});
@@ -59,7 +60,9 @@ class _BankAccountsPageState extends State<BankAccountsPage> {
         );
         if (mounted) {
           ScaffoldMessenger.of(context).showSnackBar(
-            const SnackBar(content: Text('Bank account added to this Book.')),
+            SnackBar(
+              content: Text(context.say('Bank account added to this Book.')),
+            ),
           );
           Navigator.of(context).pop(); // Close dialog
           _refreshConnections();
@@ -69,7 +72,9 @@ class _BankAccountsPageState extends State<BankAccountsPage> {
           ScaffoldMessenger.of(context).showSnackBar(
             SnackBar(
               content: Text(
-                'The bank account was not added: ${CouldNotRead.reasonOf(e)}',
+                context.sayWith('The bank account was not added: {reason}', {
+                  'reason': (CouldNotRead.reasonOf(e)).toString(),
+                }),
               ),
             ),
           );
@@ -83,43 +88,43 @@ class _BankAccountsPageState extends State<BankAccountsPage> {
       context: context,
       builder: (BuildContext context) {
         return AlertDialog(
-          title: const Text('Add a bank account'),
+          title: Text(context.say('Add a bank account')),
           content: SingleChildScrollView(
             child: Form(
               key: _formKey,
               child: Column(
                 mainAxisSize: MainAxisSize.min,
                 children: [
-                  const Padding(
+                  Padding(
                     padding: EdgeInsets.only(bottom: 12),
                     child: Text(
-                      'Name the account as you would on a statement, for example "CBZ current account". Its statement '
-                      'can then be kept alongside the entries you post. No number longer than its last four digits is '
-                      'ever stored.',
+                      context.say(
+                        'Name the account as you would on a statement, for example "Main current account". Its statement can then be kept alongside the entries you post. No number longer than its last four digits is ever stored.',
+                      ),
                     ),
                   ),
                   TextFormField(
                     controller: _accountNameController,
-                    decoration: const InputDecoration(
-                      labelText: 'Account name',
-                      hintText: 'CBZ current account',
+                    decoration: InputDecoration(
+                      labelText: context.say('Account name'),
+                      hintText: context.say('Main current account'),
                     ),
                     validator: (value) =>
                         (value == null || value.trim().isEmpty)
-                        ? 'Name the account'
+                        ? context.say('Name the account')
                         : null,
                   ),
                   TextFormField(
                     controller: _last4Controller,
-                    decoration: const InputDecoration(
-                      labelText: 'Last four digits (optional)',
+                    decoration: InputDecoration(
+                      labelText: context.say('Last four digits (optional)'),
                     ),
                     maxLength: 4,
                   ),
                   DropdownButtonFormField<String>(
                     initialValue: _accountType,
-                    decoration: const InputDecoration(
-                      labelText: 'Account Type',
+                    decoration: InputDecoration(
+                      labelText: context.say('Account Type'),
                     ),
                     items:
                         <String>[
@@ -148,11 +153,11 @@ class _BankAccountsPageState extends State<BankAccountsPage> {
           actions: [
             TextButton(
               onPressed: () => Navigator.of(context).pop(),
-              child: const Text('Cancel'),
+              child: Text(context.say('Cancel')),
             ),
             ElevatedButton(
               onPressed: _connectBank,
-              child: const Text('Add it to this Book'),
+              child: Text(context.say('Add it to this Book')),
             ),
           ],
         );
@@ -164,18 +169,21 @@ class _BankAccountsPageState extends State<BankAccountsPage> {
     final confirmed = await showDialog<bool>(
       context: context,
       builder: (context) => AlertDialog(
-        title: const Text('Disconnect bank account?'),
+        title: Text(context.say('Disconnect bank account?')),
         content: Text(
-          '${connection.label} will be taken off this Book. Its entries are not touched.',
+          context.sayWith(
+            '{label} will be taken off this Book. Its entries are not touched.',
+            {'label': '${connection.label}'},
+          ),
         ),
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(context, false),
-            child: const Text('Cancel'),
+            child: Text(context.say('Cancel')),
           ),
           TextButton(
             onPressed: () => Navigator.pop(context, true),
-            child: const Text('Disconnect'),
+            child: Text(context.say('Disconnect')),
           ),
         ],
       ),
@@ -185,7 +193,7 @@ class _BankAccountsPageState extends State<BankAccountsPage> {
       await _apiService.disconnect(connection.id);
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(content: Text('Bank account disconnected.')),
+          SnackBar(content: Text(context.say('Bank account disconnected.'))),
         );
       }
       _refreshConnections();
@@ -194,7 +202,9 @@ class _BankAccountsPageState extends State<BankAccountsPage> {
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
             content: Text(
-              'The account was not taken off: ${CouldNotRead.reasonOf(e)}',
+              context.sayWith('The account was not taken off: {reason}', {
+                'reason': (CouldNotRead.reasonOf(e)).toString(),
+              }),
             ),
           ),
         );
@@ -267,15 +277,15 @@ class _BankAccountsPageState extends State<BankAccountsPage> {
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
-            const Text(
-              'No bank accounts yet',
+            Text(
+              context.say('No bank accounts yet'),
               style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
             ),
             const SizedBox(height: 8),
             Text(
-              'This keeps a named bank account beside a Book, so its statement can be matched with the entries you '
-              'post. Add one by name; nothing here logs in to your bank, and only the last four digits of a number '
-              'are ever kept.',
+              context.say(
+                'This keeps a named bank account beside a Book, so its statement can be matched with the entries you post. Add one by name; nothing here logs in to your bank, and only the last four digits of a number are ever kept.',
+              ),
               textAlign: TextAlign.center,
               style: Theme.of(context).textTheme.bodySmall,
             ),
@@ -283,7 +293,7 @@ class _BankAccountsPageState extends State<BankAccountsPage> {
             ElevatedButton.icon(
               onPressed: _showConnectDialog,
               icon: const Icon(Icons.add),
-              label: const Text('Add the first account'),
+              label: Text(context.say('Add the first account')),
             ),
           ],
         ),
@@ -295,7 +305,7 @@ class _BankAccountsPageState extends State<BankAccountsPage> {
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(
-        title: const Text('Bank Accounts'),
+        title: Text(context.say('Bank Accounts')),
         actions: [
           IconButton(
             icon: const Icon(Icons.refresh),
@@ -307,7 +317,7 @@ class _BankAccountsPageState extends State<BankAccountsPage> {
       floatingActionButton: FloatingActionButton.extended(
         onPressed: _showConnectDialog,
         icon: const Icon(Icons.add),
-        label: const Text('Add account'),
+        label: Text(context.say('Add account')),
       ),
     );
   }
