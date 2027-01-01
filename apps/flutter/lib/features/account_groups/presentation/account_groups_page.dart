@@ -6,6 +6,7 @@ import 'package:flutter/material.dart';
 
 import 'package:vimbai_mobile_client/core/widgets/could_not_read.dart';
 import 'package:vimbai_mobile_client/features/account_groups/data/account_groups.dart';
+import 'package:vimbai_mobile_client/core/locale/language.dart';
 
 class AccountGroupsPage extends StatefulWidget {
   const AccountGroupsPage({super.key, this.service});
@@ -68,7 +69,9 @@ class _AccountGroupsPageState extends State<AccountGroupsPage> {
     final chosen = await showDialog<String>(
       context: context,
       builder: (context) => SimpleDialog(
-        title: Text('Put $account in'),
+        title: Text(
+          context.sayWith('Put {account} in', {'account': '${account}'}),
+        ),
         children: [
           for (final one in held.groups)
             SimpleDialogOption(
@@ -88,11 +91,14 @@ class _AccountGroupsPageState extends State<AccountGroupsPage> {
         title: Text('${one.code} ${one.name}'),
         subtitle: Text(
           one.accounts.isEmpty
-              ? 'Total ${one.net}'
-              : 'Total ${one.net}. Accounts: ${one.accounts.join(', ')}',
+              ? context.sayWith('Total {net}', {'net': '${one.net}'})
+              : context.sayWith('Total {net}. Accounts: {accounts}', {
+                  'net': '${one.net}',
+                  'accounts': one.accounts.join(', '),
+                }),
         ),
         trailing: IconButton(
-          tooltip: 'Remove ${one.name}',
+          tooltip: context.sayWith('Remove {name}', {'name': '${one.name}'}),
           icon: const Icon(Icons.close),
           onPressed: _busy ? null : () => _do(() => _service.remove(one.key)),
         ),
@@ -106,12 +112,14 @@ class _AccountGroupsPageState extends State<AccountGroupsPage> {
     final theme = Theme.of(context);
     final held = _held;
     return Scaffold(
-      appBar: AppBar(title: const Text('Groups of accounts')),
+      appBar: AppBar(title: Text(context.say('Groups of accounts'))),
       body: ListView(
         padding: const EdgeInsets.all(16),
         children: [
-          const Text(
-            'Group your accounts the way you want to read them, such as Current assets under Assets.',
+          Text(
+            context.say(
+              'Group your accounts the way you want to read them, such as Current assets under Assets.',
+            ),
           ),
           const SizedBox(height: 12),
           if (_trouble != null) ...[
@@ -123,7 +131,7 @@ class _AccountGroupsPageState extends State<AccountGroupsPage> {
           if (held != null) ..._tree(held, null, 0),
           if (held != null && held.ungrouped.isNotEmpty) ...[
             const Divider(height: 32),
-            Text('In no group', style: theme.textTheme.titleSmall),
+            Text(context.say('In no group'), style: theme.textTheme.titleSmall),
             for (final one in held.ungrouped)
               ListTile(
                 contentPadding: EdgeInsets.zero,
@@ -134,30 +142,37 @@ class _AccountGroupsPageState extends State<AccountGroupsPage> {
               ),
           ],
           const Divider(height: 32),
-          Text('Make a group', style: theme.textTheme.titleSmall),
+          Text(context.say('Make a group'), style: theme.textTheme.titleSmall),
           TextField(
             controller: _code,
-            decoration: const InputDecoration(labelText: 'Code, such as 1100'),
+            decoration: InputDecoration(
+              labelText: context.say('Code, such as 1100'),
+            ),
           ),
           TextField(
             controller: _name,
-            decoration: const InputDecoration(
-              labelText: 'Name, such as Current assets',
+            decoration: InputDecoration(
+              labelText: context.say('Name, such as Current assets'),
             ),
           ),
           DropdownButton<String?>(
             isExpanded: true,
-            hint: const Text('Under no other group'),
+            hint: Text(context.say('Under no other group')),
             value: _parent,
             items: [
-              const DropdownMenuItem<String?>(
+              DropdownMenuItem<String?>(
                 value: null,
-                child: Text('Under no other group'),
+                child: Text(context.say('Under no other group')),
               ),
               for (final one in held?.groups ?? const <AccountGroup>[])
                 DropdownMenuItem<String?>(
                   value: one.code,
-                  child: Text('Under ${one.code} ${one.name}'),
+                  child: Text(
+                    context.sayWith('Under {code} {name}', {
+                      'code': '${one.code}',
+                      'name': '${one.name}',
+                    }),
+                  ),
                 ),
             ],
             onChanged: _busy
@@ -176,7 +191,7 @@ class _AccountGroupsPageState extends State<AccountGroupsPage> {
                     _code.clear();
                     _name.clear();
                   }),
-            child: const Text('Make the group'),
+            child: Text(context.say('Make the group')),
           ),
         ],
       ),

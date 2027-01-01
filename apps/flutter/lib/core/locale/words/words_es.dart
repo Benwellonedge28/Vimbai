@@ -1476,4 +1476,60 @@ const Map<String, String> wordsEs = {
   '{label} will be taken off this Book. Its entries are not touched.':
       '{label} se retirará de este libro. Sus asientos no se tocan.',
   'Name the account': 'Ponga nombre a la cuenta',
+  'Code, such as 1100': 'Código, por ejemplo 1100',
+  'Group your accounts the way you want to read them, such as Current assets under Assets.':
+      'Agrupe sus cuentas como quiera leerlas, por ejemplo Activos corrientes dentro de Activos.',
+  'In no group': 'En ningún grupo',
+  'Make a group': 'Crear un grupo',
+  'Make the group': 'Crear el grupo',
+  'Name, such as Current assets': 'Nombre, por ejemplo Activos corrientes',
+  'Put {account} in': 'Poner {account} en',
+  'Remove {name}': 'Quitar {name}',
+  'Under no other group': 'Dentro de ningún otro grupo',
+  'Under {code} {name}': 'Dentro de {code} {name}',
+  'Total {net}': 'Total {net}',
+  'Total {net}. Accounts: {accounts}': 'Total {net}. Cuentas: {accounts}',
+  'This discount was not saved': 'Este descuento no se guardó',
+  'Add a discount': 'Añadir un descuento',
+  'A discount is a percentage or a sum of money. It can be given on every invoice it fits, or offered and taken only when somebody asks for it, and it can be for every customer or only the ones you name.':
+      'Un descuento es un porcentaje o una suma de dinero. Puede aplicarse en cada factura que le corresponda, u ofrecerse y aplicarse solo cuando alguien lo pide, y puede ser para todos los clientes o solo los que nombre.',
+  'A discount comes off before tax, so the customer is taxed on what they pay. An invoice keeps the discount it was raised with, even if the rule changes later.':
+      'Un descuento se aplica antes del impuesto, así que el cliente tributa por lo que paga. Una factura conserva el descuento con que se emitió, aunque la regla cambie después.',
+  'Give the discount a name.': 'Ponga nombre al descuento.',
+  'This Book already has a discount called {name}. Give this one a different name.':
+      'Este libro ya tiene un descuento llamado {name}. Dé otro nombre a este.',
+  'Say the percentage it takes off, like 10.':
+      'Indique el porcentaje que descuenta, por ejemplo 10.',
+  'Say the sum of money it takes off, like 250.00.':
+      'Indique la suma que descuenta, por ejemplo 250.00.',
+  'Say the day it starts applying, like 2026-01-01.':
+      'Indique el día en que empieza a aplicarse, por ejemplo 2026-01-01.',
+  'Say the day it stops applying, like 2026-12-31. Every discount runs from a day to a day.':
+      'Indique el día en que deja de aplicarse, por ejemplo 2026-12-31. Cada descuento va de un día a otro.',
+  'Name the customers this discount is for, or make it for every customer.':
+      'Nombre los clientes a los que se destina este descuento, o hágalo para todos los clientes.',
+  'A new discount': 'Un descuento nuevo',
+  'Trade terms': 'Condiciones comerciales',
+  'A percentage': 'Un porcentaje',
+  'A sum of money': 'Una suma de dinero',
+  'Given automatically': 'Aplicado automáticamente',
+  'Comes off every invoice it fits, without anyone asking.':
+      'Se aplica a cada factura que le corresponde, sin que nadie lo pida.',
+  'Offered on an invoice, and taken only when somebody asks for it.':
+      'Se ofrece en una factura, y se aplica solo cuando alguien lo pide.',
+  'For every customer': 'Para todos los clientes',
+  'Any customer who is invoiced takes it.':
+      'Cualquier cliente facturado lo recibe.',
+  'Only the customers named below take it.':
+      'Solo lo reciben los clientes nombrados abajo.',
+  'Customers': 'Clientes',
+  'ACME-1, OTHER-2': 'ACME-1, OTRO-2',
+  'Only once an invoice reaches': 'Solo cuando una factura llega a',
+  'leave empty for every invoice': 'déjelo vacío para todas las facturas',
+  'Starts applying': 'Empieza a aplicarse',
+  'Stops applying': 'Deja de aplicarse',
+  'Every discount runs from a day to a day.':
+      'Cada descuento va de un día a otro.',
+  'The engine decides the figure, and says why not when it refuses.':
+      'El motor decide la cifra, y dice por qué cuando la rechaza.',
 };

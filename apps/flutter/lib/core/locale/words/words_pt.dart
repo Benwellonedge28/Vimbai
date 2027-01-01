@@ -1477,4 +1477,60 @@ const Map<String, String> wordsPt = {
   '{label} will be taken off this Book. Its entries are not touched.':
       '{label} será retirada deste livro. Os seus lançamentos não são tocados.',
   'Name the account': 'Dê um nome à conta',
+  'Code, such as 1100': 'Código, por exemplo 1100',
+  'Group your accounts the way you want to read them, such as Current assets under Assets.':
+      'Agrupe as suas contas como as quer ler, por exemplo Ativos correntes dentro de Ativos.',
+  'In no group': 'Em nenhum grupo',
+  'Make a group': 'Criar um grupo',
+  'Make the group': 'Criar o grupo',
+  'Name, such as Current assets': 'Nome, por exemplo Ativos correntes',
+  'Put {account} in': 'Colocar {account} em',
+  'Remove {name}': 'Remover {name}',
+  'Under no other group': 'Dentro de nenhum outro grupo',
+  'Under {code} {name}': 'Dentro de {code} {name}',
+  'Total {net}': 'Total {net}',
+  'Total {net}. Accounts: {accounts}': 'Total {net}. Contas: {accounts}',
+  'This discount was not saved': 'Este desconto não foi guardado',
+  'Add a discount': 'Adicionar um desconto',
+  'A discount is a percentage or a sum of money. It can be given on every invoice it fits, or offered and taken only when somebody asks for it, and it can be for every customer or only the ones you name.':
+      'Um desconto é uma percentagem ou uma quantia. Pode ser dado em todas as faturas a que se aplica, ou oferecido e aplicado só quando alguém o pede, e pode ser para todos os clientes ou só os que indicar.',
+  'A discount comes off before tax, so the customer is taxed on what they pay. An invoice keeps the discount it was raised with, even if the rule changes later.':
+      'Um desconto sai antes do imposto, por isso o cliente é tributado sobre o que paga. Uma fatura mantém o desconto com que foi emitida, mesmo que a regra mude depois.',
+  'Give the discount a name.': 'Dê um nome ao desconto.',
+  'This Book already has a discount called {name}. Give this one a different name.':
+      'Este livro já tem um desconto chamado {name}. Dê outro nome a este.',
+  'Say the percentage it takes off, like 10.':
+      'Indique a percentagem que retira, por exemplo 10.',
+  'Say the sum of money it takes off, like 250.00.':
+      'Indique a quantia que retira, por exemplo 250.00.',
+  'Say the day it starts applying, like 2026-01-01.':
+      'Indique o dia em que começa a aplicar-se, por exemplo 2026-01-01.',
+  'Say the day it stops applying, like 2026-12-31. Every discount runs from a day to a day.':
+      'Indique o dia em que deixa de se aplicar, por exemplo 2026-12-31. Cada desconto vai de um dia a outro.',
+  'Name the customers this discount is for, or make it for every customer.':
+      'Indique os clientes a quem este desconto se destina, ou torne-o para todos os clientes.',
+  'A new discount': 'Um novo desconto',
+  'Trade terms': 'Condições comerciais',
+  'A percentage': 'Uma percentagem',
+  'A sum of money': 'Uma quantia',
+  'Given automatically': 'Dado automaticamente',
+  'Comes off every invoice it fits, without anyone asking.':
+      'Sai de todas as faturas a que se aplica, sem ninguém pedir.',
+  'Offered on an invoice, and taken only when somebody asks for it.':
+      'Oferecido numa fatura, e aplicado só quando alguém o pede.',
+  'For every customer': 'Para todos os clientes',
+  'Any customer who is invoiced takes it.':
+      'Qualquer cliente faturado o recebe.',
+  'Only the customers named below take it.':
+      'Só os clientes indicados abaixo o recebem.',
+  'Customers': 'Clientes',
+  'ACME-1, OTHER-2': 'ACME-1, OUTRO-2',
+  'Only once an invoice reaches': 'Só quando uma fatura chega a',
+  'leave empty for every invoice': 'deixe vazio para todas as faturas',
+  'Starts applying': 'Começa a aplicar-se',
+  'Stops applying': 'Deixa de se aplicar',
+  'Every discount runs from a day to a day.':
+      'Cada desconto vai de um dia a outro.',
+  'The engine decides the figure, and says why not when it refuses.':
+      'O motor decide o valor, e diz porquê quando recusa.',
 };

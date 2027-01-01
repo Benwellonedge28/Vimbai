@@ -1496,4 +1496,59 @@ const Map<String, String> wordsFr = {
   '{label} will be taken off this Book. Its entries are not touched.':
       '{label} sera retiré de ce livre. Ses écritures ne sont pas touchées.',
   'Name the account': 'Nommez le compte',
+  'Code, such as 1100': 'Code, par exemple 1100',
+  'Group your accounts the way you want to read them, such as Current assets under Assets.':
+      'Regroupez vos comptes comme vous voulez les lire, par exemple Actifs courants sous Actifs.',
+  'In no group': 'Dans aucun groupe',
+  'Make a group': 'Créer un groupe',
+  'Make the group': 'Créer le groupe',
+  'Name, such as Current assets': 'Nom, par exemple Actifs courants',
+  'Put {account} in': 'Mettre {account} dans',
+  'Remove {name}': 'Retirer {name}',
+  'Under no other group': 'Sous aucun autre groupe',
+  'Under {code} {name}': 'Sous {code} {name}',
+  'Total {net}': 'Total {net}',
+  'Total {net}. Accounts: {accounts}': 'Total {net}. Comptes : {accounts}',
+  'This discount was not saved': 'Cette remise n\'a pas été enregistrée',
+  'Add a discount': 'Ajouter une remise',
+  'A discount is a percentage or a sum of money. It can be given on every invoice it fits, or offered and taken only when somebody asks for it, and it can be for every customer or only the ones you name.':
+      'Une remise est un pourcentage ou une somme d\'argent. Elle peut être accordée sur chaque facture qui y correspond, ou proposée et appliquée seulement sur demande, et elle peut valoir pour tous les clients ou seulement ceux que vous nommez.',
+  'A discount comes off before tax, so the customer is taxed on what they pay. An invoice keeps the discount it was raised with, even if the rule changes later.':
+      'Une remise s\'applique avant taxe, donc le client est taxé sur ce qu\'il paie. Une facture garde la remise avec laquelle elle a été émise, même si la règle change ensuite.',
+  'Give the discount a name.': 'Donnez un nom à la remise.',
+  'This Book already has a discount called {name}. Give this one a different name.':
+      'Ce livre a déjà une remise appelée {name}. Donnez un autre nom à celle-ci.',
+  'Say the percentage it takes off, like 10.':
+      'Indiquez le pourcentage qu\'elle retire, par exemple 10.',
+  'Say the sum of money it takes off, like 250.00.':
+      'Indiquez la somme qu\'elle retire, par exemple 250.00.',
+  'Say the day it starts applying, like 2026-01-01.':
+      'Indiquez le jour où elle commence à s\'appliquer, par exemple 2026-01-01.',
+  'Say the day it stops applying, like 2026-12-31. Every discount runs from a day to a day.':
+      'Indiquez le jour où elle cesse de s\'appliquer, par exemple 2026-12-31. Chaque remise court d\'un jour à un autre.',
+  'Name the customers this discount is for, or make it for every customer.':
+      'Nommez les clients concernés par cette remise, ou appliquez-la à tous les clients.',
+  'A new discount': 'Une nouvelle remise',
+  'Trade terms': 'Conditions commerciales',
+  'A percentage': 'Un pourcentage',
+  'A sum of money': 'Une somme d\'argent',
+  'Given automatically': 'Accordée automatiquement',
+  'Comes off every invoice it fits, without anyone asking.':
+      'S\'applique à chaque facture qui y correspond, sans que personne ne la demande.',
+  'Offered on an invoice, and taken only when somebody asks for it.':
+      'Proposée sur une facture, et appliquée seulement quand quelqu\'un la demande.',
+  'For every customer': 'Pour tous les clients',
+  'Any customer who is invoiced takes it.': 'Tout client facturé en bénéficie.',
+  'Only the customers named below take it.':
+      'Seuls les clients nommés ci-dessous en bénéficient.',
+  'Customers': 'Clients',
+  'ACME-1, OTHER-2': 'ACME-1, AUTRE-2',
+  'Only once an invoice reaches': 'Seulement quand une facture atteint',
+  'leave empty for every invoice': 'laisser vide pour toutes les factures',
+  'Starts applying': 'Commence à s\'appliquer',
+  'Stops applying': 'Cesse de s\'appliquer',
+  'Every discount runs from a day to a day.':
+      'Chaque remise court d\'un jour à un autre.',
+  'The engine decides the figure, and says why not when it refuses.':
+      'Le moteur décide du montant, et dit pourquoi quand il refuse.',
 };

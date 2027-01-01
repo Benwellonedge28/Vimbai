@@ -9,6 +9,7 @@
 import 'package:flutter/material.dart';
 import 'package:vimbai_mobile_client/core/widgets/could_not_read.dart';
 import 'package:vimbai_mobile_client/features/invoicing/data/discounts.dart';
+import 'package:vimbai_mobile_client/core/locale/language.dart';
 
 /// What the form collected, before the engine has seen it.
 class DiscountDraft {
@@ -138,12 +139,12 @@ class _DiscountsPageState extends State<DiscountsPage> {
       await showDialog<void>(
         context: context,
         builder: (context) => AlertDialog(
-          title: const Text('This discount was not saved'),
+          title: Text(context.say('This discount was not saved')),
           content: Text(CouldNotRead.reasonOf(error)),
           actions: [
             TextButton(
               onPressed: () => Navigator.of(context).pop(),
-              child: const Text('Right'),
+              child: Text(context.say('Right')),
             ),
           ],
         ),
@@ -154,14 +155,14 @@ class _DiscountsPageState extends State<DiscountsPage> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(title: const Text('The discounts you give')),
+      appBar: AppBar(title: Text(context.say('The discounts you give'))),
       body: _body(context),
       floatingActionButton: _reading || _failure != null
           ? null
           : FloatingActionButton.extended(
               onPressed: _working ? null : () => _openForm(context),
               icon: const Icon(Icons.add),
-              label: const Text('Add a discount'),
+              label: Text(context.say('Add a discount')),
             ),
     );
   }
@@ -203,8 +204,9 @@ class _DiscountsPageState extends State<DiscountsPage> {
           if (table.empty) ...[
             const SizedBox(height: 20),
             Text(
-              'A discount is a percentage or a sum of money. It can be given on every invoice it fits, or offered and '
-              'taken only when somebody asks for it, and it can be for every customer or only the ones you name.',
+              context.say(
+                'A discount is a percentage or a sum of money. It can be given on every invoice it fits, or offered and taken only when somebody asks for it, and it can be for every customer or only the ones you name.',
+              ),
               style: theme.textTheme.bodySmall,
             ),
           ],
@@ -214,8 +216,9 @@ class _DiscountsPageState extends State<DiscountsPage> {
           if (table.discounts.isNotEmpty) ...[
             const SizedBox(height: 20),
             Text(
-              'A discount comes off before tax, so the customer is taxed on what they pay. An invoice keeps the '
-              'discount it was raised with, even if the rule changes later.',
+              context.say(
+                'A discount comes off before tax, so the customer is taxed on what they pay. An invoice keeps the discount it was raised with, even if the rule changes later.',
+              ),
               style: theme.textTheme.bodySmall,
             ),
           ],
@@ -338,13 +341,15 @@ class _DiscountFormState extends State<_DiscountForm> {
   void _submit() {
     final name = _name.text.trim();
     if (name.isEmpty) {
-      setState(() => _trouble = 'Give the discount a name.');
+      setState(() => _trouble = context.say('Give the discount a name.'));
       return;
     }
     if (widget.existing.contains(name)) {
       setState(
-        () => _trouble =
-            'This Book already has a discount called $name. Give this one a different name.',
+        () => _trouble = context.sayWith(
+          'This Book already has a discount called {name}. Give this one a different name.',
+          {'name': '${name}'},
+        ),
       );
       return;
     }
@@ -352,21 +357,24 @@ class _DiscountFormState extends State<_DiscountForm> {
     if (value.isEmpty) {
       setState(
         () => _trouble = _kind == 'percent'
-            ? 'Say the percentage it takes off, like 10.'
-            : 'Say the sum of money it takes off, like 250.00.',
+            ? context.say('Say the percentage it takes off, like 10.')
+            : context.say('Say the sum of money it takes off, like 250.00.'),
       );
       return;
     }
     if (_from.text.trim().isEmpty) {
       setState(
-        () => _trouble = 'Say the day it starts applying, like 2026-01-01.',
+        () => _trouble = context.say(
+          'Say the day it starts applying, like 2026-01-01.',
+        ),
       );
       return;
     }
     if (_until.text.trim().isEmpty) {
       setState(
-        () => _trouble =
-            'Say the day it stops applying, like 2026-12-31. Every discount runs from a day to a day.',
+        () => _trouble = context.say(
+          'Say the day it stops applying, like 2026-12-31. Every discount runs from a day to a day.',
+        ),
       );
       return;
     }
@@ -376,8 +384,9 @@ class _DiscountFormState extends State<_DiscountForm> {
     ];
     if (!_allCustomers && ids.isEmpty) {
       setState(
-        () => _trouble =
-            'Name the customers this discount is for, or make it for every customer.',
+        () => _trouble = context.say(
+          'Name the customers this discount is for, or make it for every customer.',
+        ),
       );
       return;
     }
@@ -406,20 +415,29 @@ class _DiscountFormState extends State<_DiscountForm> {
           crossAxisAlignment: CrossAxisAlignment.start,
           mainAxisSize: MainAxisSize.min,
           children: [
-            Text('A new discount', style: theme.textTheme.titleLarge),
+            Text(
+              context.say('A new discount'),
+              style: theme.textTheme.titleLarge,
+            ),
             const SizedBox(height: 12),
             TextField(
               controller: _name,
-              decoration: const InputDecoration(
-                labelText: 'Name',
-                hintText: 'Trade terms',
+              decoration: InputDecoration(
+                labelText: context.say('Name'),
+                hintText: context.say('Trade terms'),
               ),
             ),
             const SizedBox(height: 12),
             SegmentedButton<String>(
-              segments: const [
-                ButtonSegment(value: 'percent', label: Text('A percentage')),
-                ButtonSegment(value: 'amount', label: Text('A sum of money')),
+              segments: [
+                ButtonSegment(
+                  value: 'percent',
+                  label: Text(context.say('A percentage')),
+                ),
+                ButtonSegment(
+                  value: 'amount',
+                  label: Text(context.say('A sum of money')),
+                ),
               ],
               selected: {_kind},
               onSelectionChanged: (chosen) =>
@@ -432,7 +450,9 @@ class _DiscountFormState extends State<_DiscountForm> {
                 decimal: true,
               ),
               decoration: InputDecoration(
-                labelText: _kind == 'percent' ? 'Percentage' : 'Amount',
+                labelText: _kind == 'percent'
+                    ? context.say('Percentage')
+                    : context.say('Amount'),
                 hintText: _kind == 'percent' ? '10' : '250.00',
               ),
             ),
@@ -441,31 +461,35 @@ class _DiscountFormState extends State<_DiscountForm> {
               contentPadding: EdgeInsets.zero,
               value: _compulsory,
               onChanged: (on) => setState(() => _compulsory = on),
-              title: const Text('Given automatically'),
+              title: Text(context.say('Given automatically')),
               subtitle: Text(
                 _compulsory
-                    ? 'Comes off every invoice it fits, without anyone asking.'
-                    : 'Offered on an invoice, and taken only when somebody asks for it.',
+                    ? context.say(
+                        'Comes off every invoice it fits, without anyone asking.',
+                      )
+                    : context.say(
+                        'Offered on an invoice, and taken only when somebody asks for it.',
+                      ),
               ),
             ),
             SwitchListTile(
               contentPadding: EdgeInsets.zero,
               value: _allCustomers,
               onChanged: (on) => setState(() => _allCustomers = on),
-              title: const Text('For every customer'),
+              title: Text(context.say('For every customer')),
               subtitle: Text(
                 _allCustomers
-                    ? 'Any customer who is invoiced takes it.'
-                    : 'Only the customers named below take it.',
+                    ? context.say('Any customer who is invoiced takes it.')
+                    : context.say('Only the customers named below take it.'),
               ),
             ),
             if (!_allCustomers) ...[
               const SizedBox(height: 4),
               TextField(
                 controller: _customers,
-                decoration: const InputDecoration(
-                  labelText: 'Customers',
-                  hintText: 'ACME-1, OTHER-2',
+                decoration: InputDecoration(
+                  labelText: context.say('Customers'),
+                  hintText: context.say('ACME-1, OTHER-2'),
                 ),
               ),
             ],
@@ -475,26 +499,28 @@ class _DiscountFormState extends State<_DiscountForm> {
               keyboardType: const TextInputType.numberWithOptions(
                 decimal: true,
               ),
-              decoration: const InputDecoration(
-                labelText: 'Only once an invoice reaches',
-                hintText: 'leave empty for every invoice',
+              decoration: InputDecoration(
+                labelText: context.say('Only once an invoice reaches'),
+                hintText: context.say('leave empty for every invoice'),
               ),
             ),
             const SizedBox(height: 12),
             TextField(
               controller: _from,
-              decoration: const InputDecoration(
-                labelText: 'Starts applying',
+              decoration: InputDecoration(
+                labelText: context.say('Starts applying'),
                 hintText: '2026-01-01',
               ),
             ),
             const SizedBox(height: 12),
             TextField(
               controller: _until,
-              decoration: const InputDecoration(
-                labelText: 'Stops applying',
+              decoration: InputDecoration(
+                labelText: context.say('Stops applying'),
                 hintText: '2026-12-31',
-                helperText: 'Every discount runs from a day to a day.',
+                helperText: context.say(
+                  'Every discount runs from a day to a day.',
+                ),
               ),
             ),
             if (_trouble != null) ...[
@@ -511,12 +537,17 @@ class _DiscountFormState extends State<_DiscountForm> {
               children: [
                 Expanded(
                   child: Text(
-                    'The engine decides the figure, and says why not when it refuses.',
+                    context.say(
+                      'The engine decides the figure, and says why not when it refuses.',
+                    ),
                     style: theme.textTheme.bodySmall,
                   ),
                 ),
                 const SizedBox(width: 12),
-                FilledButton(onPressed: _submit, child: const Text('Add it')),
+                FilledButton(
+                  onPressed: _submit,
+                  child: Text(context.say('Add it')),
+                ),
               ],
             ),
             const SizedBox(height: 8),
