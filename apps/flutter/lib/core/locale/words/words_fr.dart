@@ -688,4 +688,67 @@ const Map<String, String> wordsFr = {
   'Verified from journal history':
       'Vérifié à partir de l\'historique du journal',
   'Needs journal review': 'À vérifier dans le journal',
+  'All': 'Tout',
+  'Capture': 'Saisir',
+  'Continuous scan': 'Numérisation continue',
+  'Discard': 'Écarter',
+  'Discard record?': 'Écarter cette pièce ?',
+  'Done': 'Terminé',
+  'Errors': 'Erreurs',
+  'Extracted fields': 'Champs extraits',
+  'Extracted text': 'Texte extrait',
+  'Incomplete': 'Incomplet',
+  'Keep': 'Garder',
+  'Keep photographing pages until done':
+      'Continuez à photographier les pages jusqu\'à la fin',
+  'Multiple pages or a bulky record':
+      'Plusieurs pages ou une pièce volumineuse',
+  'New note': 'Nouvelle note',
+  'Not discarded: {reason}': 'Non écarté : {reason}',
+  'Not organized into the Book: {reason}':
+      'Non classé dans le livre : {reason}',
+  'Organize into Book': 'Classer dans le livre',
+  'Organized': 'Classé',
+  'Posted to the Book from that record':
+      'Passé au livre à partir de cette pièce',
+  'Quick note for Vimbai to organize': 'Note rapide à classer par Vimbai',
+  'Receipt, invoice, statement page...': 'Reçu, facture, page de relevé…',
+  'Record a video': 'Filmer une vidéo',
+  'Saved to this Book\'s inbox. Nothing has read it yet.':
+      'Enregistré dans la boîte de ce livre. Rien ne l\'a encore lu.',
+  'Scan next': 'Numériser la suivante',
+  'Status: {value}': 'État : {value}',
+  'Suggested record': 'Pièce proposée',
+  'Take a photo': 'Prendre une photo',
+  'That page was not captured: {reason}':
+      'Cette page n\'a pas été saisie : {reason}',
+  'That was not captured: {reason}': 'Rien n\'a été saisi : {reason}',
+  'This captured record will be removed from the Book inbox.':
+      'Cette pièce sera retirée de la boîte du livre.',
+  'Transcribed text': 'Texte transcrit',
+  'Type a note': 'Écrire une note',
+  'e.g. Paid school fees 200 USD': 'par ex. Frais de scolarité payés 200 USD',
+  '{count} page(s) saved to this Book\'s inbox.':
+      '{count} page(s) enregistrée(s) dans la boîte de ce livre.',
+  '{pendingsync} record(s) saved offline - will sync when online':
+      '{pendingsync} pièce(s) enregistrée(s) hors ligne, synchronisée(s) au retour de la connexion',
+  '{scanned} page(s) captured so far. Scan another page?':
+      '{scanned} page(s) saisie(s) jusqu\'ici. Numériser une autre page ?',
+  'Photo capture': 'Photo',
+  'Video capture': 'Vidéo',
+  'Voice note': 'Note vocale',
+  'Document': 'Document',
+  'Typed note': 'Note écrite',
+  'Received': 'Reçu',
+  'Processing': 'En cours',
+  'AI extracted': 'Extrait par l\'IA',
+  'Needs review': 'À vérifier',
+  'Corrected': 'Corrigé',
+  'Failed': 'Échec',
+  '{name} inbox': 'Boîte de {name}',
+  'Book inbox': 'Boîte du livre',
+  'This Book\'s inbox': 'La boîte de ce livre',
+  'No records waiting. Capture anything with the camera and it waits here until you accept it into the Book.':
+      'Aucune pièce en attente. Saisissez n\'importe quoi avec l\'appareil photo : elle attend ici jusqu\'à ce que vous l\'acceptiez dans le livre.',
+  'Nothing here yet.': 'Rien ici pour l\'instant.',
 };
