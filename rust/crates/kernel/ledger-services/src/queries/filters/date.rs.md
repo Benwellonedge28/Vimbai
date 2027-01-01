@@ -45,3 +45,7 @@ Carry the schema version, scoped IDs and actual grade with QueryIdentity, Record
 # Testing
 
 **Proposed; NotRun.** Given: Three rows share a timestamp and the second is the page boundary. The original snapshot expires before page two; another generation happens to use the same numeric boundary. Expected: Continue without gaps or duplicates on a valid original cut; reject reuse across generations. Expiry requires restart and cannot silently join page sets. In this module, read the same selection in one pass and resumed after a failure, including equal timestamp rows and a changed snapshot. Check the stated invariant, typed result or refusal, comparable cut and absence of unintended writes.
+
+## As built, 2027-01-01
+
+Built in `date.rs`. The ledger kernel's own types are reused rather than made again.

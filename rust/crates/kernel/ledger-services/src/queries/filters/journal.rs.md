@@ -57,3 +57,7 @@ New local acceptance (NotRun): Two refs share display J but one points to draft 
 Historical reference LS96-03 below is unresolved in the exact pinned master or missing linked suite; it is retained as historical context, not recovered execution or case evidence.
 
 LS96-03 acceptance (historical unresolved reference) (NotRun). In this module, read the same selection in one pass and resumed after a failure, including equal timestamp rows and a changed snapshot. Check the stated invariant, typed result or refusal, comparable cut and absence of unintended writes.
+
+## As built, 2027-01-01
+
+Built in `journal.rs`. The ledger kernel's own types are reused rather than made again.

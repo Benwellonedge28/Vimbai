@@ -45,3 +45,7 @@ Carry the schema version, scoped IDs and actual grade with ViewDefinition, Sourc
 # Testing
 
 **Proposed; NotRun.** Given: A filtered account view returns exact debit USD 70 and credit USD 60, and a later adjustment has a prior effective date. Expected: Return USD 10 signed difference within selected scope only; never assert the full ledger is unbalanced. Earlier as-known edition remains unchanged. In this module, compare an authoritative whole-Book view with a filtered or later-restated view and assert separate labels and proof. Check the stated invariant, typed result or refusal, comparable cut and absence of unintended writes.
+
+## As built, 2027-01-01
+
+Built in `reconciliation_view.rs`. The ledger kernel's own types are reused rather than made again.

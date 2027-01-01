@@ -45,3 +45,7 @@ Carry the schema version, scoped IDs and actual grade with QueryIdentity, Record
 # Testing
 
 **Proposed; NotRun.** Given: Three rows share a timestamp and the second is the page boundary. The original snapshot expires before page two; another generation happens to use the same numeric boundary. Expected: Continue without gaps or duplicates on a valid original cut; reject reuse across generations. Expiry requires restart and cannot silently join page sets. At this module, retain separate scoped records from before and after an unavailable required observation; preserve the previously qualified value and make local coverage visibly incomplete.
+
+## As built, 2027-01-01
+
+Built in `grouped_movements.rs`. The ledger kernel's own types are reused rather than made again.
