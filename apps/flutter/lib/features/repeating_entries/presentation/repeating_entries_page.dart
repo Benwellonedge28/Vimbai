@@ -10,6 +10,7 @@ import 'package:vimbai_mobile_client/features/accounting/data/accounting_api_ser
 import 'package:vimbai_mobile_client/features/accounting/models/accounting_models.dart';
 import 'package:vimbai_mobile_client/features/accounting/presentation/account_picker_sheet.dart';
 import 'package:vimbai_mobile_client/features/repeating_entries/data/repeating_entries.dart';
+import 'package:vimbai_mobile_client/core/locale/language.dart';
 import 'package:vimbai_mobile_client/features/working_days/data/working_days.dart'
     show WorkingDaysService;
 import 'package:vimbai_mobile_client/features/year_end/data/financial_year.dart'
@@ -114,18 +115,24 @@ class _RepeatingEntriesPageState extends State<RepeatingEntriesPage> {
     final sure = await showDialog<bool>(
       context: context,
       builder: (context) => AlertDialog(
-        title: Text('Stop ${one.description}?'),
-        content: const Text(
-          'It does not come back any more, and what still waits is not posted. What is in the books stays there.',
+        title: Text(
+          context.sayWith('Stop {description}?', {
+            'description': '${one.description}',
+          }),
+        ),
+        content: Text(
+          context.say(
+            'It does not come back any more, and what still waits is not posted. What is in the books stays there.',
+          ),
         ),
         actions: [
           TextButton(
             onPressed: () => Navigator.of(context).pop(false),
-            child: const Text('Cancel'),
+            child: Text(context.say('Cancel')),
           ),
           FilledButton(
             onPressed: () => Navigator.of(context).pop(true),
-            child: const Text('Stop it'),
+            child: Text(context.say('Stop it')),
           ),
         ],
       ),
@@ -152,12 +159,14 @@ class _RepeatingEntriesPageState extends State<RepeatingEntriesPage> {
     final stopped = [...?held?.where((one) => one.stopped)];
     final due = running.fold(0, (sum, one) => sum + one.waiting.length);
     return Scaffold(
-      appBar: AppBar(title: const Text('What comes back by itself')),
+      appBar: AppBar(title: Text(context.say('What comes back by itself'))),
       body: ListView(
         padding: const EdgeInsets.all(16),
         children: [
-          const Text(
-            'Write down once what comes back, such as the rent. Vimbai posts it on its day.',
+          Text(
+            context.say(
+              'Write down once what comes back, such as the rent. Vimbai posts it on its day.',
+            ),
           ),
           const SizedBox(height: 12),
           if (_trouble != null) ...[
@@ -177,27 +186,31 @@ class _RepeatingEntriesPageState extends State<RepeatingEntriesPage> {
               const SizedBox(height: 8),
               FilledButton(
                 onPressed: _busy ? null : () => _do(_post),
-                child: const Text('Post what is due'),
+                child: Text(context.say('Post what is due')),
               ),
               const SizedBox(height: 12),
             ],
-            if (running.isEmpty) const Text('Nothing yet.'),
+            if (running.isEmpty) Text(context.say('Nothing yet.')),
             for (final one in running) _card(one),
             const SizedBox(height: 8),
             OutlinedButton.icon(
               onPressed: _busy ? null : _add,
               icon: const Icon(Icons.add),
-              label: const Text('Add one'),
+              label: Text(context.say('Add one')),
             ),
             if (stopped.isNotEmpty) ...[
               const Divider(height: 32),
-              Text('Stopped', style: theme.textTheme.titleMedium),
+              Text(context.say('Stopped'), style: theme.textTheme.titleMedium),
               for (final one in stopped)
                 ListTile(
                   contentPadding: EdgeInsets.zero,
                   dense: true,
                   title: Text('${one.description}, ${one.amount}'),
-                  subtitle: Text('${one.posted} in the books'),
+                  subtitle: Text(
+                    context.sayWith('{posted} in the books', {
+                      'posted': '${one.posted}',
+                    }),
+                  ),
                 ),
             ],
           ],
@@ -227,17 +240,34 @@ class _RepeatingEntriesPageState extends State<RepeatingEntriesPage> {
               style: Theme.of(context).textTheme.titleMedium,
             ),
             Text('${one.amount}, ${one.howOften}'),
-            Text('Into ${into.join(', ')}, from ${from.join(', ')}'),
+            Text(
+              context.sayWith('Into {into}, from {from}', {
+                'into': into.join(', '),
+                'from': from.join(', '),
+              }),
+            ),
             Text(
               next == null
-                  ? 'It does not come again.'
-                  : 'Next on ${yearDayWords(next.postsOn)}',
+                  ? context.say('It does not come again.')
+                  : context.sayWith('Next on {day}', {
+                      'day': yearDayWords(next.postsOn),
+                    }),
             ),
-            Text('${one.posted} in the books'),
+            Text(
+              context.sayWith('{posted} in the books', {
+                'posted': '${one.posted}',
+              }),
+            ),
             for (final late in one.waiting)
               Row(
                 children: [
-                  Expanded(child: Text('Due ${yearDayWords(late.postsOn)}')),
+                  Expanded(
+                    child: Text(
+                      context.sayWith('Due {day}', {
+                        'day': yearDayWords(late.postsOn),
+                      }),
+                    ),
+                  ),
                   TextButton(
                     onPressed: _busy
                         ? null
@@ -245,7 +275,7 @@ class _RepeatingEntriesPageState extends State<RepeatingEntriesPage> {
                             await _service.leaveOut(one.id, late.date);
                             return null;
                           }),
-                    child: const Text('Leave this one out'),
+                    child: Text(context.say('Leave this one out')),
                   ),
                 ],
               ),
@@ -259,11 +289,11 @@ class _RepeatingEntriesPageState extends State<RepeatingEntriesPage> {
                             await _service.leaveOut(one.id, next.date);
                             return null;
                           }),
-                    child: const Text('Leave the next one out'),
+                    child: Text(context.say('Leave the next one out')),
                   ),
                 TextButton(
                   onPressed: _busy ? null : () => _stop(one),
-                  child: const Text('Stop'),
+                  child: Text(context.say('Stop')),
                 ),
               ],
             ),
@@ -412,10 +442,10 @@ class _RepeatingEntryFormState extends State<RepeatingEntryForm> {
     child: DropdownButtonFormField<String>(
       isExpanded: true,
       initialValue: value,
-      decoration: InputDecoration(labelText: label),
+      decoration: InputDecoration(labelText: context.say(label)),
       items: [
         for (final one in all.entries)
-          DropdownMenuItem(value: one.key, child: Text(one.value)),
+          DropdownMenuItem(value: one.key, child: Text(context.say(one.value))),
       ],
       onChanged: (one) {
         if (one != null) setState(() => chosen(one));
@@ -427,7 +457,7 @@ class _RepeatingEntryFormState extends State<RepeatingEntryForm> {
   Widget build(BuildContext context) {
     final missing = _missing;
     return AlertDialog(
-      title: const Text('What comes back'),
+      title: Text(context.say('What comes back')),
       content: SizedBox(
         width: 420,
         child: SingleChildScrollView(
@@ -437,9 +467,9 @@ class _RepeatingEntryFormState extends State<RepeatingEntryForm> {
             children: [
               TextField(
                 controller: _what,
-                decoration: const InputDecoration(
-                  labelText: 'What it is for',
-                  hintText: 'Rent',
+                decoration: InputDecoration(
+                  labelText: context.say('What it is for'),
+                  hintText: context.say('Rent'),
                 ),
                 onChanged: (_) => setState(() {}),
               ),
@@ -448,17 +478,17 @@ class _RepeatingEntryFormState extends State<RepeatingEntryForm> {
                 keyboardType: const TextInputType.numberWithOptions(
                   decimal: true,
                 ),
-                decoration: const InputDecoration(labelText: 'Amount'),
+                decoration: InputDecoration(labelText: context.say('Amount')),
                 onChanged: (_) => setState(() {}),
               ),
               _asked(
                 'What the money is for, such as Rent',
-                _into?.accountName ?? 'Choose an account',
+                _into?.accountName ?? context.say('Choose an account'),
                 () => _choose((one) => _into = one),
               ),
               _asked(
                 'Where the money comes from, such as Bank',
-                _from?.accountName ?? 'Choose an account',
+                _from?.accountName ?? context.say('Choose an account'),
                 () => _choose((one) => _from = one),
               ),
               _choice('How often', _often, _rhythms, (one) => _often = one),
@@ -467,20 +497,24 @@ class _RepeatingEntryFormState extends State<RepeatingEntryForm> {
                 if (day != null) setState(() => _first = day);
               }),
               if (_isPast)
-                const Text(
-                  'This day is past. Everything from then until today will be due at once.',
+                Text(
+                  context.say(
+                    'This day is past. Everything from then until today will be due at once.',
+                  ),
                 ),
               if (_asksForLast)
                 CheckboxListTile(
                   contentPadding: EdgeInsets.zero,
-                  title: const Text('Always the last day of the month'),
+                  title: Text(context.say('Always the last day of the month')),
                   value: _lastOfMonth,
                   onChanged: (chosen) =>
                       setState(() => _lastOfMonth = chosen ?? false),
                 ),
               _asked(
                 'The last day it can come back',
-                _last == null ? 'No last day' : yearDayWords(_last!),
+                _last == null
+                    ? context.say('No last day')
+                    : yearDayWords(_last!),
                 () async {
                   final day = await _pick(_last ?? _first);
                   if (day != null) setState(() => _last = day);
@@ -489,7 +523,7 @@ class _RepeatingEntryFormState extends State<RepeatingEntryForm> {
               if (_last != null)
                 TextButton(
                   onPressed: () => setState(() => _last = null),
-                  child: const Text('It has no last day'),
+                  child: Text(context.say('It has no last day')),
                 ),
               _choice('On a day you do not work', _closedDay, const {
                 'keep': 'Post it on that day all the same',
@@ -498,7 +532,7 @@ class _RepeatingEntryFormState extends State<RepeatingEntryForm> {
               }, (one) => _closedDay = one),
               if (missing != null) ...[
                 const SizedBox(height: 12),
-                Text(missing),
+                Text(context.say(missing)),
               ],
             ],
           ),
@@ -507,13 +541,13 @@ class _RepeatingEntryFormState extends State<RepeatingEntryForm> {
       actions: [
         TextButton(
           onPressed: () => Navigator.of(context).pop(),
-          child: const Text('Cancel'),
+          child: Text(context.say('Cancel')),
         ),
         FilledButton(
           onPressed: missing == null
               ? () => Navigator.of(context).pop(_entry)
               : null,
-          child: const Text('Keep it'),
+          child: Text(context.say('Keep it')),
         ),
       ],
     );
