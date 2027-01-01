@@ -1,3 +1,15 @@
+# src/validation/report.rs
+
+## As built, 2027-01-01
+
+A validation report: the exact totals, every finding, and whether the whole entry was checked. Totals over only the lines that passed their own checks are never reported as the entry balancing.
+
+| Rule | Where it is tested |
+| --- | --- |
+| Equal totals with a bad line do not balance | `equal_totals_with_a_bad_line_do_not_balance` in this file |
+
+## The design
+
 <!-- Report owner evidence; planned design only, no implementation claimed. -->
 
 # Ownership

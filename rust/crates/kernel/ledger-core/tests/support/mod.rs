@@ -5,5 +5,6 @@
 pub mod amounts;
 pub mod fixtures;
 pub mod generators;
+pub mod histories;
 pub mod journals;
 pub mod policies;

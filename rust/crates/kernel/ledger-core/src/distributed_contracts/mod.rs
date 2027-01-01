@@ -4,6 +4,7 @@ pub mod authority_reference;
 pub mod causal_evidence;
 pub mod cross_ledger;
 pub mod ledger_identity;
+pub mod ordering_requirements;
 pub mod partition_reference;
 pub mod replica_reference;
 pub mod replication;

@@ -1,3 +1,15 @@
+# src/security_contracts/authorisation_binding.rs
+
+## As built, 2027-01-01
+
+An authorisation is for one actor, one Book, one kind of effect, one policy edition and one operation. It is checked against all five; a match on four is not a match.
+
+| Rule | Where it is tested |
+| --- | --- |
+| An authorisation for another operation does not authorise this one | `an_authorisation_for_another_operation_does_not_authorise_this_one` in this file |
+
+## The design
+
 # Ownership
 
 This file owns the Ledger Core `security_contracts/authorisation_binding` contract for protected ledger predicate caller. Its implementation or test destination, `rust/crates/kernel/ledger-core/src/security_contracts/authorisation_binding.rs`, is planned in the [pinned crate design](https://github.com/Benwellonedge28/Vimbai/blob/2187ba166dcc30a77bdfd54f24547caff9a3f0cb/rust/crates/kernel/ledger-core/LEDGER-DESIGN.md) and is not implemented at this commit.

@@ -18,3 +18,14 @@ fn a_backdated_entry_appears_only_from_when_it_was_recorded() {
     assert_eq!(view(&facts, day(10), 5).len(), 1);
     assert_eq!(facts[0].effective, day(2));
 }
+
+mod support;
+
+#[test]
+fn an_original_and_its_later_correction_stay_two_entries_in_their_own_periods() {
+    let (original, correction) = support::histories::original_and_correction("b");
+    assert_ne!(original.id, correction.id);
+    assert_ne!(original.effective, correction.effective);
+    assert_eq!(original.lines[0].debit.to_fixed(6), "10.000000");
+    assert_eq!(correction.lines[0].debit.to_fixed(6), "2.000000");
+}

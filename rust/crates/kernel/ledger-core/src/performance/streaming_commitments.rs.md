@@ -1,3 +1,15 @@
+# src/performance/streaming_commitments.rs
+
+## As built, 2027-01-01
+
+Committing to a long history as it streams past: a Merkle root is given only once every entry has been seen. A stream that stopped part way reports how far it got and gives no root.
+
+| Rule | Where it is tested |
+| --- | --- |
+| A stream that stopped early gives no root | `a_stream_that_stopped_early_gives_no_root` in this file |
+
+## The design
+
 # Ownership
 
 This file owns the Ledger Core `performance/streaming_commitments` contract for qualified data-path caller. Its implementation or test destination, `rust/crates/kernel/ledger-core/src/performance/streaming_commitments.rs`, is planned in the [pinned crate design](https://github.com/Benwellonedge28/Vimbai/blob/2187ba166dcc30a77bdfd54f24547caff9a3f0cb/rust/crates/kernel/ledger-core/LEDGER-DESIGN.md) and is not implemented at this commit.

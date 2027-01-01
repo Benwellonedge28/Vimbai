@@ -4,6 +4,8 @@ pub mod batch;
 pub mod completeness;
 pub mod context;
 pub mod contextual;
+pub mod determinism;
 pub mod financial;
+pub mod report;
 pub mod request;
 pub mod structural;

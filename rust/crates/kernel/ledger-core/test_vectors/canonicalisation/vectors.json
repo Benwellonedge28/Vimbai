@@ -1,0 +1,361 @@
+{
+  "schema": "vimbai-canonicalisation-relations",
+  "version": 1,
+  "note": "Pairs of stored format 1 entries and whether their stamps must be equal. Written by hand from the format 1 rules; no digest here came from this crate.",
+  "cases": [
+    {
+      "id": "c-001",
+      "about": "the same entry with every key written in the opposite order",
+      "a": {
+        "reference_number": "",
+        "source_module": "Manual",
+        "status": "posted",
+        "hash_format": "1",
+        "ledger_book": "book-1",
+        "id": "e-1",
+        "entry_date": "2027-01-01",
+        "created_at": "2027-01-01T09:00:00Z",
+        "description": "Groceries",
+        "lines": [
+          {
+            "line_no": 1,
+            "account_number": "1000",
+            "debit": "25.000000",
+            "credit": "0.000000",
+            "description": ""
+          },
+          {
+            "line_no": 2,
+            "account_number": "4000",
+            "debit": "0.000000",
+            "credit": "25.000000",
+            "description": ""
+          }
+        ]
+      },
+      "b": {
+        "lines": [
+          {
+            "description": "",
+            "credit": "0.000000",
+            "debit": "25.000000",
+            "account_number": "1000",
+            "line_no": 1
+          },
+          {
+            "description": "",
+            "credit": "25.000000",
+            "debit": "0.000000",
+            "account_number": "4000",
+            "line_no": 2
+          }
+        ],
+        "description": "Groceries",
+        "created_at": "2027-01-01T09:00:00Z",
+        "entry_date": "2027-01-01",
+        "id": "e-1",
+        "ledger_book": "book-1",
+        "hash_format": "1",
+        "status": "posted",
+        "source_module": "Manual",
+        "reference_number": ""
+      },
+      "same": true
+    },
+    {
+      "id": "c-002",
+      "about": "the same entry in another Book",
+      "a": {
+        "reference_number": "",
+        "source_module": "Manual",
+        "status": "posted",
+        "hash_format": "1",
+        "ledger_book": "book-1",
+        "id": "e-1",
+        "entry_date": "2027-01-01",
+        "created_at": "2027-01-01T09:00:00Z",
+        "description": "Groceries",
+        "lines": [
+          {
+            "line_no": 1,
+            "account_number": "1000",
+            "debit": "25.000000",
+            "credit": "0.000000",
+            "description": ""
+          },
+          {
+            "line_no": 2,
+            "account_number": "4000",
+            "debit": "0.000000",
+            "credit": "25.000000",
+            "description": ""
+          }
+        ]
+      },
+      "b": {
+        "reference_number": "",
+        "source_module": "Manual",
+        "status": "posted",
+        "hash_format": "1",
+        "ledger_book": "book-2",
+        "id": "e-1",
+        "entry_date": "2027-01-01",
+        "created_at": "2027-01-01T09:00:00Z",
+        "description": "Groceries",
+        "lines": [
+          {
+            "line_no": 1,
+            "account_number": "1000",
+            "debit": "25.000000",
+            "credit": "0.000000",
+            "description": ""
+          },
+          {
+            "line_no": 2,
+            "account_number": "4000",
+            "debit": "0.000000",
+            "credit": "25.000000",
+            "description": ""
+          }
+        ]
+      },
+      "same": false
+    },
+    {
+      "id": "c-003",
+      "about": "the same two lines numbered in the other order",
+      "a": {
+        "reference_number": "",
+        "source_module": "Manual",
+        "status": "posted",
+        "hash_format": "1",
+        "ledger_book": "book-1",
+        "id": "e-1",
+        "entry_date": "2027-01-01",
+        "created_at": "2027-01-01T09:00:00Z",
+        "description": "Groceries",
+        "lines": [
+          {
+            "line_no": 1,
+            "account_number": "1000",
+            "debit": "25.000000",
+            "credit": "0.000000",
+            "description": ""
+          },
+          {
+            "line_no": 2,
+            "account_number": "4000",
+            "debit": "0.000000",
+            "credit": "25.000000",
+            "description": ""
+          }
+        ]
+      },
+      "b": {
+        "reference_number": "",
+        "source_module": "Manual",
+        "status": "posted",
+        "hash_format": "1",
+        "ledger_book": "book-1",
+        "id": "e-1",
+        "entry_date": "2027-01-01",
+        "created_at": "2027-01-01T09:00:00Z",
+        "description": "Groceries",
+        "lines": [
+          {
+            "line_no": 1,
+            "account_number": "4000",
+            "debit": "0.000000",
+            "credit": "25.000000",
+            "description": ""
+          },
+          {
+            "line_no": 2,
+            "account_number": "1000",
+            "debit": "25.000000",
+            "credit": "0.000000",
+            "description": ""
+          }
+        ]
+      },
+      "same": false
+    },
+    {
+      "id": "c-004",
+      "about": "amounts one millionth larger",
+      "a": {
+        "reference_number": "",
+        "source_module": "Manual",
+        "status": "posted",
+        "hash_format": "1",
+        "ledger_book": "book-1",
+        "id": "e-1",
+        "entry_date": "2027-01-01",
+        "created_at": "2027-01-01T09:00:00Z",
+        "description": "Groceries",
+        "lines": [
+          {
+            "line_no": 1,
+            "account_number": "1000",
+            "debit": "25.000000",
+            "credit": "0.000000",
+            "description": ""
+          },
+          {
+            "line_no": 2,
+            "account_number": "4000",
+            "debit": "0.000000",
+            "credit": "25.000000",
+            "description": ""
+          }
+        ]
+      },
+      "b": {
+        "reference_number": "",
+        "source_module": "Manual",
+        "status": "posted",
+        "hash_format": "1",
+        "ledger_book": "book-1",
+        "id": "e-1",
+        "entry_date": "2027-01-01",
+        "created_at": "2027-01-01T09:00:00Z",
+        "description": "Groceries",
+        "lines": [
+          {
+            "line_no": 1,
+            "account_number": "1000",
+            "debit": "25.000001",
+            "credit": "0.000000",
+            "description": ""
+          },
+          {
+            "line_no": 2,
+            "account_number": "4000",
+            "debit": "0.000000",
+            "credit": "25.000001",
+            "description": ""
+          }
+        ]
+      },
+      "same": false
+    },
+    {
+      "id": "c-005",
+      "about": "the same amounts written with fewer places",
+      "a": {
+        "reference_number": "",
+        "source_module": "Manual",
+        "status": "posted",
+        "hash_format": "1",
+        "ledger_book": "book-1",
+        "id": "e-1",
+        "entry_date": "2027-01-01",
+        "created_at": "2027-01-01T09:00:00Z",
+        "description": "Groceries",
+        "lines": [
+          {
+            "line_no": 1,
+            "account_number": "1000",
+            "debit": "25.000000",
+            "credit": "0.000000",
+            "description": ""
+          },
+          {
+            "line_no": 2,
+            "account_number": "4000",
+            "debit": "0.000000",
+            "credit": "25.000000",
+            "description": ""
+          }
+        ]
+      },
+      "b": {
+        "reference_number": "",
+        "source_module": "Manual",
+        "status": "posted",
+        "hash_format": "1",
+        "ledger_book": "book-1",
+        "id": "e-1",
+        "entry_date": "2027-01-01",
+        "created_at": "2027-01-01T09:00:00Z",
+        "description": "Groceries",
+        "lines": [
+          {
+            "line_no": 1,
+            "account_number": "1000",
+            "debit": "25",
+            "credit": "0",
+            "description": ""
+          },
+          {
+            "line_no": 2,
+            "account_number": "4000",
+            "debit": "0",
+            "credit": "25",
+            "description": ""
+          }
+        ]
+      },
+      "same": true
+    },
+    {
+      "id": "c-006",
+      "about": "the same numbered lines listed in the other order",
+      "a": {
+        "reference_number": "",
+        "source_module": "Manual",
+        "status": "posted",
+        "hash_format": "1",
+        "ledger_book": "book-1",
+        "id": "e-1",
+        "entry_date": "2027-01-01",
+        "created_at": "2027-01-01T09:00:00Z",
+        "description": "Groceries",
+        "lines": [
+          {
+            "line_no": 1,
+            "account_number": "1000",
+            "debit": "25.000000",
+            "credit": "0.000000",
+            "description": ""
+          },
+          {
+            "line_no": 2,
+            "account_number": "4000",
+            "debit": "0.000000",
+            "credit": "25.000000",
+            "description": ""
+          }
+        ]
+      },
+      "b": {
+        "reference_number": "",
+        "source_module": "Manual",
+        "status": "posted",
+        "hash_format": "1",
+        "ledger_book": "book-1",
+        "id": "e-1",
+        "entry_date": "2027-01-01",
+        "created_at": "2027-01-01T09:00:00Z",
+        "description": "Groceries",
+        "lines": [
+          {
+            "line_no": 2,
+            "account_number": "4000",
+            "debit": "0.000000",
+            "credit": "25.000000",
+            "description": ""
+          },
+          {
+            "line_no": 1,
+            "account_number": "1000",
+            "debit": "25.000000",
+            "credit": "0.000000",
+            "description": ""
+          }
+        ]
+      },
+      "same": true
+    }
+  ]
+}

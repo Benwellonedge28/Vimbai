@@ -174,6 +174,11 @@ move or restore, the work package `docs/architecture/verified-store-cutover.md`,
 Include ADR-015: a ledger account is found, or created when a posting needs it, and a control account is never invented
 (`docs/architecture/posting-account-resolution.md`).
 
+Also give the ledger kernel's contract modules their doors. The design in `kernel/ledger-core` is being built ahead of the layers that call
+it (RECONCILED-REQUIREMENTS section 88.58), so the repository rule that counts modules nothing can call sets the kernel apart for now
+(`rust/xtask/tests/repository_rules.rs`, `maths_with_no_door_is_written_down_rather_than_forgotten`). When P18 and P19 route them,
+take that exception out.
+
 **Proof:** trial balance, profit and loss and balance sheet agree with the entries for any two dates.
 
 ### P20. Sign-in, permissions, security and offline work

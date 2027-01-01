@@ -1,3 +1,15 @@
+# src/persistence_contracts/immutable_record.rs
+
+## As built, 2027-01-01
+
+A stored record keeps its original fields for ever. An amendment is stored beside it and linked; reading the record shows both, the original unchanged.
+
+| Rule | Where it is tested |
+| --- | --- |
+| An amendment is linked and the original category stays | `an_amendment_is_linked_and_the_original_category_stays` in this file |
+
+## The design
+
 # Ownership
 
 This file owns the Ledger Core `persistence_contracts/immutable_record` contract for history, recovery and receipt verifier. Its source destination, `rust/crates/kernel/ledger-core/src/persistence_contracts/immutable_record.rs`, is planned in the [pinned crate design](https://github.com/Benwellonedge28/Vimbai/blob/2187ba166dcc30a77bdfd54f24547caff9a3f0cb/rust/crates/kernel/ledger-core/LEDGER-DESIGN.md) and is not implemented at this commit.

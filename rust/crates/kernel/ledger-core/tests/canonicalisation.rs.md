@@ -1,3 +1,15 @@
+# tests/canonicalisation.rs
+
+## As built, 2027-01-01
+
+Canonical bytes across the public face: the way an entry happens to be written out does not change its stamp, and anything that changes what the entry says does.
+
+| Rule | Where it is tested |
+| --- | --- |
+| Every pair is stamped the same or differently as the vectors say | `every_pair_is_stamped_the_same_or_differently_as_the_vectors_say` in this file |
+
+## The design
+
 # Ownership
 
 This file owns the Ledger Core `tests/canonicalisation` contract for implementation acceptance runner. Its implementation or test destination, `rust/crates/kernel/ledger-core/tests/canonicalisation.rs`, is planned in the [pinned crate design](https://github.com/Benwellonedge28/Vimbai/blob/2187ba166dcc30a77bdfd54f24547caff9a3f0cb/rust/crates/kernel/ledger-core/LEDGER-DESIGN.md) and is not implemented at this commit.

@@ -1,3 +1,15 @@
+# src/transaction/outcome.rs
+
+## As built, 2027-01-01
+
+What became of a request, kept to four answers that are never merged: committed, shown not applied, refused with a reason, or unknown. A timeout is unknown, not refused.
+
+| Rule | Where it is tested |
+| --- | --- |
+| Rejected and unknown come back as themselves | `rejected_and_unknown_come_back_as_themselves` in this file |
+
+## The design
+
 # Ownership
 
 This file owns the Ledger Core `transaction/outcome` contract for durable outcome resolver. Its source destination, `rust/crates/kernel/ledger-core/src/transaction/outcome.rs`, is planned in the [pinned crate design](https://github.com/Benwellonedge28/Vimbai/blob/2187ba166dcc30a77bdfd54f24547caff9a3f0cb/rust/crates/kernel/ledger-core/LEDGER-DESIGN.md) and is not implemented at this commit.

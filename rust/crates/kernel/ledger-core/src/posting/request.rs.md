@@ -1,3 +1,15 @@
+# src/posting/request.rs
+
+## As built, 2027-01-01
+
+A posting request as proposed: the operation, its Book, the exact content digest, the policies it relies on and the editions it expects. It is a proposal; nothing in it says it was posted.
+
+| Rule | Where it is tested |
+| --- | --- |
+| A request pins the exact content it proposes | `a_request_pins_the_exact_content_it_proposes` in this file |
+
+## The design
+
 # Ownership
 
 This file owns the Ledger Core `posting/request` contract for Ledger Services and durable adapter. Its source destination, `rust/crates/kernel/ledger-core/src/posting/request.rs`, is planned in the [pinned crate design](https://github.com/Benwellonedge28/Vimbai/blob/2187ba166dcc30a77bdfd54f24547caff9a3f0cb/rust/crates/kernel/ledger-core/LEDGER-DESIGN.md) and is not implemented at this commit.

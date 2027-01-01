@@ -1,3 +1,15 @@
+# src/distributed_contracts/cross_ledger/transaction_binding.rs
+
+## As built, 2027-01-01
+
+A transfer between ledgers is one transaction with one identity, and each side names it. Two sides with the same amount but different transaction ids are not the same transfer.
+
+| Rule | Where it is tested |
+| --- | --- |
+| A side naming another transfer breaks the binding | `a_side_naming_another_transfer_breaks_the_binding` in this file |
+
+## The design
+
 # Ownership
 
 This file owns the distributed contracts / cross ledger / transaction binding financial integrity contract over supplied exact records and independently supplied immutable evidence.

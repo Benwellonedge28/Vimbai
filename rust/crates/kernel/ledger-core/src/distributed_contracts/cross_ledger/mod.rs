@@ -2,3 +2,4 @@
 
 pub mod effect_commitment;
 pub mod participant_reference;
+pub mod transaction_binding;

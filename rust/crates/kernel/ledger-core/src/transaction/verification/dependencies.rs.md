@@ -1,3 +1,15 @@
+# src/transaction/verification/dependencies.rs
+
+## As built, 2027-01-01
+
+A transaction that depended on others is checked against what became of them. A dependency with no known outcome stays unknown; it is never taken as done.
+
+| Rule | Where it is tested |
+| --- | --- |
+| A dependency with no answer is unknown not done | `a_dependency_with_no_answer_is_unknown_not_done` in this file |
+
+## The design
+
 # Ownership
 
 This file owns the transaction / verification / dependencies financial integrity contract over supplied exact records and independently supplied immutable evidence.

@@ -1,3 +1,15 @@
+# src/reconciliation_contracts/discrepancy.rs
+
+## As built, 2027-01-01
+
+The difference found when reconciling: a signed exact amount when the two sides can be compared, or the reason they cannot. Finding it writes nothing and settles nothing.
+
+| Rule | Where it is tested |
+| --- | --- |
+| A difference is exact and two currencies are not compared | `a_difference_is_exact_and_two_currencies_are_not_compared` in this file |
+
+## The design
+
 <!-- Discrepancy owner evidence; planned design only, no implementation claimed. -->
 
 # Ownership

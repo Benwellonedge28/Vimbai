@@ -1,3 +1,15 @@
+# src/offline_contracts/local_sequence.rs
+
+## As built, 2027-01-01
+
+A device numbers what it records, per device and generation. Position seven on one phone and position seven on another are two records, and neither number is the server's order until the server maps it.
+
+| Rule | Where it is tested |
+| --- | --- |
+| Position seven on two phones is two records with no server order yet | `position_seven_on_two_phones_is_two_records_with_no_server_order_yet` in this file |
+
+## The design
+
 # Ownership
 
 This file owns the Ledger Core `offline_contracts/local_sequence` contract for offline reconciliation adapter. Its implementation or test destination, `rust/crates/kernel/ledger-core/src/offline_contracts/local_sequence.rs`, is planned in the [pinned crate design](https://github.com/Benwellonedge28/Vimbai/blob/2187ba166dcc30a77bdfd54f24547caff9a3f0cb/rust/crates/kernel/ledger-core/LEDGER-DESIGN.md) and is not implemented at this commit.

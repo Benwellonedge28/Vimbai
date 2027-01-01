@@ -2,6 +2,7 @@
 //! debits equal the credits exactly.
 
 pub mod balance;
+pub mod compound_entries;
 pub mod line_structure;
 pub mod minimum_structure;
 pub mod non_negative;

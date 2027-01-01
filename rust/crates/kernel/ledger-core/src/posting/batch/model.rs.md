@@ -1,3 +1,15 @@
+# src/posting/batch/model.rs
+
+## As built, 2027-01-01
+
+A batch of postings: its id, the exact list of what it holds and the source edition it came from. The order they arrived in is not their order; the list is.
+
+| Rule | Where it is tested |
+| --- | --- |
+| A batch is its list whatever order things arrived in | `a_batch_is_its_list_whatever_order_things_arrived_in` in this file |
+
+## The design
+
 # Ownership
 
 This file owns the posting / batch / model financial integrity contract over supplied exact records and independently supplied immutable evidence.

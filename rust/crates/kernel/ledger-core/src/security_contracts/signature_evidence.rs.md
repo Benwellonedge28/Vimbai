@@ -1,3 +1,15 @@
+# src/security_contracts/signature_evidence.rs
+
+## As built, 2027-01-01
+
+A signature check's result, as Security reports it, for one edition of one record in one Book. A valid signature says who signed those bytes; it says nothing about whether the entries were posted or the history is complete.
+
+| Rule | Where it is tested |
+| --- | --- |
+| A valid signature over another edition supports nothing here | `a_valid_signature_over_another_edition_supports_nothing_here` in this file |
+
+## The design
+
 # Ownership
 
 This file owns the Ledger Core `security_contracts/signature_evidence` contract for protected ledger predicate caller. Its implementation or test destination, `rust/crates/kernel/ledger-core/src/security_contracts/signature_evidence.rs`, is planned in the [pinned crate design](https://github.com/Benwellonedge28/Vimbai/blob/2187ba166dcc30a77bdfd54f24547caff9a3f0cb/rust/crates/kernel/ledger-core/LEDGER-DESIGN.md) and is not implemented at this commit.

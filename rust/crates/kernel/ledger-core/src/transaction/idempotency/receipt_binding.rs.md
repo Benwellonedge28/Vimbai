@@ -1,3 +1,15 @@
+# src/transaction/idempotency/receipt_binding.rs
+
+## As built, 2027-01-01
+
+A receipt is for one operation at one content. With no receipt the outcome is unknown: the caller reads before it sends again, and never sends again just because no answer came.
+
+| Rule | Where it is tested |
+| --- | --- |
+| No receipt means unknown not not posted | `no_receipt_means_unknown_not_not_posted` in this file |
+
+## The design
+
 # Ownership
 
 This file owns the transaction / idempotency / receipt binding financial integrity contract over supplied exact records and independently supplied immutable evidence.

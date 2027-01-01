@@ -1,3 +1,15 @@
+# src/posting/provenance.rs
+
+## As built, 2027-01-01
+
+Where a posting came from and why: the source edition, the decision that allowed it and the entries it made. A payment provider saying "settled" is not part of this; it is a separate fact.
+
+| Rule | Where it is tested |
+| --- | --- |
+| Provenance keeps the source edition and decision with the entries | `provenance_keeps_the_source_edition_and_decision_with_the_entries` in this file |
+
+## The design
+
 # Ownership
 
 This file owns the Ledger Core `posting/provenance` contract for Ledger Services and durable adapter. Its source destination, `rust/crates/kernel/ledger-core/src/posting/provenance.rs`, is planned in the [pinned crate design](https://github.com/Benwellonedge28/Vimbai/blob/2187ba166dcc30a77bdfd54f24547caff9a3f0cb/rust/crates/kernel/ledger-core/LEDGER-DESIGN.md) and is not implemented at this commit.
