@@ -14,6 +14,7 @@ import 'package:vimbai_mobile_client/core/widgets/could_not_read.dart';
 import 'package:vimbai_mobile_client/features/banking/data/currencies.dart';
 import 'package:vimbai_mobile_client/features/invoicing/data/invoicing_service.dart';
 import 'package:vimbai_mobile_client/features/invoicing/data/sales_return_posting.dart';
+import 'package:vimbai_mobile_client/core/locale/language.dart';
 
 class ReturnFromCustomerPage extends StatefulWidget {
   const ReturnFromCustomerPage({
@@ -186,31 +187,42 @@ class _ReturnFromCustomerPageState extends State<ReturnFromCustomerPage> {
   /// Everything that would stop the engine posting, said before it is asked.
   String? get _refusal {
     if (_customer.text.trim().isEmpty) {
-      return 'Say which customer sent the goods back, so what they owe is '
-          'reduced against a name rather than nobody.';
+      return context.say(
+        'Say which customer sent the goods back, so what they owe is reduced against a name rather than nobody.',
+      );
     }
     if (_reference.text.trim().isEmpty) {
-      return 'Give this return a reference of your own, so the same one cannot '
-          'be entered twice by accident.';
+      return context.say(
+        'Give this return a reference of your own, so the same one cannot be entered twice by accident.',
+      );
     }
     final total = _figure(_total);
     if (total == null || total.isZero || total.isNegative) {
-      return 'Say what is being credited back, which is the figure on the '
-          'credit note.';
+      return context.say(
+        'Say what is being credited back, which is the figure on the credit note.',
+      );
     }
     final tax = _figure(_tax);
     if (tax != null && tax > total) {
-      return 'The tax cannot be bigger than the credit it came out of.';
+      return context.say(
+        'The tax cannot be bigger than the credit it came out of.',
+      );
     }
     final against = _against;
     if (against != null && total > against.total) {
-      return 'That is more than ${against.invoiceNumber} was billed at '
-          '(${against.total.toDecimalString()}). A bigger credit would leave '
-          'the customer owing less than nothing.';
+      return context.sayWith(
+        'That is more than {invoice} was billed at ({total}). A bigger credit would leave the customer owing less than nothing.',
+        {
+          'invoice': against.invoiceNumber,
+          'total': against.total.toDecimalString(),
+        },
+      );
     }
     if (_currency.isNotEmpty && (_figure(_rate)?.isZero ?? true)) {
-      return 'Say what one $_currency is worth in this Book\'s money, so the '
-          'sale comes back out at a figure the books can use.';
+      return context.sayWith(
+        'Say what one {currency} is worth in this Book\'s money, so the sale comes back out at a figure the books can use.',
+        {'currency': _currency},
+      );
     }
     return null;
   }
@@ -254,13 +266,14 @@ class _ReturnFromCustomerPageState extends State<ReturnFromCustomerPage> {
     final theme = Theme.of(context);
     final theirInvoices = _theirInvoices;
     return Scaffold(
-      appBar: AppBar(title: const Text('Goods back from a customer')),
+      appBar: AppBar(title: Text(context.say('Goods back from a customer'))),
       body: ListView(
         padding: const EdgeInsets.all(16),
         children: [
           Text(
-            'The sale is taken back and the customer owes less. No money goes '
-            'out with this, so nothing is recorded against the bank.',
+            context.say(
+              'The sale is taken back and the customer owes less. No money goes out with this, so nothing is recorded against the bank.',
+            ),
             style: theme.textTheme.bodySmall,
           ),
           const SizedBox(height: 16),
@@ -269,8 +282,10 @@ class _ReturnFromCustomerPageState extends State<ReturnFromCustomerPage> {
             Padding(
               padding: const EdgeInsets.only(bottom: 12),
               child: Text(
-                'The customers could not be read, so type the customer\'s id '
-                'instead: $_readError',
+                context.sayWith(
+                  'The customers could not be read, so type the customer\'s id instead: {readerror}',
+                  {'readerror': '${_readError}'},
+                ),
                 style: theme.textTheme.bodySmall,
               ),
             ),
@@ -280,8 +295,8 @@ class _ReturnFromCustomerPageState extends State<ReturnFromCustomerPage> {
                   _customers.any((one) => one.customerId == _customer.text)
                   ? _customer.text
                   : null,
-              decoration: const InputDecoration(
-                labelText: 'Customer already on the books',
+              decoration: InputDecoration(
+                labelText: context.say('Customer already on the books'),
               ),
               items: [
                 for (final customer in _customers)
@@ -299,18 +314,22 @@ class _ReturnFromCustomerPageState extends State<ReturnFromCustomerPage> {
           if (_customers.isNotEmpty) const SizedBox(height: 8),
           TextField(
             controller: _customer,
-            decoration: const InputDecoration(
-              labelText: 'Customer',
-              helperText: 'Who sent the goods back, and who owes less.',
+            decoration: InputDecoration(
+              labelText: context.say('Customer'),
+              helperText: context.say(
+                'Who sent the goods back, and who owes less.',
+              ),
             ),
             onChanged: (_) => setState(() => _against = null),
           ),
           const SizedBox(height: 8),
           TextField(
             controller: _reference,
-            decoration: const InputDecoration(
-              labelText: 'Your reference for this return',
-              helperText: 'So the same return cannot be recorded twice.',
+            decoration: InputDecoration(
+              labelText: context.say('Your reference for this return'),
+              helperText: context.say(
+                'So the same return cannot be recorded twice.',
+              ),
             ),
             onChanged: (_) => setState(() {}),
           ),
@@ -323,8 +342,8 @@ class _ReturnFromCustomerPageState extends State<ReturnFromCustomerPage> {
                   )
                   ? _against!.invoiceNumber
                   : null,
-              decoration: const InputDecoration(
-                labelText: 'The invoice it reverses (if known)',
+              decoration: InputDecoration(
+                labelText: context.say('The invoice it reverses (if known)'),
               ),
               items: [
                 for (final invoice in theirInvoices)
@@ -347,13 +366,18 @@ class _ReturnFromCustomerPageState extends State<ReturnFromCustomerPage> {
             controller: _total,
             keyboardType: const TextInputType.numberWithOptions(decimal: true),
             decoration: InputDecoration(
-              labelText: 'What is being credited back',
+              labelText: context.say('What is being credited back'),
               helperText: _against == null
-                  ? 'The gross figure on the credit note, in the money it was '
-                        'raised in.'
-                  : 'The gross figure on the credit note. '
-                        '${_against!.invoiceNumber} was billed at '
-                        '${_against!.total.toDecimalString()}.',
+                  ? context.say(
+                      'The gross figure on the credit note, in the money it was raised in.',
+                    )
+                  : context.sayWith(
+                      'The gross figure on the credit note. {invoice} was billed at {total}.',
+                      {
+                        'invoice': _against!.invoiceNumber,
+                        'total': _against!.total.toDecimalString(),
+                      },
+                    ),
             ),
             onChanged: (_) => setState(() {}),
           ),
@@ -361,24 +385,24 @@ class _ReturnFromCustomerPageState extends State<ReturnFromCustomerPage> {
           TextField(
             controller: _tax,
             keyboardType: const TextInputType.numberWithOptions(decimal: true),
-            decoration: const InputDecoration(
-              labelText: 'Tax inside that figure (if any)',
-              helperText:
-                  'Comes out of the credit rather than being added to it, so '
-                  'the same tax is reversed as was charged.',
+            decoration: InputDecoration(
+              labelText: context.say('Tax inside that figure (if any)'),
+              helperText: context.say(
+                'Comes out of the credit rather than being added to it, so the same tax is reversed as was charged.',
+              ),
             ),
             onChanged: (_) => setState(() {}),
           ),
           const SizedBox(height: 8),
           DropdownButtonFormField<String>(
             initialValue: _currency,
-            decoration: const InputDecoration(
-              labelText: 'Which money the credit is in',
+            decoration: InputDecoration(
+              labelText: context.say('Which money the credit is in'),
             ),
             items: [
-              const DropdownMenuItem(
+              DropdownMenuItem(
                 value: '',
-                child: Text('This Book\'s own money'),
+                child: Text(context.say('This Book\'s own money')),
               ),
               for (final currency in _held)
                 DropdownMenuItem(
@@ -396,11 +420,11 @@ class _ReturnFromCustomerPageState extends State<ReturnFromCustomerPage> {
                 decimal: true,
               ),
               decoration: InputDecoration(
-                labelText: 'Rate on the day of the return',
-                helperText:
-                    'How much one $_currency is worth in this Book\'s money. '
-                    'The engine converts at this rate and keeps what the '
-                    'customer was shown.',
+                labelText: context.say('Rate on the day of the return'),
+                helperText: context.sayWith(
+                  'How much one {currency} is worth in this Book\'s money. The engine converts at this rate and keeps what the customer was shown.',
+                  {'currency': '${_currency}'},
+                ),
               ),
               onChanged: (_) => setState(() {}),
             ),
@@ -408,26 +432,29 @@ class _ReturnFromCustomerPageState extends State<ReturnFromCustomerPage> {
           const SizedBox(height: 8),
           ListTile(
             contentPadding: EdgeInsets.zero,
-            title: const Text('Came back on'),
+            title: Text(context.say('Came back on')),
             subtitle: Text(_day(_returned)),
             trailing: TextButton(
               onPressed: _pickDay,
-              child: const Text('Change'),
+              child: Text(context.say('Change')),
             ),
           ),
           const SizedBox(height: 8),
           TextField(
             controller: _reason,
-            decoration: const InputDecoration(
-              labelText: 'Why it came back (if any)',
-              helperText:
-                  'Damaged, wrong item, not what was ordered, and so on.',
+            decoration: InputDecoration(
+              labelText: context.say('Why it came back (if any)'),
+              helperText: context.say(
+                'Damaged, wrong item, not what was ordered, and so on.',
+              ),
             ),
           ),
           const SizedBox(height: 8),
           TextField(
             controller: _notes,
-            decoration: const InputDecoration(labelText: 'Notes (if any)'),
+            decoration: InputDecoration(
+              labelText: context.say('Notes (if any)'),
+            ),
           ),
           const SizedBox(height: 16),
           Card(
@@ -437,16 +464,14 @@ class _ReturnFromCustomerPageState extends State<ReturnFromCustomerPage> {
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   Text(
-                    'What this will write',
+                    context.say('What this will write'),
                     style: theme.textTheme.titleSmall,
                   ),
                   const SizedBox(height: 4),
                   Text(
-                    'Sales returns goes up by the credit, and accounts '
-                    'receivable comes down by the same, so what the customer '
-                    'owes falls. Any tax inside the credit leaves the expense '
-                    'it was charged to and the liability it was owed to. No '
-                    'bank or cash account is touched.',
+                    context.say(
+                      'Sales returns goes up by the credit, and accounts receivable comes down by the same, so what the customer owes falls. Any tax inside the credit leaves the expense it was charged to and the liability it was owed to. No bank or cash account is touched.',
+                    ),
                     style: theme.textTheme.bodySmall,
                   ),
                 ],
@@ -465,7 +490,11 @@ class _ReturnFromCustomerPageState extends State<ReturnFromCustomerPage> {
           const SizedBox(height: 16),
           FilledButton(
             onPressed: _saving ? null : _post,
-            child: Text(_saving ? 'Recording…' : 'Record the return'),
+            child: Text(
+              _saving
+                  ? context.say('Recording…')
+                  : context.say('Record the return'),
+            ),
           ),
           const SizedBox(height: 24),
         ],

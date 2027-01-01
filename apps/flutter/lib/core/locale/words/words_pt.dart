@@ -1337,4 +1337,62 @@ const Map<String, String> wordsPt = {
   'No date agreed': 'Sem data acordada',
   'Record the purchase': 'Registar a compra',
   'Record the return': 'Registar a devolução',
+  'How much one {currency} is worth in this Book\'s money. The engine converts at this rate and keeps what the customer was shown.':
+      'Quanto vale um {currency} na moeda deste livro. O motor converte a esta taxa e guarda o que foi mostrado ao cliente.',
+  'Say what one {currency} is worth in this Book\'s money, so the sale comes back out at a figure the books can use.':
+      'Diga quanto vale um {currency} na moeda deste livro, para a venda sair num valor que os livros possam usar.',
+  'The customers could not be read, so type the customer\'s id instead: {readerror}':
+      'Não foi possível ler os clientes, por isso escreva o identificador do cliente: {readerror}',
+  'A document carries no tax until one is chosen, and a tax posted under a rate keeps that rate when the rate changes.':
+      'Um documento não leva imposto até ser escolhido um, e um imposto lançado a uma taxa mantém essa taxa quando ela muda.',
+  'A tax to charge': 'Um imposto a cobrar',
+  'Account it posts to': 'Conta onde é lançado',
+  'Add a tax': 'Acrescentar um imposto',
+  'Both': 'Ambos',
+  'Came back on': 'Devolvido em',
+  'Charged after': 'Cobrado depois de',
+  'Charged on': 'Cobrado sobre',
+  'Comes out of the credit rather than being added to it, so the same tax is reversed as was charged.':
+      'Está incluído no crédito em vez de ser acrescentado, para ser anulado o mesmo imposto que foi cobrado.',
+  'Customer already on the books': 'Cliente já nos livros',
+  'Damaged, wrong item, not what was ordered, and so on.':
+      'Danificado, artigo errado, não era o encomendado, etc.',
+  'Fill in the usual taxes': 'Preencher os impostos habituais',
+  'Give the tax a name, like VAT.': 'Dê um nome ao imposto, como IVA.',
+  'Give the tax a percentage.': 'Dê uma percentagem ao imposto.',
+  'It applies from {today}.': 'Aplica-se a partir de {today}.',
+  'Leave this alone unless the percentage should be worked out on top of another tax.':
+      'Deixe isto como está, a menos que a percentagem deva ser calculada sobre outro imposto.',
+  'Not in force on this day.': 'Não está em vigor neste dia.',
+  'Percentage': 'Percentagem',
+  'Purchases': 'Compras',
+  'Right': 'Certo',
+  'Sales returns goes up by the credit, and accounts receivable comes down by the same, so what the customer owes falls. Any tax inside the credit leaves the expense it was charged to and the liability it was owed to. No bank or cash account is touched.':
+      'As devoluções de vendas sobem o valor do crédito e as contas a receber descem o mesmo, por isso o que o cliente deve diminui. Qualquer imposto incluído no crédito sai da conta onde foi cobrado e da dívida onde estava. Nenhum caixa ou conta bancária é tocado.',
+  'Sales': 'Vendas',
+  'Save this tax': 'Guardar este imposto',
+  'Say what is being credited back, which is the figure on the credit note.':
+      'Diga o que está a ser creditado, que é o valor da nota de crédito.',
+  'Say which account it posts to, or it cannot be charged.':
+      'Diga em que conta é lançado, ou não pode ser cobrado.',
+  'Say which customer sent the goods back, so what they owe is reduced against a name rather than nobody.':
+      'Diga que cliente devolveu a mercadoria, para o que deve diminuir em nome de alguém.',
+  'That is more than {invoice} was billed at ({total}). A bigger credit would leave the customer owing less than nothing.':
+      'É mais do que {invoice} faturou ({total}). Um crédito maior deixaria o cliente a dever menos do que nada.',
+  'The gross figure on the credit note, in the money it was raised in.':
+      'O valor bruto da nota de crédito, na moeda em que foi emitida.',
+  'The gross figure on the credit note. {invoice} was billed at {total}.':
+      'O valor bruto da nota de crédito. {invoice} foi faturada por {total}.',
+  'The invoice it reverses (if known)': 'A fatura que anula (se conhecida)',
+  'The sale is taken back and the customer owes less. No money goes out with this, so nothing is recorded against the bank.':
+      'A venda é anulada e o cliente deve menos. Nenhum dinheiro sai com isto, por isso nada é registado no banco.',
+  'The taxes this Book charges': 'Os impostos que este livro cobra',
+  'This tax was not saved': 'Este imposto não foi guardado',
+  'VAT': 'IVA',
+  'VAT, withholding on contracts, and named zero-rated and exempt entries, on the accounts this Book already has. Nothing is overwritten, and no rate changes by itself later.':
+      'O IVA, a retenção em contratos e linhas nomeadas de taxa zero e isentas, nas contas que este livro já tem. Nada é substituído e nenhuma taxa muda sozinha mais tarde.',
+  'What is being credited back': 'O que está a ser creditado',
+  'Who sent the goods back, and who owes less.':
+      'Quem devolveu a mercadoria, e quem deve menos.',
+  'Why it came back (if any)': 'Porque foi devolvido (se houver)',
 };

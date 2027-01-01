@@ -1355,4 +1355,62 @@ const Map<String, String> wordsFr = {
   'No date agreed': 'Aucune date convenue',
   'Record the purchase': 'Enregistrer l\'achat',
   'Record the return': 'Enregistrer le retour',
+  'How much one {currency} is worth in this Book\'s money. The engine converts at this rate and keeps what the customer was shown.':
+      'Ce que vaut un {currency} dans la monnaie de ce livre. Le moteur convertit à ce taux et garde ce que le client a vu.',
+  'Say what one {currency} is worth in this Book\'s money, so the sale comes back out at a figure the books can use.':
+      'Dites ce que vaut un {currency} dans la monnaie de ce livre, pour que la vente ressorte à un chiffre utilisable par les livres.',
+  'The customers could not be read, so type the customer\'s id instead: {readerror}':
+      'Les clients n\'ont pas pu être lus, saisissez donc l\'identifiant du client : {readerror}',
+  'A document carries no tax until one is chosen, and a tax posted under a rate keeps that rate when the rate changes.':
+      'Un document ne porte aucune taxe tant qu\'aucune n\'est choisie, et une taxe passée à un taux garde ce taux quand le taux change.',
+  'A tax to charge': 'Une taxe à appliquer',
+  'Account it posts to': 'Compte où elle est passée',
+  'Add a tax': 'Ajouter une taxe',
+  'Both': 'Les deux',
+  'Came back on': 'Revenu le',
+  'Charged after': 'Appliquée après',
+  'Charged on': 'Appliquée sur',
+  'Comes out of the credit rather than being added to it, so the same tax is reversed as was charged.':
+      'Est compris dans l\'avoir plutôt qu\'ajouté, pour que la même taxe soit annulée que celle facturée.',
+  'Customer already on the books': 'Client déjà dans les livres',
+  'Damaged, wrong item, not what was ordered, and so on.':
+      'Endommagé, mauvais article, pas ce qui avait été commandé, etc.',
+  'Fill in the usual taxes': 'Remplir les taxes habituelles',
+  'Give the tax a name, like VAT.': 'Donnez un nom à la taxe, comme TVA.',
+  'Give the tax a percentage.': 'Donnez un pourcentage à la taxe.',
+  'It applies from {today}.': 'Elle s\'applique à partir du {today}.',
+  'Leave this alone unless the percentage should be worked out on top of another tax.':
+      'Ne touchez à rien ici sauf si le pourcentage doit se calculer en plus d\'une autre taxe.',
+  'Not in force on this day.': 'Pas en vigueur ce jour-là.',
+  'Percentage': 'Pourcentage',
+  'Purchases': 'Achats',
+  'Right': 'D\'accord',
+  'Sales returns goes up by the credit, and accounts receivable comes down by the same, so what the customer owes falls. Any tax inside the credit leaves the expense it was charged to and the liability it was owed to. No bank or cash account is touched.':
+      'Les retours sur ventes augmentent de l\'avoir, et les créances clients baissent d\'autant, donc ce que doit le client diminue. Toute taxe comprise dans l\'avoir quitte la charge et la dette où elle figurait. Aucune caisse ni aucun compte bancaire n\'est touché.',
+  'Sales': 'Ventes',
+  'Save this tax': 'Enregistrer cette taxe',
+  'Say what is being credited back, which is the figure on the credit note.':
+      'Dites ce qui est remboursé, c\'est-à-dire le chiffre de l\'avoir.',
+  'Say which account it posts to, or it cannot be charged.':
+      'Dites sur quel compte elle est passée, sinon elle ne peut pas être appliquée.',
+  'Say which customer sent the goods back, so what they owe is reduced against a name rather than nobody.':
+      'Dites quel client a renvoyé la marchandise, pour que ce qu\'il doit baisse au nom de quelqu\'un.',
+  'That is more than {invoice} was billed at ({total}). A bigger credit would leave the customer owing less than nothing.':
+      'C\'est plus que le montant facturé par {invoice} ({total}). Un avoir plus grand laisserait le client devoir moins que rien.',
+  'The gross figure on the credit note, in the money it was raised in.':
+      'Le chiffre brut de l\'avoir, dans la monnaie où il a été émis.',
+  'The gross figure on the credit note. {invoice} was billed at {total}.':
+      'Le chiffre brut de l\'avoir. {invoice} a été facturée {total}.',
+  'The invoice it reverses (if known)': 'La facture qu\'il annule (si connue)',
+  'The sale is taken back and the customer owes less. No money goes out with this, so nothing is recorded against the bank.':
+      'La vente est reprise et le client doit moins. Aucun argent ne sort avec cela, rien n\'est donc enregistré en banque.',
+  'The taxes this Book charges': 'Les taxes que ce livre applique',
+  'This tax was not saved': 'Cette taxe n\'a pas été enregistrée',
+  'VAT': 'TVA',
+  'VAT, withholding on contracts, and named zero-rated and exempt entries, on the accounts this Book already has. Nothing is overwritten, and no rate changes by itself later.':
+      'La TVA, la retenue sur contrats et des lignes nommées à taux zéro et exonérées, sur les comptes que ce livre a déjà. Rien n\'est écrasé, et aucun taux ne change tout seul plus tard.',
+  'What is being credited back': 'Ce qui est remboursé',
+  'Who sent the goods back, and who owes less.':
+      'Qui a renvoyé la marchandise, et qui doit moins.',
+  'Why it came back (if any)': 'Pourquoi il est revenu (le cas échéant)',
 };

@@ -9,6 +9,7 @@
 import 'package:flutter/material.dart';
 import 'package:vimbai_mobile_client/core/widgets/could_not_read.dart';
 import 'package:vimbai_mobile_client/features/tax/data/tax_table.dart';
+import 'package:vimbai_mobile_client/core/locale/language.dart';
 
 class TaxTablePage extends StatefulWidget {
   const TaxTablePage({super.key, this.service, this.today});
@@ -140,12 +141,12 @@ class _TaxTablePageState extends State<TaxTablePage> {
         await showDialog<void>(
           context: context,
           builder: (context) => AlertDialog(
-            title: const Text('This tax was not saved'),
+            title: Text(context.say('This tax was not saved')),
             content: Text(CouldNotRead.reasonOf(error)),
             actions: [
               TextButton(
                 onPressed: () => Navigator.of(context).pop(),
-                child: const Text('Right'),
+                child: Text(context.say('Right')),
               ),
             ],
           ),
@@ -157,14 +158,14 @@ class _TaxTablePageState extends State<TaxTablePage> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(title: const Text('The taxes you charge')),
+      appBar: AppBar(title: Text(context.say('The taxes you charge'))),
       body: _body(context),
       floatingActionButton: _reading || _failure != null
           ? null
           : FloatingActionButton.extended(
               onPressed: _working ? null : () => _openForm(context),
               icon: const Icon(Icons.add),
-              label: const Text('Add a tax'),
+              label: Text(context.say('Add a tax')),
             ),
     );
   }
@@ -175,7 +176,7 @@ class _TaxTablePageState extends State<TaxTablePage> {
     }
     if (_failure != null) {
       return CouldNotRead(
-        what: 'The taxes this Book charges',
+        what: context.say('The taxes this Book charges'),
         error: _failure,
         onRetry: _load,
       );
@@ -208,12 +209,13 @@ class _TaxTablePageState extends State<TaxTablePage> {
             FilledButton.icon(
               onPressed: _working ? null : _seed,
               icon: const Icon(Icons.playlist_add_check),
-              label: const Text('Fill in the usual taxes'),
+              label: Text(context.say('Fill in the usual taxes')),
             ),
             const SizedBox(height: 8),
             Text(
-              'VAT, withholding on contracts, and named zero-rated and exempt entries, on the accounts this Book '
-              'already has. Nothing is overwritten, and no rate changes by itself later.',
+              context.say(
+                'VAT, withholding on contracts, and named zero-rated and exempt entries, on the accounts this Book already has. Nothing is overwritten, and no rate changes by itself later.',
+              ),
               style: theme.textTheme.bodySmall,
             ),
           ],
@@ -222,8 +224,9 @@ class _TaxTablePageState extends State<TaxTablePage> {
           if (table.taxes.isNotEmpty) ...[
             const SizedBox(height: 20),
             Text(
-              'A document carries no tax until one is chosen, and a tax posted under a rate keeps that rate when the '
-              'rate changes.',
+              context.say(
+                'A document carries no tax until one is chosen, and a tax posted under a rate keeps that rate when the rate changes.',
+              ),
               style: theme.textTheme.bodySmall,
             ),
           ],
@@ -296,7 +299,7 @@ class _TaxRow extends StatelessWidget {
             ] else if (!tax.inForce) ...[
               const SizedBox(height: 6),
               Text(
-                'Not in force on this day.',
+                context.say('Not in force on this day.'),
                 style: theme.textTheme.bodySmall,
               ),
             ],
@@ -365,10 +368,14 @@ class _TaxFormState extends State<_TaxForm> {
 
   /// What stops this being saved, said the way the fix would be, or nothing when it can be saved.
   String get _blocked {
-    if (_name.text.trim().isEmpty) return 'Give the tax a name, like VAT.';
-    if (_rate.text.trim().isEmpty) return 'Give the tax a percentage.';
+    if (_name.text.trim().isEmpty)
+      return context.say('Give the tax a name, like VAT.');
+    if (_rate.text.trim().isEmpty)
+      return context.say('Give the tax a percentage.');
     if (_account.text.trim().isEmpty) {
-      return 'Say which account it posts to, or it cannot be charged.';
+      return context.say(
+        'Say which account it posts to, or it cannot be charged.',
+      );
     }
     return '';
   }
@@ -382,13 +389,16 @@ class _TaxFormState extends State<_TaxForm> {
         mainAxisSize: MainAxisSize.min,
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Text('A tax to charge', style: theme.textTheme.titleLarge),
+          Text(
+            context.say('A tax to charge'),
+            style: theme.textTheme.titleLarge,
+          ),
           const SizedBox(height: 14),
           TextField(
             controller: _name,
-            decoration: const InputDecoration(
-              labelText: 'What it is called',
-              hintText: 'VAT',
+            decoration: InputDecoration(
+              labelText: context.say('What it is called'),
+              hintText: context.say('VAT'),
             ),
             onChanged: (_) => setState(() {}),
           ),
@@ -396,20 +406,23 @@ class _TaxFormState extends State<_TaxForm> {
           TextField(
             controller: _rate,
             keyboardType: const TextInputType.numberWithOptions(decimal: true),
-            decoration: const InputDecoration(
-              labelText: 'Percentage',
+            decoration: InputDecoration(
+              labelText: context.say('Percentage'),
               hintText: '15.5',
             ),
             onChanged: (_) => setState(() {}),
           ),
           const SizedBox(height: 14),
-          Text('Charged on', style: theme.textTheme.labelLarge),
+          Text(context.say('Charged on'), style: theme.textTheme.labelLarge),
           const SizedBox(height: 6),
           SegmentedButton<String>(
-            segments: const [
-              ButtonSegment(value: 'sales', label: Text('Sales')),
-              ButtonSegment(value: 'purchases', label: Text('Purchases')),
-              ButtonSegment(value: 'both', label: Text('Both')),
+            segments: [
+              ButtonSegment(value: 'sales', label: Text(context.say('Sales'))),
+              ButtonSegment(
+                value: 'purchases',
+                label: Text(context.say('Purchases')),
+              ),
+              ButtonSegment(value: 'both', label: Text(context.say('Both'))),
             ],
             selected: {_scope},
             onSelectionChanged: (choice) =>
@@ -419,18 +432,23 @@ class _TaxFormState extends State<_TaxForm> {
           TextField(
             controller: _account,
             keyboardType: TextInputType.number,
-            decoration: const InputDecoration(
-              labelText: 'Account it posts to',
+            decoration: InputDecoration(
+              labelText: context.say('Account it posts to'),
               hintText: '2100',
             ),
             onChanged: (_) => setState(() {}),
           ),
           if (widget.existing.isNotEmpty) ...[
             const SizedBox(height: 14),
-            Text('Charged after', style: theme.textTheme.labelLarge),
+            Text(
+              context.say('Charged after'),
+              style: theme.textTheme.labelLarge,
+            ),
             const SizedBox(height: 4),
             Text(
-              'Leave this alone unless the percentage should be worked out on top of another tax.',
+              context.say(
+                'Leave this alone unless the percentage should be worked out on top of another tax.',
+              ),
               style: theme.textTheme.bodySmall,
             ),
             const SizedBox(height: 6),
@@ -454,7 +472,9 @@ class _TaxFormState extends State<_TaxForm> {
           ],
           const SizedBox(height: 8),
           Text(
-            'It applies from ${widget.today}.',
+            context.sayWith('It applies from {today}.', {
+              'today': '${widget.today}',
+            }),
             style: theme.textTheme.bodySmall,
           ),
           if (_blocked.isNotEmpty) ...[
@@ -480,7 +500,7 @@ class _TaxFormState extends State<_TaxForm> {
                     ),
                   )
                 : null,
-            child: const Text('Save this tax'),
+            child: Text(context.say('Save this tax')),
           ),
         ],
       ),
