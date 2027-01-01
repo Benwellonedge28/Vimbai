@@ -2693,6 +2693,12 @@ Checkpoints are built too (`integrity/checkpoints`): a shortened history, a rebu
 other bytes are each caught, a checkpoint the rebuilder made is never trusted, and the entries after a checkpoint are reported as not
 covered (CHK-01 to CHK-07). Taking, signing and keeping checkpoints apart is still to come.
 
+The owner chose on 2027-01-01 to build the whole design before the database step. The files go in the waves of section 88.58 of
+[RECONCILED-REQUIREMENTS.md](RECONCILED-REQUIREMENTS.md). Wave 0 (foundation types and versions, and the sixteen documents under `docs/`,
+each now with an As built section) and wave 1 (diagnostics, results, capabilities, budgets, and the references for currency, dimensions,
+effective dates, policy, invariants, algorithms, state editions, deprecation and contract versions) are built. A module root is
+built with its first child, not before.
+
 Accounting's writer moved to format 1 the same day: a new journal entry is stamped by `integrity/hash_chains/stored_journal.rs`, which
 commits its Book, and an older history that moves to format 1 part-way verifies as one. Three golden vectors in
 `test_vectors/canonicalisation/`, worked out by an encoder written separately from the specification, are reproduced exactly by

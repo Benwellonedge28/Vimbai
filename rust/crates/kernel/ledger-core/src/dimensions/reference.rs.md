@@ -1,3 +1,15 @@
+# dimensions/reference.rs
+
+## As built, 2027-01-01
+
+A dimension a line is tagged with, such as a department or a project: a key and a value, both named. A key holds one value on a line.
+
+| Rule | Where it is tested |
+| --- | --- |
+| A dimension needs a key and a value and a key holds one value | `a_dimension_needs_a_key_and_a_value_and_a_key_holds_one_value` in this file |
+
+## The design
+
 <!-- Ledger Core reference; planned design only, no implementation claimed. -->
 
 # Ownership

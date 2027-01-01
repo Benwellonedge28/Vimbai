@@ -1,3 +1,11 @@
+# accounting_constraints/mod.rs
+
+## As built, 2027-01-01
+
+The accounting policy an entry was decided under. Accounting owns the policies; the kernel only carries the reference.
+
+## The design
+
 # Ownership
 
 This file owns the Ledger Core `accounting_constraints/mod` contract for kernel posting constraints. Its source destination, `rust/crates/kernel/ledger-core/src/accounting_constraints/mod.rs`, is planned in the [pinned crate design](https://github.com/Benwellonedge28/Vimbai/blob/2187ba166dcc30a77bdfd54f24547caff9a3f0cb/rust/crates/kernel/ledger-core/LEDGER-DESIGN.md) and is not implemented at this commit.

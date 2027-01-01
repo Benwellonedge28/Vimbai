@@ -1,3 +1,15 @@
+# foundation/capabilities.rs
+
+## As built, 2027-01-01
+
+What this build can verify, stated so a caller never assumes more. These are verification profiles, not what anyone has paid for.
+
+| Rule | Where it is tested |
+| --- | --- |
+| What is not built or not allowed is not claimed | `what_is_not_built_or_not_allowed_is_not_claimed` in this file |
+
+## The design
+
 # Ownership
 
 This file owns the Ledger Core `foundation/capabilities` contract for ledger validation entry point. Its source destination, `rust/crates/kernel/ledger-core/src/foundation/capabilities.rs`, is planned in the [pinned crate design](https://github.com/Benwellonedge28/Vimbai/blob/2187ba166dcc30a77bdfd54f24547caff9a3f0cb/rust/crates/kernel/ledger-core/LEDGER-DESIGN.md) and is not implemented at this commit.

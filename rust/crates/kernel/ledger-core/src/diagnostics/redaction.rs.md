@@ -1,3 +1,15 @@
+# diagnostics/redaction.rs
+
+## As built, 2027-01-01
+
+What may leave the kernel in a report, a log or a metric: the code, the kind, the invariant and the position, never the text a caller sent or an amount. A field held back says it was withheld; it is never shown as empty.
+
+| Rule | Where it is tested |
+| --- | --- |
+| A report carries the code and the place and never what was sent | `a_report_carries_the_code_and_the_place_and_never_what_was_sent` in this file |
+
+## The design
+
 # Ownership
 
 This file owns the Ledger Core `diagnostics/redaction` contract for authorized operator or reviewer. Its implementation or test destination, `rust/crates/kernel/ledger-core/src/diagnostics/redaction.rs`, is planned in the [pinned crate design](https://github.com/Benwellonedge28/Vimbai/blob/2187ba166dcc30a77bdfd54f24547caff9a3f0cb/rust/crates/kernel/ledger-core/LEDGER-DESIGN.md) and is not implemented at this commit.

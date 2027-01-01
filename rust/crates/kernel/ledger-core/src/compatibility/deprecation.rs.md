@@ -1,3 +1,15 @@
+# compatibility/deprecation.rs
+
+## As built, 2027-01-01
+
+What is kept only for older callers, what replaces it and since when. Nothing here is removed until every caller has moved and the owner agrees.
+
+| Rule | Where it is tested |
+| --- | --- |
+| Every deprecated item names its replacement and date | `every_deprecated_item_names_its_replacement_and_date` in this file |
+
+## The design
+
 <!-- Ledger Core deprecation; planned design only, no implementation claimed. -->
 
 # Ownership

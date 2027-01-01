@@ -1,3 +1,15 @@
+# currency/reference.rs
+
+## As built, 2027-01-01
+
+Which money an amount is in: a three-letter ISO 4217 code and the edition of the code list it was read under. A symbol such as "$" names several currencies and is refused; a code is never guessed from one.
+
+| Rule | Where it is tested |
+| --- | --- |
+| A code is three capital letters and a symbol is refused | `a_code_is_three_capital_letters_and_a_symbol_is_refused` in this file |
+
+## The design
+
 <!-- Ledger Core reference; planned design only, no implementation claimed. -->
 
 # Ownership

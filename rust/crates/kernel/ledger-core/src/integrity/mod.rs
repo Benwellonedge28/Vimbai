@@ -1,6 +1,7 @@
 //! Commitments to what was posted, and the history that links them. Format 1 commits the Book, currency, dimensions and each line's
 //! identity; the chain already written stays verifiable through `crate::hash_chain`.
 
+pub mod algorithm_reference;
 pub mod checkpoints;
 pub mod digest;
 pub mod genesis;

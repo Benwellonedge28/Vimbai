@@ -1,3 +1,15 @@
+# diagnostics/invariant_reference.rs
+
+## As built, 2027-01-01
+
+Which catalogued invariant each refusal upholds, so a diagnostic can cite the rule rather than restate it.
+
+| Rule | Where it is tested |
+| --- | --- |
+| A refusal cites the catalogued rule it upholds | `a_refusal_cites_the_catalogued_rule_it_upholds` in this file |
+
+## The design
+
 <!-- Invariant Reference owner evidence; planned design only, no implementation claimed. -->
 
 # Ownership

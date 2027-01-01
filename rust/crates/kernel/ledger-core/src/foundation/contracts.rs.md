@@ -1,3 +1,15 @@
+# foundation/contracts.rs
+
+## As built, 2027-01-01
+
+Words every kernel contract shares: how much of its input a check covered. Coverage is reported beside a result and never turns a partial check into a whole one.
+
+| Rule | Where it is tested |
+| --- | --- |
+| Nine of ten is partial and ten of ten is complete | `nine_of_ten_is_partial_and_ten_of_ten_is_complete` in this file |
+
+## The design
+
 # Ownership
 
 This file owns the Ledger Core `foundation/contracts` contract for ledger validation entry point. Its source destination, `rust/crates/kernel/ledger-core/src/foundation/contracts.rs`, is planned in the [pinned crate design](https://github.com/Benwellonedge28/Vimbai/blob/2187ba166dcc30a77bdfd54f24547caff9a3f0cb/rust/crates/kernel/ledger-core/LEDGER-DESIGN.md) and is not implemented at this commit.

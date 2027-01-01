@@ -18,19 +18,28 @@
 //! 3. `reversal` - a reversing entry must be the exact mirror of the
 //!    entry it reverses, and each entry carries at most one reversal.
 
+pub mod accounting_constraints;
 pub mod analytics;
 pub mod balance_integrity;
 pub mod canonicalisation;
+pub mod compatibility;
+pub mod concurrency_contracts;
 pub mod corrections;
+pub mod currency;
+pub mod diagnostics;
+pub mod dimensions;
 pub mod double_entry;
 pub mod foundation;
 pub mod hash_chain;
 pub mod integrity;
+pub mod interoperability;
 pub mod invariants;
 pub mod model;
 pub mod monetary;
 pub mod posting;
+pub mod resource_management;
 pub mod reversal;
+pub mod temporal;
 pub mod transaction;
 
 #[cfg(test)]
