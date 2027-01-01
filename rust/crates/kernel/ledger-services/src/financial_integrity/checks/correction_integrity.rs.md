@@ -55,3 +55,7 @@ Historical named case `LS97-01` (NotRun), exact verified owner master line 12326
 File-specific proposed acceptance (NotRun): Expected correction link C1→J1 and observed C1→J2 share amount; compare endpoint mismatch without altering either row.
 
 [LS97-01 acceptance](../../../LEDGER-SERVICES-DESIGN.md) (NotRun). In this module, vary the specific evidence required by this predicate while keeping aggregate counts equal. Check the stated invariant, typed result or refusal, comparable cut and absence of unintended writes.
+
+## As built, 2027-01-01
+
+Built in `correction_integrity.rs`. Tested by `a_loop_and_a_second_correction_are_found`. The ledger kernel's own types are reused rather than made again.

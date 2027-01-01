@@ -55,3 +55,7 @@ Carry the schema version, scoped IDs and actual grade with PlanEdition, ScopedCu
 **File-specific proposed acceptance (NotRun):** Mock runs R1 and R2 share plan title but differ supplied progress and coverage; reader presents both states without scheduling or modifying records.
 
 Original acceptance trace: `LS97-01`. This is design qualification only; execution and owner acceptance remain NotRun.
+
+## As built, 2027-01-01
+
+Built in `mod.rs`. The ledger kernel's own types are reused rather than made again.

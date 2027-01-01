@@ -55,3 +55,7 @@ Carry the schema version, scoped IDs and actual grade with PlanEdition, ScopedCu
 **File-specific proposed acceptance (NotRun):** Two synthetic check records have same supplied match label but one missing coverage pointer; report observed match only and incomplete coverage for second, without hashing actual data.
 
 Original acceptance trace: `LS97-01`. This is design qualification only; execution and owner acceptance remain NotRun.
+
+## As built, 2027-01-01
+
+Built in `hash_integrity.rs`. The ledger kernel's own types are reused rather than made again.

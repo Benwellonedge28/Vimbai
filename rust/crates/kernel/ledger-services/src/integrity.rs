@@ -1,6 +1,9 @@
 #![forbid(unsafe_code)]
 //! financial-integrity-service: three checks over a company's records, and the report they add up to.
 //!
+//! This is the older service kept as it shipped, behind its own boundary: its pass rate is a count, not a grade. The checks that earn
+//! a grade are in `crate::financial_integrity`.
+//!
 //! Each check is arithmetic the caller supplies both sides of: a balance check compares debits and credits,
 //! a hash check re-hashes the data and compares it with the hash that was stored, a completeness check
 //! compares a count that should be there with the count that is. The answer is the verdict; the check itself

@@ -45,3 +45,7 @@ Carry the schema version, scoped IDs and actual grade with PlanEdition, ScopedCu
 # Testing
 
 **Proposed; NotRun.** Given: All legacy recorded checks appear to pass, but a mandatory independent source-range check was not run. Expected: Preserve the legacy pass rate; the qualified result reports NotRun and cannot certify completeness or posting. At this module, retain separate scoped records from before and after an unavailable required observation; preserve the previously qualified value and make local coverage visibly incomplete.
+
+## As built, 2027-01-01
+
+Built in `evidence.rs`. The ledger kernel's own types are reused rather than made again.

@@ -55,3 +55,7 @@ Historical named case `LS97-01` (NotRun), exact verified Candidate 100 owner mas
 File-specific proposed acceptance (NotRun): Two fixture plans share check labels but use different catalogue editions; preserve edition and declared sequence.
 
 [LS97-01 acceptance](../../../LEDGER-SERVICES-DESIGN.md) (NotRun). In this module, vary the specific evidence required by this predicate while keeping aggregate counts equal. Check the stated invariant, typed result or refusal, comparable cut and absence of unintended writes.
+
+## As built, 2027-01-01
+
+Built in `plan.rs`. Tested by `a_check_comes_after_what_it_needs`. The ledger kernel's own types are reused rather than made again.
