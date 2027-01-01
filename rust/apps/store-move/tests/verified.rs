@@ -92,6 +92,10 @@ fn resume_after_interruption(from: &str, to: &str, note: &std::path::Path) {
 
     let receipt = finished(move_verified(from, to, note, None, false).expect("taken up again"));
     assert!(receipt.resumed);
+    assert!(
+        receipt.schemas.0.is_some() && receipt.schemas.1.is_some(),
+        "both databases name their schema"
+    );
     assert!(receipt.may_switch(), "{}", receipt.to_text());
     assert_eq!(
         receipt.verification.source.records(),

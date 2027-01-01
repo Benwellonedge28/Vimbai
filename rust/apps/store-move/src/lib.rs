@@ -51,6 +51,16 @@ impl Store {
         }
     }
 
+    /// The store's schema version, where it keeps one: SQLite and PostgreSQL number their migrations; a file store and Neo4j
+    /// do not.
+    pub fn schema_version(&self) -> Result<Option<i64>, StoreError> {
+        match self {
+            Self::Sqlite(graph) => graph.version().map(Some),
+            Self::Postgres(graph) => graph.version().map(Some),
+            Self::File(_) | Self::Neo4j(_) => Ok(None),
+        }
+    }
+
     pub fn graph(&self) -> &dyn Graph {
         match self {
             Self::File(graph) => graph.as_ref(),

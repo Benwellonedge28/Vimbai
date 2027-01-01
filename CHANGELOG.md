@@ -12,6 +12,8 @@ Notable changes, newest first. Format follows Keep a Changelog; versions follow 
 - `vimbai-store-move --verified <note>` moves a store a batch at a time and can be run again to carry on after it stops. Its receipt counts and
   stamps every kind, compares every record and each Book's trial balance, and says whether the new store may serve. Receipts no longer show
   database passwords.
+- Every store is checked by copying all of it, every kind of record and its links, into another and comparing them, between SQLite and
+  PostgreSQL in both directions.
 - The ledger kernel's whole design is built: exact money, validation in stages, journals and corrections, the hash chain, Merkle proofs,
   checkpoints, and the rules for concurrency, offline work, reconciliation, storage and recovery. A write is counted as committed only
   when the store's read-back matches what was planned, and half a write after a restart is reported as unknown. The database does not yet

@@ -14,6 +14,7 @@ use vimbai_store::fake::MemoryGraph;
 use vimbai_store::file::FileGraph;
 use vimbai_store::postgres::PostgresGraph;
 use vimbai_store::sqlite::SqliteGraph;
+use vimbai_test_support::TestSchema;
 
 /// A file path no other test shares, in the directory the test runner gives us.
 fn scratch(name: &str) -> PathBuf {
@@ -91,4 +92,57 @@ fn postgres_reads_every_record_and_keeps_people_apart() {
     let run = std::process::id();
     conformance::every_record_is_read_past_any_page(&graph, &format!("PagedPostgres{run}"), 2345);
     conformance::a_person_is_not_a_ledger_account(&graph, &format!("book-postgres-people-{run}"));
+}
+
+#[test]
+fn a_full_copy_is_taken_restored_and_compared() {
+    let sqlite = |name: &str| {
+        let path = scratch(name);
+        let _ = std::fs::remove_file(&path);
+        SqliteGraph::open(&path).expect("a sqlite store")
+    };
+    conformance::a_full_copy_is_taken_restored_and_compared(
+        &MemoryGraph::new(),
+        &sqlite("copied-from-memory.db"),
+        "book-copy-memory",
+    );
+    let path = scratch("copied-to-file.json");
+    let _ = std::fs::remove_file(&path);
+    conformance::a_full_copy_is_taken_restored_and_compared(
+        &sqlite("copied-from.db"),
+        &FileGraph::open(&path).expect("a file store"),
+        "book-copy-sqlite",
+    );
+}
+
+#[test]
+fn a_full_copy_is_taken_restored_and_compared_between_sqlite_and_postgres() {
+    let (Some(one), Some(two)) = (
+        TestSchema::open("vimbai_full_copy_in"),
+        TestSchema::open("vimbai_full_copy_out"),
+    ) else {
+        eprintln!("postgres: skipped, VIMBAI_TEST_POSTGRES is not set");
+        return;
+    };
+    let postgres =
+        |schema: &TestSchema| PostgresGraph::connect(schema.dsn(), 2).expect("a postgres store");
+    let path = scratch("copied-to-postgres.db");
+    let _ = std::fs::remove_file(&path);
+    conformance::a_full_copy_is_taken_restored_and_compared(
+        &SqliteGraph::open(&path).expect("a sqlite store"),
+        &postgres(&one),
+        "book-copy-into-postgres",
+    );
+    let path = scratch("copied-from-postgres.db");
+    let _ = std::fs::remove_file(&path);
+    conformance::a_full_copy_is_taken_restored_and_compared(
+        &postgres(&one),
+        &SqliteGraph::open(&path).expect("a sqlite store"),
+        "book-copy-out-of-postgres",
+    );
+    conformance::a_full_copy_is_taken_restored_and_compared(
+        &postgres(&one),
+        &postgres(&two),
+        "book-copy-postgres-to-postgres",
+    );
 }

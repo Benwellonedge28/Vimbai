@@ -153,6 +153,8 @@ pub struct VerifiedReceipt {
     pub from: String,
     pub to: String,
     pub snapshot: String,
+    /// The schema version of each store, where it keeps one.
+    pub schemas: (Option<i64>, Option<i64>),
     pub verification: Verification,
     pub resumed: bool,
     pub rehearsed: bool,
@@ -173,6 +175,7 @@ impl VerifiedReceipt {
             "from": self.from,
             "to": self.to,
             "snapshot": self.snapshot,
+            "schemas": {"from": self.schemas.0, "to": self.schemas.1},
             "source": self.verification.source.to_json(),
             "arrived": self.verification.arrived.to_json(),
             "differences": self.verification.differences,
@@ -185,11 +188,13 @@ impl VerifiedReceipt {
 
     pub fn to_text(&self) -> String {
         let mut text = format!(
-            "verified move {}\nfrom: {}\nto: {}\nsnapshot: {}\nrecords: {} in the source, {} arrived\nedges: {} in the source, {} arrived\n",
+            "verified move {}\nfrom: {}\nto: {}\nsnapshot: {}\nschemas: {} to {}\nrecords: {} in the source, {} arrived\nedges: {} in the source, {} arrived\n",
             self.written_at,
             self.from,
             self.to,
             self.snapshot,
+            self.schemas.0.map_or("none".to_string(), |version| version.to_string()),
+            self.schemas.1.map_or("none".to_string(), |version| version.to_string()),
             self.verification.source.records(),
             self.verification.arrived.records(),
             self.verification.source.edges.count,
@@ -308,12 +313,21 @@ pub fn move_verified(
         });
     }
     taken.restore_edges(destination.graph())?;
-    let arrived = Dump::everything(destination.graph())?;
+    // a source that took writes while it was copied is not the snapshot the copy was checked against
+    let mut verification = verify(&taken, &Dump::everything(destination.graph())?);
+    let now = Dump::everything(source.graph())?.manifest().digest();
+    if now != snapshot {
+        verification.differences.push(
+            "the source changed while it was being moved: stop writes to it and move it again into an empty destination"
+                .into(),
+        );
+    }
     let receipt = VerifiedReceipt {
         from: alias(from),
         to: alias(to),
         snapshot,
-        verification: verify(&taken, &arrived),
+        schemas: (source.schema_version()?, destination.schema_version()?),
+        verification,
         resumed: resumed_from.is_some(),
         rehearsed,
         written_at: crate::now(),
