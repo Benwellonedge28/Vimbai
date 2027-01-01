@@ -1134,4 +1134,24 @@ const Map<String, String> wordsEs = {
   'The tax cannot be bigger than what was spent.':
       'El impuesto no puede ser mayor que lo gastado.',
   'Recording…': 'Registrando…',
+  'A customer is added here, or by naming one while raising an invoice.':
+      'Un cliente se añade aquí, o nombrándolo al emitir una factura.',
+  'Add a customer': 'Añadir un cliente',
+  'Address (optional)': 'Dirección (opcional)',
+  'Cannot remove {name}': 'No se puede quitar a {name}',
+  'Change details': 'Cambiar los datos',
+  'Email (optional)': 'Correo (opcional)',
+  'Keep them': 'Conservarlo',
+  'More for {name}': 'Más para {name}',
+  'Nobody is on the books yet.': 'Aún no hay nadie en los libros.',
+  'Remove {name}?': '¿Quitar a {name}?',
+  'Tap a customer for their account. A name can be corrected here; a customer with invoices stays, because their invoices point at them.':
+      'Toca un cliente para ver su cuenta. Un nombre se puede corregir aquí; un cliente con facturas se queda, porque sus facturas lo señalan.',
+  'They have never been billed, so nothing is lost. Any invoice raised against them later would name a new customer.':
+      'Nunca se le ha facturado, así que no se pierde nada. Una factura emitida más tarde a su nombre nombraría a un cliente nuevo.',
+  '{name} is off the books.': '{name} salió de los libros.',
+  '{name} is on the books.': '{name} está en los libros.',
+  '{name} is updated.': '{name} se actualizó.',
+  'Your customers': 'Tus clientes',
+  'A customer needs a name.': 'Un cliente necesita un nombre.',
 };
