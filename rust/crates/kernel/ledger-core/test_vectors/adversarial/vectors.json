@@ -1,0 +1,67 @@
+{
+  "schema": "vimbai-adversarial-amounts",
+  "version": 1,
+  "note": "Amount texts meant to slip past a careless reader. Every one must be refused, never rounded, trimmed or guessed.",
+  "vectors": [
+    {
+      "id": "a-001",
+      "amount": "1.0000001",
+      "why": "seven places"
+    },
+    {
+      "id": "a-002",
+      "amount": "1e3",
+      "why": "an exponent"
+    },
+    {
+      "id": "a-003",
+      "amount": "",
+      "why": "nothing"
+    },
+    {
+      "id": "a-004",
+      "amount": " 5",
+      "why": "a leading space"
+    },
+    {
+      "id": "a-005",
+      "amount": "5 ",
+      "why": "a trailing space"
+    },
+    {
+      "id": "a-006",
+      "amount": "1,000.00",
+      "why": "a thousands separator"
+    },
+    {
+      "id": "a-007",
+      "amount": "NaN",
+      "why": "not a number"
+    },
+    {
+      "id": "a-008",
+      "amount": "Infinity",
+      "why": "infinity"
+    },
+    {
+      "id": "a-009",
+      "amount": "0x10",
+      "why": "hexadecimal"
+    },
+    {
+      "id": "a-010",
+      "amount": "٥",
+      "why": "an Arabic-Indic digit"
+    },
+    {
+      "id": "a-011",
+      "amount": "1..0",
+      "why": "two points"
+    },
+    {
+      "id": "a-012",
+      "amount": "--1",
+      "why": "two signs"
+    }
+  ]
+}

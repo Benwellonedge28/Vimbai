@@ -1,3 +1,15 @@
+# src/verification/completeness.rs
+
+## As built, 2027-01-01
+
+What a verification covered, by the places expected: seen, withheld from the verifier, or not known. Only a span with nothing withheld or unknown is complete.
+
+| Rule | Where it is tested |
+| --- | --- |
+| Withheld and unknown places are named apart | `withheld_and_unknown_places_are_named_apart` in this file |
+
+## The design
+
 <!-- Ledger Core completeness; planned design only, no implementation claimed. -->
 
 # Ownership

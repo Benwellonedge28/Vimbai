@@ -1,3 +1,15 @@
+# src/concurrency_contracts/preconditions.rs
+
+## As built, 2027-01-01
+
+At the moment of commit, every record the proposal depends on must be present and at the edition expected. A missing record is a failed precondition, not a pass.
+
+| Rule | Where it is tested |
+| --- | --- |
+| A record gone at commit fails the precondition | `a_record_gone_at_commit_fails_the_precondition` in this file |
+
+## The design
+
 <!-- Preconditions owner evidence; planned design only, no implementation claimed. -->
 
 # Ownership

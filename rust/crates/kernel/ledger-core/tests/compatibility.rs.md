@@ -1,3 +1,15 @@
+# tests/compatibility.rs
+
+## As built, 2027-01-01
+
+Old histories across the public face: every entry stamped before format 1, in the historical vectors worked out separately, still gets exactly its old stamp, linked to the one before.
+
+| Rule | Where it is tested |
+| --- | --- |
+| Every old stamp is reproduced exactly | `every_old_stamp_is_reproduced_exactly` in this file |
+
+## The design
+
 # Ownership
 
 This file owns the Ledger Core `tests/compatibility` contract for implementation acceptance runner. Its implementation or test destination, `rust/crates/kernel/ledger-core/tests/compatibility.rs`, is planned in the [pinned crate design](https://github.com/Benwellonedge28/Vimbai/blob/2187ba166dcc30a77bdfd54f24547caff9a3f0cb/rust/crates/kernel/ledger-core/LEDGER-DESIGN.md) and is not implemented at this commit.

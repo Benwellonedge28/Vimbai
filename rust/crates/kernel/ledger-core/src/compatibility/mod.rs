@@ -9,3 +9,4 @@ pub mod legacy_reversal;
 pub mod legacy_validation_report;
 pub mod migration_requirements;
 pub mod response_compatibility;
+pub mod verification;

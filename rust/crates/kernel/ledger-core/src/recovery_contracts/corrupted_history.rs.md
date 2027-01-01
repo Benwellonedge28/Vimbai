@@ -1,3 +1,15 @@
+# src/recovery_contracts/corrupted_history.rs
+
+## As built, 2027-01-01
+
+Walking a recovered history and listing every place that does not verify. The list is the answer; the history is not touched.
+
+| Rule | Where it is tested |
+| --- | --- |
+| Every damaged place is listed and the history is left as found | `every_damaged_place_is_listed_and_the_history_is_left_as_found` in this file |
+
+## The design
+
 # Ownership
 
 This file owns the Ledger Core `recovery_contracts/corrupted_history` contract for responsible activation owner. Its implementation or test destination, `rust/crates/kernel/ledger-core/src/recovery_contracts/corrupted_history.rs`, is planned in the [pinned crate design](https://github.com/Benwellonedge28/Vimbai/blob/2187ba166dcc30a77bdfd54f24547caff9a3f0cb/rust/crates/kernel/ledger-core/LEDGER-DESIGN.md) and is not implemented at this commit.

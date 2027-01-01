@@ -1,3 +1,15 @@
+# src/distributed_contracts/cross_ledger/partial_commit.rs
+
+## As built, 2027-01-01
+
+Some sides of a transfer committed and some not is a partial commit, even when the committed sides' amounts happen to balance. It is named, never reported as the transfer committing.
+
+| Rule | Where it is tested |
+| --- | --- |
+| One side committed of two is partial | `one_side_committed_of_two_is_partial` in this file |
+
+## The design
+
 # Ownership
 
 This file owns the distributed contracts / cross ledger / partial commit financial integrity contract over supplied exact records and independently supplied immutable evidence.

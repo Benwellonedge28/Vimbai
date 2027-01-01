@@ -86,6 +86,7 @@ Notable changes, newest first. Format follows Keep a Changelog; versions follow 
 
 ### Fixed
 
+- The ledger no longer reads an amount written with an exponent, such as 2.5e1, or with a space around it, as a number. A stored entry or a sent amount written that way is refused, as an amount with more than six places already is.
 - A reversal of an entry recorded in money the Book used to keep now says that money itself, so the two are plainly in the same money.
 - A household bill of the 29th, 30th or 31st moved to the 28th after its first month and stayed there. It now keeps its own day and uses the last day of a
   shorter month only in that month. Bills that already moved have to be given their day again.

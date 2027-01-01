@@ -1,3 +1,15 @@
+# src/offline_contracts/conflict_classification.rs
+
+## As built, 2027-01-01
+
+Work from a device that meets other work on reconnecting is sorted: a retry of what the server has, a change made to an older edition, or a different intent for the same thing. The last one written never simply wins.
+
+| Rule | Where it is tested |
+| --- | --- |
+| A change to an older edition is stale not the winner | `a_change_to_an_older_edition_is_stale_not_the_winner` in this file |
+
+## The design
+
 <!-- Conflict Classification owner evidence; planned design only, no implementation claimed. -->
 
 # Ownership

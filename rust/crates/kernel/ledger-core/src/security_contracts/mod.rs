@@ -15,3 +15,4 @@ pub mod scope_constraints;
 pub mod signature_evidence;
 pub mod source_binding;
 pub mod transaction_binding;
+pub mod verification;

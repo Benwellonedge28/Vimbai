@@ -1,3 +1,15 @@
+# src/performance/incremental_verification.rs
+
+## As built, 2027-01-01
+
+Reusing an earlier verification: only for the same Book, only up to the point it reached, and only while the head it recorded is still the entry at that point. Otherwise the earlier result stays on record and the history is checked again.
+
+| Rule | Where it is tested |
+| --- | --- |
+| An earlier check is reused only while its head is still there | `an_earlier_check_is_reused_only_while_its_head_is_still_there` in this file |
+
+## The design
+
 # Ownership
 
 This file owns the Ledger Core `performance/incremental_verification` contract for qualified data-path caller. Its implementation or test destination, `rust/crates/kernel/ledger-core/src/performance/incremental_verification.rs`, is planned in the [pinned crate design](https://github.com/Benwellonedge28/Vimbai/blob/2187ba166dcc30a77bdfd54f24547caff9a3f0cb/rust/crates/kernel/ledger-core/LEDGER-DESIGN.md) and is not implemented at this commit.

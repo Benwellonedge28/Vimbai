@@ -7,17 +7,27 @@ use vimbai_common::Money;
 use crate::foundation::errors::LedgerError;
 use crate::foundation::types::Figure;
 
+/// Plain decimal text only: an optional minus, ASCII digits, and at most one point with digits after it. Common's reader is more
+/// forgiving (it trims spaces and takes exponents), so the ledger checks the text itself before it reads an amount.
+pub fn is_plain_decimal(text: &str) -> bool {
+    let body = text.strip_prefix('-').unwrap_or(text);
+    let (whole, fraction) = match body.split_once('.') {
+        Some((whole, fraction)) => (whole, Some(fraction)),
+        None => (body, None),
+    };
+    let digits = |part: &str| !part.is_empty() && part.bytes().all(|b| b.is_ascii_digit());
+    digits(whole) && fraction.is_none_or(digits)
+}
+
 pub fn read_amount(value: Option<&Value>) -> Result<Figure, LedgerError> {
     match value {
         None | Some(Value::Null) => Ok(Figure::Absent),
-        Some(Value::String(text)) => {
-            Money::parse(text)
-                .map(Figure::Known)
-                .map_err(|_| LedgerError::Unreadable {
-                    what: "an exact decimal amount",
-                    said: String::new(),
-                })
-        }
+        Some(Value::String(text)) if is_plain_decimal(text) => Money::parse(text)
+            .map(Figure::Known)
+            .map_err(|_| LedgerError::Unreadable {
+                what: "an exact decimal amount",
+                said: String::new(),
+            }),
         Some(_) => Err(LedgerError::Unreadable {
             what: "an amount written as text",
             said: String::new(),
@@ -38,6 +48,8 @@ mod tests {
             Ok(Figure::Known(Money::zero()))
         );
         assert!(read_amount(Some(&json!(0.1))).is_err());
+        assert!(read_amount(Some(&json!("1e3"))).is_err());
+        assert!(read_amount(Some(&json!(" 5"))).is_err());
         assert!(read_amount(Some(&json!("ten"))).is_err());
     }
 }

@@ -41,7 +41,13 @@ fn amount(value: &Value, key: &str) -> Result<Money, LedgerError> {
         Some(Value::String(text)) => text.clone(),
         _ => String::new(),
     };
-    // an amount that cannot be read is damage, never zero
+    // an amount that cannot be read is damage, never zero; an exponent or stray space is not an amount the ledger writes
+    if !crate::monetary::amount_validation::is_plain_decimal(&said) {
+        return Err(LedgerError::Unreadable {
+            what: "an amount in six places",
+            said: key.to_owned(),
+        });
+    }
     Money::parse(&said).map_err(|_| LedgerError::Unreadable {
         what: "an amount in six places",
         said: key.to_owned(),
@@ -238,6 +244,10 @@ mod tests {
         let mut nobody = stored();
         nobody["ledger_book"] = json!("");
         assert!(check_stored(&nobody).is_err());
+        let mut disguised = stored();
+        disguised["lines"][0]["debit"] = json!("2.5e1");
+        disguised["lines"][1]["credit"] = json!(" 25");
+        assert!(check_stored(&disguised).is_err());
     }
 
     #[test]

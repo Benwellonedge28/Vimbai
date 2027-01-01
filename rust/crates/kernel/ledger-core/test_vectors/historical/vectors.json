@@ -1,0 +1,84 @@
+{
+  "schema": "vimbai-historical-stamps",
+  "version": 1,
+  "format": "legacy-json-exact",
+  "genesis": "0000000000000000000000000000000000000000000000000000000000000000",
+  "note": "Entries stamped the old way, before format 1: SHA-256 of the previous stamp's text followed by the entry's compact JSON with sorted keys. Worked out with Python's hashlib and json, not by this crate.",
+  "vectors": [
+    {
+      "prev_hash": "0000000000000000000000000000000000000000000000000000000000000000",
+      "entry": {
+        "id": "h-1",
+        "ledger_book": "book-1",
+        "entry_date": "2026-06-01",
+        "description": "Opening cash",
+        "lines": [
+          {
+            "line_no": 1,
+            "account_number": "1000",
+            "debit": "500.000000",
+            "credit": "0.000000"
+          },
+          {
+            "line_no": 2,
+            "account_number": "3000",
+            "debit": "0.000000",
+            "credit": "500.000000"
+          }
+        ],
+        "status": "posted"
+      },
+      "entry_hash": "4217ec28f680df69a4948fe28c78cb49c0165f6f67d09166f1bfd24c78466bd3"
+    },
+    {
+      "prev_hash": "4217ec28f680df69a4948fe28c78cb49c0165f6f67d09166f1bfd24c78466bd3",
+      "entry": {
+        "id": "h-2",
+        "ledger_book": "book-1",
+        "entry_date": "2026-06-02",
+        "description": "Rent",
+        "lines": [
+          {
+            "line_no": 1,
+            "account_number": "6100",
+            "debit": "120.500000",
+            "credit": "0.000000"
+          },
+          {
+            "line_no": 2,
+            "account_number": "1000",
+            "debit": "0.000000",
+            "credit": "120.500000"
+          }
+        ],
+        "status": "posted"
+      },
+      "entry_hash": "f84b58fcda9304f6567154bd87575e1e5606ba89f1f0495c4f2c20a9eb9b5497"
+    },
+    {
+      "prev_hash": "f84b58fcda9304f6567154bd87575e1e5606ba89f1f0495c4f2c20a9eb9b5497",
+      "entry": {
+        "id": "h-3",
+        "ledger_book": "book-1",
+        "entry_date": "2026-06-03",
+        "description": "Sale",
+        "lines": [
+          {
+            "line_no": 1,
+            "account_number": "1000",
+            "debit": "75.000001",
+            "credit": "0.000000"
+          },
+          {
+            "line_no": 2,
+            "account_number": "4000",
+            "debit": "0.000000",
+            "credit": "75.000001"
+          }
+        ],
+        "status": "posted"
+      },
+      "entry_hash": "9e754d66baf6a34d5f1bbb9662b5cad2a99fe3dddbab87e26f500244c3f0920a"
+    }
+  ]
+}

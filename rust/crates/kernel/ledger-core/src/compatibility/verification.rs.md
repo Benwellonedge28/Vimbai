@@ -1,3 +1,15 @@
+# src/compatibility/verification.rs
+
+## As built, 2027-01-01
+
+The old paths are checked against their own recorded outputs, apart from the new rules. An old path that still gives its recorded answer is compatible; that says nothing about whether the answer meets the new rules.
+
+| Rule | Where it is tested |
+| --- | --- |
+| A changed old answer is named | `a_changed_old_answer_is_named` in this file |
+
+## The design
+
 <!-- Ledger Core verification; planned design only, no implementation claimed. -->
 
 # Ownership
