@@ -326,3 +326,46 @@ fn a_reversal_is_the_whole_mirror_once_and_never_a_part() {
         Err(LedgerError::UnknownOriginal { .. })
     ));
 }
+
+#[test]
+fn kept_balances_move_forward_with_only_the_new_entries_and_are_checked_against_the_entries() {
+    use crate::balance_integrity::{advance, snapshot, verify_snapshot, BalanceKey};
+    let book = scope("b");
+    let history = post_all(
+        &book,
+        (1..=6).map(|n| sale("b", &format!("e{n}"))).collect(),
+    );
+    let early = snapshot(&book, &history[..4]).expect("a snapshot");
+    let moved = advance(early.clone(), &history[4..]).expect("moved");
+    assert_eq!(moved, snapshot(&book, &history).expect("a snapshot"));
+    let cash = BalanceKey {
+        account: AccountId::new("cash").expect("an account"),
+        currency: "USD".to_owned(),
+    };
+    assert_eq!(
+        moved.balances().get(&cash).map(|one| one.to_fixed(2)),
+        Some("150.00".to_owned())
+    );
+    assert!(verify_snapshot(&moved, &history).is_ok());
+    assert!(matches!(
+        advance(early.clone(), &history[5..]),
+        Err(LedgerError::IncomparableCut)
+    ));
+    let mut changed = history.clone();
+    changed[2].0.lines[0].debit = Money::parse("26.00").expect("an amount");
+    changed[2].0.lines[1].credit = Money::parse("26.00").expect("an amount");
+    assert!(matches!(
+        verify_snapshot(&moved, &changed),
+        Err(LedgerError::BalanceDiscrepancy { .. })
+    ));
+    let mut renamed = history.clone();
+    renamed[2].0.id = EntryId::new("other").expect("an entry");
+    assert_eq!(
+        verify_snapshot(&moved, &renamed),
+        Err(LedgerError::CoverageMismatch)
+    );
+    assert!(matches!(
+        verify_snapshot(&early, &history),
+        Err(LedgerError::IncomparableCut)
+    ));
+}

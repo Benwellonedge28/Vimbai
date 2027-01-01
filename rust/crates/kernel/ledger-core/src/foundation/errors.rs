@@ -42,6 +42,12 @@ pub enum LedgerError {
     BudgetExhausted,
     /// A link in a history that does not hold, with the sequence where it broke and why.
     ChainBroken { sequence: u64, why: String },
+    /// A kept balance that differs from the entries it claims to sum.
+    BalanceDiscrepancy { account: String, currency: String },
+    /// Two views that agree in figures but not in which entries they cover.
+    CoverageMismatch,
+    /// Entries that do not start where a kept balance ended.
+    IncomparableCut,
 }
 
 impl LedgerError {
@@ -67,6 +73,9 @@ impl LedgerError {
             Self::DuplicateKey { .. } => "ledger.duplicate_key",
             Self::BudgetExhausted => "ledger.budget_exhausted",
             Self::ChainBroken { .. } => "ledger.chain_broken",
+            Self::BalanceDiscrepancy { .. } => "ledger.balance_discrepancy",
+            Self::CoverageMismatch => "ledger.coverage_mismatch",
+            Self::IncomparableCut => "ledger.incomparable_cut",
         }
     }
 }
@@ -124,6 +133,18 @@ impl fmt::Display for LedgerError {
             }
             Self::ChainBroken { sequence, why } => {
                 write!(f, "the history breaks at {sequence}: {why}")
+            }
+            Self::BalanceDiscrepancy { account, currency } => {
+                write!(
+                    f,
+                    "the kept balance of {account} in {currency} is not what its entries sum to"
+                )
+            }
+            Self::CoverageMismatch => {
+                write!(f, "the figures agree but the entries behind them differ")
+            }
+            Self::IncomparableCut => {
+                write!(f, "these entries do not start where the kept balance ended")
             }
         }
     }

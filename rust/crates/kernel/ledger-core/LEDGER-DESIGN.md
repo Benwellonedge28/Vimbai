@@ -2693,5 +2693,8 @@ commits its Book, and an older history that moves to format 1 part-way verifies 
 `test_vectors/canonicalisation/`, worked out by an encoder written separately from the specification, are reproduced exactly by
 `tests/golden_vectors.rs`.
 
+Balances kept up to date are in `balance_integrity`: a snapshot of every account's balance at a commitment, moved forward by only the
+entries after it and checked against the entries on demand. Where a Book keeps its snapshots is the database's part (P18).
+
 None of these stops the first three waves (W00 to W02), apart from the privacy proof file in W02, or the legacy half of `integrity`. No test named in any
 of these pages has been run.

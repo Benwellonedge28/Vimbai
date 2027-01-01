@@ -1,5 +1,6 @@
 #![forbid(unsafe_code)]
-//! A long format 1 history: twenty thousand entries posted through the ledger's one door link, verify, and a change anywhere is found.
+//! A long format 1 history: twenty thousand entries posted through the ledger's one door link, verify, and a change anywhere is found;
+//! and balances kept at a point in that history move forward with only the entries after it.
 
 use std::collections::BTreeMap;
 
@@ -103,4 +104,22 @@ fn twenty_thousand_entries_link_verify_and_a_change_deep_inside_is_found() {
             ..
         })
     ));
+}
+
+#[test]
+fn balances_kept_near_the_end_move_forward_with_only_the_last_entries() {
+    use vimbai_ledger_core::balance_integrity::{advance, snapshot, verify_snapshot};
+    let budget = &mut budget();
+    let history =
+        post((1..=20_000).map(|n| entry(n, "1.000001")).collect(), budget).expect("posted");
+    let kept = snapshot(&book(), &history[..19_990]).expect("kept");
+    let moved = advance(kept, &history[19_990..]).expect("moved");
+    assert_eq!(moved.covered().len(), 20_000);
+    verify_snapshot(&moved, &history).expect("the kept balances are the entries' sum");
+    let cash = moved
+        .balances()
+        .iter()
+        .find(|(key, _)| key.account.as_str() == "cash")
+        .map(|(_, amount)| amount.to_fixed(6));
+    assert_eq!(cash.as_deref(), Some("20000.020000"));
 }

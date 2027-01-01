@@ -12,6 +12,8 @@ Notable changes, newest first. Format follows Keep a Changelog; versions follow 
   dimensions and every line, linked to the one before it, so a change anywhere is found where it happened.
 - New journal entries are stamped under the ledger's new format, which also vouches for the Book they belong to. Entries stamped before keep
   their stamps and still verify, and a journal that moves from one to the other part-way is checked as one history.
+- The ledger can keep each account's balance at a point in its history and bring it up to date from the entries after that point alone,
+  so a large Book need not read every entry again. A kept balance is always checked against the entries, and the entries win.
 - What happened can be written down before anything is posted, in the app under "What happened, before it is posted" and at
   `/accounting/economic-events`: an order taken, goods delivered or accepted, money received or paid, with the day it happened, who it was
   with and the sale it belongs to. An amount nobody gave stays missing, never zero. A correction is written as a new event, and the events

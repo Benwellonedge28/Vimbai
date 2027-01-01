@@ -19,6 +19,7 @@
 //!    entry it reverses, and each entry carries at most one reversal.
 
 pub mod analytics;
+pub mod balance_integrity;
 pub mod canonicalisation;
 pub mod corrections;
 pub mod double_entry;

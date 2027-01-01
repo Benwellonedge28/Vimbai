@@ -1,0 +1,11 @@
+//! Balances kept up to date without reading the whole journal: a snapshot of every account's balance at a point in the history, moved
+//! forward by only the entries after it, and checked against the entries themselves whenever asked. A kept balance is derived, never a
+//! source of truth: when it and the entries disagree, the entries win.
+
+pub mod running_balance;
+pub mod snapshot_contract;
+pub mod verification;
+
+pub use running_balance::{balances_of, BalanceKey, Balances};
+pub use snapshot_contract::{advance, snapshot, BalanceSnapshot};
+pub use verification::verify_snapshot;
