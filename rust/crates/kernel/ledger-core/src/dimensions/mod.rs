@@ -9,4 +9,5 @@ pub mod reference;
 pub mod required_dimensions;
 pub mod schema_reference;
 pub mod scope;
+pub mod verification;
 pub mod version;

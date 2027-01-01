@@ -1,3 +1,15 @@
+# src/validation/contextual/account_snapshot.rs
+
+## As built, 2027-01-01
+
+The account facts a validation used, as read at one edition for one Book. A snapshot of another Book's account is refused.
+
+| Rule | Where it is tested |
+| --- | --- |
+| A snapshot answers only for its own account in its own book | `a_snapshot_answers_only_for_its_own_account_in_its_own_book` in this file |
+
+## The design
+
 # Ownership
 
 This file owns the validation / contextual / account snapshot financial integrity contract over supplied exact records and independently supplied immutable evidence.

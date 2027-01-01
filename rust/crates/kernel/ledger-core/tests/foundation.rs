@@ -73,3 +73,10 @@ fn unknown_versions_are_refused_at_the_public_face() {
     assert!(FormatVersion::read("9").is_err());
     assert!(supported_contract(SchemaVersion(9)).is_err());
 }
+
+#[test]
+fn two_policy_editions_keep_different_expected_results() {
+    use support::policies::{EDITION_A, EDITION_B};
+    assert_ne!(EDITION_A.edition, EDITION_B.edition);
+    assert_ne!(EDITION_A.expects_decision, EDITION_B.expects_decision);
+}

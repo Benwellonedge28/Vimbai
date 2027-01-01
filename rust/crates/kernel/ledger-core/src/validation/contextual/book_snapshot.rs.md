@@ -1,3 +1,15 @@
+# src/validation/contextual/book_snapshot.rs
+
+## As built, 2027-01-01
+
+The Book a validation ran against, at an exact edition. A Book is named by its id; its display name never stands for it.
+
+| Rule | Where it is tested |
+| --- | --- |
+| A book snapshot without its edition does not count | `a_book_snapshot_without_its_edition_does_not_count` in this file |
+
+## The design
+
 # Ownership
 
 This file owns the validation / contextual / book snapshot financial integrity contract over supplied exact records and independently supplied immutable evidence.

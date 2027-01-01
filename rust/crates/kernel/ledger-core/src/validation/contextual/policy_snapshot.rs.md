@@ -1,3 +1,15 @@
+# src/validation/contextual/policy_snapshot.rs
+
+## As built, 2027-01-01
+
+The policy a validation used, at its edition and for its Book. No policy means no policy: the current default is never assumed.
+
+| Rule | Where it is tested |
+| --- | --- |
+| With no policy given none is assumed | `with_no_policy_given_none_is_assumed` in this file |
+
+## The design
+
 # Ownership
 
 This file owns the validation / contextual / policy snapshot financial integrity contract over supplied exact records and independently supplied immutable evidence.

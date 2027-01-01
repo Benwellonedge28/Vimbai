@@ -19,3 +19,7 @@ hex = "0.4"
 [features]
 default = []
 
+
+[[bench]]
+name = "resource_consumption"
+harness = false

@@ -1,3 +1,11 @@
+# benches/resource_consumption.rs
+
+## As built, 2027-01-01
+
+What a walk of the history costs under a budget. Run with `cargo bench -p vimbai-ledger-core --bench resource_consumption`. A budget too small for the history gives an incomplete result, never a pass over the part that was read.
+
+## The design
+
 # Ownership
 
 This file owns validation budget evidence and complete result count for the kernel/ledger-core/benches benchmark design. The exact planned path is identified at [`rust/crates/kernel/ledger-core/LEDGER-DESIGN.md`](../LEDGER-DESIGN.md#L1964). It establishes a documentary contract and proposed qualification criterion, not current executable behavior.

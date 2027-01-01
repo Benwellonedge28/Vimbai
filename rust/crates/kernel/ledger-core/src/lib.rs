@@ -38,6 +38,7 @@ pub mod invariants;
 pub mod journal;
 pub mod model;
 pub mod monetary;
+pub mod offline_contracts;
 pub mod performance;
 pub mod period_constraints;
 pub mod persistence_contracts;
@@ -50,6 +51,7 @@ pub mod security_contracts;
 pub mod temporal;
 pub mod transaction;
 pub mod validation;
+pub mod verification;
 
 #[cfg(test)]
 mod tests;

@@ -1,3 +1,15 @@
+# src/period_constraints/concurrent_closure.rs
+
+## As built, 2027-01-01
+
+A close and a posting racing for one period. Whichever commits first wins: a posting checked against an open period it read is refused if the close committed before it; a close that commits after the posting covers it. Order comes from the editions, never from clock readings.
+
+| Rule | Where it is tested |
+| --- | --- |
+| A posting prepared before a close committed is stopped | `a_posting_prepared_before_a_close_committed_is_stopped` in this file |
+
+## The design
+
 # Ownership
 
 This file owns the Ledger Core `period_constraints/concurrent_closure` contract for commit-time period guard. Its source destination, `rust/crates/kernel/ledger-core/src/period_constraints/concurrent_closure.rs`, is planned in the [pinned crate design](https://github.com/Benwellonedge28/Vimbai/blob/2187ba166dcc30a77bdfd54f24547caff9a3f0cb/rust/crates/kernel/ledger-core/LEDGER-DESIGN.md) and is not implemented at this commit.

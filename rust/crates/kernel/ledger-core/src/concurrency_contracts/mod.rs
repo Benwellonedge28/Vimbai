@@ -2,7 +2,9 @@
 
 pub mod compare_and_swap;
 pub mod conflict;
+pub mod conflict_classification;
 pub mod expected_state;
 pub mod isolation_requirements;
 pub mod read_dependencies;
+pub mod serialisation_requirements;
 pub mod state_version;

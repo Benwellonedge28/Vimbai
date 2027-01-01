@@ -1,3 +1,15 @@
+# src/model/immutable_record.rs
+
+## As built, 2027-01-01
+
+A committed record is never changed. A correction is a new record with its own id that names the one it succeeds; the original stays as it was. A draft may be edited; a committed edition may not.
+
+| Rule | Where it is tested |
+| --- | --- |
+| A committed record is corrected by a new one and never edited | `a_committed_record_is_corrected_by_a_new_one_and_never_edited` in this file |
+
+## The design
+
 <!-- Ledger Core immutable record; planned design only, no implementation claimed. -->
 
 # Ownership

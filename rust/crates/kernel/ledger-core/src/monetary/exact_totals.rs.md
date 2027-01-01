@@ -1,3 +1,15 @@
+# src/monetary/exact_totals.rs
+
+## As built, 2027-01-01
+
+Totals over a complete group of amounts, exactly, with no rounding. A group known to be incomplete gives no total rather than a partial one passed off as whole.
+
+| Rule | Where it is tested |
+| --- | --- |
+| A total keeps every place and an incomplete group has none | `a_total_keeps_every_place_and_an_incomplete_group_has_none` in this file |
+
+## The design
+
 <!-- Ledger Core exact totals; planned design only, no implementation claimed. -->
 
 # Ownership

@@ -10,4 +10,6 @@ pub mod decimal_cost;
 pub mod exhaustion;
 pub mod input_cost;
 pub mod proof_cost;
+pub mod streaming_budget;
 pub mod validation_cost;
+pub mod verification;

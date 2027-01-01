@@ -1,3 +1,15 @@
+# src/security_contracts/scope_constraints.rs
+
+## As built, 2027-01-01
+
+Access is for the exact Book asked for. Permission in one Book never reaches another, and a grant to read does not grant a write.
+
+| Rule | Where it is tested |
+| --- | --- |
+| A read grant in one book writes nowhere and reads nowhere else | `a_read_grant_in_one_book_writes_nowhere_and_reads_nowhere_else` in this file |
+
+## The design
+
 <!-- Scope Constraints owner evidence; planned design only, no implementation claimed. -->
 
 # Ownership

@@ -7,6 +7,7 @@ pub mod commitment_constraints;
 pub mod consolidation_constraints;
 pub mod constraint_set;
 pub mod effective_period;
+pub mod evaluation;
 pub mod evidence;
 pub mod fund_constraints;
 pub mod measurement_constraints;

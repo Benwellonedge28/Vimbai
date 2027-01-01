@@ -1,0 +1,3 @@
+//! Work done while cut off from the server: provisional until the server accepts it. Sending and syncing are not here.
+
+pub mod device_reference;

@@ -8,8 +8,11 @@ pub mod dimension_encoding;
 pub mod domain_separation;
 pub mod encoding;
 pub mod field_rules;
+pub mod historical_formats;
 pub mod identifier_encoding;
 pub mod journal_encoding;
+pub mod metadata_encoding;
+pub mod ordering;
 pub mod version;
 
 pub use contract::CanonicalBytes;

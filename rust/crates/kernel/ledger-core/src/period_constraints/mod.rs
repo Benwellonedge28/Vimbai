@@ -5,6 +5,7 @@ pub mod backdating;
 pub mod calendar_reference;
 pub mod closed_period;
 pub mod closing_preconditions;
+pub mod concurrent_closure;
 pub mod effective_date;
 pub mod open_period;
 pub mod period_reference;

@@ -1,3 +1,15 @@
+# src/transaction/dependencies.rs
+
+## As built, 2027-01-01
+
+What an assessment depended on, at the editions it read. A later edition is reported beside it as a mismatch; the assessment keeps what it actually read.
+
+| Rule | Where it is tested |
+| --- | --- |
+| An assessment on version two keeps two and reports three beside it | `an_assessment_on_version_two_keeps_two_and_reports_three_beside_it` in this file |
+
+## The design
+
 # Ownership
 
 This file owns the Ledger Core `transaction/dependencies` contract for durable outcome resolver. Its source destination, `rust/crates/kernel/ledger-core/src/transaction/dependencies.rs`, is planned in the [pinned crate design](https://github.com/Benwellonedge28/Vimbai/blob/2187ba166dcc30a77bdfd54f24547caff9a3f0cb/rust/crates/kernel/ledger-core/LEDGER-DESIGN.md) and is not implemented at this commit.

@@ -5,6 +5,7 @@ pub mod amount;
 pub mod book_reference;
 pub mod direction;
 pub mod entry;
+pub mod immutable_record;
 pub mod journal_reference;
 pub mod line;
 pub mod metadata;

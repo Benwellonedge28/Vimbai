@@ -1,3 +1,15 @@
+# src/accounting_constraints/evaluation.rs
+
+## As built, 2027-01-01
+
+Evaluating the accounting decision that comes with an entry. The kernel checks what it was given and never decides a treatment from the figures alone: an entry with no decision where one is required is refused, not guessed.
+
+| Rule | Where it is tested |
+| --- | --- |
+| A required decision is never guessed from the figures | `a_required_decision_is_never_guessed_from_the_figures` in this file |
+
+## The design
+
 <!-- Ledger Core evaluation; planned design only, no implementation claimed. -->
 
 # Ownership

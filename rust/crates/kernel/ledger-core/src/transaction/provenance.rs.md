@@ -1,3 +1,15 @@
+# src/transaction/provenance.rs
+
+## As built, 2027-01-01
+
+The lineage of a request: the operation, its source and each attempt to send it, kept as separate records added in order. Several attempts at one operation make one effect.
+
+| Rule | Where it is tested |
+| --- | --- |
+| Two attempts keep four references and make one effect | `two_attempts_keep_four_references_and_make_one_effect` in this file |
+
+## The design
+
 # Ownership
 
 This file owns the Ledger Core `transaction/provenance` contract for durable outcome resolver. Its source destination, `rust/crates/kernel/ledger-core/src/transaction/provenance.rs`, is planned in the [pinned crate design](https://github.com/Benwellonedge28/Vimbai/blob/2187ba166dcc30a77bdfd54f24547caff9a3f0cb/rust/crates/kernel/ledger-core/LEDGER-DESIGN.md) and is not implemented at this commit.
