@@ -1,5 +1,10 @@
 # File companion: could_not_read.dart
 
+## As built, 2027-01-01
+
+Every word on this note, is said in the app's language through `context.say` and `context.sayWith`, with French,
+Portuguese and Spanish held for each.
+
 **Exact source:** [apps/flutter/lib/core/widgets/could_not_read.dart](https://github.com/Benwellonedge28/Vimbai/blob/ddae2b599eecf9032955ce2d6fa2698e358ccd1d/apps/flutter/lib/core/widgets/could_not_read.dart)
 
 **Git blob:** `07c978afb549cdce600c6f9f5dd1829ceed67cc6` · 1929 bytes · mode `100644`

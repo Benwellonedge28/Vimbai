@@ -1,5 +1,15 @@
 # integrity/hash_chains/stored_journal.rs
 
+## As built, 2027-01-01, later
+
+`check_stored` runs the kernel's own line and balance rules over a stored entry before it is stamped: at least two lines, each on one side
+only, no negative amount, nothing past six decimal places, and debits equal to credits in each currency. Lines in the Book's own money are
+checked as one currency. Accounting's `write_posting` calls it just before `stamp_stored` and refuses the entry with the kernel's reason.
+
+| Rule | Where it is tested |
+| --- | --- |
+| A stored entry is checked by the kernel's rules before it is stamped | `the_ledger_checks_a_stored_entry_before_it_is_stamped` in this file |
+
 ## As built, 2027-01-01
 
 Format 1 for the journal as Accounting stores it. `entry_from_stored` reads a stored entry's facts into an `Entry`; `stamp_stored`

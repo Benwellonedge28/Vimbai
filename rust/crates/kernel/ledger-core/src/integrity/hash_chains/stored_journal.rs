@@ -100,6 +100,30 @@ pub fn entry_from_stored(stored: &Value) -> Result<Entry, LedgerError> {
     })
 }
 
+/// The ledger's own rules on a stored entry before it is stamped: at least two lines, each a debit or a credit above zero within six
+/// places, balanced in each money, and the Book named. Lines in the Book's own money carry no code, and count as one money. Accounting
+/// keeps its own checks for the words it shows; these are the rules the ledger holds every writer to.
+pub fn check_stored(stored: &Value) -> Result<(), LedgerError> {
+    let entry = entry_from_stored(stored)?;
+    let mut named = entry.clone();
+    for line in &mut named.lines {
+        if line.currency.is_empty() {
+            // the Book's own money, which the check only needs to tell apart from any other
+            line.currency = "XXX".to_owned();
+        }
+    }
+    crate::invariants::double_entry::line_structure::check(&named)?;
+    if named.lines.len() < 2 {
+        return Err(LedgerError::TooFewLines);
+    }
+    crate::invariants::double_entry::balance::check(&named).map_err(|error| match error {
+        LedgerError::Unbalanced { currency } if currency == "XXX" => LedgerError::Unbalanced {
+            currency: "the Book's own money".to_owned(),
+        },
+        other => other,
+    })
+}
+
 fn predecessor(hex_text: &str) -> Result<Digest, LedgerError> {
     let raw = hex::decode(hex_text).map_err(|_| LedgerError::Unreadable {
         what: "a stamp",
@@ -145,6 +169,30 @@ mod tests {
                 {"account_number": "4000", "debit": "0.000000", "credit": "25.000000", "description": "", "line_no": 2},
             ],
         })
+    }
+
+    #[test]
+    fn the_ledger_checks_a_stored_entry_before_it_is_stamped() {
+        assert!(check_stored(&stored()).is_ok());
+        let mut lopsided = stored();
+        lopsided["lines"][1]["credit"] = json!("24.990000");
+        assert!(matches!(
+            check_stored(&lopsided),
+            Err(LedgerError::Unbalanced { .. })
+        ));
+        let mut long = stored();
+        long["lines"][0]["debit"] = json!("25.0000001");
+        long["lines"][1]["credit"] = json!("25.0000001");
+        assert!(matches!(
+            check_stored(&long),
+            Err(LedgerError::TooManyPlaces { .. })
+        ));
+        let mut one = stored();
+        one["lines"].as_array_mut().expect("lines").pop();
+        assert!(check_stored(&one).is_err());
+        let mut nobody = stored();
+        nobody["ledger_book"] = json!("");
+        assert!(check_stored(&nobody).is_err());
     }
 
     #[test]

@@ -95,6 +95,14 @@ extension Say on BuildContext {
   String say(String english) =>
       LanguageScope.maybeOf(this)?.say(english) ?? english;
 
+  /// A sentence with parts filled in, such as "Due on {day}": the English template is looked up in the app's language, then each
+  /// `{name}` is replaced by its value. A language that moves the parts around keeps the same names.
+  String sayWith(String english, Map<String, String> values) {
+    var said = say(english);
+    values.forEach((name, value) => said = said.replaceAll('{$name}', value));
+    return said;
+  }
+
   /// How the app's language writes numbers.
   LocaleSymbols get numbers =>
       LanguageScope.maybeOf(this)?.symbols ?? _held('en')!;

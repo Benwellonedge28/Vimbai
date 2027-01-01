@@ -7,6 +7,7 @@ import 'package:vimbai_mobile_client/core/widgets/could_not_read.dart';
 import 'package:vimbai_mobile_client/core/api/amount.dart';
 
 import 'package:vimbai_mobile_client/features/group_savings/data/group_savings_service.dart';
+import 'package:vimbai_mobile_client/core/locale/language.dart';
 
 class GroupSavingsPage extends StatefulWidget {
   const GroupSavingsPage({super.key});
@@ -57,40 +58,48 @@ class _GroupSavingsPageState extends State<GroupSavingsPage> {
       context: context,
       builder: (ctx) => StatefulBuilder(
         builder: (ctx, setD) => AlertDialog(
-          title: const Text('New savings group'),
+          title: Text(context.say('New savings group')),
           content: Column(
             mainAxisSize: MainAxisSize.min,
             children: [
               TextField(
                 controller: name,
-                decoration: const InputDecoration(labelText: 'Group name'),
+                decoration: InputDecoration(
+                  labelText: context.say('Group name'),
+                ),
               ),
               const SizedBox(height: 8),
               TextField(
                 controller: desc,
-                decoration: const InputDecoration(
-                  labelText: 'Description (optional)',
+                decoration: InputDecoration(
+                  labelText: context.say('Description (optional)'),
                 ),
               ),
               const SizedBox(height: 8),
               TextField(
                 controller: amt,
                 keyboardType: TextInputType.number,
-                decoration: const InputDecoration(
-                  labelText: 'Contribution amount',
+                decoration: InputDecoration(
+                  labelText: context.say('Contribution amount'),
                 ),
               ),
               const SizedBox(height: 8),
               DropdownButton<String>(
                 value: freq,
                 isExpanded: true,
-                items: const [
-                  DropdownMenuItem(value: 'weekly', child: Text('Weekly')),
+                items: [
+                  DropdownMenuItem(
+                    value: 'weekly',
+                    child: Text(context.say('Weekly')),
+                  ),
                   DropdownMenuItem(
                     value: 'biweekly',
-                    child: Text('Every 2 weeks'),
+                    child: Text(context.say('Every 2 weeks')),
                   ),
-                  DropdownMenuItem(value: 'monthly', child: Text('Monthly')),
+                  DropdownMenuItem(
+                    value: 'monthly',
+                    child: Text(context.say('Monthly')),
+                  ),
                 ],
                 onChanged: (v) => setD(() => freq = v ?? freq),
               ),
@@ -99,11 +108,11 @@ class _GroupSavingsPageState extends State<GroupSavingsPage> {
           actions: [
             TextButton(
               onPressed: () => Navigator.pop(ctx, false),
-              child: const Text('Cancel'),
+              child: Text(context.say('Cancel')),
             ),
             ElevatedButton(
               onPressed: () => Navigator.pop(ctx, true),
-              child: const Text('Create'),
+              child: Text(context.say('Create')),
             ),
           ],
         ),
@@ -115,7 +124,9 @@ class _GroupSavingsPageState extends State<GroupSavingsPage> {
         amount == null ||
         amount.isNegative ||
         amount.isZero) {
-      _toast('Enter a group name and a positive contribution amount');
+      _toast(
+        context.say('Enter a group name and a positive contribution amount'),
+      );
       return;
     }
     try {
@@ -125,21 +136,25 @@ class _GroupSavingsPageState extends State<GroupSavingsPage> {
         contributionFrequency: freq,
         contributionAmount: amount,
       );
-      _toast('Group created');
+      _toast(context.say('Group created'));
       _reload();
     } catch (e) {
-      _toast('The group was not created: ${CouldNotRead.reasonOf(e)}');
+      _toast(
+        context.sayWith('The group was not created: {reason}', {
+          'reason': (CouldNotRead.reasonOf(e)).toString(),
+        }),
+      );
     }
   }
 
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(title: const Text('Group savings')),
+      appBar: AppBar(title: Text(context.say('Group savings'))),
       floatingActionButton: FloatingActionButton.extended(
         onPressed: _createGroup,
         icon: const Icon(Icons.add),
-        label: const Text('New group'),
+        label: Text(context.say('New group')),
       ),
       body: _loading
           ? const Center(child: CircularProgressIndicator())
@@ -147,18 +162,20 @@ class _GroupSavingsPageState extends State<GroupSavingsPage> {
               onRefresh: _reload,
               child: _error != null
                   ? CouldNotRead(
-                      what: 'Your savings groups',
+                      what: context.say('Your savings groups'),
                       error: _error,
                       onRetry: _reload,
                     )
                   : _groups.isEmpty
                   ? ListView(
                       padding: const EdgeInsets.all(24),
-                      children: const [
+                      children: [
                         Icon(Icons.groups_outlined, size: 48),
                         SizedBox(height: 12),
                         Text(
-                          'No savings groups yet. Create your first group to start tracking contributions, cycles and payouts.',
+                          context.say(
+                            'No savings groups yet. Create your first group to start tracking contributions, cycles and payouts.',
+                          ),
                           textAlign: TextAlign.center,
                         ),
                       ],
@@ -173,8 +190,18 @@ class _GroupSavingsPageState extends State<GroupSavingsPage> {
                             leading: const Icon(Icons.groups),
                             title: Text('${g['name']}'),
                             subtitle: Text(
-                              'Cycle ${g['current_cycle']} - pool ${g['total_pool']} - '
-                              '${g['member_count']} members - ${g['contribution_frequency']}',
+                              context.sayWith(
+                                'Cycle {currentcycle} - pool {totalpool} - {membercount} members - {contributionfrequency}',
+                                {
+                                  'currentcycle': (g['current_cycle'])
+                                      .toString(),
+                                  'totalpool': (g['total_pool']).toString(),
+                                  'membercount': (g['member_count']).toString(),
+                                  'contributionfrequency': context.say(
+                                    (g['contribution_frequency']).toString(),
+                                  ),
+                                },
+                              ),
                             ),
                             trailing: const Icon(Icons.chevron_right),
                             onTap: () => Navigator.of(context)
@@ -254,25 +281,29 @@ class _GroupDetailPageState extends State<GroupDetailPage>
     final ok = await showDialog<bool>(
       context: context,
       builder: (ctx) => AlertDialog(
-        title: const Text('Add member'),
+        title: Text(context.say('Add member')),
         content: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
             TextField(
               controller: name,
-              decoration: const InputDecoration(labelText: 'Member name'),
+              decoration: InputDecoration(
+                labelText: context.say('Member name'),
+              ),
             ),
             const SizedBox(height: 8),
             TextField(
               controller: phone,
-              decoration: const InputDecoration(labelText: 'Phone (optional)'),
+              decoration: InputDecoration(
+                labelText: context.say('Phone (optional)'),
+              ),
             ),
             const SizedBox(height: 8),
             TextField(
               controller: amt,
               keyboardType: TextInputType.number,
-              decoration: const InputDecoration(
-                labelText: 'Contribution amount (optional)',
+              decoration: InputDecoration(
+                labelText: context.say('Contribution amount (optional)'),
               ),
             ),
           ],
@@ -280,18 +311,18 @@ class _GroupDetailPageState extends State<GroupDetailPage>
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(ctx, false),
-            child: const Text('Cancel'),
+            child: Text(context.say('Cancel')),
           ),
           ElevatedButton(
             onPressed: () => Navigator.pop(ctx, true),
-            child: const Text('Add'),
+            child: Text(context.say('Add')),
           ),
         ],
       ),
     );
     if (ok != true) return;
     if (name.text.trim().isEmpty) {
-      _toast('Enter a member name');
+      _toast(context.say('Enter a member name'));
       return;
     }
     // left empty is no contribution agreed; anything else has to be a figure
@@ -300,7 +331,9 @@ class _GroupDetailPageState extends State<GroupDetailPage>
         ? ExactAmount.zero
         : ExactAmount.tryParse(typed);
     if (amount == null || amount.isNegative) {
-      _toast('The contribution is not an amount. Nobody was added.');
+      _toast(
+        context.say('The contribution is not an amount. Nobody was added.'),
+      );
       return;
     }
     try {
@@ -310,16 +343,20 @@ class _GroupDetailPageState extends State<GroupDetailPage>
         phone: phone.text.trim(),
         contributionAmount: amount,
       );
-      _toast('Member added');
+      _toast(context.say('Member added'));
       _reload();
     } catch (e) {
-      _toast('That member was not added: ${CouldNotRead.reasonOf(e)}');
+      _toast(
+        context.sayWith('That member was not added: {reason}', {
+          'reason': (CouldNotRead.reasonOf(e)).toString(),
+        }),
+      );
     }
   }
 
   Future<void> _recordContribution() async {
     if (_members.isEmpty) {
-      _toast('Add members first');
+      _toast(context.say('Add members first'));
       return;
     }
     String? memberId = '${_members.first['id']}';
@@ -329,7 +366,7 @@ class _GroupDetailPageState extends State<GroupDetailPage>
       context: context,
       builder: (ctx) => StatefulBuilder(
         builder: (ctx, setD) => AlertDialog(
-          title: const Text('Record contribution'),
+          title: Text(context.say('Record contribution')),
           content: Column(
             mainAxisSize: MainAxisSize.min,
             children: [
@@ -350,13 +387,13 @@ class _GroupDetailPageState extends State<GroupDetailPage>
               TextField(
                 controller: amt,
                 keyboardType: TextInputType.number,
-                decoration: const InputDecoration(labelText: 'Amount'),
+                decoration: InputDecoration(labelText: context.say('Amount')),
               ),
               const SizedBox(height: 8),
               TextField(
                 controller: notes,
-                decoration: const InputDecoration(
-                  labelText: 'Notes (optional)',
+                decoration: InputDecoration(
+                  labelText: context.say('Notes (optional)'),
                 ),
               ),
             ],
@@ -364,11 +401,11 @@ class _GroupDetailPageState extends State<GroupDetailPage>
           actions: [
             TextButton(
               onPressed: () => Navigator.pop(ctx, false),
-              child: const Text('Cancel'),
+              child: Text(context.say('Cancel')),
             ),
             ElevatedButton(
               onPressed: () => Navigator.pop(ctx, true),
-              child: const Text('Record'),
+              child: Text(context.say('Record')),
             ),
           ],
         ),
@@ -378,7 +415,7 @@ class _GroupDetailPageState extends State<GroupDetailPage>
     final amount = ExactAmount.tryParse(amt.text.trim());
     final mid = memberId;
     if (amount == null || amount.isNegative || amount.isZero || mid == null) {
-      _toast('Enter a positive amount');
+      _toast(context.say('Enter a positive amount'));
       return;
     }
     try {
@@ -388,10 +425,14 @@ class _GroupDetailPageState extends State<GroupDetailPage>
         amount: amount,
         notes: notes.text.trim(),
       );
-      _toast('Contribution recorded');
+      _toast(context.say('Contribution recorded'));
       _reload();
     } catch (e) {
-      _toast('That contribution was not recorded: ${CouldNotRead.reasonOf(e)}');
+      _toast(
+        context.sayWith('That contribution was not recorded: {reason}', {
+          'reason': (CouldNotRead.reasonOf(e)).toString(),
+        }),
+      );
     }
   }
 
@@ -399,20 +440,27 @@ class _GroupDetailPageState extends State<GroupDetailPage>
     final ok = await showDialog<bool>(
       context: context,
       builder: (ctx) => AlertDialog(
-        title: const Text('Advance cycle?'),
+        title: Text(context.say('Advance cycle?')),
         content: Text(
-          'Move "${_group?['name']}" from cycle ${_group?['current_cycle']} to '
-          'cycle ${(int.tryParse('${_group?['current_cycle']}') ?? 1) + 1}? '
-          'New contributions will count toward the new cycle.',
+          context.sayWith(
+            'Move "{name}" from cycle {currentcycle} to cycle {nextcycle}? New contributions will count toward the new cycle.',
+            {
+              'name': (_group?['name']).toString(),
+              'currentcycle': (_group?['current_cycle']).toString(),
+              'nextcycle':
+                  ((int.tryParse('${_group?['current_cycle']}') ?? 1) + 1)
+                      .toString(),
+            },
+          ),
         ),
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(ctx, false),
-            child: const Text('Cancel'),
+            child: Text(context.say('Cancel')),
           ),
           ElevatedButton(
             onPressed: () => Navigator.pop(ctx, true),
-            child: const Text('Advance'),
+            child: Text(context.say('Advance')),
           ),
         ],
       ),
@@ -420,10 +468,18 @@ class _GroupDetailPageState extends State<GroupDetailPage>
     if (ok != true) return;
     try {
       final r = await _gs.advanceCycle(widget.groupId);
-      _toast('Now in cycle ${r['current_cycle']}');
+      _toast(
+        context.sayWith('Now in cycle {currentcycle}', {
+          'currentcycle': (r['current_cycle']).toString(),
+        }),
+      );
       _reload();
     } catch (e) {
-      _toast('That payout was not made: ${CouldNotRead.reasonOf(e)}');
+      _toast(
+        context.sayWith('That payout was not made: {reason}', {
+          'reason': (CouldNotRead.reasonOf(e)).toString(),
+        }),
+      );
     }
   }
 
@@ -439,19 +495,19 @@ class _GroupDetailPageState extends State<GroupDetailPage>
             ? FloatingActionButton.extended(
                 onPressed: _addMember,
                 icon: const Icon(Icons.person_add),
-                label: const Text('Member'),
+                label: Text(context.say('Member')),
               )
             : _tabs.index == 1
             ? FloatingActionButton.extended(
                 onPressed: _recordContribution,
                 icon: const Icon(Icons.payments),
-                label: const Text('Contribute'),
+                label: Text(context.say('Contribute')),
               )
             : const SizedBox.shrink(),
       ),
       body: _error != null
           ? CouldNotRead(
-              what: 'This savings group',
+              what: context.say('This savings group'),
               error: _error,
               onRetry: _reload,
             )
@@ -470,11 +526,21 @@ class _GroupDetailPageState extends State<GroupDetailPage>
                             crossAxisAlignment: CrossAxisAlignment.start,
                             children: [
                               Text(
-                                'Cycle ${g['current_cycle']}',
+                                context.sayWith('Cycle {currentcycle}', {
+                                  'currentcycle': (g['current_cycle'])
+                                      .toString(),
+                                }),
                                 style: theme.textTheme.titleMedium,
                               ),
                               Text(
-                                'Pool: ${g['total_pool']} - ${g['member_count']} members',
+                                context.sayWith(
+                                  'Pool: {totalpool} - {membercount} members',
+                                  {
+                                    'totalpool': (g['total_pool']).toString(),
+                                    'membercount': (g['member_count'])
+                                        .toString(),
+                                  },
+                                ),
                                 style: theme.textTheme.bodySmall,
                               ),
                             ],
@@ -483,7 +549,7 @@ class _GroupDetailPageState extends State<GroupDetailPage>
                         ElevatedButton.icon(
                           onPressed: _advanceCycle,
                           icon: const Icon(Icons.skip_next),
-                          label: const Text('Advance cycle'),
+                          label: Text(context.say('Advance cycle')),
                         ),
                       ],
                     ),
@@ -497,15 +563,15 @@ class _GroupDetailPageState extends State<GroupDetailPage>
                         tabs: [
                           Tab(
                             icon: Icon(Icons.people_outline),
-                            text: 'Members',
+                            text: context.say('Members'),
                           ),
                           Tab(
                             icon: Icon(Icons.payments_outlined),
-                            text: 'Contributions',
+                            text: context.say('Contributions'),
                           ),
                           Tab(
                             icon: Icon(Icons.event_outlined),
-                            text: 'Payouts',
+                            text: context.say('Payouts'),
                           ),
                         ],
                       ),
@@ -537,8 +603,12 @@ class _GroupDetailPageState extends State<GroupDetailPage>
           leading: const Icon(Icons.person_outline),
           title: Text('${m['name']}'),
           subtitle: Text(
-            'contribution: ${m['contribution_amount']}'
-            '${m['phone'].toString().isNotEmpty ? ' - ${m['phone']}' : ''}',
+            context.sayWith('contribution: {contributionamount}{phone}', {
+              'contributionamount': (m['contribution_amount']).toString(),
+              'phone':
+                  (m['phone'].toString().isNotEmpty ? ' - ${m['phone']}' : '')
+                      .toString(),
+            }),
           ),
         );
       },
@@ -560,8 +630,12 @@ class _GroupDetailPageState extends State<GroupDetailPage>
           leading: const Icon(Icons.payments),
           title: Text('$member - ${c['amount']}'),
           subtitle: Text(
-            'cycle ${c['cycle_number']}'
-            '${c['notes'].toString().isNotEmpty ? ' - ${c['notes']}' : ''}',
+            context.sayWith('cycle {cyclenumber}{notes}', {
+              'cyclenumber': (c['cycle_number']).toString(),
+              'notes':
+                  (c['notes'].toString().isNotEmpty ? ' - ${c['notes']}' : '')
+                      .toString(),
+            }),
           ),
         );
       },
@@ -576,7 +650,12 @@ class _GroupDetailPageState extends State<GroupDetailPage>
         final p = _payouts[i];
         return ListTile(
           leading: const Icon(Icons.event_outlined),
-          title: Text('${p['payout_amount']} - cycle ${p['cycle_number']}'),
+          title: Text(
+            context.sayWith('{payoutamount} - cycle {cyclenumber}', {
+              'payoutamount': (p['payout_amount']).toString(),
+              'cyclenumber': (p['cycle_number']).toString(),
+            }),
+          ),
           subtitle: Text('${p['status']}'),
         );
       },

@@ -82,16 +82,24 @@ class _ReportingStandardPageState extends State<ReportingStandardPage> {
               Padding(
                 padding: const EdgeInsets.only(top: 8),
                 child: Text(
-                  'The ${one.edition} edition applies to years starting on or after ${one.appliesFrom}.',
+                  context.sayWith(
+                    'The {edition} edition applies to years starting on or after {day}.',
+                    {'edition': one.edition, 'day': one.appliesFrom},
+                  ),
                 ),
               ),
             const Divider(height: 32),
-            Text('Report under', style: theme.textTheme.titleSmall),
+            Text(
+              context.say('Report under'),
+              style: theme.textTheme.titleSmall,
+            ),
             for (final standard in held.choices) ...[
               ListTile(
                 contentPadding: EdgeInsets.zero,
                 title: Text(standard.title),
-                subtitle: const Text('The edition of each year, as it applies'),
+                subtitle: Text(
+                  context.say('The edition of each year, as it applies'),
+                ),
                 trailing: held.standard == standard.standard
                     ? const Icon(Icons.check)
                     : null,
@@ -110,21 +118,28 @@ class _ReportingStandardPageState extends State<ReportingStandardPage> {
                               edition: edition.edition,
                             ),
                           ),
-                    child: Text('Apply the ${edition.edition} edition early'),
+                    child: Text(
+                      context.sayWith('Apply the {edition} edition early', {
+                        'edition': edition.edition,
+                      }),
+                    ),
                   ),
             ],
             const Divider(height: 32),
-            Text('Or your own basis', style: theme.textTheme.titleSmall),
+            Text(
+              context.say('Or your own basis'),
+              style: theme.textTheme.titleSmall,
+            ),
             TextField(
               controller: _ownTitle,
-              decoration: const InputDecoration(
-                labelText: 'Its name, such as Our cash basis',
+              decoration: InputDecoration(
+                labelText: context.say('Its name, such as Our cash basis'),
               ),
             ),
             TextField(
               controller: _ownVersion,
-              decoration: const InputDecoration(
-                labelText: 'Its version, such as 1',
+              decoration: InputDecoration(
+                labelText: context.say('Its version, such as 1'),
               ),
             ),
             FilledButton(
@@ -136,7 +151,7 @@ class _ReportingStandardPageState extends State<ReportingStandardPage> {
                         _ownVersion.text.trim(),
                       ),
                     ),
-              child: const Text('Report under your own basis'),
+              child: Text(context.say('Report under your own basis')),
             ),
           ],
         ],

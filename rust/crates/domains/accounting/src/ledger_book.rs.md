@@ -7,6 +7,8 @@ This section describes the current code. Everything below it is the earlier desi
 The general ledger: accounts, the journal, drafts, and the statements worked out from them. Since 2027-01-01 a new journal entry is
 stamped under format 1 by Ledger Core (`stamp_stored`), with `hash_format` and `ledger_book` stored beside it; an entry stamped before
 keeps its old stamp and still verifies, and every check of a stamp tries format 1 for an entry that says so.
+Just before it stamps, `write_posting` also runs Ledger Core's `check_stored` over the entry as stored. Accounting's own checks run
+first and give the friendlier reason; the kernel's check is the backstop, so an entry the kernel would refuse is never stamped.
 
 | Rule | Where it is tested |
 | --- | --- |

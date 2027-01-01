@@ -15,6 +15,7 @@ import 'package:vimbai_mobile_client/features/books/presentation/book_activity_s
 import 'package:vimbai_mobile_client/features/organisations/data/organisation_service.dart';
 import 'package:vimbai_mobile_client/features/organisations/models/organisation_models.dart';
 import 'package:vimbai_mobile_client/features/organisations/presentation/put_book_in_organisation_sheet.dart';
+import 'package:vimbai_mobile_client/core/locale/language.dart';
 
 const Map<String, IconData> _tierIcons = {
   'personal': Icons.person,
@@ -122,7 +123,7 @@ class _BookSettingsSheetState extends State<_BookSettingsSheet> {
       if (mounted)
         setState(() {
           _membersLoading = false;
-          _error = 'Members unavailable offline';
+          _error = context.say('Members unavailable offline');
         });
     }
   }
@@ -135,10 +136,10 @@ class _BookSettingsSheetState extends State<_BookSettingsSheet> {
   Future<void> _rename() async {
     final ctrl = TextEditingController(text: _book.name);
     final name = await _dialog(
-      title: 'Rename Book',
-      fieldLabel: 'Book name',
+      title: context.say('Rename Book'),
+      fieldLabel: context.say('Book name'),
       ctrl: ctrl,
-      action: 'Rename',
+      action: context.say('Rename'),
     );
     if (name == null || name.trim().isEmpty || name.trim() == _book.name)
       return;
@@ -150,10 +151,10 @@ class _BookSettingsSheetState extends State<_BookSettingsSheet> {
   Future<void> _editDescription() async {
     final ctrl = TextEditingController(text: _book.description);
     final desc = await _dialog(
-      title: 'Description',
-      fieldLabel: 'What is this Book for?',
+      title: context.say('Description'),
+      fieldLabel: context.say('What is this Book for?'),
       ctrl: ctrl,
-      action: 'Save',
+      action: context.say('Save'),
     );
     if (desc == null) return;
     await _mutate(() => _sync.updateBook(_book.id, description: desc.trim()));
@@ -192,8 +193,8 @@ class _BookSettingsSheetState extends State<_BookSettingsSheet> {
               TextField(
                 controller: ctrl,
                 maxLength: 120,
-                decoration: const InputDecoration(
-                  labelText: 'Folder name (empty = no folder)',
+                decoration: InputDecoration(
+                  labelText: context.say('Folder name (empty = no folder)'),
                 ),
               ),
             ],
@@ -201,11 +202,11 @@ class _BookSettingsSheetState extends State<_BookSettingsSheet> {
           actions: [
             TextButton(
               onPressed: () => Navigator.pop(ctx),
-              child: const Text('Cancel'),
+              child: Text(context.say('Cancel')),
             ),
             ElevatedButton(
               onPressed: () => Navigator.pop(ctx, ctrl.text.trim()),
-              child: const Text('Save'),
+              child: Text(context.say('Save')),
             ),
           ],
         ),
@@ -235,7 +236,11 @@ class _BookSettingsSheetState extends State<_BookSettingsSheet> {
     if (!mounted) return;
     setState(() => _isActive = true);
     widget.onChanged();
-    _toast('"${_book.name}" is now your active Book');
+    _toast(
+      context.sayWith('"{name}" is now your active Book', {
+        'name': '${_book.name}',
+      }),
+    );
   }
 
   Future<void> _syncNow() async {
@@ -243,11 +248,19 @@ class _BookSettingsSheetState extends State<_BookSettingsSheet> {
       final r = await _sync.syncBook(_book.id);
       if (!mounted) return;
       _toast(
-        'Synced "${_book.name}": pushed ${r['pushed'] ?? 0}, pulled ${r['pulled'] ?? 0}',
+        context.sayWith('Synced "{name}": pushed {pushed}, pulled {pulled}', {
+          'name': '${_book.name}',
+          'pushed': (r['pushed'] ?? 0).toString(),
+          'pulled': (r['pulled'] ?? 0).toString(),
+        }),
       );
     } catch (e) {
       if (!mounted) return;
-      _toast('Not synced just now: ${CouldNotRead.reasonOf(e)}');
+      _toast(
+        context.sayWith('Not synced just now: {reason}', {
+          'reason': (CouldNotRead.reasonOf(e)).toString(),
+        }),
+      );
     }
   }
 
@@ -256,19 +269,22 @@ class _BookSettingsSheetState extends State<_BookSettingsSheet> {
     final sure = await showDialog<bool>(
       context: context,
       builder: (ctx) => AlertDialog(
-        title: Text('Delete "${_book.name}"?'),
-        content: const Text(
-          'This cannot be undone. A Book with postings, or with other people '
-          'in it, will not be deleted.',
+        title: Text(
+          context.sayWith('Delete "{name}"?', {'name': '${_book.name}'}),
+        ),
+        content: Text(
+          context.say(
+            'This cannot be undone. A Book with postings, or with other people in it, will not be deleted.',
+          ),
         ),
         actions: [
           TextButton(
             onPressed: () => Navigator.of(ctx).pop(false),
-            child: const Text('Keep it'),
+            child: Text(context.say('Keep it')),
           ),
           TextButton(
             onPressed: () => Navigator.of(ctx).pop(true),
-            child: const Text('Delete'),
+            child: Text(context.say('Delete')),
           ),
         ],
       ),
@@ -278,7 +294,7 @@ class _BookSettingsSheetState extends State<_BookSettingsSheet> {
       await _sync.deleteBook(_book.id);
       if (!mounted) return;
       Navigator.of(context).pop();
-      _toast('Deleted "${_book.name}"');
+      _toast(context.sayWith('Deleted "{name}"', {'name': '${_book.name}'}));
     } catch (e) {
       if (!mounted) return;
       _toast('${CouldNotRead.reasonOf(e)}');
@@ -290,19 +306,22 @@ class _BookSettingsSheetState extends State<_BookSettingsSheet> {
     final sure = await showDialog<bool>(
       context: context,
       builder: (ctx) => AlertDialog(
-        title: Text('Leave "${_book.name}"?'),
-        content: const Text(
-          'You will stop seeing this Book, and nothing you post will reach it. '
-          'What is already on this phone can stay.',
+        title: Text(
+          context.sayWith('Leave "{name}"?', {'name': '${_book.name}'}),
+        ),
+        content: Text(
+          context.say(
+            'You will stop seeing this Book, and nothing you post will reach it. What is already on this phone can stay.',
+          ),
         ),
         actions: [
           TextButton(
             onPressed: () => Navigator.of(ctx).pop(false),
-            child: const Text('Stay'),
+            child: Text(context.say('Stay')),
           ),
           TextButton(
             onPressed: () => Navigator.of(ctx).pop(true),
-            child: const Text('Leave'),
+            child: Text(context.say('Leave')),
           ),
         ],
       ),
@@ -312,10 +331,14 @@ class _BookSettingsSheetState extends State<_BookSettingsSheet> {
       await _sync.leaveBook(_book.id);
       if (!mounted) return;
       Navigator.of(context).pop();
-      _toast('You left "${_book.name}"');
+      _toast(context.sayWith('You left "{name}"', {'name': '${_book.name}'}));
     } catch (e) {
       if (!mounted) return;
-      _toast('Could not leave the Book: ${CouldNotRead.reasonOf(e)}');
+      _toast(
+        context.sayWith('Could not leave the Book: {reason}', {
+          'reason': (CouldNotRead.reasonOf(e)).toString(),
+        }),
+      );
     }
   }
 
@@ -329,19 +352,19 @@ class _BookSettingsSheetState extends State<_BookSettingsSheet> {
         children: [
           SimpleDialogOption(
             onPressed: () => Navigator.of(ctx).pop('viewer'),
-            child: const Text('Change to viewer (can read)'),
+            child: Text(context.say('Change to viewer (can read)')),
           ),
           SimpleDialogOption(
             onPressed: () => Navigator.of(ctx).pop('bookkeeper'),
-            child: const Text('Change to bookkeeper (can post)'),
+            child: Text(context.say('Change to bookkeeper (can post)')),
           ),
           SimpleDialogOption(
             onPressed: () => Navigator.of(ctx).pop('admin'),
-            child: const Text('Change to admin (can invite others)'),
+            child: Text(context.say('Change to admin (can invite others)')),
           ),
           SimpleDialogOption(
             onPressed: () => Navigator.of(ctx).pop('revoked'),
-            child: const Text('Take out of this Book'),
+            child: Text(context.say('Take out of this Book')),
           ),
         ],
       ),
@@ -365,7 +388,12 @@ class _BookSettingsSheetState extends State<_BookSettingsSheet> {
       await _loadMembers();
     } catch (e) {
       if (!mounted) return;
-      _toast('Could not change $who: ${CouldNotRead.reasonOf(e)}');
+      _toast(
+        context.sayWith('Could not change {who}: {reason}', {
+          'who': '${who}',
+          'reason': (CouldNotRead.reasonOf(e)).toString(),
+        }),
+      );
     }
   }
 
@@ -376,31 +404,39 @@ class _BookSettingsSheetState extends State<_BookSettingsSheet> {
       context: context,
       builder: (ctx) => StatefulBuilder(
         builder: (ctx, setDialog) => AlertDialog(
-          title: Text('Invite to "${_book.name}"'),
+          title: Text(
+            context.sayWith('Invite to "{name}"', {'name': '${_book.name}'}),
+          ),
           content: Column(
             mainAxisSize: MainAxisSize.min,
             children: [
               TextField(
                 controller: nameCtrl,
-                decoration: const InputDecoration(
-                  labelText: 'Username or email',
-                  helperText: 'The name they signed up with',
+                decoration: InputDecoration(
+                  labelText: context.say('Username or email'),
+                  helperText: context.say('The name they signed up with'),
                 ),
               ),
               DropdownButton<String>(
                 value: role,
                 isExpanded: true,
-                items: const [
-                  DropdownMenuItem(value: 'admin', child: Text('Admin')),
+                items: [
+                  DropdownMenuItem(
+                    value: 'admin',
+                    child: Text(context.say('Admin')),
+                  ),
                   DropdownMenuItem(
                     value: 'treasurer',
-                    child: Text('Treasurer'),
+                    child: Text(context.say('Treasurer')),
                   ),
                   DropdownMenuItem(
                     value: 'bookkeeper',
-                    child: Text('Bookkeeper'),
+                    child: Text(context.say('Bookkeeper')),
                   ),
-                  DropdownMenuItem(value: 'viewer', child: Text('Viewer')),
+                  DropdownMenuItem(
+                    value: 'viewer',
+                    child: Text(context.say('Viewer')),
+                  ),
                 ],
                 onChanged: (v) => setDialog(() => role = v ?? role),
               ),
@@ -409,14 +445,14 @@ class _BookSettingsSheetState extends State<_BookSettingsSheet> {
           actions: [
             TextButton(
               onPressed: () => Navigator.pop(ctx),
-              child: const Text('Cancel'),
+              child: Text(context.say('Cancel')),
             ),
             ElevatedButton(
               onPressed: () => Navigator.pop(ctx, {
                 'username': nameCtrl.text.trim(),
                 'role': role,
               }),
-              child: const Text('Invite'),
+              child: Text(context.say('Invite')),
             ),
           ],
         ),
@@ -432,12 +468,19 @@ class _BookSettingsSheetState extends State<_BookSettingsSheet> {
       if (!mounted) return;
       final name = (person['full_name'] as String?)?.trim();
       _toast(
-        'Invitation sent to ${name == null || name.isEmpty ? person['username'] : name}',
+        context.sayWith('Invitation sent to {name}', {
+          'name': (name == null || name.isEmpty ? person['username'] : name)
+              .toString(),
+        }),
       );
       _loadMembers();
     } catch (e) {
       if (!mounted) return;
-      _toast('Could not invite them: ${CouldNotRead.reasonOf(e)}');
+      _toast(
+        context.sayWith('Could not invite them: {reason}', {
+          'reason': (CouldNotRead.reasonOf(e)).toString(),
+        }),
+      );
     }
   }
 
@@ -450,7 +493,11 @@ class _BookSettingsSheetState extends State<_BookSettingsSheet> {
       widget.onChanged();
     } catch (e) {
       if (!mounted) return;
-      _toast('Could not save: ${CouldNotRead.reasonOf(e)}');
+      _toast(
+        context.sayWith('Could not save: {reason}', {
+          'reason': (CouldNotRead.reasonOf(e)).toString(),
+        }),
+      );
     }
   }
 
@@ -472,7 +519,7 @@ class _BookSettingsSheetState extends State<_BookSettingsSheet> {
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(ctx),
-            child: const Text('Cancel'),
+            child: Text(context.say('Cancel')),
           ),
           ElevatedButton(
             onPressed: () => Navigator.pop(ctx, ctrl.text),
@@ -513,17 +560,24 @@ class _BookSettingsSheetState extends State<_BookSettingsSheet> {
                   children: [
                     Text(_book.name, style: theme.textTheme.titleLarge),
                     Text(
-                      '${_book.tier} - you are ${_book.yourRole}'
-                      '${_book.folder.isNotEmpty ? ' - ${_book.folder}' : ''}',
+                      context.sayWith('{tier} - you are {role}{folder}', {
+                        'tier': '${_book.tier}',
+                        'role': '${_book.yourRole}',
+                        'folder':
+                            (_book.folder.isNotEmpty
+                                    ? ' - ${_book.folder}'
+                                    : '')
+                                .toString(),
+                      }),
                       style: theme.textTheme.bodySmall,
                     ),
                   ],
                 ),
               ),
               if (_isActive)
-                const Chip(label: Text('Active'))
+                Chip(label: Text(context.say('Active')))
               else if (invited)
-                const Chip(label: Text('Invited')),
+                Chip(label: Text(context.say('Invited'))),
             ],
           ),
           const Divider(height: 24),
@@ -531,25 +585,27 @@ class _BookSettingsSheetState extends State<_BookSettingsSheet> {
             Padding(
               padding: const EdgeInsets.only(bottom: 8),
               child: Text(
-                'Accept this invitation to manage the Book.',
+                context.say('Accept this invitation to manage the Book.'),
                 style: theme.textTheme.bodySmall,
               ),
             ),
           ] else if (!_isActive)
             ListTile(
               leading: const Icon(Icons.check_circle_outline),
-              title: const Text('Make active Book'),
-              subtitle: const Text('Use this Book everywhere in the app'),
+              title: Text(context.say('Make active Book')),
+              subtitle: Text(
+                context.say('Use this Book everywhere in the app'),
+              ),
               onTap: _makeActive,
             ),
           ListTile(
             leading: const Icon(Icons.edit_outlined),
-            title: const Text('Rename Book'),
+            title: Text(context.say('Rename Book')),
             onTap: _rename,
           ),
           ListTile(
             leading: const Icon(Icons.notes_outlined),
-            title: const Text('Description'),
+            title: Text(context.say('Description')),
             subtitle: _book.description.isEmpty
                 ? null
                 : Text(
@@ -574,7 +630,7 @@ class _BookSettingsSheetState extends State<_BookSettingsSheet> {
                   ? Icons.lock_outline
                   : Icons.business_outlined,
             ),
-            title: const Text('Sharing'),
+            title: Text(context.say('Sharing')),
             subtitle: !_sharingKnown
                 ? null
                 : Text(
@@ -586,13 +642,15 @@ class _BookSettingsSheetState extends State<_BookSettingsSheet> {
           ),
           ListTile(
             leading: const Icon(Icons.sync),
-            title: Text('Sync "${_book.name}" now'),
-            subtitle: const Text('Push and pull this Book\'s entries'),
+            title: Text(
+              context.sayWith('Sync "{name}" now', {'name': '${_book.name}'}),
+            ),
+            subtitle: Text(context.say('Push and pull this Book\'s entries')),
             onTap: _syncNow,
           ),
           if (_canManage) ...[
             const Divider(height: 24),
-            Text('MEMBERS', style: theme.textTheme.labelSmall),
+            Text(context.say('MEMBERS'), style: theme.textTheme.labelSmall),
             if (_error != null)
               Padding(
                 padding: const EdgeInsets.symmetric(vertical: 8),
@@ -625,13 +683,13 @@ class _BookSettingsSheetState extends State<_BookSettingsSheet> {
               ),
             ListTile(
               leading: const Icon(Icons.person_add_alt),
-              title: const Text('Invite member'),
+              title: Text(context.say('Invite member')),
               onTap: _invite,
             ),
             ListTile(
               leading: const Icon(Icons.history),
-              title: const Text('What happened in this Book'),
-              subtitle: const Text('Who changed what, and when'),
+              title: Text(context.say('What happened in this Book')),
+              subtitle: Text(context.say('Who changed what, and when')),
               onTap: () => BookActivitySheet.show(
                 context,
                 bookId: _book.id,
@@ -647,11 +705,13 @@ class _BookSettingsSheetState extends State<_BookSettingsSheet> {
                   color: Theme.of(context).colorScheme.error,
                 ),
                 title: Text(
-                  'Delete this Book',
+                  context.say('Delete this Book'),
                   style: TextStyle(color: Theme.of(context).colorScheme.error),
                 ),
-                subtitle: const Text(
-                  'Only an empty Book can go. Once it has postings, it stays.',
+                subtitle: Text(
+                  context.say(
+                    'Only an empty Book can go. Once it has postings, it stays.',
+                  ),
                 ),
                 onTap: _delete,
               ),
@@ -665,11 +725,13 @@ class _BookSettingsSheetState extends State<_BookSettingsSheet> {
                   color: Theme.of(context).colorScheme.error,
                 ),
                 title: Text(
-                  'Leave this Book',
+                  context.say('Leave this Book'),
                   style: TextStyle(color: Theme.of(context).colorScheme.error),
                 ),
-                subtitle: const Text(
-                  'Stop being in it. Entries already on this phone are kept.',
+                subtitle: Text(
+                  context.say(
+                    'Stop being in it. Entries already on this phone are kept.',
+                  ),
                 ),
                 onTap: _leave,
               ),

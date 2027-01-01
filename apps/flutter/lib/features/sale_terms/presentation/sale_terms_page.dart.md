@@ -1,5 +1,10 @@
 # sale_terms/presentation/sale_terms_page.dart
 
+## As built, 2027-01-01
+
+Every word on this page, labels and sentences with parts alike, is said in the app's language through `context.say` and `context.sayWith`,
+with French, Portuguese and Spanish held for each.
+
 ## As built, 2026-12-29
 
 "Sales paid over time": the list of sales, a form for a new one, and one sale with each instalment, whether it is due, the totals due so

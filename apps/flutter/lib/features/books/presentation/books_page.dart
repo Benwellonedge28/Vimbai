@@ -18,6 +18,7 @@ import 'package:vimbai_mobile_client/features/books/presentation/create_book_wiz
 import 'package:vimbai_mobile_client/features/books/presentation/no_books_yet.dart';
 import 'package:vimbai_mobile_client/features/books/presentation/book_settings_sheet.dart';
 import 'package:vimbai_mobile_client/features/npo/data/npo_scale_service.dart';
+import 'package:vimbai_mobile_client/core/locale/language.dart';
 
 class BooksPage extends StatefulWidget {
   const BooksPage({super.key});
@@ -72,7 +73,7 @@ class _BooksPageState extends State<BooksPage> {
       setState(() {
         _books = local;
         _loading = false;
-        _error = 'Offline - showing local books only';
+        _error = context.say('Offline - showing local books only');
       });
     }
   }
@@ -176,7 +177,7 @@ class _BooksPageState extends State<BooksPage> {
       builder: (ctx) => StatefulBuilder(
         builder: (ctx, setDialog) {
           return AlertDialog(
-            title: Text('Move "${book.name}"'),
+            title: Text(context.sayWith('Move "{book}"', {'book': book.name})),
             content: Column(
               mainAxisSize: MainAxisSize.min,
               children: [
@@ -197,30 +198,30 @@ class _BooksPageState extends State<BooksPage> {
                           Icons.create_new_folder_outlined,
                           size: 18,
                         ),
-                        label: const Text('New'),
+                        label: Text(context.say('New')),
                         onPressed: () async {
                           final c2 = TextEditingController();
                           final name = await showDialog<String>(
                             context: ctx,
                             builder: (ctx2) => AlertDialog(
-                              title: const Text('New folder'),
+                              title: Text(context.say('New folder')),
                               content: TextField(
                                 controller: c2,
                                 autofocus: true,
                                 maxLength: 120,
-                                decoration: const InputDecoration(
-                                  labelText: 'Folder name',
+                                decoration: InputDecoration(
+                                  labelText: context.say('Folder name'),
                                 ),
                               ),
                               actions: [
                                 TextButton(
                                   onPressed: () => Navigator.pop(ctx2),
-                                  child: const Text('Cancel'),
+                                  child: Text(context.say('Cancel')),
                                 ),
                                 ElevatedButton(
                                   onPressed: () =>
                                       Navigator.pop(ctx2, c2.text.trim()),
-                                  child: const Text('Add'),
+                                  child: Text(context.say('Add')),
                                 ),
                               ],
                             ),
@@ -236,8 +237,8 @@ class _BooksPageState extends State<BooksPage> {
                 TextField(
                   controller: ctrl,
                   maxLength: 120,
-                  decoration: const InputDecoration(
-                    labelText: 'Folder name (empty = no folder)',
+                  decoration: InputDecoration(
+                    labelText: context.say('Folder name (empty = no folder)'),
                   ),
                 ),
               ],
@@ -245,11 +246,11 @@ class _BooksPageState extends State<BooksPage> {
             actions: [
               TextButton(
                 onPressed: () => Navigator.pop(ctx),
-                child: const Text('Cancel'),
+                child: Text(context.say('Cancel')),
               ),
               ElevatedButton(
                 onPressed: () => Navigator.pop(ctx, ctrl.text.trim()),
-                child: const Text('Move'),
+                child: Text(context.say('Move')),
               ),
             ],
           );
@@ -264,7 +265,9 @@ class _BooksPageState extends State<BooksPage> {
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
             content: Text(
-              folder.isEmpty ? 'Book unfiled' : 'Moved to "$folder"',
+              folder.isEmpty
+                  ? context.say('Book unfiled')
+                  : context.sayWith('Moved to "{folder}"', {'folder': folder}),
             ),
           ),
         );
@@ -274,7 +277,9 @@ class _BooksPageState extends State<BooksPage> {
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
             content: Text(
-              'That Book was not moved: ${CouldNotRead.reasonOf(e)}',
+              context.sayWith('That Book was not moved: {reason}', {
+                'reason': CouldNotRead.reasonOf(e),
+              }),
             ),
           ),
         );
@@ -311,24 +316,30 @@ class _BooksPageState extends State<BooksPage> {
             ),
             ListTile(
               leading: const Icon(Icons.inbox_outlined),
-              title: Text('Book inbox - capture & organize records'),
+              title: Text(
+                context.say('Book inbox - capture & organize records'),
+              ),
               onTap: () => Navigator.pop(ctx, 'inbox'),
             ),
             ListTile(
               leading: const Icon(Icons.drive_file_move_outline),
-              title: Text(folder.isEmpty ? 'Move to folder' : 'Change folder'),
+              title: Text(
+                context.say(
+                  folder.isEmpty ? 'Move to folder' : 'Change folder',
+                ),
+              ),
               onTap: () => Navigator.pop(ctx, 'move'),
             ),
             if (canInvite)
               ListTile(
                 leading: const Icon(Icons.person_add_alt),
-                title: const Text('Invite member'),
+                title: Text(context.say('Invite member')),
                 onTap: () => Navigator.pop(ctx, 'invite'),
               ),
             if (folder.isNotEmpty)
               ListTile(
                 leading: const Icon(Icons.folder_off_outlined),
-                title: const Text('Remove from folder'),
+                title: Text(context.say('Remove from folder')),
                 onTap: () => Navigator.pop(ctx, 'unfile'),
               ),
             const SizedBox(height: 8),
@@ -357,7 +368,10 @@ class _BooksPageState extends State<BooksPage> {
             ScaffoldMessenger.of(context).showSnackBar(
               SnackBar(
                 content: Text(
-                  'That Book was not taken out of its folder: ${CouldNotRead.reasonOf(e)}',
+                  context.sayWith(
+                    'That Book was not taken out of its folder: {reason}',
+                    {'reason': CouldNotRead.reasonOf(e)},
+                  ),
                 ),
               ),
             );
@@ -375,30 +389,36 @@ class _BooksPageState extends State<BooksPage> {
         return StatefulBuilder(
           builder: (ctx, setDialog) {
             return AlertDialog(
-              title: const Text('Invite member'),
+              title: Text(context.say('Invite member')),
               content: Column(
                 mainAxisSize: MainAxisSize.min,
                 children: [
                   TextField(
                     controller: nameCtrl,
-                    decoration: const InputDecoration(
-                      labelText: 'Username or email',
-                      helperText: 'The name they signed up with',
+                    decoration: InputDecoration(
+                      labelText: context.say('Username or email'),
+                      helperText: context.say('The name they signed up with'),
                     ),
                   ),
                   DropdownButton<String>(
                     value: role,
-                    items: const [
-                      DropdownMenuItem(value: 'admin', child: Text('Admin')),
+                    items: [
+                      DropdownMenuItem(
+                        value: 'admin',
+                        child: Text(context.say('Admin')),
+                      ),
                       DropdownMenuItem(
                         value: 'treasurer',
-                        child: Text('Treasurer'),
+                        child: Text(context.say('Treasurer')),
                       ),
                       DropdownMenuItem(
                         value: 'bookkeeper',
-                        child: Text('Bookkeeper'),
+                        child: Text(context.say('Bookkeeper')),
                       ),
-                      DropdownMenuItem(value: 'viewer', child: Text('Viewer')),
+                      DropdownMenuItem(
+                        value: 'viewer',
+                        child: Text(context.say('Viewer')),
+                      ),
                     ],
                     onChanged: (v) => setDialog(() => role = v ?? role),
                   ),
@@ -407,14 +427,14 @@ class _BooksPageState extends State<BooksPage> {
               actions: [
                 TextButton(
                   onPressed: () => Navigator.pop(ctx),
-                  child: const Text('Cancel'),
+                  child: Text(context.say('Cancel')),
                 ),
                 ElevatedButton(
                   onPressed: () => Navigator.pop(ctx, {
                     'username': nameCtrl.text.trim(),
                     'role': role,
                   }),
-                  child: const Text('Invite'),
+                  child: Text(context.say('Invite')),
                 ),
               ],
             );
@@ -434,7 +454,11 @@ class _BooksPageState extends State<BooksPage> {
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
             content: Text(
-              'Invitation sent to ${name == null || name.isEmpty ? person['username'] : name}',
+              context.sayWith('Invitation sent to {name}', {
+                'name': name == null || name.isEmpty
+                    ? '${person['username']}'
+                    : name,
+              }),
             ),
           ),
         );
@@ -443,7 +467,11 @@ class _BooksPageState extends State<BooksPage> {
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
-            content: Text('Nobody was invited: ${CouldNotRead.reasonOf(e)}'),
+            content: Text(
+              context.sayWith('Nobody was invited: {reason}', {
+                'reason': CouldNotRead.reasonOf(e),
+              }),
+            ),
           ),
         );
       }
@@ -460,7 +488,9 @@ class _BooksPageState extends State<BooksPage> {
       // membership on the server - leaving the row looking "invited" would invite a second tap that cannot help.
       final said = e is BookKeyUnavailableException
           ? e.message
-          : 'That invitation was not accepted: ${CouldNotRead.reasonOf(e)}';
+          : context.sayWith('That invitation was not accepted: {reason}', {
+              'reason': CouldNotRead.reasonOf(e),
+            });
       await _load();
       if (!mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(said)));
@@ -478,14 +508,25 @@ class _BooksPageState extends State<BooksPage> {
       }
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text('Synced: pushed $pushed, pulled $pulled')),
+          SnackBar(
+            content: Text(
+              context.sayWith('Synced: pushed {pushed}, pulled {pulled}', {
+                'pushed': '$pushed',
+                'pulled': '$pulled',
+              }),
+            ),
+          ),
         );
       }
     } catch (e) {
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
-            content: Text('The sync did not run: ${CouldNotRead.reasonOf(e)}'),
+            content: Text(
+              context.sayWith('The sync did not run: {reason}', {
+                'reason': CouldNotRead.reasonOf(e),
+              }),
+            ),
           ),
         );
       }
@@ -496,16 +537,16 @@ class _BooksPageState extends State<BooksPage> {
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(
-        title: const Text('Your Books'),
+        title: Text(context.say('Your Books')),
         actions: [
           IconButton(
             icon: const Icon(Icons.sync),
-            tooltip: 'Sync now',
+            tooltip: context.say('Sync now'),
             onPressed: _syncNow,
           ),
           IconButton(
             icon: const Icon(Icons.add),
-            tooltip: 'New book',
+            tooltip: context.say('New book'),
             onPressed: _createBook,
           ),
         ],
@@ -570,13 +611,13 @@ class _BooksPageState extends State<BooksPage> {
                                 if (invited)
                                   TextButton(
                                     onPressed: () => _accept(b),
-                                    child: const Text('Accept'),
+                                    child: Text(context.say('Accept')),
                                   )
                                 else if (isActive)
                                   const Icon(Icons.check_circle),
                                 IconButton(
                                   icon: const Icon(Icons.more_vert),
-                                  tooltip: 'Book settings',
+                                  tooltip: context.say('Book settings'),
                                   onPressed: () => _openBookSettings(b),
                                 ),
                               ],
@@ -592,7 +633,7 @@ class _BooksPageState extends State<BooksPage> {
                     Padding(
                       padding: const EdgeInsets.fromLTRB(16, 20, 16, 4),
                       child: Text(
-                        'ORGANIZATION BOOKS',
+                        context.say('ORGANIZATION BOOKS'),
                         style: Theme.of(context).textTheme.labelSmall,
                       ),
                     ),

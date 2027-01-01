@@ -6,6 +6,10 @@ Notable changes, newest first. Format follows Keep a Changelog; versions follow 
 
 ### Added
 
+- Every journal entry the Book writes is now checked by the ledger kernel's own rules before it is stamped, so an unbalanced entry, a line
+  with both sides or an amount past six decimal places is refused with the kernel's reason.
+- The list of Books, its settings, personal finance, group savings, the note shown when something could not be read, and the pages for sales paid over time, what happened before it is posted, and the reporting standard, now show every word in French,
+  Portuguese and Spanish, including sentences with dates and amounts in them.
 - The ledger kernel has one door to posting. It refuses an entry for another Book, an unbalanced entry, a line with both a debit and a
   credit, and an amount with a digit past six decimal places, which is never rounded. The same operation sent twice is posted once, and
   other content under it is refused. An entry is reversed only whole, once. Each entry gets a commitment that covers its Book, currencies,

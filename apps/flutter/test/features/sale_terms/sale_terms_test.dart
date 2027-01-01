@@ -141,7 +141,7 @@ void main() {
       findsOneWidget,
     );
     expect(
-      find.textContaining('Governed by the law of Zimbabwe'),
+      find.textContaining('governed by the law of Zimbabwe'),
       findsOneWidget,
     );
     expect(sent.single.url.queryParameters['number'], 'S-1');

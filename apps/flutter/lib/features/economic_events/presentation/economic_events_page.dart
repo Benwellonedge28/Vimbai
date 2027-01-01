@@ -96,18 +96,19 @@ class _EconomicEventsPageState extends State<EconomicEventsPage> {
       'kind': _kind ?? '',
       for (final entry in _fields.entries) entry.key: entry.value.text,
     });
+    if (!mounted) return;
     _said = answer['admission'] == 'repeat'
-        ? 'This event was already written down; nothing was added.'
+        ? context.say('This event was already written down; nothing was added.')
         : answer['admission'] == 'conflict'
         ? (answer['note'] as String? ??
-              'Another event has this reference. Both are kept.')
-        : 'Written down. It is not posted.';
+              context.say('Another event has this reference. Both are kept.'))
+        : context.say('Written down. It is not posted.');
   }
 
   Widget _field(String key, String label) => TextField(
     key: Key('event-$key'),
     controller: _fields[key],
-    decoration: InputDecoration(labelText: label),
+    decoration: InputDecoration(labelText: context.say(label)),
   );
 
   String _line(BuildContext context, EconomicEvent one) {
@@ -120,7 +121,7 @@ class _EconomicEventsPageState extends State<EconomicEventsPage> {
           one.currency!,
           places: _placesIn(one.amount!),
         ),
-      if (one.amountMissing) 'amount not given',
+      if (one.amountMissing) context.say('amount not given'),
       ...one.goods,
     ];
     return parts.join(', ');
@@ -157,8 +158,10 @@ class _EconomicEventsPageState extends State<EconomicEventsPage> {
           TextField(
             key: const Key('event-known-on'),
             controller: _knownOn,
-            decoration: const InputDecoration(
-              labelText: 'As known on, such as 2027-01-15 (today if empty)',
+            decoration: InputDecoration(
+              labelText: context.say(
+                'As known on, such as 2027-01-15 (today if empty)',
+              ),
             ),
             onSubmitted: (_) => _do(() async {}),
           ),
@@ -166,9 +169,9 @@ class _EconomicEventsPageState extends State<EconomicEventsPage> {
             const SizedBox(height: 12),
             Text(held.note, style: theme.textTheme.bodySmall),
             if (held.events.isEmpty)
-              const Padding(
-                padding: EdgeInsets.only(top: 12),
-                child: Text('Nothing written down yet.'),
+              Padding(
+                padding: const EdgeInsets.only(top: 12),
+                child: Text(context.say('Nothing written down yet.')),
               ),
             for (final one in held.events)
               ListTile(
@@ -177,25 +180,43 @@ class _EconomicEventsPageState extends State<EconomicEventsPage> {
                 contentPadding: EdgeInsets.zero,
                 title: Text(_line(context, one)),
                 subtitle: Text(
-                  '${one.reference}, written down ${one.recordedOn}'
-                  '${one.sale == null ? '' : ', under sale ${one.sale}'}'
-                  '${one.corrects == null ? '' : ', corrects ${one.corrects}'}',
+                  [
+                    context.sayWith('{reference}, written down {day}', {
+                      'reference': one.reference,
+                      'day': one.recordedOn,
+                    }),
+                    if (one.sale != null)
+                      context.sayWith('under sale {sale}', {'sale': one.sale!}),
+                    if (one.corrects != null)
+                      context.sayWith('corrects {reference}', {
+                        'reference': one.corrects!,
+                      }),
+                  ].join(', '),
                 ),
               ),
             for (final one in held.orders)
               Padding(
                 padding: const EdgeInsets.only(top: 8),
                 child: Text(
-                  'Order ${one.order}: ${one.ordered} ${one.unit} ${one.resource} ordered, '
-                  '${one.delivered ?? '?'} delivered, ${one.accepted ?? '?'} accepted, '
-                  '${one.stillToDeliver ?? '?'} still to deliver.',
+                  context.sayWith(
+                    'Order {order}: {ordered} {unit} {resource} ordered, {delivered} delivered, {accepted} accepted, {left} still to deliver.',
+                    {
+                      'order': one.order,
+                      'ordered': one.ordered,
+                      'unit': one.unit,
+                      'resource': one.resource,
+                      'delivered': one.delivered ?? '?',
+                      'accepted': one.accepted ?? '?',
+                      'left': one.stillToDeliver ?? '?',
+                    },
+                  ),
                   key: Key('order-${one.order}'),
                 ),
               ),
             if (held.replaced.isNotEmpty) ...[
               const Divider(height: 32),
               Text(
-                'Replaced by a correction',
+                context.say('Replaced by a correction'),
                 style: theme.textTheme.titleSmall,
               ),
               for (final one in held.replaced)
@@ -205,7 +226,10 @@ class _EconomicEventsPageState extends State<EconomicEventsPage> {
                 ),
             ],
             const Divider(height: 32),
-            Text('Write down what happened', style: theme.textTheme.titleSmall),
+            Text(
+              context.say('Write down what happened'),
+              style: theme.textTheme.titleSmall,
+            ),
             DropdownButton<String>(
               key: const Key('event-kind'),
               value: _kind,
@@ -235,7 +259,7 @@ class _EconomicEventsPageState extends State<EconomicEventsPage> {
             FilledButton(
               key: const Key('event-record'),
               onPressed: _busy ? null : () => _do(_record),
-              child: const Text('Write it down'),
+              child: Text(context.say('Write it down')),
             ),
           ],
         ],

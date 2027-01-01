@@ -88,7 +88,7 @@ class _SaleTermsPageState extends State<SaleTermsPage> {
   Widget _field(String key, String label) => TextField(
     key: Key('sale-$key'),
     controller: _fields[key],
-    decoration: InputDecoration(labelText: label),
+    decoration: InputDecoration(labelText: context.say(label)),
   );
 
   @override
@@ -109,13 +109,17 @@ class _SaleTermsPageState extends State<SaleTermsPage> {
           ],
           if (_busy) const LinearProgressIndicator(),
           if (!_busy && _sales.isEmpty)
-            const Text('No sale paid over time yet.'),
+            Text(context.say('No sale paid over time yet.')),
           for (final sale in _sales)
             ListTile(
               contentPadding: EdgeInsets.zero,
               title: Text('${sale.number}: ${sale.description}'),
               subtitle: Text(
-                '${sale.customer}, ${_written(context, sale.price, sale.currency)} in ${sale.instalments} instalments',
+                context.sayWith('{customer}, {price} in {count} instalments', {
+                  'customer': sale.customer,
+                  'price': _written(context, sale.price, sale.currency),
+                  'count': '${sale.instalments}',
+                }),
               ),
               trailing: const Icon(Icons.chevron_right),
               onTap: () => Navigator.of(context).push(
@@ -126,7 +130,7 @@ class _SaleTermsPageState extends State<SaleTermsPage> {
               ),
             ),
           const Divider(height: 32),
-          Text('A new sale', style: theme.textTheme.titleSmall),
+          Text(context.say('A new sale'), style: theme.textTheme.titleSmall),
           _field('number', 'Your number for it, such as S-1'),
           _field('customer', 'Who buys'),
           _field('description', 'What is sold'),
@@ -150,7 +154,7 @@ class _SaleTermsPageState extends State<SaleTermsPage> {
                         entry.key: entry.value.text,
                     }),
                   ),
-            child: const Text('Record the terms'),
+            child: Text(context.say('Record the terms')),
           ),
         ],
       ),
@@ -241,18 +245,32 @@ class _SalePageState extends State<SalePage> {
           if (held != null && terms == null) Text(held.note),
           if (held != null && terms != null) ...[
             Text(
-              '${terms.description}, sold to ${terms.customer} for ${_written(context, terms.price, terms.currency)}',
+              context.sayWith('{what}, sold to {customer} for {price}', {
+                'what': terms.description,
+                'customer': terms.customer,
+                'price': _written(context, terms.price, terms.currency),
+              }),
               style: theme.textTheme.titleMedium,
             ),
             Text(
-              'Revision ${terms.revision}, from ${terms.from}'
-              '${switch (terms.reshape) {
-                'catch_up' => ', caught up in the next instalment',
-                'spread' => ', the difference spread over the rest',
-                'new_plan' => ', the rest under a new plan',
-                _ => '',
-              }}'
-              '${terms.governingLaw == null ? '' : '. Governed by the law of ${terms.governingLaw}'}',
+              [
+                context.sayWith('Revision {number}, from {day}', {
+                  'number': '${terms.revision}',
+                  'day': terms.from,
+                }),
+                ?switch (terms.reshape) {
+                  'catch_up' => context.say('caught up in the next instalment'),
+                  'spread' => context.say(
+                    'the difference spread over the rest',
+                  ),
+                  'new_plan' => context.say('the rest under a new plan'),
+                  _ => null,
+                },
+                if (terms.governingLaw != null)
+                  context.sayWith('governed by the law of {place}', {
+                    'place': terms.governingLaw!,
+                  }),
+              ].join(', '),
             ),
             const SizedBox(height: 12),
             for (final one in held.schedule)
@@ -265,37 +283,50 @@ class _SalePageState extends State<SalePage> {
                 ),
                 title: Text(_written(context, one.amount, terms.currency)),
                 subtitle: Text(
-                  one.isDue ? 'Due on ${one.due}' : 'Falls due on ${one.due}',
+                  context.sayWith(
+                    one.isDue ? 'Due on {day}' : 'Falls due on {day}',
+                    {'day': one.due},
+                  ),
                 ),
               ),
             if (held.dueSoFar != null)
               Text(
-                'Due so far: ${_written(context, held.dueSoFar!, terms.currency)}. Still to fall due: ${_written(context, held.stillToFallDue ?? '0', terms.currency)}.',
+                context
+                    .sayWith('Due so far: {due}. Still to fall due: {rest}.', {
+                      'due': _written(context, held.dueSoFar!, terms.currency),
+                      'rest': _written(
+                        context,
+                        held.stillToFallDue ?? '0',
+                        terms.currency,
+                      ),
+                    }),
                 key: const Key('sale-due-so-far'),
               ),
             Text(held.note, style: theme.textTheme.bodySmall),
             const Divider(height: 32),
             Text(
-              'Change the terms from a day',
+              context.say('Change the terms from a day'),
               style: theme.textTheme.titleSmall,
             ),
             TextField(
               key: const Key('sale-change-from'),
               controller: _from,
-              decoration: const InputDecoration(
-                labelText: 'From, such as 2027-04-01',
+              decoration: InputDecoration(
+                labelText: context.say('From, such as 2027-04-01'),
               ),
             ),
             TextField(
               key: const Key('sale-change-price'),
               controller: _price,
-              decoration: const InputDecoration(
-                labelText: 'The new price, if it changes',
+              decoration: InputDecoration(
+                labelText: context.say('The new price, if it changes'),
               ),
             ),
             const SizedBox(height: 12),
-            const Text(
-              'If some instalments are already due, how should the rest change?',
+            Text(
+              context.say(
+                'If some instalments are already due, how should the rest change?',
+              ),
             ),
             for (final choice in const [
               ('catch_up', 'Catch up in the next instalment'),
@@ -311,22 +342,24 @@ class _SalePageState extends State<SalePage> {
                       ? Icons.radio_button_checked
                       : Icons.radio_button_unchecked,
                 ),
-                title: Text(choice.$2),
+                title: Text(context.say(choice.$2)),
                 onTap: () => setState(() => _reshape = choice.$1),
               ),
             if (_reshape == 'new_plan') ...[
               TextField(
                 key: const Key('sale-change-instalments'),
                 controller: _instalments,
-                decoration: const InputDecoration(
-                  labelText: 'How many instalments for the rest',
+                decoration: InputDecoration(
+                  labelText: context.say('How many instalments for the rest'),
                 ),
               ),
               TextField(
                 key: const Key('sale-change-first-due'),
                 controller: _firstDue,
-                decoration: const InputDecoration(
-                  labelText: 'The first of them is due on, such as 2027-05-31',
+                decoration: InputDecoration(
+                  labelText: context.say(
+                    'The first of them is due on, such as 2027-05-31',
+                  ),
                 ),
               ),
             ],
@@ -347,15 +380,26 @@ class _SalePageState extends State<SalePage> {
                         },
                       }),
                     ),
-              child: const Text('Record the change'),
+              child: Text(context.say('Record the change')),
             ),
             if (held.revisions.length > 1) ...[
               const Divider(height: 32),
-              Text('Every revision', style: theme.textTheme.titleSmall),
+              Text(
+                context.say('Every revision'),
+                style: theme.textTheme.titleSmall,
+              ),
               for (final one in held.revisions)
                 Text(
-                  'Revision ${one.revision}, from ${one.from}, recorded ${one.recordedOn}: '
-                  '${_written(context, one.price, one.currency)} in ${one.instalments} instalments',
+                  context.sayWith(
+                    'Revision {number}, from {day}, recorded {recorded}: {price} in {count} instalments',
+                    {
+                      'number': '${one.revision}',
+                      'day': one.from,
+                      'recorded': one.recordedOn,
+                      'price': _written(context, one.price, one.currency),
+                      'count': '${one.instalments}',
+                    },
+                  ),
                 ),
             ],
           ],

@@ -53,7 +53,7 @@ use vimbai_ledger_core::hash_chain::{
     chain_state_from_digests, compute_entry_hash, journal_link_order, EntryDigest, GENESIS_HASH,
 };
 use vimbai_ledger_core::integrity::hash_chains::stored_journal::{
-    is_format_one, stamp_stored, BOOK_FIELD, FORMAT_FIELD, FORMAT_ONE,
+    check_stored, is_format_one, stamp_stored, BOOK_FIELD, FORMAT_FIELD, FORMAT_ONE,
 };
 use vimbai_store::amounts::{wire, WIRE_AMOUNT_SCALE};
 use vimbai_store::read::{field, flag, optional, or_default, refused, text};
@@ -905,6 +905,9 @@ fn write_posting<G: Graph + ?Sized>(
     if let Some(object) = stamping.as_object_mut() {
         object.insert("lines".into(), Value::Array(lines.clone()));
     }
+    // the ledger's own rules, whatever this module has already checked, before anything is stamped
+    check_stored(&stamping)
+        .map_err(|reason| refused(&format!("The ledger refused this entry: {reason}.")))?;
     let stamp = stamp_stored(&prev_hash, &stamping)
         .map_err(|reason| refused(&format!("cannot stamp the entry: {reason}")))?;
 
