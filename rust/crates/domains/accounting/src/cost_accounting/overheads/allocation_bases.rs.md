@@ -53,3 +53,7 @@ For persisted own-state and interoperable results use an explicitly versioned sc
 File-specific proposed acceptance (NotRun): Toy basis B has two driver records: 0 Pages and missing Pages; round trip preserves zero versus missing and no allocation outcome.
 
 Use the [ACC104-04 acceptance case](../../../ACCOUNTING-CUTOVER-ACCEPTANCE-104.md#acc104-04) for the end-to-end boundary. Add module-level checks for this specific rule: Validate nonnegative driver quantities and comparable units; zero denominator leaves a measurable unallocated amount. Include at least one negative case from Errors; compare causal IDs and effects, not only totals. New contract tests are NotRun; existing test results cover the unchanged source only.
+
+## As built, 2027-01-02
+
+Built in `cost_accounting/overheads/allocation_bases.rs`. Tested by `mixed_units_are_refused`.
