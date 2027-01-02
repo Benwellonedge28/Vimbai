@@ -45,6 +45,7 @@ pub mod corrections;
 pub mod cost_accounting;
 pub mod departments;
 pub mod depreciation;
+pub mod dimensions;
 pub mod distributed;
 pub mod document_currency;
 pub mod doubtful_debts;

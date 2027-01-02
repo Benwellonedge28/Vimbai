@@ -53,3 +53,7 @@ For persisted own-state and interoperable results use an explicitly versioned sc
 File-specific proposed acceptance (NotRun): Synthetic source records A and B each have one classification, A appears in two presentation groups; read two distinct source IDs and record A once in overall coverage.
 
 Use the [ACC104-05 acceptance case](../../ACCOUNTING-CUTOVER-ACCEPTANCE-104.md#acc104-05) for the end-to-end boundary. Add module-level checks for this specific rule: Avoid duplicate rollups when a dimension has multiple presentation paths; preserve disclosed unclassified amount. Include at least one negative case from Errors; compare causal IDs and effects, not only totals. New contract tests are NotRun; existing test results cover the unchanged source only.
+
+## As built, 2027-01-02
+
+Built in `dimensions/aggregation.rs`. Tested by `a_record_in_two_groups_counts_once`.

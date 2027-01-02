@@ -53,3 +53,7 @@ For persisted own-state and interoperable results use an explicitly versioned sc
 File-specific proposed acceptance (NotRun): Toy record S1 has allocation descriptor L2 listing two department IDs; read S1 and both dimension IDs with no ledger receipt claimed.
 
 Use the [ACC104-05 acceptance case](../../ACCOUNTING-CUTOVER-ACCEPTANCE-104.md#acc104-05) for the end-to-end boundary. Add module-level checks for this specific rule: Split one qualified amount by validated exact shares; residual destination and rounding basis are explicit. Include at least one negative case from Errors; compare causal IDs and effects, not only totals. New contract tests are NotRun; existing test results cover the unchanged source only.
+
+## As built, 2027-01-02
+
+Built in `dimensions/allocation.rs`. Tested by `the_named_member_takes_the_residual`.

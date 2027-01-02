@@ -53,3 +53,7 @@ For persisted own-state and interoperable results use an explicitly versioned sc
 File-specific proposed acceptance (NotRun): A fixture has one assigned dimension, another explicit unassigned and a third unavailable; readback returns three distinct descriptors.
 
 Use the [ACC104-05 acceptance case](../../ACCOUNTING-CUTOVER-ACCEPTANCE-104.md#acc104-05) for the end-to-end boundary. Add module-level checks for this specific rule: Compose versioned accounting dimensions as ledger/report attributes without granting rights or creating domain entities. Include at least one negative case from Errors; compare causal IDs and effects, not only totals. New contract tests are NotRun; existing test results cover the unchanged source only.
+
+## As built, 2027-01-02
+
+Built in `dimensions.rs`. Tested by `three_answers_stay_distinct`.

@@ -53,3 +53,7 @@ For persisted own-state and interoperable results use an explicitly versioned sc
 File-specific proposed acceptance (NotRun): Record S1 has classification C2 and S2 no classification; read both preserving C2 and absent, with no default classification assigned.
 
 Use the [ACC104-05 acceptance case](../../ACCOUNTING-CUTOVER-ACCEPTANCE-104.md#acc104-05) for the end-to-end boundary. Add module-level checks for this specific rule: Evaluate dimension memberships by effective date and catalog identity; ambiguous mapping is not a default bucket. Include at least one negative case from Errors; compare causal IDs and effects, not only totals. New contract tests are NotRun; existing test results cover the unchanged source only.
+
+## As built, 2027-01-02
+
+Built in `dimensions/classification.rs`. Tested by `ambiguity_is_not_a_default`.
