@@ -1019,17 +1019,31 @@ class BookSyncService {
       if (r.statusCode != 200) {
         throw Exception('Push failed: ${r.statusCode} ${r.body}');
       }
-      final serverSeq =
-          (jsonDecode(r.body) as Map<String, dynamic>)['book_seq'] as int;
+      final answer = jsonDecode(r.body) as Map<String, dynamic>;
+      final serverSeq = answer['book_seq'] as int;
+      // The Book's receipt for each entry it holds, with the place it sits
+      // in. An entry the Book refused as another intent under the same id
+      // stays pending here rather than being marked as sent.
+      final receipts = <String, int>{
+        for (final one in (answer['receipts'] as List<dynamic>? ?? const []))
+          (one as Map<String, dynamic>)['entry_id'] as String:
+              (one['seq'] as num).toInt(),
+      };
+      final refused = <String>{
+        for (final one in (answer['conflicts'] as List<dynamic>? ?? const []))
+          (one as Map<String, dynamic>)['entry_id'] as String,
+      };
       for (final e in pending) {
+        final id = e['entry_id'] as String;
+        if (refused.contains(id)) continue;
         await db.update(
           'entries',
-          {'pending': 0, 'seq': serverSeq},
+          {'pending': 0, 'seq': receipts[id] ?? serverSeq},
           where: 'entry_id = ?',
-          whereArgs: [e['entry_id']],
+          whereArgs: [id],
         );
       }
-      pushed = pending.length;
+      pushed = pending.length - refused.length;
     }
 
     // 2. Pull deltas

@@ -13,6 +13,9 @@ Notable changes, newest first. Format follows Keep a Changelog; versions follow 
   change from a role that only reads, while searches, comparisons and sums asked by POST still answer.
 - Two sync cycles from one phone starting together could store the same entry several times. A Book now takes one push at a
   time, each entry is stored once by its id, and a device's work reaches the Book once however often it is sent.
+- A sync push now answers each entry with the Book's receipt (its place and that it is committed), and names an entry id
+  reused with other content as a conflict instead of counting it as already stored. The app marks as sent only what has a
+  receipt. This is the first route to the ledger kernel's offline contracts.
 
 ### Added
 

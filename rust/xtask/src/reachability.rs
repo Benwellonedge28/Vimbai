@@ -289,18 +289,12 @@ fn build(root: &Path) -> Graph {
                 }
                 edges.insert((package.clone(), path));
             }
-            // `use treasury::{cash_optimization, treasury_analytics};` hides every module behind the brace.
+            // `use treasury::{cash_optimization, treasury_analytics};` hides every module behind the brace, and a brace can
+            // hold braces of its own: `core::{offline::{sequence, conflict}}` reaches both children, not just `offline`.
             let group = format!("{alias}::{{");
             for at in find_all(&source, &group) {
-                let rest = &source[at + group.len()..];
-                let Some(end) = rest.find('}') else {
-                    continue;
-                };
-                for item in rest[..end].split(',') {
-                    let head = item.trim().split("::").next().unwrap_or("").trim();
-                    if !head.is_empty() && head != "self" && is_module_segment(head) {
-                        edges.insert((package.clone(), vec![head.to_string()]));
-                    }
+                for path in grouped_paths(&source[at + group.len()..]) {
+                    edges.insert((package.clone(), path));
                 }
             }
         }
@@ -410,6 +404,47 @@ fn declared_children(source: &str) -> Vec<String> {
         }
     }
     found
+}
+
+/// The module paths named inside one `{...}` group of a `use`, the text starting just after its opening brace. Each item
+/// gives its leading module path; an item that opens a group of its own gives that path joined to each of its items.
+fn grouped_paths(text: &str) -> Vec<Vec<String>> {
+    let mut paths = Vec::new();
+    let mut depth = 0usize;
+    let mut item_start = 0usize;
+    let mut items = Vec::new();
+    for (index, character) in text.char_indices() {
+        match character {
+            '{' => depth += 1,
+            '}' if depth == 0 => {
+                items.push(&text[item_start..index]);
+                break;
+            }
+            '}' => depth -= 1,
+            ',' if depth == 0 => {
+                items.push(&text[item_start..index]);
+                item_start = index + 1;
+            }
+            _ => {}
+        }
+    }
+    for item in items {
+        let item = item.trim();
+        let head = leading_module_path(item);
+        if head.is_empty() || head[0] == "self" {
+            continue;
+        }
+        let consumed: usize = head.iter().map(String::len).sum::<usize>() + (head.len() - 1) * 2;
+        if let Some(inner) = item[consumed..].strip_prefix("::{") {
+            for tail in grouped_paths(inner) {
+                let mut path = head.clone();
+                path.extend(tail);
+                paths.push(path);
+            }
+        }
+        paths.push(head);
+    }
+    paths
 }
 
 fn is_module_segment(text: &str) -> bool {
@@ -667,6 +702,19 @@ mod tests {
         local_use(&tree.tree, &node, node.1.clone(), &mut edges);
         let paths: Vec<_> = edges.iter().map(|(_, path)| path.join("::")).collect();
         assert_eq!(paths, ["a::c::d", "a::c::e", "a::f"]);
+    }
+
+    #[test]
+    fn a_group_inside_a_group_reaches_each_module_it_names() {
+        let paths = grouped_paths(
+            "offline::{sequence::Position, conflict::{classify, Kind}}, verification, self};",
+        );
+        assert!(paths.contains(&vec!["offline".to_string(), "sequence".to_string()]));
+        assert!(paths.contains(&vec!["offline".to_string(), "conflict".to_string()]));
+        assert!(paths.contains(&vec!["verification".to_string()]));
+        assert!(!paths
+            .iter()
+            .any(|path| path.first().is_some_and(|head| head == "self")));
     }
 
     #[test]

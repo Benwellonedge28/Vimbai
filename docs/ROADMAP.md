@@ -200,6 +200,8 @@ its modules out of the exception as it routes them.
 
 **Proof:** a person without permission is refused at every address, a stolen or old session is refused, and a device that was offline sends its work once.
 
+**Progress, 2027-01-02:** all three proofs pass: `rust/apps/api-server/tests/every_address_refuses_a_stranger.rs`, `rust/crates/adapters/gateway/tests/sessions.rs` and `rust/apps/api-server/tests/offline_work_is_sent_once.rs`. The contract that joins the two permission models runs its acceptance cases in `rust/crates/domains/security/tests/access_control_contract.rs`. The sync push routes five of the kernel's twelve offline contracts, and `rust/xtask/tests/repository_rules.rs` holds those five to the dead-module rule again. The other seven, with the kernel's security and distributed contracts, stay exempt.
+
 ### P21. Accounting, businesses and Books
 
 | Order | Part | Today |

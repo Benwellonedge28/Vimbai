@@ -284,6 +284,22 @@ fn maths_with_no_door_is_written_down_rather_than_forgotten() {
     // them doors. On 2027-01-02 Samuel decided P19 routes its own reads and checks and hands the rest on, so each later step
     // (P20 offline, sign-in and security; P21 accounting and Books) narrows these two prefixes as it routes its modules. Every
     // other crate is held to the ratio as before.
+    // P20 (2027-01-02) routes the offline contracts the sync push answers with, so those are held to the rule again: each
+    // entry sent gets the kernel's standing and receipt, a reused id is classed as a retry or a competing intent, and the
+    // push proves every entry sent was answered.
+    for routed in [
+        "authoritative_effect",
+        "authority_model",
+        "conflict_classification",
+        "reconciliation_evidence",
+        "verification",
+    ] {
+        let module = format!("vimbai-ledger-core::offline_contracts::{routed}");
+        assert!(
+            !dead.contains(&module),
+            "{module} was routed by P20 and is reported dead again"
+        );
+    }
     let outside_the_ledger_design = dead
         .iter()
         .filter(|module| {

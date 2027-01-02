@@ -32,6 +32,11 @@ use serde_json::{json, Map, Value};
 use vimbai_common::ids::service_id;
 
 use crate::conflict::{self, Claim};
+use vimbai_ledger_core::offline_contracts::authoritative_effect::{elevate, LocalWork};
+use vimbai_ledger_core::offline_contracts::authority_model::{standing, OfflineStanding};
+use vimbai_ledger_core::offline_contracts::conflict_classification::{classify, OfflineConflict};
+use vimbai_ledger_core::offline_contracts::reconciliation_evidence::{reconciled, Alignment};
+use vimbai_ledger_core::offline_contracts::verification::failed_checks;
 use vimbai_store::read::{count, flag, refused, seconds, text};
 use vimbai_store::shared::SharedRecords;
 use vimbai_store::{BookScope, Graph, RecordKind, StoreError, JOURNAL_ENTRY};
@@ -163,6 +168,19 @@ fn stated_limit(payload: &Value, fallback: i64) -> i64 {
 }
 
 /// The sequence the Book has reached, which is what a device quotes back when it pulls.
+/// The server's receipt for one entry: where it sits in the Book, and its standing, which is committed only because the
+/// Book holds it. A device that has only delivered an entry, with no receipt, still shows it as delivered.
+fn receipt(entry_id: &str, seq: i64, book_id: &str) -> Value {
+    let record = entry_record_id(book_id, entry_id);
+    let standing = match standing(true, true, Some(&record)) {
+        Some(OfflineStanding::Committed) => "committed",
+        Some(OfflineStanding::AcceptedNotCommitted) => "accepted",
+        Some(OfflineStanding::RecordedLocally) | None => "recorded_locally",
+    };
+    let posted = matches!(elevate(true, Some(&record)), LocalWork::Posted { .. });
+    json!({"entry_id": entry_id, "seq": seq, "receipt": record, "standing": standing, "posted": posted})
+}
+
 /// The record id an entry is stored under: the same entry in the same Book always has the same one.
 fn entry_record_id(book_id: &str, entry_id: &str) -> String {
     let digest = vimbai_common::hash::sha256_hex(format!("{book_id}\n{entry_id}").as_bytes());
@@ -746,17 +764,48 @@ pub fn push_entries(
     // declared records are gathered so the whole batch can be decided before any of it is written.
     let mut pending: Vec<(String, String, Value, Option<Claim>)> = Vec::new();
     let mut already_stored = 0;
+    let mut sent: Vec<String> = Vec::new();
+    // how the Book answered each entry sent, in the kernel's words: the same record, or refused
+    let mut answered: Vec<(String, Alignment)> = Vec::new();
+    let mut receipts: Vec<Value> = Vec::new();
+    let mut conflicts: Vec<Value> = Vec::new();
     for entry in entries {
         let entry_id = text(&entry, "entry_id");
         let body = text(&entry, "payload");
         if entry_id.is_empty() || body.is_empty() {
             return Err(refused("each entry needs entry_id and payload"));
         }
-        if seen.iter().any(|held| text(held, "entry_id") == entry_id)
-            || pending.iter().any(|(sent, ..)| sent == &entry_id)
-        {
-            // the same device resent something already stored: count it once, not twice
-            already_stored += 1;
+        sent.push(entry_id.clone());
+        let earlier = seen
+            .iter()
+            .find(|held| text(held, "entry_id") == entry_id)
+            .map(|held| (text(held, "payload"), count(held, "seq")))
+            .or_else(|| {
+                pending
+                    .iter()
+                    .find(|(one, ..)| one == &entry_id)
+                    .map(|(_, held, ..)| (held.clone(), 0))
+            });
+        if let Some((held_body, held_seq)) = earlier {
+            match classify(&held_body, 0, &body, 0) {
+                OfflineConflict::Retry => {
+                    // the same device resent something already stored: count it once, not twice
+                    already_stored += 1;
+                    answered.push((entry_id.clone(), Alignment::SameRecord));
+                    if held_seq > 0 {
+                        receipts.push(receipt(&entry_id, held_seq, book_id));
+                    }
+                }
+                OfflineConflict::Stale | OfflineConflict::Competing => {
+                    // the same id with other content is a different intent, not a retry: the first stands, and the
+                    // sender is told which check failed rather than being told it was stored
+                    answered.push((entry_id.clone(), Alignment::Refused));
+                    conflicts.push(json!({
+                        "entry_id": entry_id,
+                        "failed": failed_checks(true, false, true, true),
+                    }));
+                }
+            }
             continue;
         }
         let claim = match entry.get("record") {
@@ -807,6 +856,8 @@ pub fn push_entries(
             }),
         )?;
         seen.push(made);
+        answered.push((entry_id.clone(), Alignment::SameRecord));
+        receipts.push(receipt(&entry_id, seq, book_id));
         if claim.is_some() {
             let advanced = decided_claims
                 .next()
@@ -818,6 +869,13 @@ pub fn push_entries(
             }
         }
         accepted += 1;
+    }
+    // every entry sent has an answer, or the push says it cannot account for one rather than reporting success
+    if let Err(unanswered) = reconciled(&sent, &answered) {
+        return Err(StoreError::Graph(format!(
+            "the push left {} entries unanswered",
+            unanswered.len()
+        )));
     }
     held(graph, BOOK).update(book_id, book_id, &json!({"seq": seq}))?;
     held(graph, DEVICE).update(
@@ -838,6 +896,9 @@ pub fn push_entries(
         "accepted": accepted,
         // what a resuming device wants to know: these are already in the Book, so its batch needs no other answer
         "already_stored": already_stored,
+        // what the device may now show as part of the Book: the server's receipt for each entry it holds
+        "receipts": receipts,
+        "conflicts": conflicts,
         "book_seq": seq,
         "records": records,
         "last_write_wins": won,

@@ -106,6 +106,18 @@ async fn work_written_offline_reaches_the_book_once_however_often_it_is_sent() {
     .await;
     assert_eq!(status, StatusCode::OK, "{again}");
     assert_eq!(again["accepted"], json!(1), "only Tuesday is new: {again}");
+    // and the phone gets the Book's receipt for all three, so it stops holding Monday as unsent
+    let receipted: Vec<&str> = again["receipts"]
+        .as_array()
+        .expect("receipts")
+        .iter()
+        .map(|one| {
+            assert_eq!(one["standing"], json!("committed"), "{one}");
+            assert_eq!(one["posted"], json!(true), "{one}");
+            one["entry_id"].as_str().unwrap_or_default()
+        })
+        .collect();
+    assert_eq!(receipted, ["mon-1", "mon-2", "tue-1"], "{again}");
 
     // Wednesday: two sync cycles start at the same moment and send the same batch.
     let mut racing = Vec::new();
@@ -138,9 +150,22 @@ async fn work_written_offline_reaches_the_book_once_however_often_it_is_sent() {
         json!({"device_id": tablet, "entries": [{"entry_id": "mon-1", "payload": "something-else", "created_at": 1400.0}]}),
     )
     .await;
-    assert!(
-        status == StatusCode::OK && reused["accepted"] == json!(0) || status.is_client_error(),
-        "{status} {reused}"
+    assert_eq!(status, StatusCode::OK, "{reused}");
+    assert_eq!(reused["accepted"], json!(0), "{reused}");
+    assert_eq!(
+        reused["already_stored"],
+        json!(0),
+        "another intent under the same id is not a retry: {reused}"
+    );
+    assert_eq!(
+        reused["conflicts"][0]["entry_id"],
+        json!("mon-1"),
+        "{reused}"
+    );
+    assert_eq!(
+        reused["conflicts"][0]["failed"],
+        json!(["identity"]),
+        "{reused}"
     );
 
     // What the Book holds: each piece of work once, as the phone first wrote it, in the order it arrived.

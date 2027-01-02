@@ -3927,6 +3927,7 @@ name = "vimbai_service_offline_sync"
 version = "0.1.0"
 dependencies = [
  "serde_json",
+ "vimbai-ledger-core",
  "vimbai_common",
  "vimbai_store",
 ]
