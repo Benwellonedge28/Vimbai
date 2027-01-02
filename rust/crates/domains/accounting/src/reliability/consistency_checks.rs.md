@@ -45,3 +45,7 @@ For persisted own-state and interoperable results use an explicitly versioned sc
 # Testing
 
 **Proposed; NotRun.** **Reliability / NotRun.** Restore identical totals with different source-to-receipt links. Block activation until correct links and original postings reconcile. Never treat amount equality as verified identity. Separate synthetic fixture: Keep the numeric values equal but substitute the scoped consistency checks evidence from another Book or owner revision. The result remains unqualified; neither source record is rewritten.
+
+## As built, 2027-01-02
+
+Built in `reliability/consistency_checks.rs`. Tested by `divergence_is_reported`.

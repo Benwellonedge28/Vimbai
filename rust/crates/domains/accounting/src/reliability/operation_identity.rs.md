@@ -45,3 +45,7 @@ For persisted own-state and interoperable results use an explicitly versioned sc
 # Testing
 
 **Proposed; NotRun.** **Reliability / NotRun.** Restore identical totals with different source-to-receipt links. Block activation until correct links and original postings reconcile. Never treat amount equality as verified identity. Separate synthetic fixture: Reuse the display label of operation identity on a different exact identifier in a second owner namespace. The qualified first identifier stays distinct and the second cannot inherit its classification, relationship or authority.
+
+## As built, 2027-01-02
+
+Built in `reliability/operation_identity.rs`. Tested by `a_reused_key_with_new_input_conflicts`.
