@@ -45,3 +45,7 @@ Carry TaxPeriod, RuleEdition, RecognizedAmount, ExternalStatus with schema versi
 # Testing
 
 **Proposed; NotRun.** ACC103-06: Given: Tax calculation returns USD 30, filing authority has not accepted a submission, and a USD 30 provider observation exists. Expected: Report calculation, filing, settlement verification and ledger application separately. Neither early event can be promoted. Confirm the tax classification outcome keeps the same scoped evidence reference at the declared cut; unrelated effects remain unchanged.
+
+## As built, 2027-01-02
+
+Built in `tax_accounting/tax_classification.rs`. Tested by `two_candidates_stay_ambiguous`.

@@ -76,6 +76,7 @@ pub mod stock_adjustments;
 pub mod subsidiary_journals;
 pub mod suspense;
 pub mod tax;
+pub mod tax_accounting;
 pub mod tax_ledger;
 pub mod taxes;
 pub mod trading_account;

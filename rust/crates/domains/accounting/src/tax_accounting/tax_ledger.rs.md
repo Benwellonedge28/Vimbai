@@ -55,3 +55,7 @@ Historical named case `ACC103-06` (NotRun), exact verified owner master line 211
 File-specific proposed acceptance (NotRun): Expected obligation references A,B and observed A,C both total 10; report B missing, C unexpected.
 
 [ACC103-06 acceptance](../../ACCOUNTING-DESIGN.md) (NotRun). Cover this file’s exact invariant with qualifying and failing fixtures, checking typed result, scope/edition, and any actual owner outcome rather than a display status.
+
+## As built, 2027-01-02
+
+Built in `tax_accounting/tax_ledger.rs`. Tested by `the_grade_is_always_said`.

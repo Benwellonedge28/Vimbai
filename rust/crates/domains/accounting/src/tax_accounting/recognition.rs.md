@@ -55,3 +55,7 @@ Historical named case `ACC103-06` (NotRun), exact verified owner master line 211
 File-specific proposed acceptance (NotRun): A calculation reference names amount 12 but no recognition receipt; output reference and recognition unknown.
 
 [ACC103-06 acceptance](../../ACCOUNTING-DESIGN.md) (NotRun). Cover this file’s exact invariant with qualifying and failing fixtures, checking typed result, scope/edition, and any actual owner outcome rather than a display status.
+
+## As built, 2027-01-02
+
+Built in `tax_accounting/recognition.rs`. Tested by `a_missing_rate_is_not_zero`.

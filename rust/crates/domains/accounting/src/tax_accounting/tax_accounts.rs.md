@@ -55,3 +55,7 @@ Historical named case `ACC103-06` (NotRun), exact verified owner master line 211
 File-specific proposed acceptance (NotRun): Two tax accounts both display VAT but source IDs differ; retain distinct IDs and unresolved mapping where reference absent.
 
 [ACC103-06 acceptance](../../ACCOUNTING-DESIGN.md) (NotRun). Cover this file’s exact invariant with qualifying and failing fixtures, checking typed result, scope/edition, and any actual owner outcome rather than a display status.
+
+## As built, 2027-01-02
+
+Built in `tax_accounting/tax_accounts.rs`. Tested by `the_portal_label_does_not_decide`.

@@ -55,3 +55,7 @@ Historical named case `ACC103-06` (NotRun), exact verified owner master line 211
 File-specific proposed acceptance (NotRun): Fixture tax input 6 recorded with no qualification reference; show 6 and recoverability unknown.
 
 [ACC103-06 acceptance](../../../ACCOUNTING-DESIGN.md) (NotRun). Cover this file’s exact invariant with qualifying and failing fixtures, checking typed result, scope/edition, and any actual owner outcome rather than a display status.
+
+## As built, 2027-01-02
+
+Built in `tax_accounting/indirect_tax/input_tax.rs`. Tested by `an_invoice_label_alone_claims_nothing`.

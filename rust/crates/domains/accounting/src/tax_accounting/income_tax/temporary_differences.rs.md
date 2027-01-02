@@ -55,3 +55,7 @@ Historical named case `ACC103-06` (NotRun), exact verified owner master line 211
 File-specific proposed acceptance (NotRun): Fixture has amount 10 and two source-reference types; missing second reference produces unresolved basis.
 
 [ACC103-06 acceptance](../../../ACCOUNTING-DESIGN.md) (NotRun). Cover this file’s exact invariant with qualifying and failing fixtures, checking typed result, scope/edition, and any actual owner outcome rather than a display status.
+
+## As built, 2027-01-02
+
+Built in `tax_accounting/income_tax/temporary_differences.rs`. Tested by `faster_tax_depreciation_gives_a_taxable_difference`.
