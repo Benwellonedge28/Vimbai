@@ -45,3 +45,7 @@ Carry EffectiveDate, KnowledgeCut, RecognitionDate, RecordingCut with schema ver
 # Testing
 
 **Proposed; NotRun.** ACC102-08 (NotRun). Given: An adjustment is recorded March 5 for February 28 economic effect. Expected: February as-known before March remains unchanged; a qualifying later effective view includes the correction with lineage. Separate synthetic fixture: Keep the numeric values equal but substitute the scoped economic time evidence from another Book or owner revision. The result remains unqualified; neither source record is rewritten.
+
+## As built, 2027-01-02
+
+Built in `temporal/economic_time.rs`. Tested by `feed_arrival_is_not_economic_time`.

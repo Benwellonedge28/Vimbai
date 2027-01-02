@@ -45,3 +45,7 @@ Carry EffectiveDate, KnowledgeCut, RecognitionDate, RecordingCut with schema ver
 # Testing
 
 **Proposed; NotRun.** ACC102-08 (NotRun). Given: An adjustment is recorded March 5 for February 28 economic effect. Expected: February as-known before March remains unchanged; a qualifying later effective view includes the correction with lineage. Separate synthetic fixture: For restatements, compare a qualified closed snapshot to the same amounts from a later edition containing pending evidence. The earlier edition cannot acquire later evidence or label it an actual.
+
+## As built, 2027-01-02
+
+Built in `temporal/restatements.rs`. Tested by `a_restatement_is_a_new_linked_edition`.
