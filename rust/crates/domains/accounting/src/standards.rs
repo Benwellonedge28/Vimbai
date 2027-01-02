@@ -825,14 +825,8 @@ mod tests {
     }
 
     #[test]
-    fn a_compliance_check_passes_every_requirement_until_told_otherwise() {
-        let graph = FakeGraph::queue(vec![
-            vec![],
-            vec![json!({"id": "k-1"})],
-            vec![json!({"id": "k-2"})],
-            vec![json!({"id": "k-3"})],
-            vec![json!({"id": "k-4"})],
-        ]);
+    fn a_requirement_nobody_gave_evidence_for_is_not_assessed() {
+        let graph = vimbai_store::fake::MemoryGraph::new();
         let answer = run_compliance_check(
             &graph,
             &scope(),
@@ -845,9 +839,10 @@ mod tests {
         )
         .expect("checked");
         assert_eq!(answer["total_checks"], json!(4));
-        assert_eq!(answer["passed"], json!(2));
+        assert_eq!(answer["passed"], json!(0));
         assert_eq!(answer["failed"], json!(1));
         assert_eq!(answer["warnings"], json!(1));
+        assert_eq!(answer["not_assessed"], json!(2));
         let failed = answer["checks"]
             .as_array()
             .expect("checks")
@@ -857,31 +852,23 @@ mod tests {
             .expect("ifrs 16");
         assert_eq!(failed["status"], json!("fail"));
         assert_eq!(failed["area"], json!("Leases"));
+        assert_eq!(failed["evidence"], json!("attested"));
     }
 
     #[test]
-    fn a_second_check_replaces_the_first_history() {
-        let graph = FakeGraph::queue(vec![
-            vec![json!({"id": "k-9", "organization_id": "org-1"})],
-            vec![json!({"id": "k-9"})],
-            vec![json!({"id": "k-1"})],
-            vec![json!({"id": "k-2"})],
-            vec![json!({"id": "k-3"})],
-            vec![json!({"id": "k-4"})],
-        ]);
+    fn a_second_check_keeps_the_first_in_the_history() {
+        let graph = vimbai_store::fake::MemoryGraph::new();
         run_compliance_check(&graph, &scope(), "org-1", &json!({"standard_type": "ifrs"}))
-            .expect("checked");
-        let (cypher, _) = graph.statement(1);
-        assert!(cypher.contains("DETACH DELETE"), "{cypher}");
+            .expect("first");
+        run_compliance_check(&graph, &scope(), "org-1", &json!({"standard_type": "ifrs"}))
+            .expect("second");
+        let history = compliance_history(&graph, &scope(), "org-1").expect("history");
+        assert_eq!(history.as_array().map(Vec::len), Some(8), "{history}");
     }
 
     #[test]
     fn a_standard_with_no_requirements_records_no_checks() {
-        let graph = FakeGraph::queue(vec![
-            vec![],
-            vec![json!({"id": "k-1"})],
-            vec![json!({"id": "k-2"})],
-        ]);
+        let graph = vimbai_store::fake::MemoryGraph::new();
         let answer = run_compliance_check(
             &graph,
             &scope(),
@@ -890,7 +877,8 @@ mod tests {
         )
         .expect("checked");
         assert_eq!(answer["total_checks"], json!(2));
-        assert_eq!(answer["passed"], json!(2));
+        assert_eq!(answer["passed"], json!(0));
+        assert_eq!(answer["not_assessed"], json!(2));
     }
 
     #[test]
