@@ -45,3 +45,7 @@ Carry FundId, RestrictionEdition, ExactPosition, DurableEffect with schema versi
 # Testing
 
 **Proposed; NotRun.** Opening 20 and observed +7, -2 and +5 result in 30; missing the third receipt leaves coverage incomplete.
+
+## As built, 2027-01-02
+
+Built in `fund_accounting/fund_balances.rs`. Tested by `an_unknown_opening_leaves_the_balance_unknown`.

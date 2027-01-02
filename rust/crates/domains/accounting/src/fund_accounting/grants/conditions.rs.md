@@ -45,3 +45,7 @@ Carry GrantId, ConditionScope, VerifiedReceipt, Release with schema version, sco
 # Testing
 
 **Proposed; NotRun.** Condition C1 has independently reviewed evidence and C2 has notification only; keep C2 pending.
+
+## As built, 2027-01-02
+
+Built in `fund_accounting/grants/conditions.rs`. Tested by `a_notification_is_not_satisfaction`.

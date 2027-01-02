@@ -45,3 +45,7 @@ Carry FundId, RestrictionEdition, ExactPosition, DurableEffect with schema versi
 # Testing
 
 **Proposed; NotRun.** Two General funds with distinct scoped owner IDs keep separate records and do not inherit the other's restrictions.
+
+## As built, 2027-01-02
+
+Built in `fund_accounting/fund.rs`. Tested by `a_fund_names_who_governs_it`.

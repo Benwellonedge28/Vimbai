@@ -45,3 +45,7 @@ Carry FundId, RestrictionEdition, ExactPosition, DurableEffect with schema versi
 # Testing
 
 **Proposed; NotRun.** Of an observed 300, restricted 200 and pending classification 20 are distinct; pending is not unrestricted.
+
+## As built, 2027-01-02
+
+Built in `fund_accounting/restricted_funds.rs`. Tested by `a_release_needs_evidence_and_met_constraints`.

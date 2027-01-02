@@ -45,3 +45,7 @@ Carry FundId, RestrictionEdition, ExactPosition, DurableEffect with schema versi
 # Testing
 
 **Proposed; NotRun.** Display pledged 500, observed cash 300 and condition-supported 100 separately; do not aggregate those stages to 900.
+
+## As built, 2027-01-02
+
+Built in `fund_accounting/reporting.rs`. Tested by `coverage_is_always_stated`.

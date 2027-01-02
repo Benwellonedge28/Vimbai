@@ -45,3 +45,7 @@ Carry GrantId, ConditionScope, VerifiedReceipt, Release with schema version, sco
 # Testing
 
 **Proposed; NotRun.** Observed 300 and independently qualified release 100 leave 200 deferred; release proposals cannot qualify deferred cash.
+
+## As built, 2027-01-02
+
+Built in `fund_accounting/grants/deferred_grants.rs`. Tested by `stages_are_not_added_together`.

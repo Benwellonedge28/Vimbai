@@ -16,6 +16,16 @@
 //! thousand shows a thousand more net assets and the same balance. That is the service's shape, and a
 //! balance it silently corrected would disagree with funds already on record.
 
+pub mod endowments;
+pub mod fund;
+pub mod fund_balances;
+pub mod grants;
+pub mod interfund_transactions;
+pub mod reporting;
+pub mod restricted_funds;
+pub mod transfers;
+pub mod unrestricted_funds;
+
 use serde_json::{json, Value};
 use vimbai_common::Money;
 

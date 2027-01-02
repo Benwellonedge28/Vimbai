@@ -45,3 +45,7 @@ Carry GrantId, ConditionScope, VerifiedReceipt, Release with schema version, sco
 # Testing
 
 **Proposed; NotRun.** Qualified release 100 for R1 does not qualify a pending 100 for R2, even with the same caption.
+
+## As built, 2027-01-02
+
+Built in `fund_accounting/grants/releases.rs`. Tested by `the_remainder_keeps_its_grant_id`.

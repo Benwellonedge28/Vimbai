@@ -45,3 +45,7 @@ Carry GrantId, ConditionScope, VerifiedReceipt, Release with schema version, sco
 # Testing
 
 **Proposed; NotRun.** Pledge 500, cash 300 and condition-supported 100 are distinct; pledge and cash do not prove recognition.
+
+## As built, 2027-01-02
+
+Built in `fund_accounting/grants/recognition.rs`. Tested by `only_satisfied_obligations_are_income`.

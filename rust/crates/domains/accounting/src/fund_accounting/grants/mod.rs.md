@@ -57,3 +57,7 @@ File-specific proposed acceptance (NotRun): A fictional pledged grant and receiv
 Case trace: [ACCOUNTING-DESIGN.md](../../../ACCOUNTING-DESIGN.md) / ACC103-07.
 
 [ACC103-07 acceptance](../../../ACCOUNTING-DESIGN.md) (NotRun). Cover this file’s exact invariant with qualifying and failing fixtures, checking typed result, scope/edition, and any actual owner outcome rather than a display status.
+
+## As built, 2027-01-02
+
+Built in `fund_accounting/grants.rs`.
