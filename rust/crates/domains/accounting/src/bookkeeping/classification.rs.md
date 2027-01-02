@@ -53,3 +53,7 @@ Version the applicable `SourceEventId, FactRevision, BookScope, EffectId, Approv
 File-specific proposed acceptance (NotRun): Two events share description but distinct IDs; both persist with distinct source evidence.
 
 Run [ACC105-02](../../ACCOUNTING-EVIDENCE-ACCEPTANCE-105.md#acc105-02) plus a module-specific test for the following rule: Classify source fact by economic event and approved coding without replacing its immutable origin or accepting label text as identity. Assert the affected records and evidence links, not just totals. New behavior remains NotRun.
+
+## As built, 2027-01-02
+
+Built in `bookkeeping/classification.rs`. Tested by `the_label_does_not_classify`.

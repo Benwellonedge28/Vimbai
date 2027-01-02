@@ -53,3 +53,7 @@ Version the applicable `SourceEventId, FactRevision, BookScope, EffectId, Approv
 File-specific proposed acceptance (NotRun): Two accounts with same label and different IDs produce ambiguity, not one selected by iteration order.
 
 Run [ACC105-02](../../ACCOUNTING-EVIDENCE-ACCEPTANCE-105.md#acc105-02) plus a module-specific test for the following rule: Resolve exact account role in scoped effective chart revision and reject ambiguous mappings before intent generation. Assert the affected records and evidence links, not just totals. New behavior remains NotRun.
+
+## As built, 2027-01-02
+
+Built in `bookkeeping/account_resolution.rs`. Tested by `an_ambiguous_role_is_refused`.

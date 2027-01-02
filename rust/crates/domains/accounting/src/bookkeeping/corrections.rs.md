@@ -53,3 +53,7 @@ Version the applicable `SourceEventId, FactRevision, BookScope, EffectId, Approv
 File-specific proposed acceptance (NotRun): Original A revision 1 stays intact when proposal C2 references A; no independent effect claimed.
 
 Run [ACC105-02](../../ACCOUNTING-EVIDENCE-ACCEPTANCE-105.md#acc105-02) plus a module-specific test for the following rule: Record a new linked event with reason and approved scope rather than alter a prior posting or source receipt. Assert the affected records and evidence links, not just totals. New behavior remains NotRun.
+
+## As built, 2027-01-02
+
+Built in `bookkeeping/corrections.rs`. Tested by `a_correction_is_a_new_event`.

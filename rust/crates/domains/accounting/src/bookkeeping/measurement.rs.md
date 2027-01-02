@@ -53,3 +53,7 @@ Version the applicable `SourceEventId, FactRevision, BookScope, EffectId, Approv
 File-specific proposed acceptance (NotRun): One input explicitly zero USD and another unknown amount remain distinct in the projection.
 
 Run [ACC105-02](../../ACCOUNTING-EVIDENCE-ACCEPTANCE-105.md#acc105-02) plus a module-specific test for the following rule: Resolve exact amounts and policy revision from qualified snapshots; explicit zero remains distinct from missing evidence. Assert the affected records and evidence links, not just totals. New behavior remains NotRun.
+
+## As built, 2027-01-02
+
+Built in `bookkeeping/measurement.rs`. Tested by `zero_is_measured_missing_is_not`.

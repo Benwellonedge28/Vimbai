@@ -53,3 +53,7 @@ Version the applicable `SourceEventId, FactRevision, BookScope, EffectId, Approv
 File-specific proposed acceptance (NotRun): A recorded approval for R1 is retained as historical when R2 changes amount; R2 remains unqualified.
 
 Run [ACC105-02](../../ACCOUNTING-EVIDENCE-ACCEPTANCE-105.md#acc105-02) plus a module-specific test for the following rule: Bind accepted approvals to exact request revision and intended accounting effect; refresh after a material change. Assert the affected records and evidence links, not just totals. New behavior remains NotRun.
+
+## As built, 2027-01-02
+
+Built in `bookkeeping/approvals.rs`. Tested by `a_material_change_needs_a_fresh_approval`.

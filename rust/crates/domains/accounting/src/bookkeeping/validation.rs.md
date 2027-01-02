@@ -53,3 +53,7 @@ Version the applicable `SourceEventId, FactRevision, BookScope, EffectId, Approv
 File-specific proposed acceptance (NotRun): A missing currency and B missing receipt produce separate typed outcomes and no committed result.
 
 Run [ACC105-02](../../ACCOUNTING-EVIDENCE-ACCEPTANCE-105.md#acc105-02) plus a module-specific test for the following rule: Separate command shape, scope, policy, amount and lifecycle validation with deterministic priority before side effects. Assert the affected records and evidence links, not just totals. New behavior remains NotRun.
+
+## As built, 2027-01-02
+
+Built in `bookkeeping/validation.rs`. Tested by `failures_come_in_a_fixed_order`.

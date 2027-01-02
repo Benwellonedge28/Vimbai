@@ -53,3 +53,7 @@ Version the applicable `SourceEventId, FactRevision, BookScope, EffectId, Approv
 File-specific proposed acceptance (NotRun): Capture and classification observed; owner effect absent; final observed stage partial.
 
 Run [ACC105-02](../../ACCOUNTING-EVIDENCE-ACCEPTANCE-105.md#acc105-02) plus a module-specific test for the following rule: Sequence capture, classification, recognition, approval, submit and outcome with resumable checkpoints and no automatic payment. Assert the affected records and evidence links, not just totals. New behavior remains NotRun.
+
+## As built, 2027-01-02
+
+Built in `bookkeeping/workflow.rs`. Tested by `the_workflow_resumes_at_the_next_step`.

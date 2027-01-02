@@ -53,3 +53,7 @@ Version the applicable `SourceEventId, FactRevision, BookScope, EffectId, Approv
 File-specific proposed acceptance (NotRun): Submission T with unknown result does not imply receipt or alternate transaction.
 
 Run [ACC105-02](../../ACCOUNTING-EVIDENCE-ACCEPTANCE-105.md#acc105-02) plus a module-specific test for the following rule: Submit each authorized effect only under its original key; query authoritative outcome after an uncertain response. Assert the affected records and evidence links, not just totals. New behavior remains NotRun.
+
+## As built, 2027-01-02
+
+Built in `bookkeeping/submission.rs`. Tested by `an_uncertain_reply_is_asked_about_not_resent`.

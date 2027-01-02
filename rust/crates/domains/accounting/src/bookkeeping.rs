@@ -35,6 +35,22 @@
 //! balance of the account, where the service reported the account's debit total less its credit total
 //! before each line, which is not a running balance at all.
 
+pub mod account_resolution;
+pub mod accounting_decision;
+pub mod approvals;
+pub mod classification;
+pub mod completion;
+pub mod corrections;
+pub mod exceptions;
+pub mod intent_builder;
+pub mod measurement;
+pub mod pending;
+pub mod recognition;
+pub mod submission;
+pub mod transaction;
+pub mod validation;
+pub mod workflow;
+
 use serde_json::{json, Value};
 use vimbai_books::configuration::figures::kept;
 use vimbai_common::Money;
