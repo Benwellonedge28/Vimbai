@@ -426,3 +426,39 @@ async fn translated_report_drills_back_to_the_same_functional_postings() {
     assert_eq!(entries[0], entries[1]);
     assert_eq!(entries[0].as_array().map(Vec::len), Some(2));
 }
+
+#[tokio::test]
+async fn an_approved_report_exports_its_framework_and_reviewer() {
+    let graph = a_trading_book();
+    for (account, line) in [
+        ("1000", "Cash"),
+        ("4000", "Revenue"),
+        ("5000", "Cost of sales"),
+    ] {
+        map(&graph, account, line).await;
+    }
+    let report = prepare(&graph, json!({})).await;
+    let id = report["id"].as_str().expect("an id").to_string();
+    let (status, body) = call(
+        Arc::clone(&graph),
+        Method::PUT,
+        &format!("/ifrs-reporting/reports/{id}/approve"),
+        Some(json!({"approved_by": "reviewer-1", "revision": 1})),
+    )
+    .await;
+    assert_eq!(status, StatusCode::OK, "{body}");
+    let (status, export) = call(
+        graph,
+        Method::GET,
+        &format!("/ifrs-reporting/reports/{id}/export"),
+        None,
+    )
+    .await;
+    assert_eq!(status, StatusCode::OK, "{export}");
+    assert_eq!(export["approved_by"], json!("reviewer-1"));
+    assert_eq!(export["framework"]["standard_type"], json!("ifrs"));
+    assert_eq!(
+        export["coverage"],
+        json!("not validated by a checked fixture")
+    );
+}

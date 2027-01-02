@@ -34,4 +34,6 @@ Policies are now kept as editions. `create_policy` in `standards.rs` writes a ne
 
 Tests: `a_new_policy_is_a_new_edition_and_the_old_one_stays` in `standards.rs`; `unmapped_accounts_are_visible_and_block_approval`, `replacing_a_policy_keeps_the_previous_approved_report_reproducible` and `translated_report_drills_back_to_the_same_functional_postings` in `ifrs_reports.rs`, and the first and last again over HTTP in `rust/apps/api-server/tests/accounting_standards_http.rs`.
 
-Still to build: a published export that names the framework, version, exclusions, results and approval, and a checked fixture for each requirement a reporting profile claims. The package is done only when an independent accounting reviewer approves the first named reporting profile against an agreed fixture, which is for the owner to arrange.
+`export_report` (`GET /ifrs-reporting/reports/{id}/export`) publishes a prepared report with its framework, policy editions, mapping digest, lines, exclusions, the results of one named compliance run (attested results counted as such) and whether, by whom and at which revision it was approved. It states coverage as not validated by a checked fixture. `an_export_names_its_framework_results_and_approval` and `an_approved_report_exports_its_framework_and_reviewer` test it.
+
+Still to build: a checked fixture for each requirement a reporting profile claims. The package is done only when an independent accounting reviewer approves the first named reporting profile against an agreed fixture, which is for the owner to arrange.

@@ -229,6 +229,76 @@ pub fn drill_back<G: Graph + ?Sized>(
         .ok_or(StoreError::NotFound)
 }
 
+/// What an export says about requirement coverage until a checked fixture has validated the requirements a profile claims.
+pub const COVERAGE_NOT_VALIDATED: &str = "not validated by a checked fixture";
+
+/// The published export of a prepared report: the framework, the policy editions and mappings it used, what it left out,
+/// the compliance results it is filed with, and whether, by whom and at which revision it was approved.
+///
+/// The compliance results are those of one named run (`run_id`, or the latest run for the report's standard); each
+/// result keeps its own status, and results a person supplied are counted as attested, not verified. Coverage is stated as
+/// not validated: no catalogue entry is presented as supported until a checked fixture shows it.
+pub fn export_report<G: Graph + ?Sized>(
+    graph: &G,
+    scope: &BookScope,
+    report_id: &str,
+    query: &Value,
+) -> Result<Value, StoreError> {
+    let report = Records::new(graph, IFRS_REPORT).get(scope, report_id)?;
+    if report.get("prepared").and_then(Value::as_bool) != Some(true) {
+        return Err(StoreError::Invalid(
+            "Only a report prepared from the ledger can be exported.".into(),
+        ));
+    }
+    let standard_type = field(&report, "standard_type").to_owned();
+    let checks: Vec<Value> =
+        crate::standards::compliance_history(graph, scope, field(&report, "organization_id"))?
+            .as_array()
+            .cloned()
+            .unwrap_or_default()
+            .into_iter()
+            .filter(|row| field(row, "standard_type") == standard_type)
+            .collect();
+    let run_id = optional(query, "run_id").or_else(|| {
+        checks
+            .iter()
+            .max_by(|one, two| field(one, "check_date").cmp(field(two, "check_date")))
+            .map(|row| field(row, "run_id").to_owned())
+    });
+    let compliance = run_id.map(|run_id| {
+        let run: Vec<&Value> = checks.iter().filter(|row| field(row, "run_id") == run_id).collect();
+        let count = |status: &str| run.iter().filter(|row| field(row, "status") == status).count();
+        json!({
+            "run_id": run_id,
+            "evidence_digest": run.first().map(|row| field(row, "evidence_digest")).unwrap_or_default(),
+            "pass": count("pass"),
+            "fail": count("fail"),
+            "warning": count("warning"),
+            "not_assessed": count("not_assessed"),
+            "not_applicable": count("not_applicable"),
+            "attested": run.iter().filter(|row| field(row, "evidence") == "attested").count(),
+        })
+    });
+    let approved = field(&report, "status") == "approved";
+    Ok(json!({
+        "report_id": report_id,
+        "revision": report["revision"],
+        "framework": {"standard_type": standard_type, "ifrs_standard": report["ifrs_standard"]},
+        "reporting_date": report["reporting_date"],
+        "policies": report["policies"],
+        "mapping_digest": report["mapping_digest"],
+        "functional_currency": report["functional_currency"],
+        "presentation_currency": report["presentation_currency"],
+        "lines": report["data"]["lines"],
+        "exclusions": report["unmapped_accounts"],
+        "compliance": compliance.unwrap_or(Value::Null),
+        "coverage": COVERAGE_NOT_VALIDATED,
+        "approved": approved,
+        "approved_by": if approved { report["approved_by"].clone() } else { Value::Null },
+        "approved_revision": report.get("approved_revision").cloned().unwrap_or(Value::Null),
+    }))
+}
+
 /// `/reports` listing, filtered as asked.
 pub fn list_reports<G: Graph + ?Sized>(
     graph: &G,
@@ -671,6 +741,66 @@ mod tests {
                 line(&same_date_again, "Revenue")["functional_amount"],
                 line(&before, "Revenue")["functional_amount"]
             );
+        }
+
+        #[test]
+        fn an_export_names_its_framework_results_and_approval() {
+            let (graph, scope) = book();
+            post(
+                &graph,
+                &scope,
+                "2026-03-01",
+                "S-1",
+                "1000",
+                "4000",
+                "150.00",
+            );
+            map(&graph, &scope, "1000", "Cash");
+            map(&graph, &scope, "4000", "Revenue");
+            policy(&graph, &scope, "Five step model", "2026-01-01");
+            crate::standards::run_compliance_check(
+                &graph,
+                &scope,
+                "org-1",
+                &json!({"standard_type": "ifrs", "check_date": "2027-01-10"}),
+            )
+            .expect("a run");
+            let report = prepare(&graph, &scope, json!({}));
+            let draft =
+                export_report(&graph, &scope, field(&report, "id"), &json!({})).expect("exported");
+            assert_eq!(
+                (draft["approved"].clone(), draft["approved_by"].clone()),
+                (json!(false), Value::Null)
+            );
+            assert_eq!(draft["coverage"], json!(COVERAGE_NOT_VALIDATED));
+            assert_eq!(draft["compliance"]["pass"], json!(0));
+            assert!(draft["compliance"]["not_assessed"].as_u64().unwrap_or(0) > 0);
+            approve_report(
+                &graph,
+                &scope,
+                field(&report, "id"),
+                &json!({"approved_by": "reviewer-1", "revision": 1}),
+            )
+            .expect("approved");
+            let approved =
+                export_report(&graph, &scope, field(&report, "id"), &json!({})).expect("exported");
+            assert_eq!(
+                (
+                    approved["approved_by"].clone(),
+                    approved["approved_revision"].clone()
+                ),
+                (json!("reviewer-1"), json!(1))
+            );
+            assert_eq!(approved["framework"]["standard_type"], json!("ifrs"));
+            assert_eq!(approved["policies"][0]["version"], json!(1));
+
+            let typed_in = create_report(
+                &graph,
+                &scope,
+                &json!({"report_type": "balance_sheet", "ifrs_standard": "IAS1", "period": "2026"}),
+            )
+            .expect("a typed-in report");
+            assert!(export_report(&graph, &scope, field(&typed_in, "id"), &json!({})).is_err());
         }
 
         #[test]

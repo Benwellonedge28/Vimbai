@@ -1184,6 +1184,7 @@
       "endpoints": [
         "GET /ifrs-reporting/reports",
         "GET /ifrs-reporting/reports/{}",
+        "GET /ifrs-reporting/reports/{}/export",
         "GET /ifrs-reporting/reports/{}/lines/{}",
         "GET /ifrs-reporting/reports/{}/notes",
         "POST /ifrs-reporting/reports",

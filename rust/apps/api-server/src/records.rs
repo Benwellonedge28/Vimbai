@@ -5608,6 +5608,24 @@ async fn ifrs_report_line(
     ))
 }
 
+async fn export_ifrs_report(
+    State(graph): GraphState,
+    headers: HeaderMap,
+    Path(report_id): Path<String>,
+    RawQuery(query): RawQuery,
+) -> Response {
+    let scope = match scope_of(&headers) {
+        Ok(scope) => scope,
+        Err(response) => return *response,
+    };
+    answer(accounting::export_ifrs_report(
+        graph.as_ref(),
+        &scope,
+        &report_id,
+        &query_object(query.as_deref()),
+    ))
+}
+
 async fn approve_ifrs_report(
     State(graph): GraphState,
     headers: HeaderMap,
@@ -19061,6 +19079,7 @@ fn service_root_without_book_security(graph: GraphHandle) -> Router {
         .route("/ifrs-reporting/reports/:report_id/approve", put(approve_ifrs_report))
         .route("/ifrs-reporting/reports/prepare", post(prepare_ifrs_report))
         .route("/ifrs-reporting/reports/:report_id/lines/:line", get(ifrs_report_line))
+        .route("/ifrs-reporting/reports/:report_id/export", get(export_ifrs_report))
         .route(
             "/intercompany/entities",
             get(list_intercompany_entities).post(create_intercompany_entity),
@@ -19251,6 +19270,7 @@ fn service_root_without_book_security(graph: GraphHandle) -> Router {
         .route("/records/ifrs-reporting/reports/:report_id/approve", put(approve_ifrs_report))
         .route("/records/ifrs-reporting/reports/prepare", post(prepare_ifrs_report))
         .route("/records/ifrs-reporting/reports/:report_id/lines/:line", get(ifrs_report_line))
+        .route("/records/ifrs-reporting/reports/:report_id/export", get(export_ifrs_report))
         .route(
             "/records/intercompany/entities",
             get(list_intercompany_entities).post(create_intercompany_entity),
