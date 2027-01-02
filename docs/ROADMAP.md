@@ -195,7 +195,7 @@ its modules out of the exception as it routes them.
 | 3 | `platform/offline-sync`, with `docs/architecture/book-sync-at-scale.md` | Runs |
 | 4 | `platform/access-control/rbac` | Runs |
 | 5 | `platform/access-control/abac` | Runs |
-| 6 | `platform/access-control`, the contract that joins the two | Design |
+| 6 | `platform/access-control`, the contract that joins the two | Runs: its acceptance cases pass against the security evaluator (2027-01-02) |
 | 7 | `domains/security` | Runs |
 
 **Proof:** a person without permission is refused at every address, a stolen or old session is refused, and a device that was offline sends its work once.

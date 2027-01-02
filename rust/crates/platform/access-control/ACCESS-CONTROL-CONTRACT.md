@@ -17,6 +17,8 @@ Facts bind issuer, evaluated time, revision, scope and canonical resource/action
 
 ## Acceptance (Not Run)
 
+**Run on 2027-01-02.** The join this contract describes is the security evaluator's `evaluate_protected`, with `recheck_protected` as the barrier before an effect; no parent crate was added. `rust/crates/domains/security/tests/access_control_contract.rs` runs the cases below and IA74-06 and IA74-10 against it: a member with the role and allowing rules is permitted; changing only the Book borrows nothing; a missing attribute and a pending approval are told apart from each other and from a permit; an applicable deny wins over the grant while a deny about another resource does not apply; a person without the role is refused whatever the rules allow; and a role revoked after the decision is refused at the recheck. The fourth case (a permit with no owner decision has no power) is the evaluator's type: a `ProtectedDecision` carries no way to write.
+
 | Case | Independent evidence expected |
 |---|---|
 | Member with scoped RBAC match and qualified ABAC allow | Security receives exactly one scoped input set; any effect is independently verified at its owner, never asserted from helper output. |
