@@ -49,3 +49,7 @@ Version `legacy_record_id`, `target_book_id`, `profile_mapping_revision`, `verif
 File-specific proposed acceptance (NotRun): For Hustle/Sole Trader and unresolved legacy Business, verify three distinct registry outcomes and known owner references before recording timing; no profile activated from lookup.
 
 Original acceptance context: Apply [B05](../BOOKS-ACCEPTANCE-167.md#b05) plus the named invariant. Check exact amounts and scope, independent receipts and no unintended writes. Planned acceptance is **NotRun**.
+
+## As built, 2027-01-02
+
+Built in `capability_resolution.rs`. It checks its answer is right before it times anything, and prints the time; run it with `cargo bench -p vimbai_books`.

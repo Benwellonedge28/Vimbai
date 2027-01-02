@@ -52,3 +52,7 @@ Version `legacy_record_id`, `target_book_id`, `profile_mapping_revision`, `verif
 File-specific acceptance (NotRun): Fixture identity P is recorded but Book read is explicitly denied. Assert no title or row metadata and retain the identity reference only in the synthetic test record.
 
 Apply [B05](../../BOOKS-ACCEPTANCE-167.md#b05) plus the named invariant. Check exact amounts and scope, independent receipts and no unintended writes. Planned acceptance is **NotRun**.
+
+## As built, 2027-01-02
+
+Built in `identity.rs`. Tested by `knowing_a_person_is_not_permission`.

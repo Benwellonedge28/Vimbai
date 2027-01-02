@@ -53,3 +53,7 @@ Apply [B05](../../BOOKS-ACCEPTANCE-167.md#b05) plus the named invariant. Check e
 **File-specific proposed acceptance (NotRun):** Toy test descriptor has slot S1 and provider-result reference absent; expected unqualified, test remains NotRun until executed.
 
 Original acceptance trace: `rust/crates/platform/books/BOOKS-ACCEPTANCE-167.md#b05`. This is design qualification only; execution and owner acceptance remain NotRun.
+
+## As built, 2027-01-02
+
+Built in `key_wrapping.rs`. Tested by `an_absent_owner_result_is_unqualified`.

@@ -53,3 +53,7 @@ Apply [B05](../../BOOKS-ACCEPTANCE-167.md#b05) plus the named invariant. Check e
 **File-specific proposed acceptance (NotRun):** Synthetic fixture has expected R2 after R1, no actual result; NotRun, no rotation or access claim.
 
 Original acceptance trace: `rust/crates/platform/books/BOOKS-ACCEPTANCE-167.md#b05`. This is design qualification only; execution and owner acceptance remain NotRun.
+
+## As built, 2027-01-02
+
+Built in `key_rotation.rs`. Tested by `no_answer_means_no_rotation`.

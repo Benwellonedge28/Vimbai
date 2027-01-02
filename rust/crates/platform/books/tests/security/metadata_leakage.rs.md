@@ -45,3 +45,7 @@ Version `legacy_record_id`, `target_book_id`, `profile_mapping_revision`, `verif
 # Testing
 
 **Proposed; NotRun.** NotRun. Equal Book counts but crossed owner IDs fail cutover; test all six launch profiles and unmapped legacy tiers without deleting historical records. At the metadata leakage boundary, verify that run metadata leakage with isolated synthetic data; capture owned outcomes and cross-scope negative assertions. Record unfinished coverage separately.
+
+## As built, 2027-01-02
+
+Built in `metadata_leakage.rs`. Tested by `nothing_private_shows_outside`.

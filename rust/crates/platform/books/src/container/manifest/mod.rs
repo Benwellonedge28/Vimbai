@@ -17,6 +17,16 @@ pub mod segment_manifest;
 pub mod validation;
 
 use book_manifest::BookManifest;
+
+/// The parts of a manifest, in canonical order.
+const MANIFEST_KEYS: [&str; 6] = [
+    "book",
+    "components",
+    "dependencies",
+    "features",
+    "format",
+    "segments",
+];
 use component_manifest::ComponentEntry;
 use dependency_manifest::Dependency;
 
@@ -60,6 +70,24 @@ impl Manifest {
 
     pub fn from_bytes(bytes: &[u8]) -> Result<Self, BookError> {
         let value = decoder::decode(bytes)?;
+        // every part is named, and nothing else: a missing list is not an empty one, and an unknown key is not ignored
+        let keys: Vec<&str> = value
+            .as_object()
+            .map(|map| map.keys().map(String::as_str).collect())
+            .unwrap_or_default();
+        if keys != MANIFEST_KEYS {
+            return Err(BookError::InvalidDescriptor(
+                "The manifest does not have exactly the parts this format names.".into(),
+            ));
+        }
+        if ["components", "dependencies", "features", "segments"]
+            .iter()
+            .any(|key| value.get(*key).and_then(Value::as_array).is_none())
+        {
+            return Err(BookError::InvalidDescriptor(
+                "A manifest list is not a list.".into(),
+            ));
+        }
         let list = |key: &str| {
             value
                 .get(key)
@@ -83,7 +111,7 @@ impl Manifest {
             }
         };
         version.readable()?;
-        Ok(Manifest {
+        let manifest = Manifest {
             version,
             features: list("features")
                 .iter()
@@ -103,7 +131,14 @@ impl Manifest {
                 .iter()
                 .map(SegmentDescriptor::from_json)
                 .collect::<Result<_, _>>()?,
-        })
+        };
+        // what was read has to write back to exactly the same bytes, so no part of the manifest goes unread
+        if manifest.to_bytes()? != bytes {
+            return Err(BookError::InvalidDescriptor(
+                "The manifest holds something this format does not read.".into(),
+            ));
+        }
+        Ok(manifest)
     }
 }
 
@@ -138,5 +173,12 @@ mod tests {
         let manifest = sample();
         let bytes = manifest.to_bytes().unwrap();
         assert_eq!(Manifest::from_bytes(&bytes).unwrap(), manifest);
+    }
+
+    #[test]
+    fn a_missing_or_misnamed_part_is_refused() {
+        let text = String::from_utf8(sample().to_bytes().unwrap()).unwrap();
+        let misnamed = text.replace("\"dependencies\"", "\"dependencie,\"");
+        assert!(Manifest::from_bytes(misnamed.as_bytes()).is_err());
     }
 }

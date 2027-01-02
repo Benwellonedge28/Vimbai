@@ -49,3 +49,7 @@ Version `legacy_record_id`, `target_book_id`, `profile_mapping_revision`, `verif
 File-specific proposed acceptance (NotRun): A 1200-row synthetic collection lookup and unpaged reference agree on identifiers and editions, not simply equal row counts; benchmark omitting one record fails.
 
 Apply [B05](../BOOKS-ACCEPTANCE-167.md#b05) plus the named invariant. Check exact amounts and scope, independent receipts and no unintended writes. Planned acceptance is **NotRun**.
+
+## As built, 2027-01-02
+
+Built in `collection_access.rs`. It checks its answer is right before it times anything, and prints the time; run it with `cargo bench -p vimbai_books`.

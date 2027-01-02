@@ -52,3 +52,7 @@ Version `legacy_record_id`, `target_book_id`, `profile_mapping_revision`, `verif
 File-specific acceptance (NotRun): Synthetic request for B has explicit deny; assert no exported file, no row count and no completed status in the resulting read model.
 
 Apply [B05](../../BOOKS-ACCEPTANCE-167.md#b05) plus the named invariant. Check exact amounts and scope, independent receipts and no unintended writes. Planned acceptance is **NotRun**.
+
+## As built, 2027-01-02
+
+Built in `unauthorized_export.rs`. Tested by `an_unapproved_export_gives_out_no_rows`.

@@ -49,3 +49,7 @@ Version `legacy_record_id`, `target_book_id`, `profile_mapping_revision`, `verif
 File-specific proposed acceptance (NotRun): Resolve Hustle and Sole Trader with same localized label but distinct IDs; qualified capability outputs keep the right profile and no Book record is modified.
 
 Original acceptance context: Apply [B05](../../BOOKS-ACCEPTANCE-167.md#b05) plus the named invariant. Check exact amounts and scope, independent receipts and no unintended writes. Planned acceptance is **NotRun**.
+
+## As built, 2027-01-02
+
+Built in `capability_resolution.rs`. Tested by `profiles_resolve_by_id_not_by_label`.

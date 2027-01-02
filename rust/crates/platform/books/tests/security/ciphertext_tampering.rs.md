@@ -53,3 +53,7 @@ Apply [B05](../../BOOKS-ACCEPTANCE-167.md#b05) plus the named invariant. Check e
 **File-specific proposed acceptance (NotRun):** Inert fixture records expected integrity mismatch and no observation. Mark NotRun; future isolated result must refuse and return no protected content.
 
 Original acceptance trace: `rust/crates/platform/books/BOOKS-ACCEPTANCE-167.md#b05`. This is design qualification only; execution and owner acceptance remain NotRun.
+
+## As built, 2027-01-02
+
+Built in `ciphertext_tampering.rs`. Tested by `a_tampered_chunk_releases_nothing`.

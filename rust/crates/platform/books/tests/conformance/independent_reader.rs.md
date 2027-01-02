@@ -51,3 +51,7 @@ Version `legacy_record_id`, `target_book_id`, `profile_mapping_revision`, `verif
 File-specific proposed acceptance (NotRun): Synthetic P format 2 recognised and independent reader result unavailable. Assert recognition separately, no full conformance claim or record output.
 
 Apply [B05](../../BOOKS-ACCEPTANCE-167.md#b05) plus the named invariant. Check exact amounts and scope, independent receipts and no unintended writes. Planned acceptance is **NotRun**.
+
+## As built, 2027-01-02
+
+Built in `independent_reader.rs`. Tested by `recognition_is_not_a_full_read`.

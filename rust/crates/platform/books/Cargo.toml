@@ -18,3 +18,47 @@ vimbai_store = { path = "../../adapters/database" }
 vimbai_units = { path = "../../common/units" }
 serde_json = { workspace = true }
 sha2 = "0.10"
+
+[[bench]]
+name = "book_creation"
+harness = false
+
+[[bench]]
+name = "capability_resolution"
+harness = false
+
+[[bench]]
+name = "collection_access"
+harness = false
+
+[[bench]]
+name = "decryption"
+harness = false
+
+[[bench]]
+name = "encryption"
+harness = false
+
+[[bench]]
+name = "incremental_backup"
+harness = false
+
+[[bench]]
+name = "restoration"
+harness = false
+
+[[bench]]
+name = "snapshot_creation"
+harness = false
+
+[[bench]]
+name = "streaming_export"
+harness = false
+
+[[bench]]
+name = "streaming_import"
+harness = false
+
+[[bench]]
+name = "verification"
+harness = false

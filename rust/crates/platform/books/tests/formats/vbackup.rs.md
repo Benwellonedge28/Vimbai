@@ -49,3 +49,7 @@ Version `legacy_record_id`, `target_book_id`, `profile_mapping_revision`, `verif
 File-specific proposed acceptance (NotRun): Compare two inert backup specimens with same row counts and swapped owner references; reject altered cutover and preserve six source profile records.
 
 Original acceptance context: Apply [B05](../../BOOKS-ACCEPTANCE-167.md#b05) plus the named invariant. Check exact amounts and scope, independent receipts and no unintended writes. Planned acceptance is **NotRun**.
+
+## As built, 2027-01-02
+
+Built in `vbackup.rs`. Tested by `swapped_owners_are_rejected_and_all_six_profiles_survive`.

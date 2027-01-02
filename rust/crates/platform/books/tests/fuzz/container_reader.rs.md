@@ -53,3 +53,7 @@ Apply [B05](../../BOOKS-ACCEPTANCE-167.md#b05) plus the named invariant. Check e
 **File-specific proposed acceptance (NotRun):** Synthetic parser test report lists invalid-record category with no observed result. Report NotRun; later expected behavior is typed refusal and no imported records.
 
 Original acceptance trace: `rust/crates/platform/books/BOOKS-ACCEPTANCE-167.md#b05`. This is design qualification only; execution and owner acceptance remain NotRun.
+
+## As built, 2027-01-02
+
+Built in `container_reader.rs`. Tested by `every_mutation_is_refused_without_a_panic`.

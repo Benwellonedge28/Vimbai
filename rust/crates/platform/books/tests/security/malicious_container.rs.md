@@ -53,3 +53,7 @@ Apply [B05](../../BOOKS-ACCEPTANCE-167.md#b05) plus the named invariant. Check e
 **File-specific proposed acceptance (NotRun):** Synthetic package test descriptor reports unsupported representation and incomplete coverage without execution. Expected refused, zero imported records; NotRun.
 
 Original acceptance trace: `rust/crates/platform/books/BOOKS-ACCEPTANCE-167.md#b05`. This is design qualification only; execution and owner acceptance remain NotRun.
+
+## As built, 2027-01-02
+
+Built in `malicious_container.rs`. Tested by `extra_bytes_or_a_lying_manifest_import_nothing`.

@@ -19,6 +19,10 @@ Notable changes, newest first. Format follows Keep a Changelog; versions follow 
 
 ### Added
 
+- The Books design's own acceptance tests (`rust/crates/platform/books/tests`, 13 suites) and benchmarks
+  (`rust/crates/platform/books/benches`, run with `cargo bench -p vimbai_books`). Each benchmark checks its answer before
+  it times anything.
+
 - The Books design, built page by page (`rust/crates/platform/books/src`): errors, foundation, Book types and the type
   registry, compatibility with older Books, the contracts Books holds other owners to, capabilities, configuration,
   lifecycle, membership, ownership, organisation, policies, components, provisioning, relationships, navigation,
@@ -133,6 +137,9 @@ Notable changes, newest first. Format follows Keep a Changelog; versions follow 
   and says that the Bulgarian lev and the Antillean guilder have ended.
 
 ### Fixed
+
+- A Book container's manifest read with a part missing or misnamed, such as its dependency list, as if that part were
+  empty. The manifest now has to write back to exactly the bytes it was read from. The acceptance fuzzing found it.
 
 - A compliance check counted every requirement nobody gave evidence for as passed, and deleted the runs before it. A
   requirement with no evidence is now not assessed, what a person states is marked as their attestation, and every run

@@ -51,3 +51,7 @@ Version `legacy_record_id`, `target_book_id`, `profile_mapping_revision`, `verif
 File-specific proposed acceptance (NotRun): Mock backup fixture declares 3 parts and verifier reports 2 observed, third unknown. Assert incomplete report and no approved restore or accepted content.
 
 Apply [B05](../../BOOKS-ACCEPTANCE-167.md#b05) plus the named invariant. Check exact amounts and scope, independent receipts and no unintended writes. Planned acceptance is **NotRun**.
+
+## As built, 2027-01-02
+
+Built in `truncation.rs`. Tested by `two_of_three_parts_is_incomplete`.

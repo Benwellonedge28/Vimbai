@@ -53,3 +53,7 @@ Apply [B05](../BOOKS-ACCEPTANCE-167.md#b05) plus the named invariant. Check exac
 **File-specific proposed acceptance (NotRun):** Isolated tiny fixture reports two input-size classes but only one measured outcome; preserve the unmeasured class as NotRun and separate performance from recovery qualification.
 
 Original acceptance trace: `rust/crates/platform/books/BOOKS-ACCEPTANCE-167.md#b05`. This is design qualification only; execution and owner acceptance remain NotRun.
+
+## As built, 2027-01-02
+
+Built in `decryption.rs`. It checks its answer is right before it times anything, and prints the time; run it with `cargo bench -p vimbai_books`.

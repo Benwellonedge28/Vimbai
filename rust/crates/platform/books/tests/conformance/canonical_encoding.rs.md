@@ -49,3 +49,7 @@ Version `legacy_record_id`, `target_book_id`, `profile_mapping_revision`, `verif
 File-specific proposed acceptance (NotRun): Two test-only records with reordered field labels but identical values round-trip equivalently; explicit zero and omitted amount remain distinct.
 
 Apply [B05](../../BOOKS-ACCEPTANCE-167.md#b05) plus the named invariant. Check exact amounts and scope, independent receipts and no unintended writes. Planned acceptance is **NotRun**.
+
+## As built, 2027-01-02
+
+Built in `canonical_encoding.rs`. Tested by `field_order_does_not_matter_but_zero_and_absent_do`.
