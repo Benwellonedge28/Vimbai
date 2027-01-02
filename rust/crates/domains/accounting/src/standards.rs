@@ -24,6 +24,20 @@
 //! * the counts in a compliance answer are taken from the checks just written: pass, fail, warning, not
 //!   applicable and not assessed, each counted apart.
 
+pub mod applicability;
+pub mod compliance;
+pub mod effective_dates;
+pub mod framework;
+pub mod frameworks;
+pub mod interpretation;
+pub mod jurisdiction;
+#[path = "standards/module-requirements.rs"]
+pub mod module_requirements;
+pub mod registry;
+pub mod transitions;
+pub mod validation;
+pub mod versioning;
+
 use std::sync::OnceLock;
 
 use serde_json::{json, Value};

@@ -57,3 +57,7 @@ File-specific proposed acceptance (NotRun): Two mock framework rows have same cu
 Case trace: [acc106-07](../../../../ACCOUNTING-QUALIFICATION-ACCEPTANCE-106.md#acc106-07).
 
 Run [ACC106-07](../../../../ACCOUNTING-QUALIFICATION-ACCEPTANCE-106.md#acc106-07) and a focused positive/negative fixture for the file rule: Enable a named national package only on authoritative versioned configuration and documented scope; no inference from locale or currency. Assert which approved revision and evidence produced the decision and that no unqualified journal or filing occurred. These are proposed tests, not baseline behavior.
+
+## As built, 2027-01-02
+
+Built in `standards/frameworks/national_gaap.rs`. Tested by `locale_does_not_pick_a_package`.

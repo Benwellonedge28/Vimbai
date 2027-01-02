@@ -45,3 +45,7 @@ Version `FrameworkId, EditionId, PurposeId, AuthorityRef, EffectiveRange` with c
 # Testing
 
 **Proposed; NotRun.** **Edition lookup / NotRun.** A known catalog label is present, but no approved edition covers this entity, date and purpose. Return PendingConfiguration. On later approved activation, earlier decisions replay under the old pinned edition. Separate synthetic fixture: Reuse the display label of registry on a different exact identifier in a second owner namespace. The qualified first identifier stays distinct and the second cannot inherit its classification, relationship or authority.
+
+## As built, 2027-01-02
+
+Built in `standards/frameworks/national_gaap/registry.rs`. Tested by `superseded_packages_are_skipped_and_ambiguity_blocked`.

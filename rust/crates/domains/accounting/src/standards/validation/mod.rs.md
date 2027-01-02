@@ -57,3 +57,7 @@ File-specific proposed acceptance (NotRun): Two fixture records have same assess
 Case trace: [acc106-08](../../../ACCOUNTING-QUALIFICATION-ACCEPTANCE-106.md#acc106-08).
 
 Run [ACC106-08](../../../ACCOUNTING-QUALIFICATION-ACCEPTANCE-106.md#acc106-08) and a focused positive/negative fixture for the file rule: Run typed validation and report malformed, incomplete, contradictory or unqualified states without adopting policy. Assert which approved revision and evidence produced the decision and that no unqualified journal or filing occurred. These are proposed tests, not baseline behavior.
+
+## As built, 2027-01-02
+
+Built in `standards/validation.rs`. Tested by `problems_are_typed`.

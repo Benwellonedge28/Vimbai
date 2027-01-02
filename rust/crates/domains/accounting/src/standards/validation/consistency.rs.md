@@ -45,3 +45,7 @@ Version `AssessmentId, RequirementId, EditionId, EvidenceCut, Disposition` with 
 # Testing
 
 **Proposed; NotRun.** **Incomplete assessment / NotRun.** Two mandatory requirements are expected and only one has qualified evidence. Output one verified result, one NotEvaluated and overall Incomplete, even if the legacy API reports two passes. A second receipt with the wrong Book still does not complete the missing result. Separate synthetic fixture: Keep the numeric values equal but substitute the scoped consistency evidence from another Book or owner revision. The result remains unqualified; neither source record is rewritten.
+
+## As built, 2027-01-02
+
+Built in `standards/validation/consistency.rs`. Tested by `newer_evidence_needs_a_new_evaluation`.

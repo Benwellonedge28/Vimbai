@@ -57,3 +57,7 @@ File-specific proposed acceptance (NotRun): Two simulated framework profiles sha
 Case trace: [acc106-07](../../../ACCOUNTING-QUALIFICATION-ACCEPTANCE-106.md#acc106-07).
 
 Run [ACC106-07](../../../ACCOUNTING-QUALIFICATION-ACCEPTANCE-106.md#acc106-07) and a focused positive/negative fixture for the file rule: Dispatch provider lookup by approved framework ID and revision. A provider is selected before it reads evidence and cannot publish rules or approve itself. Assert which approved revision and evidence produced the decision and that no unqualified journal or filing occurred. These are proposed tests, not baseline behavior.
+
+## As built, 2027-01-02
+
+Built in `standards/frameworks.rs`. Tested by `a_provider_needs_an_approved_edition`.

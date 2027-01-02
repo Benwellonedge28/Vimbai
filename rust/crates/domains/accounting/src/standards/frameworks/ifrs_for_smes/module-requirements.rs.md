@@ -55,3 +55,7 @@ File-specific proposed acceptance (NotRun): Two synthetic rule IDs have matching
 Case trace: [acc106-07](../../../../ACCOUNTING-QUALIFICATION-ACCEPTANCE-106.md#acc106-07).
 
 Run [ACC106-07](../../../../ACCOUNTING-QUALIFICATION-ACCEPTANCE-106.md#acc106-07) and a focused positive/negative fixture for the file rule: Identify admitted rule set and references for the requested edition and configured applicability; unlike-layer substitution is explicit and prohibited by default. Assert which approved revision and evidence produced the decision and that no unqualified journal or filing occurred. These are proposed tests, not baseline behavior.
+
+## As built, 2027-01-02
+
+Built in `standards/frameworks/ifrs_for_smes/module-requirements.rs`. Tested by `another_layer_is_not_used_by_default`.

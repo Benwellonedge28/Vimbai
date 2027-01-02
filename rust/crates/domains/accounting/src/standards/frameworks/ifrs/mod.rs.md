@@ -57,3 +57,7 @@ File-specific proposed acceptance (NotRun): Two synthetic framework editions hav
 Case trace: [acc106-07](../../../../ACCOUNTING-QUALIFICATION-ACCEPTANCE-106.md#acc106-07).
 
 Run [ACC106-07](../../../../ACCOUNTING-QUALIFICATION-ACCEPTANCE-106.md#acc106-07) and a focused positive/negative fixture for the file rule: Expose IFRS framework edition routing only for admitted source material and applicable purposes; legacy catalog visibility is not licensed or approved coverage. Assert which approved revision and evidence produced the decision and that no unqualified journal or filing occurred. These are proposed tests, not baseline behavior.
+
+## As built, 2027-01-02
+
+Built in `standards/frameworks/ifrs.rs`. Tested by `the_legacy_catalogue_is_not_approval`.

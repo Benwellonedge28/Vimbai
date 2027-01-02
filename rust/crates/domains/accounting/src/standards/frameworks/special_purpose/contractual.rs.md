@@ -45,3 +45,7 @@ Version `FrameworkId, EditionId, PurposeId, AuthorityRef, EffectiveRange` with c
 # Testing
 
 **Proposed; NotRun.** **Edition lookup / NotRun.** A known catalog label is present, but no approved edition covers this entity, date and purpose. Return PendingConfiguration. On later approved activation, earlier decisions replay under the old pinned edition. Separate synthetic fixture: For contractual, compare a qualified closed snapshot to the same amounts from a later edition containing pending evidence. The earlier edition cannot acquire later evidence or label it an actual.
+
+## As built, 2027-01-02
+
+Built in `standards/frameworks/special_purpose/contractual.rs`. Tested by `a_contract_does_not_override_the_law`.
