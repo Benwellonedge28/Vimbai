@@ -19,6 +19,17 @@
 //! * the reference is the person's own, so the same expense cannot be recorded twice: the ledger refuses a reference it has
 //!   already posted.
 
+pub mod adjustments;
+pub mod aggregation;
+pub mod allocation;
+pub mod capital_or_revenue;
+pub mod classification;
+pub mod methods;
+pub mod overheads;
+pub mod recognition;
+pub mod reimbursement;
+pub mod variances;
+
 use serde_json::{json, Value};
 use vimbai_store::amounts::{wire, WIRE_AMOUNT_SCALE};
 use vimbai_store::read::{field, money, money_or_nothing, optional, refused, text};

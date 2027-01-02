@@ -45,3 +45,7 @@ For persisted own-state and interoperable results use an explicitly versioned sc
 # Testing
 
 **Proposed; NotRun.** **Expenses / NotRun.** A USD 90 future-benefit component and USD 30 current-consumption component of the same qualified charge must not both be expensed. An unverified reimbursement payment leaves the approved liability outstanding. Separate synthetic fixture: Reuse the display label of classification on a different exact identifier in a second owner namespace. The qualified first identifier stays distinct and the second cannot inherit its classification, relationship or authority.
+
+## As built, 2027-01-02
+
+Built in `expenses/classification.rs`. Tested by `purpose_and_revision_decide_the_account`.
