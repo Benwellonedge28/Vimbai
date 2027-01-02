@@ -45,7 +45,7 @@ async fn call(
     )
 }
 
-fn entries(ids: &[&str], day: f64) -> Value {
+fn entries(ids: &[&str], day: u32) -> Value {
     Value::Array(
         ids.iter()
             .map(|id| json!({"entry_id": id, "payload": format!("cipher-{id}"), "created_at": day}))
@@ -89,7 +89,7 @@ async fn work_written_offline_reaches_the_book_once_however_often_it_is_sent() {
         owner,
         Method::POST,
         &push,
-        json!({"device_id": phone, "entries": entries(&["mon-1", "mon-2"], 1100.0)}),
+        json!({"device_id": phone, "entries": entries(&["mon-1", "mon-2"], 1100)}),
     )
     .await;
     assert_eq!(status, StatusCode::OK, "{first}");
@@ -101,7 +101,7 @@ async fn work_written_offline_reaches_the_book_once_however_often_it_is_sent() {
         owner,
         Method::POST,
         &push,
-        json!({"device_id": phone, "entries": entries(&["mon-1", "mon-2", "tue-1"], 1200.0)}),
+        json!({"device_id": phone, "entries": entries(&["mon-1", "mon-2", "tue-1"], 1200)}),
     )
     .await;
     assert_eq!(status, StatusCode::OK, "{again}");
@@ -124,7 +124,7 @@ async fn work_written_offline_reaches_the_book_once_however_often_it_is_sent() {
     for _ in 0..8 {
         let router = router.clone();
         let push = push.clone();
-        let body = json!({"device_id": phone, "entries": entries(&["wed-1"], 1300.0)});
+        let body = json!({"device_id": phone, "entries": entries(&["wed-1"], 1300)});
         racing.push(tokio::spawn(async move {
             call(&router, owner, Method::POST, &push, body).await
         }));
