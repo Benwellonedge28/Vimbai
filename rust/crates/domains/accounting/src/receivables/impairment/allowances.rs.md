@@ -55,3 +55,7 @@ Historical named case `ACC103-02` (NotRun), exact verified owner master line 210
 File-specific proposed acceptance (NotRun): Synthetic receivable gross 100 and allowance observation 15 are displayed separately without recording a write-off.
 
 [ACC103-02 acceptance](../../../ACCOUNTING-DESIGN.md) (NotRun). Cover this file’s exact invariant with qualifying and failing fixtures, checking typed result, scope/edition, and any actual owner outcome rather than a display status.
+
+## As built, 2027-01-02
+
+Built in `receivables/impairment/allowances.rs`. Tested by `gross_and_allowance_stay_apart`.

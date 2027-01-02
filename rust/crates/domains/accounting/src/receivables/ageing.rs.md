@@ -55,3 +55,7 @@ Historical named case `ACC103-01` (NotRun), exact verified owner master line 210
 File-specific proposed acceptance (NotRun): Synthetic invoice due day 5 queried as-of day 3 and day 7; output distinct dated metadata without modifying invoice.
 
 [ACC103-01 acceptance](../../ACCOUNTING-DESIGN.md) (NotRun). Cover this file’s exact invariant with qualifying and failing fixtures, checking typed result, scope/edition, and any actual owner outcome rather than a display status.
+
+## As built, 2027-01-02
+
+Built in `receivables/ageing.rs`. Tested by `missing_due_dates_are_their_own_bucket`.

@@ -53,3 +53,7 @@ Carry InvoiceEdition, ExactDue, AllocationRef, RecordedCut with schema version, 
 File-specific proposed acceptance (NotRun): A synthetic invoice record and receipt observation share amount metadata but lack a matching applied allocation reference; report separate evidence states, not a revised due amount.
 
 [ACC103-01 acceptance](../../ACCOUNTING-DESIGN.md) (NotRun). Cover this file’s exact invariant with qualifying and failing fixtures, checking typed result, scope/edition, and any actual owner outcome rather than a display status.
+
+## As built, 2027-01-02
+
+Built in `receivables.rs`.

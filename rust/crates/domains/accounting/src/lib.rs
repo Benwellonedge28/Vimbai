@@ -70,6 +70,7 @@ pub mod policies;
 pub mod principles;
 pub mod progress;
 pub mod queries;
+pub mod receivables;
 pub mod reconciliation;
 pub mod repeating_entries;
 pub mod reporting;
