@@ -53,3 +53,7 @@ For persisted own-state and interoperable results use an explicitly versioned sc
 File-specific proposed acceptance (NotRun): A1 mapped under M1, M2 proposed to other category; output M1 evidence and M2 pending separately.
 
 Use the [ACC104-07 acceptance case](../../../ACCOUNTING-CUTOVER-ACCEPTANCE-104.md#acc104-07) for the end-to-end boundary. Add module-level checks for this specific rule: Manage qualified mapping lookup across purpose-scoped namespaces; delegated consumers cannot change chart authority. Include at least one negative case from Errors; compare causal IDs and effects, not only totals. New contract tests are NotRun; existing test results cover the unchanged source only.
+
+## As built, 2027-01-02
+
+Built in `chart/mappings.rs`. Tested by `a_mapping_is_per_purpose`.

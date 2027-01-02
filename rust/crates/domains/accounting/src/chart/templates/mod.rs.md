@@ -53,3 +53,7 @@ For persisted own-state and interoperable results use an explicitly versioned sc
 File-specific proposed acceptance (NotRun): Two versions share name, differ in template IDs; preserve both without creating chart entries.
 
 Use the [ACC104-07 acceptance case](../../../ACCOUNTING-CUTOVER-ACCEPTANCE-104.md#acc104-07) for the end-to-end boundary. Add module-level checks for this specific rule: Expose template validation and instantiation with explicit versions, never writing chart entries merely by reading a template. Include at least one negative case from Errors; compare causal IDs and effects, not only totals. New contract tests are NotRun; existing test results cover the unchanged source only.
+
+## As built, 2027-01-02
+
+Built in `chart/templates.rs`. Tested by `every_template_is_valid_and_reading_writes_nothing`.

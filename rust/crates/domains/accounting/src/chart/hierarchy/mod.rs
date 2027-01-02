@@ -6,6 +6,8 @@
 //! changes what the account is or how it is posted.
 
 mod aggregation;
+pub mod cycle_detection;
+pub mod parentage;
 mod tree;
 
 pub use aggregation::totals;
