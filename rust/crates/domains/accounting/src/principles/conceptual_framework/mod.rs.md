@@ -45,3 +45,7 @@ Version `FactId, EntityScope, FactRevision, EconomicClass, TreatmentRule` with c
 # Testing
 
 **Proposed; NotRun.** **Same amount, different meaning / NotRun.** Provide a USD 500 owner contribution and USD 500 qualified earned fee with distinct origins. Classify only the fee as income. Repeat with missing owner evidence; return pending for that line, not revenue. Separate synthetic fixture: Two facts have the same external label but map to different typed economic classes in the approved evidence edition; preserve both classifications and rule IDs.
+
+## As built, 2027-01-02
+
+Built in `principles/conceptual_framework.rs`. Tested by `the_same_amount_means_different_things`.

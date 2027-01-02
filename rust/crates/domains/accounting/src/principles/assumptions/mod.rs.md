@@ -45,3 +45,7 @@ Version `BookScope, BasisId, EffectiveRange, EvidenceSnapshot` with canonical ID
 # Testing
 
 **Proposed; NotRun.** **Basis and timing / NotRun.** A qualified USD 120 January service invoice is paid in February. Under the fixture accrual basis, recognition is in January; the approved cash-basis view reflects the independently verified February outflow. Neither changes the other view or leaks personal Book transactions. Separate synthetic fixture: Basis B1 requires a going-concern evidence flag and reporting cut; one required input missing yields incomplete assumption set instead of defaulting the flag.
+
+## As built, 2027-01-02
+
+Built in `principles/assumptions.rs`. Tested by `the_set_is_whole_or_names_its_gaps`.

@@ -45,3 +45,7 @@ Version `MeasurementBasisId, Money, UnitId, ValuationCut, AssumptionRevision` wi
 # Testing
 
 **Proposed; NotRun.** **Zero versus missing / NotRun.** One admitted value is USD 0. Another is absent. The first remains a measured zero; the second stays unresolved. Reject combining USD and EUR measurements without a qualified conversion cut. Separate synthetic fixture: An exact USD100 source measurement is admitted at cut R1. Substitute EUR100 from another measurement basis and keep native amount records intact; report incompatible rather than adopting USD100.
+
+## As built, 2027-01-02
+
+Built in `principles/measurement.rs`. Tested by `zero_is_measured_and_missing_is_not`.

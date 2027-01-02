@@ -45,3 +45,7 @@ Version `MeasurementBasisId, Money, UnitId, ValuationCut, AssumptionRevision` wi
 # Testing
 
 **Proposed; NotRun.** **Zero versus missing / NotRun.** One admitted value is USD 0. Another is absent. The first remains a measured zero; the second stays unresolved. Reject combining USD and EUR measurements without a qualified conversion cut. Separate synthetic fixture: Compare an explicit exact zero historical cost from the pinned fixture with absent evidence for the same field. Preserve zero without coercing the absent field into a comparable numeric result.
+
+## As built, 2027-01-02
+
+Built in `principles/measurement/historical_cost.rs`. Tested by `the_original_stays_and_additions_link_to_it`.

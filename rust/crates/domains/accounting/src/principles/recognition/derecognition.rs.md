@@ -45,3 +45,7 @@ Version `FactId, TreatmentDecisionId, ApplicablePeriod, RecognisedCut, Money` wi
 # Testing
 
 **Proposed; NotRun.** **Original recognition replay / NotRun.** Replay the same qualified compensation or obligation twice using the same scope, fact revision and effect identity. Recover the original result; a conflicting amount produces a conflict, not a second charge. Separate synthetic fixture: Keep the numeric values equal but substitute the scoped derecognition evidence from another Book or owner revision. The result remains unqualified; neither source record is rewritten.
+
+## As built, 2027-01-02
+
+Built in `principles/recognition/derecognition.rs`. Tested by `only_the_relinquished_part_goes`.

@@ -61,6 +61,7 @@ pub mod measures;
 pub mod opening_balances;
 pub mod payroll;
 pub mod periods;
+pub mod principles;
 pub mod progress;
 pub mod repeating_entries;
 pub mod revenue_recognition;

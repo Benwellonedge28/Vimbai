@@ -45,3 +45,7 @@ Version `ReportCut, PresentationRuleId, MeasurementBasisId, EvidenceRef` with ca
 # Testing
 
 **Proposed; NotRun.** **Gross versus net / NotRun.** Two eligible-looking gross positions of USD 100 and USD 80 without explicit offsetting evidence stay presented gross on the qualified cut. Preserve both references when later approved policy permits a USD 20 net display. Separate synthetic fixture: Output for report cut R1 is frozen against the approved presentation basis. A later R2 rule may produce a separate edition but cannot alter the old cut.
+
+## As built, 2027-01-02
+
+Built in `principles/presentation.rs`. Tested by `presenting_never_posts`.

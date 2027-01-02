@@ -45,3 +45,7 @@ Version `DecisionScope, PrincipleId, PrincipleRevision, Cutoff, EvidenceRef` wit
 # Testing
 
 **Proposed; NotRun.** **Conflicting applicability / NotRun.** Two admitted rules overlap on the same Book, purpose, priority and cutoff. Reversing file load order must produce the same Conflict with both rule IDs. No automatic financial action. Separate synthetic fixture: Keep the numeric values equal but substitute the scoped conflicts evidence from another Book or owner revision. The result remains unqualified; neither source record is rewritten.
+
+## As built, 2027-01-02
+
+Built in `principles/conflicts.rs`. Tested by `both_rules_are_named_in_any_order`.

@@ -45,3 +45,7 @@ Version `FactId, TreatmentDecisionId, ApplicablePeriod, RecognisedCut, Money` wi
 # Testing
 
 **Proposed; NotRun.** **Original recognition replay / NotRun.** Replay the same qualified compensation or obligation twice using the same scope, fact revision and effect identity. Recover the original result; a conflicting amount produces a conflict, not a second charge. Separate synthetic fixture: A fact consumed in P1 is recorded in P2; retain the two periods separately and require a qualifying decision before labeling either cut recognized.
+
+## As built, 2027-01-02
+
+Built in `principles/recognition.rs`. Tested by `a_replay_returns_the_original_and_a_different_amount_conflicts`.

@@ -45,3 +45,7 @@ Version `BookScope, BasisId, EffectiveRange, EvidenceSnapshot` with canonical ID
 # Testing
 
 **Proposed; NotRun.** **Basis and timing / NotRun.** A qualified USD 120 January service invoice is paid in February. Under the fixture accrual basis, recognition is in January; the approved cash-basis view reflects the independently verified February outflow. Neither changes the other view or leaks personal Book transactions. Separate synthetic fixture: Compare an explicit exact zero accrual basis from the pinned fixture with absent evidence for the same field. Preserve zero without coercing the absent field into a comparable numeric result.
+
+## As built, 2027-01-02
+
+Built in `principles/assumptions/accrual_basis.rs`. Tested by `a_january_service_paid_in_february_is_january`.
