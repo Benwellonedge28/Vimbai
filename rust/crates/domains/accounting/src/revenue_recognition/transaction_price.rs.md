@@ -45,3 +45,7 @@ Carry ContractEdition, ObligationId, RecognizedDelta, Operation, Receipt with sc
 # Testing
 
 **Proposed; NotRun.** ACC103-03 (NotRun). Given: USD 1,200 obligation has USD 500 recognized, later completes with USD 700 earned. Posting succeeds and updating the contract is interrupted. Expected: Exactly USD 700 new effect; re-read original operation and repair metadata without another journal. Draft total or obligation price alone is not recognized. Separate synthetic fixture: Pin USD100 fixed and USD12 variable with USD5 explicitly excluded so source components survive the read; same total with USD5 reclassified as admitted requires new edition.
+
+## As built, 2027-01-02
+
+Built in `revenue_recognition/transaction_price.rs`. Tested by `excluded_amounts_stay_out`.

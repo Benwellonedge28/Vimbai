@@ -45,3 +45,7 @@ Carry ContractEdition, ObligationId, RecognizedDelta, Operation, Receipt with sc
 # Testing
 
 **Proposed; NotRun.** ACC103-03 (NotRun). Given: USD 1,200 obligation has USD 500 recognized, later completes with USD 700 earned. Posting succeeds and updating the contract is interrupted. Expected: Exactly USD 700 new effect; re-read original operation and repair metadata without another journal. Draft total or obligation price alone is not recognized. Separate synthetic fixture: USD12 estimated bonus with no qualified decision remains projected; later same amount supported by owner evidence changes evidence grade without erasing estimate history.
+
+## As built, 2027-01-02
+
+Built in `revenue_recognition/variable_consideration.rs`. Tested by `the_constraint_caps_the_estimate`.

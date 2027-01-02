@@ -45,3 +45,7 @@ Carry ContractEdition, ObligationId, RecognizedDelta, Operation, Receipt with sc
 # Testing
 
 **Proposed; NotRun.** ACC103-03: Given: USD 1,200 obligation has USD 500 recognized, later completes with USD 700 earned. Posting succeeds and updating the contract is interrupted. Expected: Exactly USD 700 new effect; re-read original operation and repair metadata without another journal. Draft total or obligation price alone is not recognized. Confirm the performance obligation outcome keeps the same scoped evidence reference at the declared cut; unrelated effects remain unchanged.
+
+## As built, 2027-01-02
+
+Built in `revenue_recognition/performance_obligation.rs`. Tested by `remaining_is_price_less_recognised`.

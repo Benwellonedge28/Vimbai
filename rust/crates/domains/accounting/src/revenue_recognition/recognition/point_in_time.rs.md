@@ -45,3 +45,7 @@ Carry PerformanceRef, Basis, EffectiveDate, Delta with schema version, scoped st
 # Testing
 
 **Proposed; NotRun.** ACC103-03 (NotRun). Given: USD 1,200 obligation has USD 500 recognized, later completes with USD 700 earned. Posting succeeds and updating the contract is interrupted. Expected: Exactly USD 700 new effect; re-read original operation and repair metadata without another journal. Draft total or obligation price alone is not recognized. Separate synthetic fixture: Shipment is recorded June 30 but independently verified acceptance is July 2. Report no qualifying June effect from shipment alone.
+
+## As built, 2027-01-02
+
+Built in `revenue_recognition/recognition/point_in_time.rs`. Tested by `shipped_is_not_transferred`.

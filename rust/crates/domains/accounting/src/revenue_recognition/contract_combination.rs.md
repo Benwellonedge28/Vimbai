@@ -55,3 +55,7 @@ File-specific proposed acceptance (NotRun): Fictional C1 and C2 share title; com
 Case trace: [ACCOUNTING-DESIGN.md](../../ACCOUNTING-DESIGN.md) / ACC103-03.
 
 [ACC103-03 acceptance](../../ACCOUNTING-DESIGN.md) (NotRun). Cover this file’s exact invariant with qualifying and failing fixtures, checking typed result, scope/edition, and any actual owner outcome rather than a display status.
+
+## As built, 2027-01-02
+
+Built in `revenue_recognition/contract_combination.rs`. Tested by `a_combination_keeps_its_originals`.

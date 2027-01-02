@@ -55,3 +55,7 @@ File-specific proposed acceptance (NotRun): Two fictional warranties share descr
 Case trace: [ACCOUNTING-DESIGN.md](../../ACCOUNTING-DESIGN.md) / ACC103-03.
 
 [ACC103-03 acceptance](../../ACCOUNTING-DESIGN.md) (NotRun). Cover this file’s exact invariant with qualifying and failing fixtures, checking typed result, scope/edition, and any actual owner outcome rather than a display status.
+
+## As built, 2027-01-02
+
+Built in `revenue_recognition/warranties.rs`. Tested by `an_extended_warranty_is_a_service`.

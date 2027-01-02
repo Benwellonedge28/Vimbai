@@ -45,3 +45,7 @@ Carry ContractEdition, ObligationId, RecognizedDelta, Operation, Receipt with sc
 # Testing
 
 **Proposed; NotRun.** ACC103-03 (NotRun). Given: USD 1,200 obligation has USD 500 recognized, later completes with USD 700 earned. Posting succeeds and updating the contract is interrupted. Expected: Exactly USD 700 new effect; re-read original operation and repair metadata without another journal. Draft total or obligation price alone is not recognized. Separate synthetic fixture: Observe estimated USD15 refund, later eligible USD12 return, but no verified settlement; keep all stages and do not mark USD12 or USD15 paid.
+
+## As built, 2027-01-02
+
+Built in `revenue_recognition/refunds.rs`. Tested by `the_liability_follows_the_best_evidence`.
