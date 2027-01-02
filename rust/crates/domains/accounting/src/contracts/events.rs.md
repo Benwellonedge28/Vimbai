@@ -45,3 +45,7 @@ Version `OperationId`, `Scope`, `PolicyEdition`, `SourceRefs`, `IntentRef`, `Pos
 # Testing
 
 **Proposed; NotRun.** An intent is accepted but posting reply is lost. Lookup by original operation yields the same verified receipt once, or explicitly unresolved; no new intent or duplicate journal is allowed. Separate synthetic fixture: Deliver events input twice and vary transport timestamps without changing its owner event ID/revision. The second delivery is not a new business event; records and amounts are not duplicated.
+
+## As built, 2027-01-02
+
+Built in `contracts/events.rs`. Tested by `a_decision_is_not_a_confirmation`.

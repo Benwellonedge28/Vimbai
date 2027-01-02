@@ -45,3 +45,7 @@ Version `OperationId`, `Scope`, `PolicyEdition`, `SourceRefs`, `IntentRef`, `Pos
 # Testing
 
 **Proposed; NotRun.** An intent is accepted but posting reply is lost. Lookup by original operation yields the same verified receipt once, or explicitly unresolved; no new intent or duplicate journal is allowed. Separate synthetic fixture: Start a pinned report snapshot read, then revoke the synthetic Book grant before the next page. Subsequent output contains no protected values and is not labelled complete.
+
+## As built, 2027-01-02
+
+Built in `contracts/report_snapshot.rs`. Tested by `a_later_cut_is_a_different_snapshot`.

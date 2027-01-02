@@ -41,6 +41,7 @@ pub mod chart;
 pub mod company_accounting;
 pub mod consolidation;
 pub mod continuous;
+pub mod contracts;
 pub mod corrections;
 pub mod cost_accounting;
 pub mod departments;
