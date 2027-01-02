@@ -297,6 +297,22 @@ fn period_is_closed(
         .map_err(graph)
 }
 
+/// How many close records this period has, reopened or not.
+fn close_history_of(
+    connection: &Connection,
+    scope: &BookScope,
+    period: &str,
+) -> Result<i64, StoreError> {
+    connection
+        .query_row(
+            "SELECT COUNT(*) FROM records
+         WHERE kind = ?1 AND book_id = ?2 AND json_extract(props, '$.period') = ?3",
+            params![CLOSED_PERIOD.label, scope.book_id, period],
+            |row| row.get(0),
+        )
+        .map_err(graph)
+}
+
 /// The closed period a day is in: a whole month, or a period from day to day.
 fn closed_period_on(
     connection: &Connection,
@@ -1064,6 +1080,11 @@ impl Graph for SqliteGraph {
             if let Some(period) = closes_period(kind, &props) {
                 if period_is_closed(&transaction, scope, period)? {
                     return Err(journal_period_closed(period));
+                }
+                if let Some(seen) = close_history_seen(&props) {
+                    if close_history_of(&transaction, scope, period)? != seen {
+                        return Err(close_history_changed(period));
+                    }
                 }
             }
             insert_one(&transaction, kind.label, &props)?;

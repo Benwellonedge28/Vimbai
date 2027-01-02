@@ -1172,6 +1172,19 @@ fn closes_period(kind: RecordKind, props: &Value) -> Option<&str> {
     (!period.is_empty()).then_some(period)
 }
 
+/// How many close records of its period the caller saw when it decided to close, if it says. A store that holds that
+/// number under its lock refuses the close when the history has moved since, so a decision taken before a person reopened
+/// the month cannot lock it again.
+fn close_history_seen(props: &Value) -> Option<i64> {
+    props.get("close_history_seen").and_then(Value::as_i64)
+}
+
+fn close_history_changed(period: &str) -> StoreError {
+    StoreError::Conflict(format!(
+        "The close history of {period} changed while this close was being decided. Read it again."
+    ))
+}
+
 fn journal_period_closed(period: &str) -> StoreError {
     StoreError::Conflict(format!(
         "{period} is closed; the requested write cannot be committed."

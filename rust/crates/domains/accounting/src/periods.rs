@@ -124,6 +124,34 @@ pub(crate) fn open_in(
     Ok(open.map(|(days, _)| period_name(*days)).collect())
 }
 
+/// The periods of a year that have been reopened on or after a day, whether or not they have been closed again since: the
+/// record that a month moved after the year was closed stays true after the month is locked once more.
+pub(crate) fn reopened_since(
+    graph: &(impl Graph + ?Sized),
+    scope: &BookScope,
+    year: &FiscalYear,
+    since: &str,
+) -> Result<Vec<String>, StoreError> {
+    let names: Vec<String> = year
+        .periods()
+        .iter()
+        .map(|one| period_name(one.days))
+        .collect();
+    let rows = Records::new(graph, CLOSED_PERIOD).all_or_page(scope, 4000)?;
+    let mut months: Vec<String> = rows
+        .iter()
+        .filter(|record| {
+            let reopened = field(record, "reopened_on");
+            !reopened.is_empty() && reopened >= since
+        })
+        .map(|record| field(record, "period").to_string())
+        .filter(|period| names.contains(period))
+        .collect();
+    months.sort();
+    months.dedup();
+    Ok(months)
+}
+
 /// The last period of the Book that is over by the end of a month: the month itself, or from the 15th to the 14th.
 pub fn period_ending_by(
     graph: &(impl Graph + ?Sized),
@@ -195,15 +223,130 @@ pub fn close_period<G: Graph + ?Sized>(
 ) -> Result<Value, StoreError> {
     let mut fields = prepare_close(payload)?;
     require_own_period(graph, scope, &fields)?;
-    let month = field(&fields, "period");
-    let already = closed_months(graph, scope)?;
-    if already.iter().any(|closed| closed == month) {
-        return Err(refused(&format!(
-            "{month} is already closed, so nothing more can be posted into it."
-        )));
+    let month = field(&fields, "period").to_string();
+    let rows = Records::new(graph, CLOSED_PERIOD).all_or_page(scope, 4000)?;
+    let history = History::of(&rows, &month);
+    match history.active.len() {
+        0 => {}
+        1 => {
+            return Err(refused(&format!(
+                "{month} is already closed, so nothing more can be posted into it."
+            )))
+        }
+        _ => return Err(conflicting_history()),
+    }
+    // closing again after a reopening starts a new close; the old record keeps its reopening and its reason
+    if let Some(latest) = history.latest_reopening() {
+        if field(&fields, "closes_on") < field(latest, "reopened_on") {
+            return Err(refused(
+                "Choose a close date on or after the date this month was reopened.",
+            ));
+        }
     }
     fields["closed_by"] = json!(text(payload, "closed_by"));
+    fields["close_history_seen"] = json!(history.all);
     Records::new(graph, CLOSED_PERIOD).create(scope, &fields)
+}
+
+/// Every close record of one month in a Book: those still locking it, and those a reopening unlocked.
+struct History<'a> {
+    active: Vec<&'a Value>,
+    reopened: Vec<&'a Value>,
+    all: usize,
+}
+
+impl<'a> History<'a> {
+    fn of(rows: &'a [Value], month: &str) -> Self {
+        let of_month: Vec<&Value> = rows
+            .iter()
+            .filter(|record| field(record, "period") == month)
+            .collect();
+        let (reopened, active) = of_month
+            .iter()
+            .partition(|record| !field(record, "reopened_on").is_empty());
+        History {
+            active,
+            reopened,
+            all: of_month.len(),
+        }
+    }
+
+    /// The last reopening, by its day and then its record id, so the same history always names the same one.
+    fn latest_reopening(&self) -> Option<&'a Value> {
+        self.reopened.iter().copied().max_by(|one, two| {
+            field(one, "reopened_on")
+                .cmp(field(two, "reopened_on"))
+                .then_with(|| field(one, "id").cmp(field(two, "id")))
+        })
+    }
+}
+
+fn conflicting_history() -> StoreError {
+    refused(
+        "This month has conflicting close records. Ask a Book administrator to review its close history.",
+    )
+}
+
+/// What the automatic close did with a month.
+#[derive(Debug, Clone, PartialEq)]
+pub enum AutomaticClose {
+    /// The month was open and had never been closed, and is closed now.
+    Closed(Value),
+    /// The month was already closed; the day it was closed on, from its record.
+    AlreadyClosed { closes_on: String },
+    /// A person reopened the month, so it is left open: the reopening that says why.
+    HeldOpen {
+        reopened_on: String,
+        reason: String,
+        record_id: String,
+    },
+}
+
+/// The clock's close of a month, for automation only: no request field can choose it.
+///
+/// It never undoes a person's decision. A month somebody reopened stays open, however often the clock asks, and a close
+/// decided before a reopening landed is refused by the store and decided again from the history as it now is.
+pub fn close_automatically<G: Graph + ?Sized>(
+    graph: &G,
+    scope: &BookScope,
+    period: &str,
+    closes_on: &str,
+) -> Result<AutomaticClose, StoreError> {
+    let payload = json!({"period": period, "closes_on": closes_on, "closed_by": "automation"});
+    for _ in 0..3 {
+        let mut fields = prepare_close(&payload)?;
+        require_own_period(graph, scope, &fields)?;
+        let month = field(&fields, "period").to_string();
+        let rows = Records::new(graph, CLOSED_PERIOD).all_or_page(scope, 4000)?;
+        let history = History::of(&rows, &month);
+        match history.active.len() {
+            0 => {}
+            1 => {
+                return Ok(AutomaticClose::AlreadyClosed {
+                    closes_on: field(history.active[0], "closes_on").to_string(),
+                })
+            }
+            _ => return Err(conflicting_history()),
+        }
+        if let Some(latest) = history.latest_reopening() {
+            return Ok(AutomaticClose::HeldOpen {
+                reopened_on: field(latest, "reopened_on").to_string(),
+                reason: field(latest, "reopen_reason").to_string(),
+                record_id: field(latest, "id").to_string(),
+            });
+        }
+        fields["closed_by"] = json!("automation");
+        fields["close_history_seen"] = json!(history.all);
+        match Records::new(graph, CLOSED_PERIOD).create(scope, &fields) {
+            Ok(record) => return Ok(AutomaticClose::Closed(record)),
+            // the history moved while this was decided: read it again rather than lock over a person's decision
+            Err(StoreError::Conflict(_)) => continue,
+            Err(other) => return Err(other),
+        }
+    }
+    Err(StoreError::Conflict(format!(
+        "The close history of {period} kept changing, so the clock left it as it is."
+    )))
 }
 
 fn prepare_close(payload: &Value) -> Result<Value, StoreError> {
@@ -259,11 +402,29 @@ fn period_listing(rows: &[Value], include_actor_and_notes: bool) -> Value {
             projected
         })
         .collect();
-    json!({
+    // a month locked by more than one close is a history that needs a person to review it before it can change again
+    let mut conflicting: Vec<Value> = Vec::new();
+    for month in &months {
+        let active: Vec<&str> = rows
+            .iter()
+            .filter(|record| {
+                field(record, "period") == month && field(record, "reopened_on").is_empty()
+            })
+            .map(|record| field(record, "id"))
+            .collect();
+        if active.len() > 1 {
+            conflicting.push(json!({"period": month, "record_ids": active}));
+        }
+    }
+    let mut listing = json!({
         "closed": closed,
         "closed_months": months,
         "open_from": open_from(&months),
-    })
+    });
+    if !conflicting.is_empty() {
+        listing["conflicting"] = json!(conflicting);
+    }
+    listing
 }
 
 /// `POST /accounting/closed-periods/reopen`: unlock a month that was closed by mistake.
@@ -284,13 +445,16 @@ pub fn reopen_period<G: Graph + ?Sized>(
     let month = field(&fields, "period");
     let reopened_on = field(&fields, "reopened_on");
     let records = Records::new(graph, CLOSED_PERIOD).all_or_page(scope, 4000)?;
-    let Some(record) = records
-        .iter()
-        .find(|record| field(record, "period") == month && field(record, "reopened_on").is_empty())
-    else {
-        return Err(refused(&format!(
-            "{month} is not closed, so there is nothing to reopen. Only a month that has been closed can be reopened."
-        )));
+    let history = History::of(&records, month);
+    let record = match history.active.len() {
+        1 => history.active[0],
+        0 if history.all == 0 => {
+            return Err(refused(&format!(
+                "{month} has no active close to reopen. Only a month that has been closed can be reopened."
+            )))
+        }
+        0 => return Err(refused(&format!("{month} is already open."))),
+        _ => return Err(conflicting_history()),
     };
     if field(record, "closes_on") > reopened_on {
         return Err(refused(&format!(
@@ -425,6 +589,87 @@ mod tests {
                 "reason": reason,
             }),
         )
+    }
+
+    #[test]
+    fn automatic_close_after_reopening_leaves_the_month_open() {
+        let graph = MemoryGraph::new();
+        let first = close_automatically(&graph, &scope(), "2026-11", "2026-12-01").expect("closed");
+        assert!(matches!(first, AutomaticClose::Closed(_)), "{first:?}");
+        let again = close_automatically(&graph, &scope(), "2026-11", "2026-12-02").expect("again");
+        assert_eq!(
+            again,
+            AutomaticClose::AlreadyClosed {
+                closes_on: "2026-12-01".into()
+            }
+        );
+
+        reopen(
+            &graph,
+            "2026-11",
+            "2026-12-05",
+            "the supplier's bill came late",
+        )
+        .expect("reopened");
+        let later = close_automatically(&graph, &scope(), "2026-11", "2026-12-06").expect("later");
+        match later {
+            AutomaticClose::HeldOpen {
+                reopened_on,
+                reason,
+                ..
+            } => {
+                assert_eq!(reopened_on, "2026-12-05");
+                assert_eq!(reason, "the supplier's bill came late");
+            }
+            other => panic!("the reopened month was closed again: {other:?}"),
+        }
+        assert!(closed_months(&graph, &scope()).unwrap().is_empty());
+        let rows = Records::new(&graph, CLOSED_PERIOD)
+            .list(&scope(), 100)
+            .unwrap();
+        assert_eq!(
+            rows.len(),
+            1,
+            "one close, with its reopening kept: {rows:?}"
+        );
+    }
+
+    #[test]
+    fn explicit_reclose_preserves_the_prior_reopening() {
+        let graph = MemoryGraph::new();
+        close(&graph, "2026-11", "2026-12-01").expect("closed");
+        reopen(&graph, "2026-11", "2026-12-05", "a late bill").expect("reopened");
+        let early = close(&graph, "2026-11", "2026-12-04").expect_err("before the reopening");
+        assert!(
+            early
+                .to_string()
+                .contains("on or after the date this month was reopened"),
+            "{early}"
+        );
+        close(&graph, "2026-11", "2026-12-07").expect("closed again");
+
+        let rows = Records::new(&graph, CLOSED_PERIOD)
+            .list(&scope(), 100)
+            .unwrap();
+        assert_eq!(rows.len(), 2, "{rows:?}");
+        let old = rows
+            .iter()
+            .find(|row| field(row, "closes_on") == "2026-12-01")
+            .unwrap();
+        assert_eq!(field(old, "reopen_reason"), "a late bill");
+        assert_eq!(closed_months(&graph, &scope()).unwrap(), ["2026-11"]);
+        // the month is locked, and only the month: December is still open
+        assert!(refusal_for(&graph, &scope(), "2026-11-20")
+            .unwrap()
+            .is_some());
+        assert!(refusal_for(&graph, &scope(), "2026-12-03")
+            .unwrap()
+            .is_none());
+
+        let twice = reopen(&graph, "2026-11", "2026-12-08", "another").expect("reopened again");
+        assert_eq!(field(&twice, "closes_on"), "2026-12-07");
+        let open = reopen(&graph, "2026-11", "2026-12-09", "and again").expect_err("already open");
+        assert!(open.to_string().contains("already open"), "{open}");
     }
 
     #[test]
@@ -583,7 +828,10 @@ mod tests {
         let graph = MemoryGraph::new();
         let never = reopen(&graph, "2026-11", "2026-12-02", "a bill arrived late")
             .expect_err("nothing to reopen");
-        assert!(never.to_string().contains("is not closed"), "{never}");
+        assert!(
+            never.to_string().contains("no active close to reopen"),
+            "{never}"
+        );
 
         close(&graph, "2026-11", "2026-12-01").expect("November closes");
         let no_day = reopen(&graph, "2026-11", "", "a bill arrived late").expect_err("no day");
@@ -622,7 +870,7 @@ mod tests {
         close(&graph, "2026-11", "2026-12-01").expect("November closes");
         reopen(&graph, "2026-11", "2026-12-02", "a bill arrived late").expect("reopened");
         let twice = reopen(&graph, "2026-11", "2026-12-03", "again").expect_err("already open");
-        assert!(twice.to_string().contains("is not closed"), "{twice}");
+        assert!(twice.to_string().contains("already open"), "{twice}");
     }
 
     #[test]

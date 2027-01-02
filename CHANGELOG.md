@@ -126,6 +126,10 @@ Notable changes, newest first. Format follows Keep a Changelog; versions follow 
 
 ### Fixed
 
+- A month a person reopened was closed again the next time the clock work ran. The clock now leaves it open and says why,
+  a close decided before a reopening landed is refused by the database, and closing it again by hand starts a new close
+  that keeps the old one and its reason. A year close still names a month reopened after it once that month is closed
+  again.
 - The cash flow statement refused a Book that had not registered a cash book, though its chart keeps cash and bank accounts.
   It now reads those accounts, found by their purpose, and says no cash book was compared.
 - The cash flow statement put money from customers under investing and money to suppliers under financing. Money through

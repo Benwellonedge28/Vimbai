@@ -40,11 +40,12 @@ use crate::{
 };
 use crate::{check_revision_deadline, RevisionWrite};
 use crate::{
-    closes_period, draft_changed, journal_already_reversed, journal_day, journal_period_closed,
-    journal_predecessor, journal_predecessor_consumed, journal_reference, journal_reference_taken,
-    journal_reversal, journal_reversal_original_missing, journal_tip_from_candidates,
-    verify_journal_reversal, BookScope, FamilyWrite, Graph, RecordKind, StoreError, CLOSED_PERIOD,
-    JOURNAL_DRAFT, JOURNAL_DRAFT_LINE, JOURNAL_ENTRY, JOURNAL_LINE, LEDGER_ACCOUNT,
+    close_history_changed, close_history_seen, closes_period, draft_changed,
+    journal_already_reversed, journal_day, journal_period_closed, journal_predecessor,
+    journal_predecessor_consumed, journal_reference, journal_reference_taken, journal_reversal,
+    journal_reversal_original_missing, journal_tip_from_candidates, verify_journal_reversal,
+    BookScope, FamilyWrite, Graph, RecordKind, StoreError, CLOSED_PERIOD, JOURNAL_DRAFT,
+    JOURNAL_DRAFT_LINE, JOURNAL_ENTRY, JOURNAL_LINE, LEDGER_ACCOUNT,
 };
 use crate::{
     depreciation_changed, duplicate_depreciation, opening_balance_exists, PostingReceipt,
@@ -354,6 +355,23 @@ fn period_is_closed(
          WHERE kind = $1 AND book_id = $2 AND props ->> 'period' = $3
            AND (COALESCE(props ->> 'reopened_on', '') = ''
                 OR jsonb_typeof(props -> 'reopened_on') <> 'string'))",
+            &[&CLOSED_PERIOD.label, &scope.book_id, &period],
+        )
+        .map_err(fault)?
+        .try_get(0)
+        .map_err(fault)
+}
+
+/// How many close records this period has, reopened or not.
+fn close_history_of(
+    client: &mut impl GenericClient,
+    scope: &BookScope,
+    period: &str,
+) -> Result<i64, StoreError> {
+    client
+        .query_one(
+            "SELECT COUNT(*) FROM store_records
+         WHERE kind = $1 AND book_id = $2 AND props ->> 'period' = $3",
             &[&CLOSED_PERIOD.label, &scope.book_id, &period],
         )
         .map_err(fault)?
@@ -1148,6 +1166,11 @@ impl Graph for PostgresGraph {
             if let Some(period) = close {
                 if period_is_closed(&mut transaction, scope, period)? {
                     return Err(journal_period_closed(period));
+                }
+                if let Some(seen) = close_history_seen(&props) {
+                    if close_history_of(&mut transaction, scope, period)? != seen {
+                        return Err(close_history_changed(period));
+                    }
                 }
             }
             insert(&mut transaction, kind.label, &props, false)?;
