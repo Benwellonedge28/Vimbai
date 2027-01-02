@@ -23,3 +23,9 @@ Keep existing configuration IDs and map them to an explicitly labelled legacy ve
 - `unmapped_accounts_are_visible_and_block_approval` prevents a balanced but incomplete presentation from being signed off.
 - `translated_report_drills_back_to_the_same_functional_postings` verifies the ADR-012 boundary.
 - Done when an independent accounting reviewer approves the first named reporting profile against an agreed fixture and every claimed requirement is linked to evidence.
+
+## As built, 2027-01-02
+
+Part of this package is built. `run_compliance_check` in `rust/crates/domains/accounting/src/standards.rs` no longer starts a requirement as passed: one with no evidence is `not_assessed`, a supplied result is `pass`, `fail`, `warning`, `not_applicable` or `not_assessed` (an older client's `passed` is read as pass or fail, and any other status is refused by name), and it is marked `attested` by the person who supplied it, never engine-verified. Each run is kept under its own `run_id` with a digest of its checks; earlier runs are no longer deleted, and rows written before this stay as they were. `missing_evidence_is_not_assessed` in `rust/apps/api-server/tests/accounting_standards_http.rs` runs with an empty and a mixed list.
+
+Still to build: immutable policy versions with effective-dated Book assignments, reports that pin the version and mappings they used and are derived from the ledger, unmapped accounts blocking approval, approval of an exact report revision, and the translated report's drill-back. The package is done only when an independent accounting reviewer approves the first named reporting profile against an agreed fixture, which is for the owner to arrange.

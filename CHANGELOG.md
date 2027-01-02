@@ -126,6 +126,9 @@ Notable changes, newest first. Format follows Keep a Changelog; versions follow 
 
 ### Fixed
 
+- A compliance check counted every requirement nobody gave evidence for as passed, and deleted the runs before it. A
+  requirement with no evidence is now not assessed, what a person states is marked as their attestation, and every run
+  is kept with its own id and digest.
 - A month a person reopened was closed again the next time the clock work ran. The clock now leaves it open and says why,
   a close decided before a reopening landed is refused by the database, and closing it again by hand starts a new close
   that keeps the old one and its reason. A year close still names a month reopened after it once that month is closed

@@ -26,7 +26,7 @@
 use std::sync::OnceLock;
 
 use serde_json::{json, Value};
-use vimbai_store::read::{field, optional, or_default, text};
+use vimbai_store::read::{field, optional, or_default, refused, text};
 use vimbai_store::{
     created_record, BookScope, Graph, Records, StoreError, ACCOUNTING_POLICY, ACCOUNT_MAPPING,
     COMPLIANCE_CHECK, STANDARDS_CONFIG,
@@ -576,6 +576,8 @@ pub fn run_compliance_check<G: Graph + ?Sized>(
         .cloned()
         .unwrap_or_default();
     let check_date = text(payload, "check_date");
+    // every run is kept: it is evidence of what was known on that day, and a later run does not rewrite it
+    let run_id = vimbai_common::ids::service_id();
 
     let mut checks = Vec::new();
     for requirement in requirement_rows(&standard_type) {
@@ -584,7 +586,10 @@ pub fn run_compliance_check<G: Graph + ?Sized>(
             "organization_id": organization_id,
             "standard_type": standard_type,
             "check_date": check_date,
-            "status": "pass",
+            "run_id": run_id,
+            // a requirement nobody gave evidence for has not been assessed; it has not passed
+            "status": NOT_ASSESSED,
+            "evidence": "none",
             "area": field(&requirement, "category"),
             "requirement": code,
             "finding": Value::Null,
@@ -595,24 +600,29 @@ pub fn run_compliance_check<G: Graph + ?Sized>(
             .iter()
             .find(|result| field(result, "code") == code)
         {
-            check["status"] = json!(or_default(result, "status", "pass"));
+            check["status"] = json!(stated_status(result)?);
+            // what a person states is their attestation, named as theirs; the engine has not verified it
+            check["evidence"] = json!("attested");
+            check["attested_by"] = json!(scope.user_id);
             check["finding"] = result.get("finding").cloned().unwrap_or(Value::Null);
             check["severity"] = result.get("severity").cloned().unwrap_or(Value::Null);
             check["recommendation"] = result.get("recommendation").cloned().unwrap_or(Value::Null);
         }
         checks.push(check);
     }
+    let evidence_digest = vimbai_common::hash::sha256_hex(
+        serde_json::to_string(&checks)
+            .map_err(|error| StoreError::Graph(error.to_string()))?
+            .as_bytes(),
+    );
 
     let records = Records::new(graph, COMPLIANCE_CHECK);
-    for row in records.all_or_page(scope, 1000)? {
-        if field(&row, "organization_id") == organization_id {
-            records.delete(scope, field(&row, "id"))?;
-        }
-    }
     let mut stored = Vec::new();
     for check in &checks {
-        records.create(scope, check)?;
-        stored.push(check.clone());
+        let mut kept = check.clone();
+        kept["evidence_digest"] = json!(evidence_digest);
+        records.create(scope, &kept)?;
+        stored.push(kept);
     }
 
     let count = |status: &str| {
@@ -629,8 +639,39 @@ pub fn run_compliance_check<G: Graph + ?Sized>(
         "passed": count("pass"),
         "failed": count("fail"),
         "warnings": count("warning"),
+        "not_assessed": count(NOT_ASSESSED),
+        "not_applicable": count("not_applicable"),
+        "run_id": run_id,
+        "evidence_digest": evidence_digest,
         "checks": stored,
     }))
+}
+
+/// A requirement with no evidence behind it.
+const NOT_ASSESSED: &str = "not_assessed";
+
+/// The states a supplied result may state, each its own: passing is not the absence of failing.
+const STATUSES: [&str; 5] = ["pass", "fail", "warning", "not_applicable", NOT_ASSESSED];
+
+/// The status a supplied result states, by its `status` or an older client's `passed`, or not assessed when it says
+/// neither.
+fn stated_status(result: &Value) -> Result<String, StoreError> {
+    let said = text(result, "status");
+    if !said.trim().is_empty() {
+        let said = said.trim().to_string();
+        if !STATUSES.contains(&said.as_str()) {
+            return Err(refused(&format!(
+                "A requirement's status is one of {}; {said} is not.",
+                STATUSES.join(", ")
+            )));
+        }
+        return Ok(said);
+    }
+    Ok(match result.get("passed").and_then(Value::as_bool) {
+        Some(true) => "pass".into(),
+        Some(false) => "fail".into(),
+        None => NOT_ASSESSED.into(),
+    })
 }
 
 /// `/organizations/{id}/compliance/history`.

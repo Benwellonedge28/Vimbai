@@ -242,3 +242,79 @@ async fn a_standard_is_read_by_type_with_its_requirements_and_measurement_guide(
     assert_eq!(status, StatusCode::OK, "{guide}");
     assert!(!guide.is_null());
 }
+
+#[tokio::test]
+async fn missing_evidence_is_not_assessed() {
+    let graph = Arc::new(MemoryGraph::new());
+    let path = "/accounting-standards/organizations/org-1/compliance/check";
+    // nothing supplied: nothing has passed
+    let (status, empty) = call(
+        Arc::clone(&graph),
+        Method::POST,
+        path,
+        Some(
+            json!({"standard_type": "ifrs", "check_date": "2026-09-30", "validation_results": []}),
+        ),
+    )
+    .await;
+    assert_eq!(status, StatusCode::OK, "{empty}");
+    let total = empty["total_checks"].as_u64().unwrap();
+    assert!(total > 1, "{empty}");
+    assert_eq!(empty["passed"], json!(0), "{empty}");
+    assert_eq!(empty["not_assessed"], json!(total), "{empty}");
+
+    // a mixed list: what is stated is attested by the person, the rest is still not assessed
+    let first = empty["checks"][0]["requirement"]
+        .as_str()
+        .unwrap()
+        .to_owned();
+    let second = empty["checks"][1]["requirement"]
+        .as_str()
+        .unwrap()
+        .to_owned();
+    let (status, mixed) = call(
+        Arc::clone(&graph),
+        Method::POST,
+        path,
+        Some(
+            json!({"standard_type": "ifrs", "check_date": "2026-10-31", "validation_results": [
+                {"code": first, "status": "pass"},
+                {"code": second, "passed": false, "finding": "revenue recognised before delivery"},
+            ]}),
+        ),
+    )
+    .await;
+    assert_eq!(status, StatusCode::OK, "{mixed}");
+    assert_eq!(mixed["passed"], json!(1), "{mixed}");
+    assert_eq!(mixed["failed"], json!(1), "{mixed}");
+    assert_eq!(mixed["not_assessed"], json!(total - 2), "{mixed}");
+    assert_eq!(mixed["checks"][0]["evidence"], json!("attested"), "{mixed}");
+    assert_eq!(mixed["checks"][2]["evidence"], json!("none"), "{mixed}");
+    assert_ne!(mixed["run_id"], empty["run_id"]);
+
+    // both runs are kept, each under its own run
+    let (_, history) = call(
+        graph.clone(),
+        Method::GET,
+        "/accounting-standards/organizations/org-1/compliance/history",
+        None,
+    )
+    .await;
+    let runs: std::collections::BTreeSet<String> = history
+        .as_array()
+        .unwrap()
+        .iter()
+        .map(|row| row["run_id"].as_str().unwrap_or_default().to_owned())
+        .collect();
+    assert_eq!(runs.len(), 2, "{history}");
+
+    // a status nobody defined is refused by name
+    let (status, odd) = call(
+        graph,
+        Method::POST,
+        path,
+        Some(json!({"standard_type": "ifrs", "validation_results": [{"code": first, "status": "probably"}]})),
+    )
+    .await;
+    assert_eq!(status, StatusCode::UNPROCESSABLE_ENTITY, "{odd}");
+}
