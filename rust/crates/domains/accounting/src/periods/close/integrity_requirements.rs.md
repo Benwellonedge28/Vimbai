@@ -45,3 +45,7 @@ For persisted own-state and interoperable results use an explicitly versioned sc
 # Testing
 
 **Proposed; NotRun.** Periods  /  NotRun. USD 1,000 posted income and USD 300 posted expense yield USD 700 net to retained earnings under the fixture policy. Simulate loss of reply after commit: find the original journal, verify reconciled opening evidence, and never issue a second close. For integrity requirements, run the following synthetic assertion without contacting real owners or providers: Give two revisions identical totals but different qualified source rows. Replay the original cut without mixing rows from the newer cut.
+
+## As built, 2027-01-02
+
+Built in `periods/close/integrity_requirements.rs`. Tested by `a_balanced_request_is_not_a_commitment`.

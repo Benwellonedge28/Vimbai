@@ -53,3 +53,7 @@ For persisted own-state and interoperable results use an explicitly versioned sc
 File-specific proposed acceptance (NotRun): Generated report G1 covers year Y1 but no close receipt; year-end closure stays unknown.
 
 Use the [ACC104-09 acceptance case](../../../ACCOUNTING-CUTOVER-ACCEPTANCE-104.md#acc104-09) for the end-to-end boundary. Add module-level checks for this specific rule: Coordinate fiscal cut, retained earnings, carry-forward and opening proof; use supplied fiscal calendar, not a mandatory December close. Include at least one negative case from Errors; compare causal IDs and effects, not only totals. New contract tests are NotRun; existing test results cover the unchanged source only.
+
+## As built, 2027-01-02
+
+Built in `periods/year_end.rs`.

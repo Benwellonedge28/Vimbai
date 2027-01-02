@@ -18,9 +18,18 @@
 //! twice. A period later than the day of the close is refused too, because closing a month nobody has traded through yet
 //! would block the very entries that belong in it.
 
+pub mod adjustment_periods;
+pub mod calendar;
+pub mod close;
+pub mod custom_period;
 pub mod fiscal_year;
+pub mod lifecycle;
 pub mod other_calendars;
+pub mod reopening;
+pub mod restrictions;
+pub mod status;
 pub mod working_days;
+pub mod year_end;
 
 use serde_json::{json, Value};
 use vimbai_books::configuration::financial_year::{financial_years, said};
