@@ -54,3 +54,7 @@ For persisted own-state and interoperable results use an explicitly versioned sc
 File-specific acceptance (NotRun): A synthetic asset A1 reaches its USD20 residual and is physically retired; no derecognition receipt or proceeds evidence exists. Keep USD20 carrying record, physical retirement shown, accounting derecognition unverified.
 
 Use the [ACC104-02 acceptance case](../../../ACCOUNTING-CUTOVER-ACCEPTANCE-104.md#acc104-02) for the end-to-end boundary. Add module-level checks for this specific rule: Separate physical retirement, accounting derecognition, proceeds and settlement; none substitutes for a missing evidence class. Include at least one negative case from Errors; compare causal IDs and effects, not only totals. New contract tests are NotRun; existing test results cover the unchanged source only.
+
+## As built, 2027-01-02
+
+Built in `assets/disposal.rs`. Tested by `physical_retirement_alone_keeps_it_on_the_register`.

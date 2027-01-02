@@ -54,3 +54,7 @@ For persisted own-state and interoperable results use an explicitly versioned sc
 File-specific acceptance (NotRun): Fixture has asset A1 schedule S1 period P1 USD10 and committed receipt J1; rebuilding this period twice returns J1, never a second charge.
 
 Use the [ACC104-02 acceptance case](../../../ACCOUNTING-CUTOVER-ACCEPTANCE-104.md#acc104-02) for the end-to-end boundary. Add module-level checks for this specific rule: Coordinate method selection and posting eligibility against the register revision and committed prior charge. Include at least one negative case from Errors; compare causal IDs and effects, not only totals. New contract tests are NotRun; existing test results cover the unchanged source only.
+
+## As built, 2027-01-02
+
+Built in `assets/depreciation.rs`. Tested by `rebuilding_a_posted_period_returns_its_receipt`.

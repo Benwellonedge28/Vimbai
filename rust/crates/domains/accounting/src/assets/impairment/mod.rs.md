@@ -54,3 +54,7 @@ For persisted own-state and interoperable results use an explicitly versioned sc
 File-specific acceptance (NotRun): An inert asset fixture includes assessment I1 USD10 without accepted recognition evidence. View retains I1 as assessed and original carrying value USD20 without labeling loss posted.
 
 Use the [ACC104-02 acceptance case](../../../ACCOUNTING-CUTOVER-ACCEPTANCE-104.md#acc104-02) for the end-to-end boundary. Add module-level checks for this specific rule: Route assessment, measured loss and permitted reversal as distinct approved transitions. Include at least one negative case from Errors; compare causal IDs and effects, not only totals. New contract tests are NotRun; existing test results cover the unchanged source only.
+
+## As built, 2027-01-02
+
+Built in `assets/impairment.rs`. Tested by `an_assessment_is_not_a_loss`.

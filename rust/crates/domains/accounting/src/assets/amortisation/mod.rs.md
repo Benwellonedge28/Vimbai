@@ -54,3 +54,7 @@ For persisted own-state and interoperable results use an explicitly versioned sc
 File-specific acceptance (NotRun): A synthetic schedule S1 contains 10 monthly USD10 entries and an impairment assessment I1 USD10 for month 3; view returns ten scheduled entries, month 3 charge not confirmed by I1.
 
 Use the [ACC104-02 acceptance case](../../../ACCOUNTING-CUTOVER-ACCEPTANCE-104.md#acc104-02) for the end-to-end boundary. Add module-level checks for this specific rule: Expose approved intangible amortization schedules and accrued expenses without treating impairment as scheduled amortization. Include at least one negative case from Errors; compare causal IDs and effects, not only totals. New contract tests are NotRun; existing test results cover the unchanged source only.
+
+## As built, 2027-01-02
+
+Built in `assets/amortisation.rs`.
