@@ -45,3 +45,7 @@ Carry SourceCut, AccountMap, Position, EffectReference with schema version, scop
 # Testing
 
 **Proposed; NotRun.** ACC102-05 (NotRun). Given: Opening debits and credits both total USD 500. A supplier balance was mapped to the wrong stable account ID. Expected: Block cutover despite exact totals. Preserve staged prior states and require verified source mapping and independent readback. Separate synthetic fixture: For historical balances, compare a qualified closed snapshot to the same amounts from a later edition containing pending evidence. The earlier edition cannot acquire later evidence or label it an actual.
+
+## As built, 2027-01-02
+
+Built in `opening_balances/historical_balances.rs`. Tested by `a_balance_without_detail_says_so`.

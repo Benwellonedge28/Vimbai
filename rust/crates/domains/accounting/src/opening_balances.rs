@@ -22,6 +22,25 @@
 //!
 //! Nothing here moves money: Vimbai records what a business already holds, in the accounts it already has.
 
+pub mod account_mapping;
+pub mod accounting_mapping;
+pub mod classification;
+pub mod clearance;
+pub mod cutover;
+pub mod historical_balances;
+pub mod historical_transactions;
+pub mod investigation;
+pub mod opening_position;
+pub mod posting;
+pub mod preparation;
+pub mod recognition;
+pub mod reconciliation;
+pub mod reporting;
+pub mod supporting_evidence;
+pub mod unresolved_items;
+pub mod validation;
+pub mod verification;
+
 use serde_json::{json, Value};
 use vimbai_common::Money;
 use vimbai_store::amounts::{wire, WIRE_AMOUNT_SCALE};
