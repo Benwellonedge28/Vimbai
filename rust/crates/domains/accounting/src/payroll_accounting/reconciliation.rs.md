@@ -45,3 +45,7 @@ Carry RunRevision, Component, ExactAmount, AppliedReceipt with schema version, s
 # Testing
 
 **Proposed; NotRun.** ACC103-05: Given: An approved payroll original shows 24 hours at USD 10, then 26 hours are approved after period closure. Expected: Preserve original USD 240, prepare separate governed USD 20 adjustment, and do not claim settlement or rewrite original. Confirm the reconciliation outcome keeps the same scoped evidence reference at the declared cut; unrelated effects remain unchanged.
+
+## As built, 2027-01-02
+
+Built in `payroll_accounting/reconciliation.rs`. Tested by `missing_settlement_is_reported`.

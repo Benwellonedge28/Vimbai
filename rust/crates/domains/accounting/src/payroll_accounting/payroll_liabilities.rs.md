@@ -55,3 +55,7 @@ Historical named case `ACC103-05` (NotRun), exact verified owner master line 210
 File-specific proposed acceptance (NotRun): Liability record shows USD 20 with no allocation record; display obligation amount and application unknown.
 
 [ACC103-05 acceptance](../../ACCOUNTING-DESIGN.md) (NotRun). Cover this file’s exact invariant with qualifying and failing fixtures, checking typed result, scope/edition, and any actual owner outcome rather than a display status.
+
+## As built, 2027-01-02
+
+Built in `payroll_accounting/payroll_liabilities.rs`. Tested by `status_moves_only_on_evidence`.

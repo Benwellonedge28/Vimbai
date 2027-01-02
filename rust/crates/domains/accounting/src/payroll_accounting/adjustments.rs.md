@@ -55,3 +55,7 @@ Historical named case `ACC103-05` (NotRun), exact verified owner master line 210
 File-specific proposed acceptance (NotRun): Original run R shows amount 240 and later adjustment A shows 20; earlier view remains 240 and later view lists A separately.
 
 [ACC103-05 acceptance](../../ACCOUNTING-DESIGN.md) (NotRun). Cover this file’s exact invariant with qualifying and failing fixtures, checking typed result, scope/edition, and any actual owner outcome rather than a display status.
+
+## As built, 2027-01-02
+
+Built in `payroll_accounting/adjustments.rs`. Tested by `the_extra_two_hours_are_a_separate_twenty`.
