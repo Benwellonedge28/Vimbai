@@ -45,3 +45,7 @@ Carry GroupEdition, MemberCut, CurrentControl, GroupAdjustment with schema versi
 # Testing
 
 **Proposed; NotRun.** Given: Two member Books carry equal numbers in different currencies; the group view has valid authorization on only one side. Expected: Keep incomparable or limited match, do not reveal restricted entity IDs, and do not adjust either member's independent ledger. At this module, retain separate scoped records from before and after an unavailable required observation; preserve the previously qualified value and make local coverage visibly incomplete.
+
+## As built, 2027-01-02
+
+Built in `consolidation/changes_in_control.rs`. Tested by `the_historic_scope_is_kept`.

@@ -45,3 +45,7 @@ Carry GroupEdition, MemberCut, CurrentControl, GroupAdjustment with schema versi
 # Testing
 
 **Proposed; NotRun.** ACC103-09 (NotRun). Given: Two member Books carry equal numbers in different currencies; the group view has valid authorization on only one side. Expected: Keep incomparable or limited match, do not reveal restricted entity IDs, and do not adjust either member's independent ledger. Separate synthetic fixture: An authorized grouping has one qualified member and one missing member snapshot. Preserve first financial components but label aggregate incomplete; do not publish as if both members were present.
+
+## As built, 2027-01-02
+
+Built in `consolidation/consolidated_statements.rs`. Tested by `a_missing_member_leaves_the_group_incomplete`.

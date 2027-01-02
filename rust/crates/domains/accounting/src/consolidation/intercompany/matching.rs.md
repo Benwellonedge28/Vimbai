@@ -45,3 +45,7 @@ Carry MemberScope, CurrencyBasis, MatchState, ExactDifference with schema versio
 # Testing
 
 **Proposed; NotRun.** ACC103-09 (NotRun). Given: Two member Books carry equal numbers in different currencies; the group view has valid authorization on only one side. Expected: Keep incomparable or limited match, do not reveal restricted entity IDs, and do not adjust either member's independent ledger. Separate synthetic fixture: Two equally qualified USD100 entries point at different causal source IDs; with no exact counterpart lineage retain both possible matches and return ambiguous.
+
+## As built, 2027-01-02
+
+Built in `consolidation/intercompany/matching.rs`. Tested by `two_candidates_stay_ambiguous`.

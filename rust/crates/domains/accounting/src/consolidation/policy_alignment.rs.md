@@ -45,3 +45,7 @@ Carry GroupEdition, MemberCut, CurrentControl, GroupAdjustment with schema versi
 # Testing
 
 **Proposed; NotRun.** ACC103-09: Given: Two member Books carry equal numbers in different currencies; the group view has valid authorization on only one side. Expected: Keep incomparable or limited match, do not reveal restricted entity IDs, and do not adjust either member's independent ledger. Confirm the policy alignment outcome keeps the same scoped evidence reference at the declared cut; unrelated effects remain unchanged.
+
+## As built, 2027-01-02
+
+Built in `consolidation/policy_alignment.rs`. Tested by `a_different_basis_needs_an_evidenced_adjustment`.

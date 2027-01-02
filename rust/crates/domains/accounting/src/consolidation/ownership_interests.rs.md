@@ -55,3 +55,7 @@ Historical named case `ACC103-09` (NotRun), exact verified owner master line 211
 File-specific proposed acceptance (NotRun): Two member records name equal interest percentages but distinct IDs; preserve each source ID and no inferred group control status.
 
 [ACC103-09 acceptance](../../ACCOUNTING-DESIGN.md) (NotRun). Cover this file’s exact invariant with qualifying and failing fixtures, checking typed result, scope/edition, and any actual owner outcome rather than a display status.
+
+## As built, 2027-01-02
+
+Built in `consolidation/ownership_interests.rs`. Tested by `ownership_is_not_access`.

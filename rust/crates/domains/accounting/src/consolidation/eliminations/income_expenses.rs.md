@@ -45,3 +45,7 @@ Carry BatchCut, MemberEffectPair, ExactDelta, Coverage with schema version, scop
 # Testing
 
 **Proposed; NotRun.** ACC103-09 (NotRun). Given: Two member Books carry equal numbers in different currencies; the group view has valid authorization on only one side. Expected: Keep incomparable or limited match, do not reveal restricted entity IDs, and do not adjust either member's independent ledger. Separate synthetic fixture: USD120 member income and USD120 member expense share counterpart IDs but period P1 versus P2; do not pair on amount before matching compatible effective cut.
+
+## As built, 2027-01-02
+
+Built in `consolidation/eliminations/income_expenses.rs`. Tested by `income_and_expense_pair_exactly`.

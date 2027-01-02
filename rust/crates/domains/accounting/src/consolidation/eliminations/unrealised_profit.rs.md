@@ -45,3 +45,7 @@ Carry BatchCut, MemberEffectPair, ExactDelta, Coverage with schema version, scop
 # Testing
 
 **Proposed; NotRun.** ACC103-09 (NotRun). Given: Two member Books carry equal numbers in different currencies; the group view has valid authorization on only one side. Expected: Keep incomparable or limited match, do not reveal restricted entity IDs, and do not adjust either member's independent ledger. Separate synthetic fixture: Total internal margin is USD40 and only half of original holding is confirmed remaining; candidate residual USD20 requires attributable original unit lineage, otherwise remain unresolved.
+
+## As built, 2027-01-02
+
+Built in `consolidation/eliminations/unrealised_profit.rs`. Tested by `unknown_sell_through_stays_unqualified`.

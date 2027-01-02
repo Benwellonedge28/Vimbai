@@ -45,3 +45,7 @@ Carry BatchCut, MemberEffectPair, ExactDelta, Coverage with schema version, scop
 # Testing
 
 **Proposed; NotRun.** ACC103-09 (NotRun). Given: Two member Books carry equal numbers in different currencies; the group view has valid authorization on only one side. Expected: Keep incomparable or limited match, do not reveal restricted entity IDs, and do not adjust either member's independent ledger. Separate synthetic fixture: A member owns an investment measured at USD300; group-only elimination affects the report separately. Display the original USD300 in the member view before and after the group adjustment.
+
+## As built, 2027-01-02
+
+Built in `consolidation/eliminations/investments.rs`. Tested by `the_difference_is_left_for_goodwill`.

@@ -45,3 +45,7 @@ Carry GroupEdition, MemberCut, CurrentControl, GroupAdjustment with schema versi
 # Testing
 
 **Proposed; NotRun.** ACC103-09 (NotRun). Given: Two member Books carry equal numbers in different currencies; the group view has valid authorization on only one side. Expected: Keep incomparable or limited match, do not reveal restricted entity IDs, and do not adjust either member's independent ledger. Separate synthetic fixture: Snapshot S1 has 20% approved minority share; later S2 is 25%. A S1 report with USD100 basis retains USD20 even when rerun after S2 approval.
+
+## As built, 2027-01-02
+
+Built in `consolidation/noncontrolling_interests.rs`. Tested by `the_result_is_split_by_share`.

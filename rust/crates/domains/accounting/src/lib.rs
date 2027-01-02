@@ -39,6 +39,7 @@ mod cash_rounding;
 pub mod cashbook;
 pub mod chart;
 pub mod company_accounting;
+pub mod consolidation;
 pub mod continuous;
 pub mod departments;
 pub mod depreciation;
