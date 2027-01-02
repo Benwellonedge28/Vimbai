@@ -55,3 +55,7 @@ Carry ActorRef, ActionScope, PolicyEdition, EvidenceCoverage with schema version
 **File-specific proposed acceptance (NotRun):** Two synthetic period descriptors share month label, differing Book/revision IDs. Only one has supplied override pointer. Reader shows separate recorded statuses and never opens a period.
 
 Original acceptance trace: `ACC102-09`. This is design qualification only; execution and owner acceptance remain NotRun.
+
+## As built, 2027-01-02
+
+Built in `governance/restricted_periods.rs`. Tested by `the_check_is_made_at_submission`.

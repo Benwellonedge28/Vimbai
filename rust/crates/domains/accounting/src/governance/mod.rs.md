@@ -55,3 +55,7 @@ Carry ActorRef, ActionScope, PolicyEdition, EvidenceCoverage with schema version
 **File-specific proposed acceptance (NotRun):** Two synthetic governance records share action label but different source editions; one lacks supplied review reference. Reader preserves separate records and makes no accounting changes.
 
 Original acceptance trace: `ACC102-09`. This is design qualification only; execution and owner acceptance remain NotRun.
+
+## As built, 2027-01-02
+
+Built in `governance.rs`.

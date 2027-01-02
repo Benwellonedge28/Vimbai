@@ -59,6 +59,7 @@ pub mod fund_accounting;
 pub mod fx_balances;
 pub mod fx_revaluation;
 pub mod fx_settlement;
+pub mod governance;
 pub mod ifrs_reports;
 pub mod intercompany;
 pub mod inventory_accounting;
