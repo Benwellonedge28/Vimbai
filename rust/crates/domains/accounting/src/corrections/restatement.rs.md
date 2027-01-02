@@ -45,3 +45,7 @@ Carry OriginalEffect, CorrectionIntent, Receipt, KnownAsOf with schema version, 
 # Testing
 
 **Proposed; NotRun.** ACC102-10 (NotRun). Given: Original USD 120 receivable remains immutable. A USD 40 qualifying correction is recorded once; an earlier attempted adjustment has no receipt. Expected: Show USD 80 under later qualified cut without losing original USD 120 or counting pending adjustment. Separate synthetic fixture: For restatement, compare a qualified closed snapshot to the same amounts from a later edition containing pending evidence. The earlier edition cannot acquire later evidence or label it an actual.
+
+## As built, 2027-01-02
+
+Built in `corrections/restatement.rs`. Tested by `restatement_is_a_new_dated_edition`.

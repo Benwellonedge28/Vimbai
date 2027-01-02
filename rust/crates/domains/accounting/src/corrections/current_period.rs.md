@@ -45,3 +45,7 @@ Carry OriginalEffect, CorrectionIntent, Receipt, KnownAsOf with schema version, 
 # Testing
 
 **Proposed; NotRun.** ACC102-10 (NotRun). Given: Original USD 120 receivable remains immutable. A USD 40 qualifying correction is recorded once; an earlier attempted adjustment has no receipt. Expected: Show USD 80 under later qualified cut without losing original USD 120 or counting pending adjustment. Separate synthetic fixture: Keep the numeric values equal but substitute the scoped current period evidence from another Book or owner revision. The result remains unqualified; neither source record is rewritten.
+
+## As built, 2027-01-02
+
+Built in `corrections/current_period.rs`. Tested by `the_original_period_is_remembered`.

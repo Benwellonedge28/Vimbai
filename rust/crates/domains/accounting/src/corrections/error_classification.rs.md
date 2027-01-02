@@ -45,3 +45,7 @@ Carry OriginalEffect, CorrectionIntent, Receipt, KnownAsOf with schema version, 
 # Testing
 
 **Proposed; NotRun.** ACC102-10 (NotRun). Given: Original USD 120 receivable remains immutable. A USD 40 qualifying correction is recorded once; an earlier attempted adjustment has no receipt. Expected: Show USD 80 under later qualified cut without losing original USD 120 or counting pending adjustment. Separate synthetic fixture: Reuse the display label of error classification on a different exact identifier in a second owner namespace. The qualified first identifier stays distinct and the second cannot inherit its classification, relationship or authority.
+
+## As built, 2027-01-02
+
+Built in `corrections/error_classification.rs`. Tested by `unclear_cases_go_to_review`.
