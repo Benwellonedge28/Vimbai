@@ -45,3 +45,7 @@ Carry JournalIntent, OriginalOperation, ExpectedCut, CommittedReceipt with schem
 # Testing
 
 **Proposed; NotRun.** ACC102-04 (NotRun). Given: Ledger append commits but Accounting metadata persistence fails after response loss. Expected: Resolve original operation and verify exact durable receipt; repair metadata without a second journal or inferred rollback. Separate synthetic fixture: Replay the same authorised reconciliation input after an interrupted response and retain the original result if complete. A reused operation ID tied to a changed scope/revision must not overwrite the preceding result.
+
+## As built, 2027-01-02
+
+Built in `ledger_book/reconciliation.rs`. Tested by `an_unknown_reply_changes_nothing`.

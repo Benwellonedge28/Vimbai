@@ -41,6 +41,28 @@
 //! belong in a reversing entry. A posted entry can therefore not be edited or deleted here, and a draft
 //! can be deleted but still not edited.
 
+pub mod account_activity;
+pub mod adjustment_journal;
+pub mod balance_queries;
+pub mod book_context;
+pub mod corrections;
+pub mod general_journal;
+pub mod integrity_status;
+pub mod journal_classification;
+pub mod journal_queries;
+pub mod pagination;
+pub mod payments_journal;
+pub mod posting_gateway;
+pub mod posting_receipts;
+pub mod purchases_journal;
+pub mod receipts_journal;
+pub mod reconciliation;
+pub mod registry;
+pub mod returns_journal;
+pub mod sales_journal;
+pub mod service;
+pub mod snapshot_queries;
+
 use std::collections::BTreeMap;
 
 use crate::foreign_currency::functional_currency::{as_recorded, former_money, in_present_money};

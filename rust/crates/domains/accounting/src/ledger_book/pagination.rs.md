@@ -45,3 +45,7 @@ Carry JournalIntent, OriginalOperation, ExpectedCut, CommittedReceipt with schem
 # Testing
 
 **Proposed; NotRun.** ACC102-04 (NotRun). Given: Ledger append commits but Accounting metadata persistence fails after response loss. Expected: Resolve original operation and verify exact durable receipt; repair metadata without a second journal or inferred rollback. Separate synthetic fixture: Keep the numeric values equal but substitute the scoped pagination evidence from another Book or owner revision. The result remains unqualified; neither source record is rewritten.
+
+## As built, 2027-01-02
+
+Built in `ledger_book/pagination.rs`. Tested by `pages_from_different_cuts_are_not_merged`.
