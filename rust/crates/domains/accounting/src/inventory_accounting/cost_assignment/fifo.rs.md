@@ -55,3 +55,7 @@ Historical named case `ACC103-04` (NotRun), exact verified owner master line 210
 File-specific proposed acceptance (NotRun): Fixture shows stock issue record tied to lot L1 but quoted cost references lot L2; report mismatch rather than inferring assigned cost.
 
 [ACC103-04 acceptance](../../../ACCOUNTING-DESIGN.md) (NotRun). Cover this file’s exact invariant with qualifying and failing fixtures, checking typed result, scope/edition, and any actual owner outcome rather than a display status.
+
+## As built, 2027-01-02
+
+Built in `inventory_accounting/cost_assignment/fifo.rs`. Tested by `the_oldest_layer_is_used_first`.

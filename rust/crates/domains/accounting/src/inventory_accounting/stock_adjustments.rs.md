@@ -55,3 +55,7 @@ Historical named case `ACC103-04` (NotRun), exact verified owner master line 210
 File-specific proposed acceptance (NotRun): Count shows expected 10, observed 8; no adjustment receipt present, retain count difference and adjustment unknown.
 
 [ACC103-04 acceptance](../../ACCOUNTING-DESIGN.md) (NotRun). Cover this file’s exact invariant with qualifying and failing fixtures, checking typed result, scope/edition, and any actual owner outcome rather than a display status.
+
+## As built, 2027-01-02
+
+Built in `inventory_accounting/stock_adjustments.rs`. Tested by `a_count_difference_needs_its_movement_and_journal`.

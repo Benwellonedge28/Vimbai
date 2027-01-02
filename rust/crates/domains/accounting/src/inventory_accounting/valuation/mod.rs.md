@@ -55,3 +55,7 @@ Historical named case `ACC103-04` (NotRun), exact verified owner master line 210
 File-specific proposed acceptance (NotRun): Observed office-stock quantity 4 has cost evidence for only 3; report three cost-qualified and one unresolved.
 
 [ACC103-04 acceptance](../../../ACCOUNTING-DESIGN.md) (NotRun). Cover this file’s exact invariant with qualifying and failing fixtures, checking typed result, scope/edition, and any actual owner outcome rather than a display status.
+
+## As built, 2027-01-02
+
+Built in `inventory_accounting/valuation.rs`.

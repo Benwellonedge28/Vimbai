@@ -45,3 +45,7 @@ Carry CostBasis, EstimateEdition, Adjustment, PriorReceipt with schema version, 
 # Testing
 
 **Proposed; NotRun.** ACC103-04: Given: Three units received, two accepted and one quarantined, each USD 10. A sales view requests profit before accepted issue cost evidence is available. Expected: Recognize only eligible evidenced amounts/cut; known two accepted units USD 20 cannot be substituted for exact issued cost. Show missing cost explicitly. Confirm the net realisable value outcome keeps the same scoped evidence reference at the declared cut; unrelated effects remain unchanged.
+
+## As built, 2027-01-02
+
+Built in `inventory_accounting/valuation/net_realisable_value.rs`. Tested by `costs_to_complete_and_sell_come_off`.

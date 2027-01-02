@@ -45,3 +45,7 @@ Carry CostBasis, EstimateEdition, Adjustment, PriorReceipt with schema version, 
 # Testing
 
 **Proposed; NotRun.** Given: Three units received, two accepted and one quarantined, each USD 10. A sales view requests profit before accepted issue cost evidence is available. Expected: Recognize only eligible evidenced amounts/cut; known two accepted units USD 20 cannot be substituted for exact issued cost. Show missing cost explicitly. At this module, retain separate scoped records from before and after an unavailable required observation; preserve the previously qualified value and make local coverage visibly incomplete.
+
+## As built, 2027-01-02
+
+Built in `inventory_accounting/valuation/reversals.rs`. Tested by `restoration_is_capped`.
