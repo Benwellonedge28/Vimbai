@@ -45,3 +45,7 @@ Carry PolicyEdition, ApplicabilityWindow, Scope, Decision with schema version, s
 # Testing
 
 **Proposed; NotRun.** ACC102-06 (NotRun). Given: Two active policies give different treatment to the same fact at the effective date, with no declared precedence. Expected: Return ambiguity and send no protected intent. Historic edition remains readable and no reporting basis is silently substituted. Separate synthetic fixture: Reuse the display label of registry on a different exact identifier in a second owner namespace. The qualified first identifier stays distinct and the second cannot inherit its classification, relationship or authority.
+
+## As built, 2027-01-02
+
+Built in `policies/registry.rs`. Tested by `a_shared_name_returns_distinct_records`.

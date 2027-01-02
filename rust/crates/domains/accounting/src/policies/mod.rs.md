@@ -55,3 +55,7 @@ Carry PolicyEdition, ApplicabilityWindow, Scope, Decision with schema version, s
 **File-specific proposed acceptance (NotRun):** Two mock policies share name but different edition and requirement pointers; lookup returns distinct records and no policy is adopted or effect recorded.
 
 Original acceptance trace: `ACC102-06`. This is design qualification only; execution and owner acceptance remain NotRun.
+
+## As built, 2027-01-02
+
+Built in `policies.rs`. Tested by `an_edition_covers_a_half_open_interval`.

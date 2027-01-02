@@ -66,6 +66,7 @@ pub mod measures;
 pub mod opening_balances;
 pub mod payroll;
 pub mod periods;
+pub mod policies;
 pub mod principles;
 pub mod progress;
 pub mod queries;
