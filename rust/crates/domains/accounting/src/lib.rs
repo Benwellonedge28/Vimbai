@@ -68,6 +68,7 @@ pub mod ledger_book;
 pub mod ledger_checks;
 pub mod measures;
 pub mod opening_balances;
+pub mod payables;
 pub mod payroll;
 pub mod payroll_accounting;
 pub mod periods;

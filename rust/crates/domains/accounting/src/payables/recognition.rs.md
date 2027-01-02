@@ -54,3 +54,7 @@ Version the applicable `SupplierId, BillId, AllocationId, EffectiveDate, Money` 
 File-specific acceptance (NotRun): A synthetic bill reference exists but no accounting recognition record; expose accepted document and unknown recognized balance.
 
 Run [ACC105-06](../../ACCOUNTING-EVIDENCE-ACCEPTANCE-105.md#acc105-06) plus a module-specific test for the following rule: Recognize qualifying received goods or services and matching liability once, independently of final cash settlement. Assert the affected records and evidence links, not just totals. New behavior remains NotRun.
+
+## As built, 2027-01-02
+
+Built in `payables/recognition.rs`. Tested by `a_liability_is_recognised_once`.

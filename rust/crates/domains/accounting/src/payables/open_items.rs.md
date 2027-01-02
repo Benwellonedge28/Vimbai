@@ -54,3 +54,7 @@ Version the applicable `SupplierId, BillId, AllocationId, EffectiveDate, Money` 
 File-specific acceptance (NotRun): A synthetic item P has original USD 20 and recorded applied adjustment USD 2; return remaining 18 with original P and adjustment reference.
 
 Run [ACC105-06](../../ACCOUNTING-EVIDENCE-ACCEPTANCE-105.md#acc105-06) plus a module-specific test for the following rule: Preserve invoice ID, currency and as-of residual with separate contested and unapplied positions. Assert the affected records and evidence links, not just totals. New behavior remains NotRun.
+
+## As built, 2027-01-02
+
+Built in `payables/open_items.rs`. Tested by `only_applied_amounts_reduce_the_residual`.

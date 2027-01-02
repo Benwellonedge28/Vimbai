@@ -53,3 +53,7 @@ Version the applicable `SupplierId, BillId, AllocationId, EffectiveDate, Money` 
 File-specific proposed acceptance (NotRun): A synthetic USD 100 bill has external observation 30 but application absent; retain bill 100 and unallocated evidence 30.
 
 Run [ACC105-06](../../ACCOUNTING-EVIDENCE-ACCEPTANCE-105.md#acc105-06) plus a module-specific test for the following rule: Compose payable accounting from accepted bill, credit, allocation and settlement evidence under one Book scope. Assert the affected records and evidence links, not just totals. New behavior remains NotRun.
+
+## As built, 2027-01-02
+
+Built in `payables.rs`.
