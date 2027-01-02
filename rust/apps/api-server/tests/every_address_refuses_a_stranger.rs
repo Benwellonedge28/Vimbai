@@ -152,3 +152,145 @@ async fn a_stranger_is_refused_at_every_address_that_holds_a_books_records() {
         "too few record addresses were tried: {statuses:?}"
     );
 }
+
+/// The last words of an address a reader may ask by POST, as the gate lists them, and the addresses about the caller.
+const READS_BY_POST: [&str; 21] = [
+    "query",
+    "search",
+    "find",
+    "analyze",
+    "analyse",
+    "analysis",
+    "variance-analysis",
+    "quick-analysis",
+    "compare",
+    "comparison",
+    "decision",
+    "calculate",
+    "quote",
+    "convert",
+    "batch-convert",
+    "preview",
+    "simulate",
+    "what-if",
+    "estimate",
+    "validate",
+    "verify",
+];
+
+#[tokio::test]
+async fn a_viewer_reads_the_book_and_changes_nothing_in_it() {
+    let graph = Arc::new(MemoryGraph::new());
+    let router = vimbai_api::routed(Some(graph));
+    let calculators = vimbai_api::routed(None);
+    let owner = person(&router, "owner").await;
+    let (_, opened) = call(
+        &router,
+        Method::POST,
+        "/books",
+        Some(&owner),
+        None,
+        json!({"name": "The Owner's Trade", "currency": "USD", "tier": "business"}),
+    )
+    .await;
+    let book = opened["book"]["id"].as_str().expect("a Book").to_owned();
+    let viewer = person(&router, "viewer").await;
+    let (status, invited) = call(
+        &router,
+        Method::POST,
+        &format!("/books/{book}/members"),
+        Some(&owner),
+        Some(&book),
+        json!({"user_id": viewer, "role": "viewer", "wrapped_book_key": "a fixture key"}),
+    )
+    .await;
+    assert!(status.is_success(), "{invited}");
+    let (status, accepted) = call(
+        &router,
+        Method::POST,
+        &format!("/books/{book}/members/accept"),
+        Some(&viewer),
+        Some(&book),
+        json!({}),
+    )
+    .await;
+    assert!(status.is_success(), "{accepted}");
+
+    // the viewer reads
+    let (status, body) = call(
+        &router,
+        Method::GET,
+        "/accounting/accounts",
+        Some(&viewer),
+        Some(&book),
+        Value::Null,
+    )
+    .await;
+    assert_eq!(status, StatusCode::OK, "{body}");
+
+    // and at every address that could change the Book, is refused before the handler reads what was sent
+    let mut changed: Vec<String> = Vec::new();
+    let mut refused = 0;
+    for (method, path) in addresses() {
+        // the calculators hold nothing; the zero-trust service answers only a signed caller, and refuses everyone else itself
+        if method == Method::GET
+            || BOOK_LESS.iter().any(|open| path.starts_with(open))
+            || ["/mfa-auth", "/calc/", "/zero-trust-data"]
+                .iter()
+                .any(|own| path.starts_with(own))
+        {
+            continue;
+        }
+        let last = path
+            .trim_end_matches('/')
+            .rsplit('/')
+            .next()
+            .unwrap_or_default()
+            .to_owned();
+        if method == Method::POST && READS_BY_POST.contains(&last.as_str()) {
+            continue;
+        }
+        let (calculated, _) =
+            call(&calculators, method.clone(), &path, None, None, json!({})).await;
+        if calculated != StatusCode::NOT_FOUND && calculated != StatusCode::METHOD_NOT_ALLOWED {
+            continue;
+        }
+        let (status, body) = call(
+            &router,
+            method.clone(),
+            &path,
+            Some(&viewer),
+            Some(&book),
+            json!({}),
+        )
+        .await;
+        match status {
+            StatusCode::FORBIDDEN => refused += 1,
+            // not served here: the address is published by a service this engine does not answer
+            StatusCode::NOT_FOUND if body.is_null() => {}
+            other => changed.push(format!(
+                "{method} {path} answered {other}: {}",
+                body.to_string().chars().take(120).collect::<String>()
+            )),
+        }
+    }
+    assert!(
+        changed.is_empty(),
+        "{} addresses were not refused to a viewer:\n{}",
+        changed.len(),
+        changed.join("\n")
+    );
+    assert!(refused > 300, "only {refused} changes were refused");
+
+    // the same change from someone whose role writes goes through to the handler
+    let (status, body) = call(
+        &router,
+        Method::POST,
+        "/accounting/accounts",
+        Some(&owner),
+        Some(&book),
+        json!({"account_number": "1099", "name": "Float", "account_type": "asset"}),
+    )
+    .await;
+    assert!(status.is_success(), "{body}");
+}

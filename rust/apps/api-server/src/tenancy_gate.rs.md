@@ -173,3 +173,7 @@ D4 requires signed-off route matrix, context adapter, ADR membership resolution,
 #### 14.18 Outstanding decisions
 
 Conflict ADR-010 versus fallback is unresolved. Keep discussion and testing behind proposal status. Also map the full route and WebSocket set and confirm internal membership transport. No runtime tests or freeze.
+
+## As built, 2027-01-02
+
+`check` now also refuses a change to the Book from a role that only reads it (a viewer or an auditor of a Book no organisation owns), using `Access::may_write`. A change is every method but GET, HEAD and OPTIONS, except a POST whose last address word is in `READS_BY_POST` (query, search, compare, calculate and the like). Addresses about the caller's own account (`/mfa-auth`) are left to their handlers. Before this a viewer's empty request was accepted at about a hundred addresses, among them creating accounts and funds, declaring dividends and deleting automation rules. `rust/apps/api-server/tests/every_address_refuses_a_stranger.rs` walks every published address as a viewer.

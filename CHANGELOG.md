@@ -9,6 +9,8 @@ Notable changes, newest first. Format follows Keep a Changelog; versions follow 
 - The on-device runtime and the sync server let a token through for as long as its signature held, even after its session
   was ended, its password changed or its account switched off. Their gateway now asks the identity door whether the
   session is still open before it names the caller, and refuses when it is not or cannot be checked.
+- A viewer or auditor of a Book could change it: the gate asked only whether the caller was a member. It now refuses every
+  change from a role that only reads, while searches, comparisons and sums asked by POST still answer.
 
 ### Added
 
