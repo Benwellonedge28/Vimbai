@@ -53,3 +53,7 @@ Version the applicable `MeasureKind, LedgerCut, PolicyRevision, CoverageState, M
 File-specific proposed acceptance (NotRun): Revenue USD100 with no cost coverage stays incomplete; separate verified USD60 cost permits USD40 subtotal.
 
 Run [ACC105-04](../../ACCOUNTING-EVIDENCE-ACCEPTANCE-105.md#acc105-04) plus a module-specific test for the following rule: Use qualified recognized revenue and comparable cost of sales; missing cost coverage makes the subtotal incomplete, not equal to revenue. Assert the affected records and evidence links, not just totals. New behavior remains NotRun.
+
+## As built, 2027-01-02
+
+Built in `measures/gross_profit.rs`. Tested by `no_cost_is_incomplete`.

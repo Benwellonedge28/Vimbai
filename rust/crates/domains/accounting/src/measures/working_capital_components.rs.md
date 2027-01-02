@@ -53,3 +53,7 @@ Version the applicable `MeasureKind, LedgerCut, PolicyRevision, CoverageState, M
 File-specific proposed acceptance (NotRun): Current asset USD80 and liability USD30 yield USD50; unmapped EUR5 held separately.
 
 Run [ACC105-04](../../ACCOUNTING-EVIDENCE-ACCEPTANCE-105.md#acc105-04) plus a module-specific test for the following rule: Map qualified current assets and current liabilities by approved basis and stable scope before subtracting. Assert the affected records and evidence links, not just totals. New behavior remains NotRun.
+
+## As built, 2027-01-02
+
+Built in `measures/working_capital_components.rs`. Tested by `unmapped_amounts_are_held_apart`.

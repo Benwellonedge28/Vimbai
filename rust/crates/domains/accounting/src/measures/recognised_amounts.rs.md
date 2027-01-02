@@ -53,3 +53,7 @@ Version the applicable `MeasureKind, LedgerCut, PolicyRevision, CoverageState, M
 File-specific proposed acceptance (NotRun): USD10 recognized and USD10 proposed produce one qualified and one provisional row, not USD20 committed.
 
 Run [ACC105-04](../../ACCOUNTING-EVIDENCE-ACCEPTANCE-105.md#acc105-04) plus a module-specific test for the following rule: Exclude forecasts and unposted proposals from committed views unless presented separately as explicitly provisional. Assert the affected records and evidence links, not just totals. New behavior remains NotRun.
+
+## As built, 2027-01-02
+
+Built in `measures/recognised_amounts.rs`. Tested by `proposals_are_not_committed`.

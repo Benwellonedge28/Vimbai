@@ -53,3 +53,7 @@ Version the applicable `InvestigationId, EffectId, AccountId, ApprovalRevision, 
 File-specific proposed acceptance (NotRun): Case C has two inconsistent candidate explanations and no evidence outcome; retain both unresolved.
 
 Run [ACC105-13](../../ACCOUNTING-EVIDENCE-ACCEPTANCE-105.md#acc105-13) plus a module-specific test for the following rule: Preserve case timeline, candidate explanations and evidence gaps; candidate inference does not authorize posting. Assert the affected records and evidence links, not just totals. New behavior remains NotRun.
+
+## As built, 2027-01-02
+
+Built in `suspense/investigation.rs`. Tested by `candidates_are_not_a_resolution`.

@@ -53,3 +53,7 @@ Version the applicable `ItemId, DueDate, AsOf, BucketPolicyRevision, Money` enve
 File-specific proposed acceptance (NotRun): Boundaries 10,10 are rejected; valid 10,20 sends age 25 to terminal and unavailable date to undated.
 
 Run [ACC105-01](../../ACCOUNTING-EVIDENCE-ACCEPTANCE-105.md#acc105-01) plus a module-specific test for the following rule: Version positive increasing bucket boundaries and define explicit terminal bucket and undated disposition. Assert the affected records and evidence links, not just totals. New behavior remains NotRun.
+
+## As built, 2027-01-02
+
+Built in `ageing/configuration.rs`. Tested by `repeated_boundaries_are_refused`.

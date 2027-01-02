@@ -53,3 +53,7 @@ Version the applicable `InvestigationId, EffectId, AccountId, ApprovalRevision, 
 File-specific proposed acceptance (NotRun): Two unknown amounts same value but different cause IDs remain distinct open items.
 
 Run [ACC105-13](../../ACCOUNTING-EVIDENCE-ACCEPTANCE-105.md#acc105-13) plus a module-specific test for the following rule: Route an unresolved amount to permitted suspense classification only with visible cause and stable identity. Assert the affected records and evidence links, not just totals. New behavior remains NotRun.
+
+## As built, 2027-01-02
+
+Built in `suspense/classification.rs`. Tested by `each_item_keeps_its_cause`.

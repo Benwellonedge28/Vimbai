@@ -24,6 +24,13 @@
 
 use std::collections::BTreeMap;
 
+pub mod accounting_aggregates;
+pub mod carrying_amounts;
+pub mod gross_profit;
+pub mod net_profit;
+pub mod recognised_amounts;
+pub mod working_capital_components;
+
 use serde_json::{json, Value};
 use vimbai_common::Money;
 use vimbai_store::amounts::{amount, wire};

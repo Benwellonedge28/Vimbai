@@ -53,3 +53,7 @@ Version the applicable `InvestigationId, EffectId, AccountId, ApprovalRevision, 
 File-specific proposed acceptance (NotRun): USD50 open and independently observed USD20 clearance leaves USD30 open; no implied second clearance.
 
 Run [ACC105-13](../../ACCOUNTING-EVIDENCE-ACCEPTANCE-105.md#acc105-13) plus a module-specific test for the following rule: Transfer only approved linked amount to its resolved account and leave disputed residual in suspense. Assert the affected records and evidence links, not just totals. New behavior remains NotRun.
+
+## As built, 2027-01-02
+
+Built in `suspense/clearance.rs`. Tested by `one_clearance_applies_once`.

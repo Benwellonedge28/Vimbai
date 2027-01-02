@@ -27,7 +27,7 @@
 pub mod accruals;
 pub mod aged_payables;
 pub mod aged_receivables;
-mod ageing;
+pub mod ageing;
 pub mod assets;
 pub mod bad_debts;
 pub mod balance_sheet;
@@ -51,6 +51,7 @@ pub mod distributed;
 pub mod document_currency;
 pub mod doubtful_debts;
 pub mod equity;
+pub mod error;
 pub mod exchange;
 pub mod expenses;
 pub mod extensions;

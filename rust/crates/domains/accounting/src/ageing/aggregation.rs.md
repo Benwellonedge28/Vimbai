@@ -114,3 +114,7 @@ Carry InvoiceEdition, ExactDue, AllocationRef, RecordedCut with schema version, 
 ### Testing
 
 [ACC103-01 acceptance](../../ACCOUNTING-DESIGN.md) (NotRun). Cover this file’s exact invariant with qualifying and failing fixtures, checking typed result, scope/edition, and any actual owner outcome rather than a display status.
+
+## As built, 2027-01-02
+
+Built in `ageing/aggregation.rs`. Tested by `each_item_counts_once_per_currency`.

@@ -8,6 +8,12 @@
 //! This module holds what the two readers must agree about. What stays with each reader is what is genuinely different:
 //! which documents it reads, whose name it prints, and the sentence a person would send.
 
+pub mod aggregation;
+pub mod buckets;
+pub mod calculation;
+pub mod configuration;
+pub mod due_dates;
+
 use serde_json::{Map, Value};
 use vimbai_common::dates::days_between;
 use vimbai_common::Money;

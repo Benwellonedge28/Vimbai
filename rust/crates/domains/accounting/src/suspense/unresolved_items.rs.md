@@ -53,3 +53,7 @@ Version the applicable `InvestigationId, EffectId, AccountId, ApprovalRevision, 
 File-specific proposed acceptance (NotRun): Item I USD50 at C1, observed clearance USD20 at C2 retained as USD30 unresolved at C2 and C1 unchanged.
 
 Run [ACC105-13](../../ACCOUNTING-EVIDENCE-ACCEPTANCE-105.md#acc105-13) plus a module-specific test for the following rule: Retain unresolved item ID and open amount through cutoffs; partial clearance must not mark the entire case closed. Assert the affected records and evidence links, not just totals. New behavior remains NotRun.
+
+## As built, 2027-01-02
+
+Built in `suspense/unresolved_items.rs`. Tested by `partial_clearance_leaves_the_rest_open`.

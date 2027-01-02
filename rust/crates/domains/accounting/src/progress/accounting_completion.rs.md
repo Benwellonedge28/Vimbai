@@ -53,3 +53,7 @@ Version the applicable `BookScope, WorkItemId, EvidenceCut, Stage, BlockerCode` 
 File-specific proposed acceptance (NotRun): Three named obligations, one qualifying receipt, one draft and one missing yield one of three complete.
 
 Run [ACC105-07](../../ACCOUNTING-EVIDENCE-ACCEPTANCE-105.md#acc105-07) plus a module-specific test for the following rule: Measure evidence-qualified completed obligations against stated coverage and cutoff, not the number of jobs run. Assert the affected records and evidence links, not just totals. New behavior remains NotRun.
+
+## As built, 2027-01-02
+
+Built in `progress/accounting_completion.rs`. Tested by `one_of_three_is_complete`.

@@ -53,3 +53,7 @@ Version the applicable `BookScope, WorkItemId, EvidenceCut, Stage, BlockerCode` 
 File-specific proposed acceptance (NotRun): Ledger cut C2 and disclosure C1 produce stale/incomplete readiness.
 
 Run [ACC105-07](../../ACCOUNTING-EVIDENCE-ACCEPTANCE-105.md#acc105-07) plus a module-specific test for the following rule: Publish report readiness only when scope, policy, ledger and required disclosure cuts are coherent. Assert the affected records and evidence links, not just totals. New behavior remains NotRun.
+
+## As built, 2027-01-02
+
+Built in `progress/reporting_readiness.rs`. Tested by `mismatched_cuts_are_not_ready`.

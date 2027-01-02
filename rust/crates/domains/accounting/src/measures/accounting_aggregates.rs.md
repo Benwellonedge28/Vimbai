@@ -53,3 +53,7 @@ Version the applicable `MeasureKind, LedgerCut, PolicyRevision, CoverageState, M
 File-specific proposed acceptance (NotRun): USD5 at cut C1 and USD10 at C2 plus EUR8 at C1 yield distinct groups.
 
 Run [ACC105-04](../../ACCOUNTING-EVIDENCE-ACCEPTANCE-105.md#acc105-04) plus a module-specific test for the following rule: Aggregate qualified rows by declared accounting cut and currency rather than mixing currencies or accounting bases. Assert the affected records and evidence links, not just totals. New behavior remains NotRun.
+
+## As built, 2027-01-02
+
+Built in `measures/accounting_aggregates.rs`. Tested by `cuts_and_currencies_are_separate_groups`.
