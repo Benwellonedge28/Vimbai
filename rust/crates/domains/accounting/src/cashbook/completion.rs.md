@@ -45,3 +45,7 @@ Carry CashSource, ReportCut, ExactPosition, MatchStatus with schema version, sco
 # Testing
 
 **Proposed; NotRun.** ACC102-07 (NotRun). Given: Two bank rows share reference, date and USD 20 amount and neither has a unique attachment. Expected: Return ambiguous, preserve exact residual and open discrepancy, and neither apply nor claim settlement. Separate synthetic fixture: Keep the numeric values equal but substitute the scoped completion evidence from another Book or owner revision. The result remains unqualified; neither source record is rewritten.
+
+## As built, 2027-01-02
+
+Built in `cashbook/completion.rs`. Tested by `each_stage_needs_its_own_evidence`.

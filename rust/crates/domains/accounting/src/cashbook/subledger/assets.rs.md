@@ -45,3 +45,7 @@ Version `StatementLineId`, `SourceEntryId`, `Currency`, `Scope`, `SnapshotId`, `
 # Testing
 
 **Proposed; NotRun.** Two USD 30 statement rows share a reference. Do not match the first automatically, and do not treat an unqualified USD 30 observation as applied or posted. Separate synthetic fixture: Keep the numeric values equal but substitute the scoped assets evidence from another Book or owner revision. The result remains unqualified; neither source record is rewritten.
+
+## As built, 2027-01-02
+
+Built in `cashbook/subledger/assets.rs`. Tested by `a_payment_needs_its_acquisition_record`.

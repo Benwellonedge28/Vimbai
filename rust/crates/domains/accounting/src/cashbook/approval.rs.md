@@ -45,3 +45,7 @@ Carry CashSource, ReportCut, ExactPosition, MatchStatus with schema version, sco
 # Testing
 
 **Proposed; NotRun.** ACC102-07 (NotRun). Given: Two bank rows share reference, date and USD 20 amount and neither has a unique attachment. Expected: Return ambiguous, preserve exact residual and open discrepancy, and neither apply nor claim settlement. Separate synthetic fixture: Provide reviewed approval evidence for fictional revision 1 and substitute revision 2. The earlier review is historical only; issue no operative approval and make no external or financial change.
+
+## As built, 2027-01-02
+
+Built in `cashbook/approval.rs`. Tested by `an_approval_covers_one_revision_of_one_event`.

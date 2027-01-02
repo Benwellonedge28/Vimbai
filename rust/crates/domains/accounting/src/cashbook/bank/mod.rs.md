@@ -45,3 +45,7 @@ Version `StatementLineId`, `SourceEntryId`, `Currency`, `Scope`, `SnapshotId`, `
 # Testing
 
 **Proposed; NotRun.** NotRun. Two USD 30 statement rows share a reference. Do not match the first automatically, and do not treat an unqualified USD 30 observation as applied or posted. For cashbook bank, run the following synthetic assertion without contacting real owners or providers: Run an isolated use-site check importing the documented surface for adjustments.rs, deposits_in_transit.rs, ledger_items.rs, outstanding_items.rs, statement_items.rs. The module import alone must leave owner records and effect counts unchanged. Run the explicit archived-case call through its typed boundary and verify no silent substitution of missing owner evidence.
+
+## As built, 2027-01-02
+
+Built in `cashbook/bank.rs`. Tested by `the_unmatched_remainder_is_kept`.
