@@ -53,3 +53,7 @@ Version the applicable `JournalPurpose, SourceId, EffectId, BookScope, Lines` en
 File-specific proposed acceptance (NotRun): Two descriptions same label and different IDs must remain separate entries.
 
 Run [ACC105-12](../../ACCOUNTING-EVIDENCE-ACCEPTANCE-105.md#acc105-12) plus a module-specific test for the following rule: Resolve approved purpose-to-handler mapping by identifier and revision, never by consumer name. Assert the affected records and evidence links, not just totals. New behavior remains NotRun.
+
+## As built, 2027-01-02
+
+Built in `subsidiary_journals/registry.rs`. Tested by `the_consumer_does_not_choose`.

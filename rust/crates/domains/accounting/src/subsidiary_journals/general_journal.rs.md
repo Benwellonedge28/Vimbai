@@ -53,3 +53,7 @@ Version the applicable `JournalPurpose, SourceId, EffectId, BookScope, Lines` en
 File-specific proposed acceptance (NotRun): Two equal USD5 candidate lines are only candidate absent owner receipt; no posted label.
 
 Run [ACC105-12](../../ACCOUNTING-EVIDENCE-ACCEPTANCE-105.md#acc105-12) plus a module-specific test for the following rule: Validate explicit journal type, scope and exact balanced lines before Ledger Services submit; no default approval. Assert the affected records and evidence links, not just totals. New behavior remains NotRun.
+
+## As built, 2027-01-02
+
+Built in `subsidiary_journals/general_journal.rs`. Tested by `nothing_is_approved_by_default`.

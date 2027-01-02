@@ -53,3 +53,7 @@ Version the applicable `JournalPurpose, SourceId, EffectId, BookScope, Lines` en
 File-specific proposed acceptance (NotRun): Two copies of same supplier reference and qualified accepted item produce one observation with provenance, not two liabilities.
 
 Run [ACC105-12](../../ACCOUNTING-EVIDENCE-ACCEPTANCE-105.md#acc105-12) plus a module-specific test for the following rule: Recognize supported purchases from accepted economic evidence and avoid duplicate liabilities on supplier retransmit. Assert the affected records and evidence links, not just totals. New behavior remains NotRun.
+
+## As built, 2027-01-02
+
+Built in `subsidiary_journals/purchases_journal.rs`. Tested by `a_retransmitted_bill_is_not_a_second_liability`.

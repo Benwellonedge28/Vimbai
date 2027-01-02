@@ -37,6 +37,17 @@
 //! The shipped receivable and payable ledgers filtered on a date belonging to a node their query never
 //! matched, so the filter did nothing. The port filters on the document's own date, which is what it meant.
 
+pub mod adjustment_journal;
+pub mod general_journal;
+pub mod journal_classification;
+pub mod payments_journal;
+pub mod purchases_journal;
+pub mod receipts_journal;
+pub mod reconciliation;
+pub mod registry;
+pub mod returns_journal;
+pub mod sales_journal;
+
 use serde_json::{json, Value};
 use vimbai_books::configuration::figures::{kept, RECORDED_IN};
 use vimbai_common::Money;

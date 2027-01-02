@@ -53,3 +53,7 @@ Version the applicable `JournalPurpose, SourceId, EffectId, BookScope, Lines` en
 File-specific proposed acceptance (NotRun): Observed outflow ID P with no settlement proof remains unqualified; no transfer action.
 
 Run [ACC105-12](../../ACCOUNTING-EVIDENCE-ACCEPTANCE-105.md#acc105-12) plus a module-specific test for the following rule: Record qualified outflow effects with independently verified settlement or a clearly provisional stage; no transfer execution. Assert the affected records and evidence links, not just totals. New behavior remains NotRun.
+
+## As built, 2027-01-02
+
+Built in `subsidiary_journals/payments_journal.rs`. Tested by `no_proof_no_qualification`.
