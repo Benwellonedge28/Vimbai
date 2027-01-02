@@ -29,6 +29,15 @@
 //! The accounts are found by what the Book's own chart calls them and by their type, never by a number, and a caller may
 //! name them when a Book numbers its chart its own way.
 
+pub mod accrued_expenses;
+pub mod accrued_income;
+pub mod deferred_income;
+pub mod lifecycle;
+pub mod measurement;
+pub mod prepayments;
+pub mod recognition;
+pub mod schedules;
+
 use serde_json::{json, Value};
 use vimbai_books::configuration::figures::RECORDED_IN;
 use vimbai_common::Money;
