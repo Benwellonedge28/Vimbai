@@ -45,3 +45,7 @@ For persisted own-state and interoperable results use an explicitly versioned sc
 # Testing
 
 **Proposed; NotRun.** **Foreign Currency / NotRun.** EUR 100 initially at USD 1.10/EUR carries USD 110. Apply accepted EUR 40 at USD 1.20/EUR with no intervening remeasurement: USD 48 consideration, USD 44 carrying portion, USD 4 gain on an asset, EUR 60 and USD 66 remain. Replay does not consume residual twice. Separate synthetic fixture: Keep the numeric values equal but substitute the scoped unrealised evidence from another Book or owner revision. The result remains unqualified; neither source record is rewritten.
+
+## As built, 2027-01-02
+
+Built in `foreign_currency/revaluation/unrealised.rs`. Tested by `realised_and_unrealised_are_apart`.

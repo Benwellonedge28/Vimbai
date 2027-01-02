@@ -54,3 +54,7 @@ For persisted own-state and interoperable results use an explicitly versioned sc
 File-specific acceptance (NotRun): Mock journal EUR100 and report view USD110 at T1; a later T2 edition cannot change T1 display or the EUR100 journal source amount.
 
 Use the [ACC104-06 acceptance case](../../../ACCOUNTING-CUTOVER-ACCEPTANCE-104.md#acc104-06) for the end-to-end boundary. Add module-level checks for this specific rule: Compose qualified report translation snapshot, allocation and disclosure without changing source journal currency. Include at least one negative case from Errors; compare causal IDs and effects, not only totals. New contract tests are NotRun; existing test results cover the unchanged source only.
+
+## As built, 2027-01-02
+
+Built in `foreign_currency/translation.rs`.

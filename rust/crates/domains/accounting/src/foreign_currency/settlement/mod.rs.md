@@ -54,3 +54,7 @@ For persisted own-state and interoperable results use an explicitly versioned sc
 File-specific acceptance (NotRun): Fixture exposure EUR100 with observed EUR40 and missing application reference. The view retains EUR100 outstanding and EUR40 as observed unapplied, no new ledger effect.
 
 Use the [ACC104-06 acceptance case](../../../ACCOUNTING-CUTOVER-ACCEPTANCE-104.md#acc104-06) for the end-to-end boundary. Add module-level checks for this specific rule: Route a verified settlement observation to an explicit application; currency conversion alone is not payment. Include at least one negative case from Errors; compare causal IDs and effects, not only totals. New contract tests are NotRun; existing test results cover the unchanged source only.
+
+## As built, 2027-01-02
+
+Built in `foreign_currency/settlement.rs`. Tested by `eur_40_at_1_20_gains_usd_4_and_leaves_eur_60_at_usd_66`.

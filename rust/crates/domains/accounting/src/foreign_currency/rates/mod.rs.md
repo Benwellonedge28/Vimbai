@@ -54,3 +54,7 @@ For persisted own-state and interoperable results use an explicitly versioned sc
 File-specific acceptance (NotRun): A mock EUR/USD record R1 with purpose Initial and value 1.10 is available but settlement-purpose evidence absent. Rate view returns R1 only for Initial and missing for Settlement.
 
 Use the [ACC104-06 acceptance case](../../../ACCOUNTING-CUTOVER-ACCEPTANCE-104.md#acc104-06) for the end-to-end boundary. Add module-level checks for this specific rule: Bind rate selection to pair, direction, policy revision and named purpose; missing rates stay missing. Include at least one negative case from Errors; compare causal IDs and effects, not only totals. New contract tests are NotRun; existing test results cover the unchanged source only.
+
+## As built, 2027-01-02
+
+Built in `foreign_currency/rates.rs`. Tested by `an_initial_rate_is_not_a_settlement_rate`.
