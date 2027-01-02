@@ -32,6 +32,7 @@ use serde_json::{json, Map, Value};
 use vimbai_common::ids::service_id;
 
 use crate::conflict::{self, Claim};
+use vimbai_books::foundation::book_type::Classification;
 use vimbai_ledger_core::offline_contracts::authoritative_effect::{elevate, LocalWork};
 use vimbai_ledger_core::offline_contracts::authority_model::{standing, OfflineStanding};
 use vimbai_ledger_core::offline_contracts::conflict_classification::{classify, OfflineConflict};
@@ -146,11 +147,41 @@ fn append_audit(
     Ok(())
 }
 
+/// The tier an older app shows a typed Book as. Only for display: it never decides the Book's type.
+fn tier_shown_for(profile: vimbai_books::foundation::book_type::BookTypeId) -> &'static str {
+    use vimbai_books::foundation::book_type::BookTypeId;
+    match profile {
+        BookTypeId::Personal => "personal",
+        BookTypeId::Household => "household",
+        BookTypeId::Community => "group",
+        BookTypeId::Hustle | BookTypeId::SoleTrader | BookTypeId::Company => "business",
+    }
+}
+
+/// What the Books registry says a stored Book is: its type and edition, or unresolved with its tier.
+fn book_type_answer(record: &Value) -> Value {
+    match vimbai_books::foundation::book::Book::from_record(record) {
+        Ok(book) => match book.descriptor.classification {
+            Classification::Resolved { profile, edition } => {
+                json!({"book_type": profile.id(), "book_type_edition": edition, "resolved": true})
+            }
+            Classification::Unresolved { .. } => {
+                vimbai_books::registry::discovery::legacy(&text(record, "tier"))
+            }
+        },
+        // a type this engine does not know is kept and shown as it was written
+        Err(_) => {
+            json!({"book_type": text(record, "book_type"), "resolved": false, "supported": false})
+        }
+    }
+}
+
 fn book_answer(record: &Value) -> Value {
     json!({
         "id": text(record, "id"),
         "name": text(record, "name"),
         "tier": text(record, "tier"),
+        "type": book_type_answer(record),
         "description": text(record, "description"),
         "folder": text(record, "folder"),
         "created_by": text(record, "created_by"),
@@ -167,7 +198,6 @@ fn stated_limit(payload: &Value, fallback: i64) -> i64 {
     }
 }
 
-/// The sequence the Book has reached, which is what a device quotes back when it pulls.
 /// The server's receipt for one entry: where it sits in the Book, and its standing, which is committed only because the
 /// Book holds it. A device that has only delivered an entry, with no receipt, still shows it as delivered.
 fn receipt(entry_id: &str, seq: i64, book_id: &str) -> Value {
@@ -205,6 +235,7 @@ fn pushing(book_id: &str) -> std::sync::MutexGuard<'static, ()> {
     turn.lock().unwrap_or_else(|poisoned| poisoned.into_inner())
 }
 
+/// The sequence the Book has reached, which is what a device quotes back when it pulls.
 fn book_seq(graph: &(impl Graph + ?Sized), book_id: &str) -> i64 {
     book_of(graph, book_id)
         .map(|record| count(&record, "seq"))
@@ -217,11 +248,40 @@ pub fn create_book(
     scope: &BookScope,
     payload: &Value,
 ) -> Result<Value, StoreError> {
-    let tier = text(payload, "tier");
-    // anything outside the five tiers is refused by name rather than stored and puzzled over later
-    if !TIERS.contains(&tier.as_str()) {
-        return Err(refused(&format!("tier must be one of {TIERS:?}")));
-    }
+    // What kind of Book this is, as the Books registry resolves it: a launch profile at an exact edition, or the tier an
+    // older app sends, kept as written and unresolved. A tier outside the five is refused by name, and no tier is ever
+    // turned into a profile here.
+    let asked_type = text(payload, "book_type");
+    let asked_tier = text(payload, "tier");
+    let edition = payload
+        .get("book_type_edition")
+        .and_then(Value::as_u64)
+        .and_then(|one| u32::try_from(one).ok());
+    let classification = vimbai_books::registry::resolution::for_new_book(
+        &vimbai_books::registry::registration::Registry::launch(),
+        Some(asked_type.as_str()),
+        edition,
+        Some(asked_tier.as_str()),
+    )
+    .map_err(|error| match error {
+        vimbai_books::errors::BookError::ProfileUnknown(_) if asked_type.trim().is_empty() => {
+            refused(&format!("tier must be one of {TIERS:?}"))
+        }
+        other => refused(other.message()),
+    })?;
+    let (tier, typed) = match &classification {
+        Classification::Resolved { profile, edition } => {
+            // an older app still reads the tier, so a typed Book carries the tier its kind of Book was always shown
+            // as; the type, not the tier, is what the Book is
+            let tier = if TIERS.contains(&asked_tier.as_str()) {
+                asked_tier.clone()
+            } else {
+                tier_shown_for(*profile).to_owned()
+            };
+            (tier, Some((profile.id(), *edition)))
+        }
+        Classification::Unresolved { .. } => (asked_tier.clone(), None),
+    };
     let name = text(payload, "name");
     if name.trim().is_empty() || name.chars().count() > 120 {
         return Err(refused("name must be between 1 and 120 characters"));
@@ -235,6 +295,10 @@ pub fn create_book(
             "id": book_id,
             "name": name,
             "tier": tier,
+            "book_type": typed.map(|(id, _)| id).unwrap_or_default(),
+            "book_type_edition": typed.map(|(_, edition)| edition),
+            "book_type_source": if typed.is_some() { "chosen_at_opening" } else { "" },
+            "descriptor_revision": 1,
             "description": text(payload, "description"),
             "folder": folder,
             "created_by": scope.user_id,

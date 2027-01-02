@@ -9,5 +9,6 @@ description = "Book sync: the shared Books a person belongs to, their members, d
 [dependencies]
 vimbai_common = { path = "../../common" }
 vimbai_store = { path = "../../adapters/database" }
+vimbai_books = { path = "../books" }
 vimbai_ledger_core = { path = "../../kernel/ledger-core", package = "vimbai-ledger-core" }
 serde_json = { workspace = true }
