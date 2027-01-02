@@ -1,3 +1,15 @@
+# src/transaction/idempotency/conflicting_reuse.rs
+
+## As built, 2027-01-01
+
+One operation id used again with other content is a conflict. It makes no new entry and is not a retry.
+
+| Rule | Where it is tested |
+| --- | --- |
+| The same operation with another amount is a conflict | `the_same_operation_with_another_amount_is_a_conflict` in this file |
+
+## The design
+
 # Ownership
 
 This file owns the transaction / idempotency / conflicting reuse financial integrity contract over supplied exact records and independently supplied immutable evidence.

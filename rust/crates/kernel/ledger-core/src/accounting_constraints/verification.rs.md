@@ -1,3 +1,15 @@
+# src/accounting_constraints/verification.rs
+
+## As built, 2027-01-01
+
+Checking an entry's accounting again later, under the policy edition it was recorded with. If that edition is not available the check is reported as not run, never as a pass under today's policy.
+
+| Rule | Where it is tested |
+| --- | --- |
+| A policy edition no longer held means the check did not run | `a_policy_edition_no_longer_held_means_the_check_did_not_run` in this file |
+
+## The design
+
 <!-- Ledger Core verification; planned design only, no implementation claimed. -->
 
 # Ownership

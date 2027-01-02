@@ -53,3 +53,7 @@ Apply [B03](../../../BOOKS-ACCEPTANCE-167.md#b03) plus the named invariant. Chec
 **File-specific proposed acceptance (NotRun):** Toy package has complete descriptor but one nonqualified provider-status reference. Validation marks unqualified; no imported records or permissions.
 
 Original acceptance trace: `rust/crates/platform/books/BOOKS-ACCEPTANCE-167.md#b03`. This is design qualification only; execution and owner acceptance remain NotRun.
+
+## As built, 2027-01-02
+
+Built in `validation.rs`. Tested by `all_three_checks_are_needed`.

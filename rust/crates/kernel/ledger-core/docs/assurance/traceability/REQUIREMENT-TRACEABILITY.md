@@ -1,5 +1,48 @@
 # Vimbai Ledger Core — Requirement Traceability
 
+## As built, 2027-01-01
+
+This section states what the code and tests show today. The design below it is kept as written.
+
+### Purpose
+
+Where each requirement of the ledger design is met: the file that carries it, its owner, and the test that shows it. Requirements:
+sections 43, 68 and 87 to 89 of [RECONCILED-REQUIREMENTS.md](../../../RECONCILED-REQUIREMENTS.md).
+
+### Mandatory invariants
+
+LC-001 to LC-050 are traced row by row in the [invariant catalogue](../../specifications/invariants/INVARIANT-CATALOGUE.md), which is
+the one place they are traced; this page does not repeat them.
+
+### Built files by design section
+
+| Section | Requirement | File | Owner | Test |
+| --- | --- | --- | --- | --- |
+| 7 | Foundation vocabulary, identities, scope, versions, errors | `src/foundation/{types,identifiers,scope,versions,errors}.rs` | Ledger Core | tests in `types.rs`, `versions.rs`; `src/tests.rs` |
+| 8 | Entry and line model | `src/model/{entry,line}.rs` | Ledger Core | `src/tests.rs` |
+| 9 | Double entry | `src/invariants/double_entry/` | Ledger Core | `an_entry_balances_in_each_currency_within_six_places_or_is_refused` |
+| 11, 22 | Journal integrity, hash chains | `src/integrity/hash_chains/`, `src/integrity/genesis.rs`, `src/integrity/digest.rs` | Ledger Core | `a_changed_entry_breaks_the_chain_where_it_changed`, golden vectors |
+| 12 | Posting authority | `src/posting/validated_intent.rs`, `stored_journal::admit_stored` | Ledger Core; Accounting calls it | `rust/tests/financial-integrity/tests/posting_door.rs` |
+| 13 | Idempotency | `src/transaction/idempotency/` | Ledger Core | `a_repeated_operation_posts_once_and_other_content_under_it_is_refused` |
+| 14 | Exact money | `src/monetary/precision/` | Ledger Core, Common | `a_seventh_place_is_refused_and_trailing_zeros_are_not` |
+| 19 | Balance integrity | `src/balance_integrity/` | Ledger Core | `rust/tests/scale/tests/long_chain.rs` |
+| 20 | Reversals | `src/corrections/reversal/` | Ledger Core | `a_reversal_is_the_whole_mirror_once_and_never_a_part` |
+| 21 | Canonical representation | `src/canonicalisation/` | Ledger Core | `the_same_facts_give_the_same_bytes_and_different_facts_different_bytes` |
+| 22 | Checkpoints | `src/integrity/checkpoints/` | Ledger Core; Security signs | CHK-01 to CHK-07 |
+
+### Sections not yet built
+
+15 currency integrity, 16 dimensions (carried and committed only), 17 policy constraints, 18 period constraints (Accounting's periods
+module holds today's rule), 23 temporal, 24 to 30 the contracts with other components, 31 interoperability, 33 performance, 35
+compatibility beyond the legacy stamp, 36 diagnostics. Each is built in the waves of section 88.58.
+
+### OVL findings
+
+The 300 OVL findings of the reconciliation review are open in this page's sense: none has been traced to evidence from code yet. They
+are closed as the files they name are built, and recorded here as they are.
+
+## The design
+
 **Status:** proposed normative design; implementation and independent qualification pending.
 
 **Authority:** `LEDGER-DESIGN.md`, sections 43, 68, 87–89; latest alias dispositions control physical paths.

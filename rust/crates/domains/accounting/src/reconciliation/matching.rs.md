@@ -54,3 +54,7 @@ Version the applicable `SessionId, SourceCut, LedgerCut, MatchId, Money` envelop
 File-specific acceptance (NotRun): Synthetic input Q matches two equal-valued rows L1 and L2 by description but lacks unique evidence; return both candidates, no selected match.
 
 Run [ACC105-09](../../ACCOUNTING-EVIDENCE-ACCEPTANCE-105.md#acc105-09) plus a module-specific test for the following rule: Use a unique eligible result or present ambiguous candidates; stable ordering of candidates never replaces business evidence. Assert the affected records and evidence links, not just totals. New behavior remains NotRun.
+
+## As built, 2027-01-02
+
+Built in `reconciliation/matching.rs`. Tested by `two_eligible_rows_are_ambiguous`.

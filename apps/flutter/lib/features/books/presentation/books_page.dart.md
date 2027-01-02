@@ -1,5 +1,10 @@
 # File companion: books_page.dart
 
+## As built, 2027-01-01
+
+Every word on this page, in its dialogs and in the notes it shows after a move, an invitation or a sync, is said in the app's language
+through `context.say` and `context.sayWith`, with French, Portuguese and Spanish held for each.
+
 **Exact source:** [apps/flutter/lib/features/books/presentation/books_page.dart](https://github.com/Benwellonedge28/Vimbai/blob/ddae2b599eecf9032955ce2d6fa2698e358ccd1d/apps/flutter/lib/features/books/presentation/books_page.dart)
 
 **Git blob:** `dcb4e0d650e40a9438e7bcd74473d9581071b7d2` · 22121 bytes · mode `100644`

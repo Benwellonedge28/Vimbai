@@ -1,3 +1,15 @@
+# src/recovery_contracts/missing_history.rs
+
+## As built, 2027-01-01
+
+Which parts of a history are missing. An interval that should hold entries and lacks some names them; an interval known to be empty is complete and says so. The two are never confused.
+
+| Rule | Where it is tested |
+| --- | --- |
+| A missing entry and an empty interval are different answers | `a_missing_entry_and_an_empty_interval_are_different_answers` in this file |
+
+## The design
+
 # Ownership
 
 This file owns the Ledger Core `recovery_contracts/missing_history` contract for responsible activation owner. Its implementation or test destination, `rust/crates/kernel/ledger-core/src/recovery_contracts/missing_history.rs`, is planned in the [pinned crate design](https://github.com/Benwellonedge28/Vimbai/blob/2187ba166dcc30a77bdfd54f24547caff9a3f0cb/rust/crates/kernel/ledger-core/LEDGER-DESIGN.md) and is not implemented at this commit.

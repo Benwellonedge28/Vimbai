@@ -1,3 +1,15 @@
+# src/currency/verification.rs
+
+## As built, 2027-01-01
+
+Checking money again before a result is called qualified: each line's currency is readable, every currency balances on its own, and any conversion equals its amount times its rate. Equal numbers in two currencies never make a balance.
+
+| Rule | Where it is tested |
+| --- | --- |
+| Five dollars against five euros does not balance | `five_dollars_against_five_euros_does_not_balance` in this file |
+
+## The design
+
 <!-- Ledger Core verification; planned design only, no implementation claimed. -->
 
 # Ownership

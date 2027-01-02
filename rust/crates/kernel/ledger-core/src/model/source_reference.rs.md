@@ -1,3 +1,15 @@
+# src/model/source_reference.rs
+
+## As built, 2027-01-01
+
+Where an entry's figures came from: the outside record's namespace, its reference and the version of it used. Taking a record in does not post it.
+
+| Rule | Where it is tested |
+| --- | --- |
+| The same reference from two sources or two versions is not the same source | `the_same_reference_from_two_sources_or_two_versions_is_not_the_same_source` in this file |
+
+## The design
+
 <!-- Ledger Core source reference; planned design only, no implementation claimed. -->
 
 # Ownership

@@ -1,3 +1,11 @@
+# benches/compound_journals.rs
+
+## As built, 2027-01-01
+
+What validating one journal of a thousand and four lines costs. Run with `cargo bench -p vimbai-ledger-core --bench compound_journals`. Five hundred and two debits and five hundred and two credits balance exactly, and every line is kept.
+
+## The design
+
 # Ownership
 
 This file owns multi-line compound journal validation benchmark for the kernel/ledger-core/benches benchmark design. The exact planned path is identified at [`rust/crates/kernel/ledger-core/LEDGER-DESIGN.md`](../LEDGER-DESIGN.md#L1955). It establishes a documentary contract and proposed qualification criterion, not current executable behavior.

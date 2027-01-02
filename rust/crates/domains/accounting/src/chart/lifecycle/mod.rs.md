@@ -53,3 +53,7 @@ For persisted own-state and interoperable results use an explicitly versioned sc
 File-specific proposed acceptance (NotRun): Account A1 has revision 1 current before supplied date and revision 2 proposed; preserve both, do not infer active V2.
 
 Use the [ACC104-07 acceptance case](../../../ACCOUNTING-CUTOVER-ACCEPTANCE-104.md#acc104-07) for the end-to-end boundary. Add module-level checks for this specific rule: Coordinate changes with expected account revision and an explicit effective date for compatibility views. Include at least one negative case from Errors; compare causal IDs and effects, not only totals. New contract tests are NotRun; existing test results cover the unchanged source only.
+
+## As built, 2027-01-02
+
+Built in `chart/lifecycle.rs`. Tested by `a_change_names_its_revision_and_date`.

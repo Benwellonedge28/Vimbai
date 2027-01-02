@@ -45,3 +45,7 @@ Carry PortVersion, Scope, OriginalOperation, ObservedOutcome with schema version
 # Testing
 
 **Proposed; NotRun.** ACC102-11 (NotRun). Given: An owner endpoint accepts the Accounting request but cannot yet supply scoped durable outcome evidence. Expected: Report pending/unknown; do not treat transport success as completed posting, and resolve with the original operation. Separate synthetic fixture: Provide reviewed authorisation evidence for fictional revision 1 and substitute revision 2. The earlier review is historical only; issue no operative approval and make no external or financial change.
+
+## As built, 2027-01-02
+
+Built in `ports/authorisation.rs`. Tested by `no_answer_is_not_permission`.

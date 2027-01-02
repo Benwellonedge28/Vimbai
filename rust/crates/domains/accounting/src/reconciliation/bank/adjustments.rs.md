@@ -54,3 +54,7 @@ Version the applicable `SessionId, SourceCut, LedgerCut, MatchId, Money` envelop
 File-specific acceptance (NotRun): A synthetic difference USD 3 has labelled explanation but no journal receipt; retain candidate and posted status absent.
 
 Run [ACC105-09](../../../ACCOUNTING-EVIDENCE-ACCEPTANCE-105.md#acc105-09) plus a module-specific test for the following rule: Produce a proposed accounting correction only for explained deviations; standalone match action never posts fees or interest. Assert the affected records and evidence links, not just totals. New behavior remains NotRun.
+
+## As built, 2027-01-02
+
+Built in `reconciliation/bank/adjustments.rs`. Tested by `an_explained_difference_is_a_proposal_not_a_posting`.

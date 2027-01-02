@@ -45,3 +45,7 @@ Version `container_edition`, `book_id`, `manifest_revision`, `scope_ref`, `compa
 # Testing
 
 **Proposed; NotRun.** At src/container/manifest/component_manifest.rs, use an isolated fixture for this contract: For component manifest, bind the container / manifest record to a stable scoped reference and effective edition; separate the planned, applied and independently verified states. Feed a contrasting observation with identical presentation but conflicting provenance; verify the original scope and no protected effect.
+
+## As built, 2027-01-02
+
+Built in `component_manifest.rs`. Tested by `a_component_entry_round_trips`.

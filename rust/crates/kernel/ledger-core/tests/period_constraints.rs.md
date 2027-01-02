@@ -1,3 +1,15 @@
+# tests/period_constraints.rs
+
+## As built, 2027-01-01
+
+Periods across the public face: a period closed between preparing an entry and committing it stops the entry, and the entry keeps its date.
+
+| Rule | Where it is tested |
+| --- | --- |
+| A close between preparing and committing stops the entry and keeps its date | `a_close_between_preparing_and_committing_stops_the_entry_and_keeps_its_date` in this file |
+
+## The design
+
 # Ownership
 
 This file owns the Ledger Core `tests/period_constraints` contract for implementation acceptance runner. Its implementation or test destination, `rust/crates/kernel/ledger-core/tests/period_constraints.rs`, is planned in the [pinned crate design](https://github.com/Benwellonedge28/Vimbai/blob/2187ba166dcc30a77bdfd54f24547caff9a3f0cb/rust/crates/kernel/ledger-core/LEDGER-DESIGN.md) and is not implemented at this commit.

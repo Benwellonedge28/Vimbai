@@ -53,3 +53,7 @@ Version the applicable `InvestigationId, EffectId, AccountId, ApprovalRevision, 
 File-specific proposed acceptance (NotRun): One case has unknown value, one USD10 observed unresolved; neither claims posting without receipt.
 
 Run [ACC105-13](../../ACCOUNTING-EVIDENCE-ACCEPTANCE-105.md#acc105-13) plus a module-specific test for the following rule: Use authorized suspense account and qualifying unresolved amount; uncertain amount without accounting basis does not create a posting. Assert the affected records and evidence links, not just totals. New behavior remains NotRun.
+
+## As built, 2027-01-02
+
+Built in `suspense/recognition.rs`. Tested by `an_unknown_amount_is_not_posted`.

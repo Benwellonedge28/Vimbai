@@ -1,3 +1,15 @@
+# src/validation/structural/metadata.rs
+
+## As built, 2027-01-01
+
+The facts an entry must carry for its format are present; facts the ledger does not know are kept aside as unknown, never read as something they might mean.
+
+| Rule | Where it is tested |
+| --- | --- |
+| An unknown fact is kept aside and a missing required one is refused | `an_unknown_fact_is_kept_aside_and_a_missing_required_one_is_refused` in this file |
+
+## The design
+
 # Ownership
 
 This file owns the validation / structural / metadata financial integrity contract over supplied exact records and independently supplied immutable evidence.

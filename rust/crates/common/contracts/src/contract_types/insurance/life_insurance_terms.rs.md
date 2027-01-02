@@ -1,3 +1,9 @@
+## As built, 2026-12-29
+
+This section describes the current code. Everything below it is the earlier design; where it says no Rust file exists, it is out of date.
+
+There is no Rust file for this page. Not built yet: the first user, the terms of a sale paid over several months, needs none of it.
+
 # Ownership
 
 This file owns the life insurance terms contract in Common Contracts `contract_types/insurance`. Planned Rust target: `src/contract_types/insurance/life_insurance_terms.rs`. See pinned [Common Contracts design](../../../CONTRACTS-DESIGN.md) at pinned source line 871. This is not an implemented target at the pin.

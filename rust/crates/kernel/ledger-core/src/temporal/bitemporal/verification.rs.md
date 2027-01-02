@@ -1,3 +1,15 @@
+# src/temporal/bitemporal/verification.rs
+
+## As built, 2027-01-01
+
+A record's revisions form one unbroken line: each has the same id, the next revision number, and becomes known exactly where the one before stopped being known. A gap or an overlap is refused.
+
+| Rule | Where it is tested |
+| --- | --- |
+| Revisions join end to end and a gap is refused | `revisions_join_end_to_end_and_a_gap_is_refused` in this file |
+
+## The design
+
 # Ownership
 
 This file owns the temporal / bitemporal / verification financial integrity contract over supplied exact records and independently supplied immutable evidence.

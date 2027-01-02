@@ -1,3 +1,15 @@
+# src/corrections/reason.rs
+
+## As built, 2027-01-01
+
+Why a correction was made: a reason from the owner's register, at the edition it was approved, with any free text beside it. Two corrections with the same words but different reasons stay different.
+
+| Rule | Where it is tested |
+| --- | --- |
+| The same words under two reasons are two reasons | `the_same_words_under_two_reasons_are_two_reasons` in this file |
+
+## The design
+
 # Ownership
 
 This file owns the Ledger Core `corrections/reason` contract for correction predicate caller. Its implementation or test destination, `rust/crates/kernel/ledger-core/src/corrections/reason.rs`, is planned in the [pinned crate design](https://github.com/Benwellonedge28/Vimbai/blob/2187ba166dcc30a77bdfd54f24547caff9a3f0cb/rust/crates/kernel/ledger-core/LEDGER-DESIGN.md) and is not implemented at this commit.

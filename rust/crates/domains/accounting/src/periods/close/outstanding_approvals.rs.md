@@ -45,3 +45,7 @@ For persisted own-state and interoperable results use an explicitly versioned sc
 # Testing
 
 **Proposed; NotRun.** **Periods / NotRun.** USD 1,000 posted income and USD 300 posted expense yield USD 700 net to retained earnings under the fixture policy. Simulate loss of reply after commit: find the original journal, verify reconciled opening evidence, and never issue a second close. Separate synthetic fixture: Provide reviewed outstanding approvals evidence for fictional revision 1 and substitute revision 2. The earlier review is historical only; issue no operative approval and make no external or financial change.
+
+## As built, 2027-01-02
+
+Built in `periods/close/outstanding_approvals.rs`. Tested by `an_approval_of_a_stale_payload_still_blocks`.

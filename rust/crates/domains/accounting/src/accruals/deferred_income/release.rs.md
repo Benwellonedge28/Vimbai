@@ -45,3 +45,7 @@ For persisted own-state and interoperable results use an explicitly versioned sc
 # Testing
 
 **Proposed; NotRun.** **Accruals / NotRun.** A USD 100 service estimate is posted, then an approved USD 120 bill matches it. Reverse USD 100 once, retain the original posted estimate and the USD 120 bill, and show USD 20 variance. Lost reversal reply does not cause another posting. Separate synthetic fixture: Provide reviewed release evidence for fictional revision 1 and substitute revision 2. The earlier review is historical only; issue no operative approval and make no external or financial change.
+
+## As built, 2027-01-02
+
+Built in `accruals/deferred_income/release.rs`. Tested by `release_never_exceeds_what_remains`.

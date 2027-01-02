@@ -45,3 +45,7 @@ Version `legacy_record_id`, `target_book_id`, `profile_mapping_revision`, `verif
 # Testing
 
 **Proposed; NotRun.** NotRun. Equal Book counts but crossed owner IDs fail cutover; test all six launch profiles and unmapped legacy tiers without deleting historical records. At the snapshot creation boundary, verify that run snapshot creation with isolated synthetic data; capture owned outcomes and cross-scope negative assertions. Record unfinished coverage separately.
+
+## As built, 2027-01-02
+
+Built in `snapshot_creation.rs`. It checks its answer is right before it times anything, and prints the time; run it with `cargo bench -p vimbai_books`.

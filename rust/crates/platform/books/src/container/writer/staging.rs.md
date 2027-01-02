@@ -51,3 +51,7 @@ Version `container_edition`, `book_id`, `manifest_revision`, `scope_ref`, `compa
 File-specific proposed acceptance (NotRun): Mock staged P rev2 exists, verified archive reference absent. Report staged candidate only, no published package or new Book record.
 
 Apply [B03](../../../BOOKS-ACCEPTANCE-167.md#b03) plus the named invariant. Check exact amounts and scope, independent receipts and no unintended writes. Planned acceptance is **NotRun**.
+
+## As built, 2027-01-02
+
+Built in `staging.rs`. Tested by `a_segment_is_staged_once`.

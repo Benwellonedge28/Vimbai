@@ -1,3 +1,15 @@
+# src/interoperability/import_validation.rs
+
+## As built, 2027-01-01
+
+Inspecting an import before anything is published: fields the ledger does not know, mappings that do not resolve, and evidence that is missing are each reported. Nothing is published by the inspection.
+
+| Rule | Where it is tested |
+| --- | --- |
+| An unknown field or an unmapped account keeps the import back | `an_unknown_field_or_an_unmapped_account_keeps_the_import_back` in this file |
+
+## The design
+
 # Ownership
 
 This file owns the Ledger Core `interoperability/import_validation` contract for staged migration verifier. Its implementation or test destination, `rust/crates/kernel/ledger-core/src/interoperability/import_validation.rs`, is planned in the [pinned crate design](https://github.com/Benwellonedge28/Vimbai/blob/2187ba166dcc30a77bdfd54f24547caff9a3f0cb/rust/crates/kernel/ledger-core/LEDGER-DESIGN.md) and is not implemented at this commit.

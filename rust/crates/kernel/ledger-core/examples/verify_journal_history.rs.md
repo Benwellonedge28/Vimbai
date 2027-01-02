@@ -1,3 +1,11 @@
+# examples/verify_journal_history.rs
+
+## As built, 2027-01-01
+
+An example of checking a short history: a sale and a later correction, stamped one after the other, verified from the Book's start. Run with `cargo run -p vimbai-ledger-core --example verify_journal_history`. Both entries stay as they are, each with its own id.
+
+## The design
+
 # Ownership
 
 This file owns historical journal set qualification for the kernel/ledger-core/examples example contract. The exact planned path is identified at [`rust/crates/kernel/ledger-core/LEDGER-DESIGN.md`](../LEDGER-DESIGN.md#L1980). It establishes a documentary contract and proposed qualification criterion, not current executable behavior.

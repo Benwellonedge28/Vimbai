@@ -45,3 +45,7 @@ Version `legacy_record_id`, `target_book_id`, `profile_mapping_revision`, `verif
 # Testing
 
 **Proposed; NotRun.** Exercise a qualifying fixture and one counterexample at this boundary: For backup chain, preserve original IDs, cutoff and metadata; verify scoped crosswalks and retain read-only staging until independently authorized. The latter must retain prior qualified state and cannot grant authority. For profile-sensitive branches, exercise Personal, Household, Community, Hustle, Sole Trader and Company separately; no default relabels ambiguous legacy profiles.
+
+## As built, 2027-01-02
+
+Built in `backup_chain.rs`. Tested by `a_gap_in_the_chain_fails`.

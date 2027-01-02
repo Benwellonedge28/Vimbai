@@ -45,3 +45,7 @@ Serialize scope, immutable revision, evidence cut and status separately from dis
 # Testing
 
 **Proposed; NotRun.** Synthetic: Preserve native Book ID despite uncertain profile mapping. Verify no new execution or external publication.
+
+## As built, 2027-01-02
+
+Built in `legacy_book.rs`. Tested by `the_native_id_is_kept_while_the_profile_is_unresolved`.

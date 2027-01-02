@@ -1,3 +1,9 @@
+## As built, 2026-12-28
+
+This section describes the current code. Everything below it is the earlier design; where it says no Rust file exists, it is out of date.
+
+There is no Rust file for this page. Not built yet: only Latin digits are written and read; other digits wait for a first user.
+
 <!-- Internationalisation rules contract; planned design only, no implementation claimed. -->
 
 # Ownership

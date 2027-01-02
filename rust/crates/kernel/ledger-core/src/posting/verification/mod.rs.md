@@ -1,3 +1,11 @@
+# src/posting/verification/mod.rs
+
+## As built, 2027-01-01
+
+Checking that what was committed is what was intended.
+
+## The design
+
 # Ownership
 
 This file owns the posting / verification / mod financial integrity contract over supplied exact records and independently supplied immutable evidence.

@@ -28,23 +28,11 @@ use vimbai_store::{
 };
 
 /// The four control accounts the service reconciles.
-pub const CONTROL_ACCOUNTS: [&str; 4] = [
-    "sales_ledger",
-    "purchases_ledger",
-    "bills_receivable",
-    "bills_payable",
-];
+pub const CONTROL_ACCOUNTS: [&str; 4] =
+    crate::control_accounts::classifications::catalogue::CONTROL_TYPES;
 
 /// The seven kinds of break it can record.
-pub const ERROR_TYPES: [&str; 7] = [
-    "duplicate_entry",
-    "posting_error",
-    "missing_entry",
-    "amount_mismatch",
-    "timing_difference",
-    "transfer_error",
-    "rounding_error",
-];
+pub const ERROR_TYPES: [&str; 7] = crate::control_accounts::classifications::catalogue::ERROR_TYPES;
 
 const PENDING: &str = "pending";
 const RESOLVED: &str = "resolved";
@@ -106,7 +94,7 @@ pub fn list_errors(
     status: &str,
     error_type: &str,
 ) -> Result<Value, StoreError> {
-    let mut found = Records::new(graph, RECONCILIATION_ERROR).list(scope, 2000)?;
+    let mut found = Records::new(graph, RECONCILIATION_ERROR).all_or_page(scope, 2000)?;
     found.reverse(); // the store lists newest first; the service answered oldest first
     if !error_type.is_empty() {
         require_one_of(error_type, &ERROR_TYPES, "error_type")?;
@@ -162,8 +150,9 @@ pub fn reconcile_control_account(
     });
 
     // a difference under a cent in either direction is a rounding artefact of the two ledgers, not a break
-    let tolerance = Money::parse("0.01").expect("a cent parses");
-    let reconciled = difference.abs() < tolerance;
+    let reconciled = crate::control_accounts::ReconciliationPolicy::shipped().within(
+        &crate::control_accounts::Variance::between("", &control_balance, &ledger_total),
+    );
 
     let as_of = text(payload, "as_of_date");
     let kept = remember(
@@ -190,7 +179,7 @@ pub fn list_reports(
     scope: &BookScope,
     limit: usize,
 ) -> Result<Value, StoreError> {
-    let mut found = Records::new(graph, RECONCILIATION_REPORT).list(scope, 2000)?;
+    let mut found = Records::new(graph, RECONCILIATION_REPORT).all_or_page(scope, 2000)?;
     found.reverse();
     let start = found.len().saturating_sub(limit);
     let window: Vec<Value> = found.split_off(start);

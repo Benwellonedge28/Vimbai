@@ -53,3 +53,7 @@ Apply [B05](../BOOKS-ACCEPTANCE-167.md#b05) plus the named invariant. Check exac
 **File-specific proposed acceptance (NotRun):** Fictional run A lists fixture size 8 but lacks its timing result; report NotRun rather than a throughput number; B has measurement metadata but no protection verification.
 
 Original acceptance trace: `rust/crates/platform/books/BOOKS-ACCEPTANCE-167.md#b05`. This is design qualification only; execution and owner acceptance remain NotRun.
+
+## As built, 2027-01-02
+
+Built in `encryption.rs`. It checks its answer is right before it times anything, and prints the time; run it with `cargo bench -p vimbai_books`.

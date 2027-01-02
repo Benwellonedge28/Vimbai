@@ -1,3 +1,15 @@
+# src/distributed_contracts/replication/verification.rs
+
+## As built, 2027-01-01
+
+Checking copied segments as a whole: each follows the one before in the same ledger, and each holds every place it claims. It reads what was given and says nothing of whether the copy is final.
+
+| Rule | Where it is tested |
+| --- | --- |
+| Segments must join and hold what they claim | `segments_must_join_and_hold_what_they_claim` in this file |
+
+## The design
+
 # Ownership
 
 This file owns the distributed contracts / replication / verification financial integrity contract over supplied exact records and independently supplied immutable evidence.

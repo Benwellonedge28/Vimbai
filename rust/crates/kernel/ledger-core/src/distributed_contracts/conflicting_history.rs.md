@@ -1,3 +1,15 @@
+# src/distributed_contracts/conflicting_history.rs
+
+## As built, 2027-01-01
+
+When two copies of a history disagree, both are shown with where they part, and neither is chosen. Settling which is right is for a person with authority, and history is never rewritten to make them agree.
+
+| Rule | Where it is tested |
+| --- | --- |
+| Both sides are kept and neither is chosen | `both_sides_are_kept_and_neither_is_chosen` in this file |
+
+## The design
+
 <!-- Conflicting History owner evidence; planned design only, no implementation claimed. -->
 
 # Ownership

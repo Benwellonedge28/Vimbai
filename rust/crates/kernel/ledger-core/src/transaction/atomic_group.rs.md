@@ -1,3 +1,15 @@
+# src/transaction/atomic_group.rs
+
+## As built, 2027-01-01
+
+A transaction owned by one Book applies all its entries or none. Entries in another Book's transaction are not made atomic with these by being sent together.
+
+| Rule | Where it is tested |
+| --- | --- |
+| Half applied is refused and two books are not one group | `half_applied_is_refused_and_two_books_are_not_one_group` in this file |
+
+## The design
+
 <!-- Atomic Group owner evidence; planned design only, no implementation claimed. -->
 
 # Ownership

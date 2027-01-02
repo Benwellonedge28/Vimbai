@@ -45,3 +45,7 @@ Version `snapshot_revision`, `backup_ref`, `original_operation_id`, `writer_epoc
 # Testing
 
 **Proposed; NotRun.** Exercise a qualifying fixture and one counterexample at this boundary: For incomplete container, consume the approved library/owner interface. The latter must retain prior qualified state and cannot grant authority.
+
+## As built, 2027-01-02
+
+Built in `incomplete_container.rs`. Tested by `missing_parts_are_named`.

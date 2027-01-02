@@ -53,3 +53,7 @@ For persisted own-state and interoperable results use an explicitly versioned sc
 File-specific proposed acceptance (NotRun): A synthetic cost observation 20 has no allocation or journal evidence; output only source 20 and unknown downstream outcomes.
 
 Use the [ACC104-04 acceptance case](../../ACCOUNTING-CUTOVER-ACCEPTANCE-104.md#acc104-04) for the end-to-end boundary. Add module-level checks for this specific rule: Compose accounting interpretation of cost inputs without usurping Costing source records or Calculations arithmetic. Include at least one negative case from Errors; compare causal IDs and effects, not only totals. New contract tests are NotRun; existing test results cover the unchanged source only.
+
+## As built, 2027-01-02
+
+Built in `cost_accounting.rs`. Tested by `missing_downstream_evidence_stays_unknown`.

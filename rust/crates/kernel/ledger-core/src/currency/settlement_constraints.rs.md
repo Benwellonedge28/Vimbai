@@ -1,3 +1,15 @@
+# currency/settlement_constraints.rs
+
+## As built, 2027-01-01
+
+Whether an amount owed has been settled. Settlement needs evidence that money moved, named by its owner; an allocation that merely adds up to the amount is not proof it was paid.
+
+| Rule | Where it is tested |
+| --- | --- |
+| An allocation that adds up without evidence is not a settlement | `an_allocation_that_adds_up_without_evidence_is_not_a_settlement` in this file |
+
+## The design
+
 <!-- Ledger Core settlement constraints; planned design only, no implementation claimed. -->
 
 # Ownership

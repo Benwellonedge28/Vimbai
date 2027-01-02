@@ -45,3 +45,7 @@ Version `snapshot_revision`, `backup_ref`, `original_operation_id`, `writer_epoc
 # Testing
 
 **Proposed; NotRun.** Exercise a qualifying fixture and one counterexample at this boundary: For recovery plan, preserve original IDs, cutoff and metadata; verify scoped crosswalks and retain read-only staging until independently authorized. The latter must retain prior qualified state and cannot grant authority.
+
+## As built, 2027-01-02
+
+Built in `recovery_plan.rs`. Tested by `a_migration_is_recovered_before_an_import`.

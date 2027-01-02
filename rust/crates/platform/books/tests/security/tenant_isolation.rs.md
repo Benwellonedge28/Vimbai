@@ -52,3 +52,7 @@ Version `legacy_record_id`, `target_book_id`, `profile_mapping_revision`, `verif
 File-specific acceptance (NotRun): Tenant A has nine ordinary supply records, tenant B has three. A-scoped summary must count exactly nine and expose no B count.
 
 Apply [B05](../../BOOKS-ACCEPTANCE-167.md#b05) plus the named invariant. Check exact amounts and scope, independent receipts and no unintended writes. Planned acceptance is **NotRun**.
+
+## As built, 2027-01-02
+
+Built in `tenant_isolation.rs`. Tested by `a_matching_name_reveals_nothing_across_tenants`.

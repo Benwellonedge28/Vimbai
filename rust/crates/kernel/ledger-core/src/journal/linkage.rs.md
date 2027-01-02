@@ -1,3 +1,15 @@
+# src/journal/linkage.rs
+
+## As built, 2027-01-01
+
+Links between entries, by kind: this entry reverses, adjusts or restates that one. A link never crosses into another Book.
+
+| Rule | Where it is tested |
+| --- | --- |
+| A link stays in its book and never points at itself | `a_link_stays_in_its_book_and_never_points_at_itself` in this file |
+
+## The design
+
 <!-- Ledger Core linkage; planned design only, no implementation claimed. -->
 
 # Ownership

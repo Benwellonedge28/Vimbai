@@ -1,3 +1,13 @@
+## As built, 2026-12-29
+
+This section describes the current code. Everything below it is the earlier design; where it says no Rust file exists, it is out of date.
+
+`ContractRevision` and `terms_on`: a revision governs from a day and was recorded on a day. The terms of a day as known on another are the latest revision recorded by then that governs from that day or before (D145-D).
+
+| Rule | Where it is tested |
+| --- | --- |
+| An amendment for a later period leaves earlier days and earlier readers as they were | `an_amendment_for_a_later_period_leaves_earlier_days_and_earlier_readers_as_they_were` in `amendments/amendment_validation.rs` |
+
 <!-- Contracts contract revision contract; planned design only, no implementation claimed. -->
 
 # Ownership

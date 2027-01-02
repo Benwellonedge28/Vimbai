@@ -49,3 +49,7 @@ Version `container_edition`, `book_id`, `manifest_revision`, `scope_ref`, `compa
 File-specific proposed acceptance (NotRun): Advertise three inert document edition records and supply two; require a partial document component, no final archive, and unchanged source editions.
 
 Original acceptance context: Apply [B03](../../../BOOKS-ACCEPTANCE-167.md#b03) plus the named invariant. Check exact amounts and scope, independent receipts and no unintended writes. Planned acceptance is **NotRun**.
+
+## As built, 2027-01-02
+
+Built in `export.rs`. Tested by `a_document_goes_out_at_its_edition`.

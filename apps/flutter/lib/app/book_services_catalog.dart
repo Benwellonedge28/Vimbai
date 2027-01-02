@@ -6,6 +6,11 @@
 import 'package:flutter/material.dart';
 
 import 'package:vimbai_mobile_client/features/other_calendars/presentation/other_calendars_page.dart';
+import 'package:vimbai_mobile_client/features/places/presentation/places_page.dart';
+import 'package:vimbai_mobile_client/features/account_groups/presentation/account_groups_page.dart';
+import 'package:vimbai_mobile_client/features/reporting_standard/presentation/reporting_standard_page.dart';
+import 'package:vimbai_mobile_client/features/sale_terms/presentation/sale_terms_page.dart';
+import 'package:vimbai_mobile_client/features/economic_events/presentation/economic_events_page.dart';
 import 'package:vimbai_mobile_client/features/time_zone/presentation/time_zone_page.dart';
 import 'package:vimbai_mobile_client/features/aged_payables/presentation/aged_payables_page.dart';
 import 'package:vimbai_mobile_client/features/aged_receivables/presentation/aged_receivables_page.dart';
@@ -285,6 +290,20 @@ List<BookServiceEntry> servicesForTier(String tier) {
           page: (context) => const InvoicesPage(),
         ),
         BookServiceEntry(
+          title: 'Sales paid over time',
+          description:
+              'A sale paid in instalments, what falls due when, and how its terms changed',
+          icon: Icons.event_repeat,
+          page: (context) => const SaleTermsPage(),
+        ),
+        BookServiceEntry(
+          title: 'What happened, before it is posted',
+          description:
+              'Orders, deliveries, acceptances and money received, as they happened',
+          icon: Icons.history_edu,
+          page: (context) => const EconomicEventsPage(),
+        ),
+        BookServiceEntry(
           title: 'What you owe',
           description:
               'Suppliers owed money, bills received, and what you have paid',
@@ -330,6 +349,20 @@ List<BookServiceEntry> servicesForTier(String tier) {
           description: 'Your business account structure',
           icon: Icons.account_tree_outlined,
           page: (context) => const ChartOfAccountsPage(),
+        ),
+        BookServiceEntry(
+          title: 'The standard you report under',
+          description:
+              'Such as the IFRS for SMEs Accounting Standard, and the edition your reports name',
+          icon: Icons.menu_book_outlined,
+          page: (context) => const ReportingStandardPage(),
+        ),
+        BookServiceEntry(
+          title: 'Groups of accounts',
+          description:
+              'Your own groups, such as Current assets, and their totals',
+          icon: Icons.folder_outlined,
+          page: (context) => const AccountGroupsPage(),
         ),
         BookServiceEntry(
           title: 'Journal entries',
@@ -476,6 +509,12 @@ List<BookServiceEntry> servicesForTier(String tier) {
           description: 'Your time zone: when your day starts and month ends',
           icon: Icons.public_outlined,
           page: (context) => const TimeZonePage(),
+        ),
+        BookServiceEntry(
+          title: 'Countries you are in',
+          description: 'Where you are registered, work and keep your records',
+          icon: Icons.flag_outlined,
+          page: (context) => const PlacesPage(),
         ),
         BookServiceEntry(
           title: 'A day in other calendars',

@@ -45,3 +45,7 @@ Carry MemberScope, CurrencyBasis, MatchState, ExactDifference with schema versio
 # Testing
 
 **Proposed; NotRun.** ACC103-09 (NotRun). Given: Two member Books carry equal numbers in different currencies; the group view has valid authorization on only one side. Expected: Keep incomparable or limited match, do not reveal restricted entity IDs, and do not adjust either member's independent ledger. Separate synthetic fixture: Book A shows USD100 at cut June close; Book B shows USD100 at May close; comparison remains incomplete for June even when both figures can be read.
+
+## As built, 2027-01-02
+
+Built in `consolidation/intercompany/balances.rs`. Tested by `a_one_sided_balance_is_a_gap`.

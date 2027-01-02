@@ -45,3 +45,7 @@ Carry Scope, SourceId, ExactAmount, Observations, EvidenceGrade with schema vers
 # Testing
 
 **Proposed; NotRun.** ACC102-03 (NotRun). Given: Nine of twelve ordered units were independently accepted; the supplier invoice states twelve and a payment provider reports received. Expected: Only accepted/supported facts qualify for the governed accounting decision; unresolved quantity stays explicit and provider status does not prove allocation or posting. Separate synthetic fixture: Keep the numeric values equal but substitute the scoped payment evidence from another Book or owner revision. The result remains unqualified; neither source record is rewritten.
+
+## As built, 2027-01-02
+
+Built in `facts/types/payment.rs`. Tested by `an_observed_but_unverified_payment_settles_nothing`.

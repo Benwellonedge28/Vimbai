@@ -53,3 +53,7 @@ Version the applicable `SourceEventId, FactRevision, BookScope, EffectId, Approv
 File-specific proposed acceptance (NotRun): Two decisions nonposting and deferred for same amount remain distinguishable; no committed result.
 
 Run [ACC105-02](../../ACCOUNTING-EVIDENCE-ACCEPTANCE-105.md#acc105-02) plus a module-specific test for the following rule: Identify posting, nonposting, deferred or rejected disposition and preserve the explaining policy decision ID. Assert the affected records and evidence links, not just totals. New behavior remains NotRun.
+
+## As built, 2027-01-02
+
+Built in `bookkeeping/accounting_decision.rs`. Tested by `every_decision_is_explained`.

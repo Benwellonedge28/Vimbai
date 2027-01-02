@@ -45,3 +45,7 @@ Use versioned fields for snapshot, cohort, opening and movement references, clas
 # Testing
 
 **Proposed; NotRun.** Given A selected dimension shows debit USD 80 and credit USD 70. Expected: Return limited-scope exact USD 10 residual; do not assert the full ledger is unbalanced. Test the original outcome at this module boundary; retain prior source state when local qualification refuses.
+
+## As built, 2027-01-01
+
+Built in `result.rs`. The ledger kernel's own types are reused rather than made again.

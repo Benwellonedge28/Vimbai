@@ -45,3 +45,7 @@ Carry FactEdition, Decision, ExactValue, ReceiptRef with schema version, scoped 
 # Testing
 
 **Proposed; NotRun.** ACC102-02 (NotRun). Given: An invoice shows USD 100 outstanding and a verified USD 30 incoming cash observation arrives before authorized allocation. Expected: Retain separate observations; outstanding stays USD 100 until the verified allocation. After authorized application it is USD 70. Never book sale revenue a second time. Separate synthetic fixture: Reuse the display label of classification on a different exact identifier in a second owner namespace. The qualified first identifier stays distinct and the second cannot inherit its classification, relationship or authority.
+
+## As built, 2027-01-02
+
+Built in `facts/classification.rs`. Tested by `the_label_does_not_choose_the_class`.

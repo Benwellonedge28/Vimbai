@@ -45,3 +45,7 @@ Carry FundId, RestrictionEdition, ExactPosition, DurableEffect with schema versi
 # Testing
 
 **Proposed; NotRun.** Observed unrestricted 30 and unresolved 30 in a separate fund yield only the first as available unrestricted.
+
+## As built, 2027-01-02
+
+Built in `fund_accounting/unrestricted_funds.rs`. Tested by `absent_is_not_unrestricted`.

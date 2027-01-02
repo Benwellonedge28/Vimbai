@@ -53,3 +53,7 @@ Apply [B03](../../../BOOKS-ACCEPTANCE-167.md#b03) plus the named invariant. Chec
 **File-specific proposed acceptance (NotRun):** A toy three-chunk manifest has two qualified outcomes and one unknown outcome; return incomplete recovery and no partial readable result.
 
 Original acceptance trace: `rust/crates/platform/books/BOOKS-ACCEPTANCE-167.md#b03`. This is design qualification only; execution and owner acceptance remain NotRun.
+
+## As built, 2027-01-02
+
+Built in `chunk_decryption.rs`. Tested by `one_unopened_chunk_recovers_nothing`.

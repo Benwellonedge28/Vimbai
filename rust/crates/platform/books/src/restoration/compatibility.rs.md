@@ -45,3 +45,7 @@ Serialize scope, immutable revision, evidence cut and status separately from dis
 # Testing
 
 **Proposed; NotRun.** Synthetic: Allow only supported scoped historical reads after revocation check. Verify no new execution or external publication.
+
+## As built, 2027-01-02
+
+Built in `compatibility.rs`. Tested by `a_removed_member_cannot_read_an_old_backup`.

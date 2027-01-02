@@ -151,7 +151,7 @@ pub fn inbox(
     };
     let limit = asked.clamp(1, 500) as usize;
 
-    let rows = Records::new(graph, CAPTURE).list(scope, 500)?;
+    let rows = Records::new(graph, CAPTURE).all_or_page(scope, 500)?;
     let kept: Vec<Value> = rows
         .into_iter()
         .filter(|row| match view.as_str() {
@@ -169,7 +169,7 @@ pub fn inbox_summary(
     graph: &(impl Graph + ?Sized),
     scope: &BookScope,
 ) -> Result<Value, StoreError> {
-    let rows = Records::new(graph, CAPTURE).list(scope, 500)?;
+    let rows = Records::new(graph, CAPTURE).all_or_page(scope, 500)?;
     let mut counts = serde_json::Map::new();
     for state in CAPTURE_STATES {
         counts.insert(state.to_string(), json!(0));
@@ -342,7 +342,7 @@ pub fn corrections(
     let wanted = task_id.to_string();
     Ok(Value::Array(
         Records::new(graph, CORRECTION)
-            .list(scope, 500)?
+            .all_or_page(scope, 500)?
             .into_iter()
             .filter(|row| text(row, "task_id") == wanted)
             .collect(),

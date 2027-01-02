@@ -1,3 +1,15 @@
+# diagnostics/validation_context.rs
+
+## As built, 2027-01-01
+
+The context a check ran in, reported beside its result: which Book, which operation, under which versions, and how much of the input it covered. A check that covered part of its input says so.
+
+| Rule | Where it is tested |
+| --- | --- |
+| A check that covered part of its input is not complete | `a_check_that_covered_part_of_its_input_is_not_complete` in this file |
+
+## The design
+
 # Ownership
 
 This file owns the Ledger Core `diagnostics/validation_context` contract for authorized operator or reviewer. Its implementation or test destination, `rust/crates/kernel/ledger-core/src/diagnostics/validation_context.rs`, is planned in the [pinned crate design](https://github.com/Benwellonedge28/Vimbai/blob/2187ba166dcc30a77bdfd54f24547caff9a3f0cb/rust/crates/kernel/ledger-core/LEDGER-DESIGN.md) and is not implemented at this commit.

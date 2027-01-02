@@ -45,3 +45,7 @@ Version `container_edition`, `book_id`, `manifest_revision`, `scope_ref`, `compa
 # Testing
 
 **Proposed; NotRun.** At src/container/compatibility/version_detection.rs, use an isolated fixture for this contract: For version detection, bind the container / compatibility record to a stable scoped reference and effective edition; separate the planned, applied and independently verified states. Keep count and display label equal, swap the single owner ID or edition governed here, and require an explicit incompatibility without coalescing old records.
+
+## As built, 2027-01-02
+
+Built in `version_detection.rs`. Tested by `the_version_is_read_from_the_header`.

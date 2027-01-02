@@ -1,3 +1,15 @@
+# src/security_contracts/approval_binding.rs
+
+## As built, 2027-01-01
+
+An approval is for one exact edition of what was approved. After an amendment the old approval still stands in the record, but it does not approve the amended edition.
+
+| Rule | Where it is tested |
+| --- | --- |
+| An approval of edition one does not approve edition two | `an_approval_of_edition_one_does_not_approve_edition_two` in this file |
+
+## The design
+
 # Ownership
 
 This file owns the Ledger Core `security_contracts/approval_binding` contract for protected ledger predicate caller. Its implementation or test destination, `rust/crates/kernel/ledger-core/src/security_contracts/approval_binding.rs`, is planned in the [pinned crate design](https://github.com/Benwellonedge28/Vimbai/blob/2187ba166dcc30a77bdfd54f24547caff9a3f0cb/rust/crates/kernel/ledger-core/LEDGER-DESIGN.md) and is not implemented at this commit.

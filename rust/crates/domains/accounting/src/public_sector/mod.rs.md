@@ -53,3 +53,7 @@ Version the applicable `FundId, AuthorityRevision, FiscalPeriod, CommitmentId, M
 File-specific proposed acceptance (NotRun): Fixture appropriation 100 and actual recorded 20 without distribution evidence; preserve separate amounts and outcome unknown.
 
 Run [ACC105-08](../../ACCOUNTING-EVIDENCE-ACCEPTANCE-105.md#acc105-08) plus a module-specific test for the following rule: Compose configured public-sector accounting with approved framework context without inventing statutory requirements. Assert the affected records and evidence links, not just totals. New behavior remains NotRun.
+
+## As built, 2027-01-02
+
+Built in `public_sector.rs`.

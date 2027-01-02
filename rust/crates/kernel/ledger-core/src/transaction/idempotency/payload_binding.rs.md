@@ -1,3 +1,15 @@
+# src/transaction/idempotency/payload_binding.rs
+
+## As built, 2027-01-01
+
+An operation is bound to the exact content it was first sent with, by digest. Two sendings with the same description and total but other lines are different content.
+
+| Rule | Where it is tested |
+| --- | --- |
+| The same summary over other lines is other content | `the_same_summary_over_other_lines_is_other_content` in this file |
+
+## The design
+
 # Ownership
 
 This file owns the transaction / idempotency / payload binding financial integrity contract over supplied exact records and independently supplied immutable evidence.

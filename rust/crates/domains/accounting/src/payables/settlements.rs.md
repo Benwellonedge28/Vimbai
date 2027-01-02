@@ -54,3 +54,7 @@ Version the applicable `SupplierId, BillId, AllocationId, EffectiveDate, Money` 
 File-specific acceptance (NotRun): A synthetic bank observation USD 10 has no supplier allocation; keep payable unchanged and observation unapplied.
 
 Run [ACC105-06](../../ACCOUNTING-EVIDENCE-ACCEPTANCE-105.md#acc105-06) plus a module-specific test for the following rule: Record admitted payment evidence and subsequent application as distinct; unknown bank finality remains pending without resubmission. Assert the affected records and evidence links, not just totals. New behavior remains NotRun.
+
+## As built, 2027-01-02
+
+Built in `payables/settlements.rs`. Tested by `unknown_finality_stays_pending`.

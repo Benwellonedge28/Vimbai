@@ -55,3 +55,7 @@ Historical named case `LS96-05` (NotRun), exact verified Candidate 100 owner mas
 File-specific proposed acceptance (NotRun): Fixture has categories D1 and D2, query D1 only; output D1 and declared selection, not complete population.
 
 [LS96-05 acceptance](../../LEDGER-SERVICES-DESIGN.md) (NotRun). In this module, compare an authoritative whole-Book view with a filtered or later-restated view and assert separate labels and proof. Check the stated invariant, typed result or refusal, comparable cut and absence of unintended writes.
+
+## As built, 2027-01-01
+
+Built in `dimension_view.rs`. The ledger kernel's own types are reused rather than made again.

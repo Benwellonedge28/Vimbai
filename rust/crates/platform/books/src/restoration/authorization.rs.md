@@ -45,3 +45,7 @@ Version persisted or exchanged evidence. Bind scope, Book/organisation identity,
 # Testing
 
 **Proposed; NotRun.** Exercise a qualifying fixture and one counterexample at this boundary: Require current eligible actor and defined scope for stage and a separate decision for live activation. The latter must retain prior qualified state and cannot grant authority.
+
+## As built, 2027-01-02
+
+Built in `authorization.rs`. Tested by `staging_does_not_make_it_live`.

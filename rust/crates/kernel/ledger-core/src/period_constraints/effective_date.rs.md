@@ -1,3 +1,15 @@
+# src/period_constraints/effective_date.rs
+
+## As built, 2027-01-01
+
+The day an entry counts in its period is its effective day: not the day it was asked for, recorded or synchronised.
+
+| Rule | Where it is tested |
+| --- | --- |
+| A december entry synchronised in january counts in december | `a_december_entry_synchronised_in_january_counts_in_december` in this file |
+
+## The design
+
 <!-- Effective Date owner evidence; planned design only, no implementation claimed. -->
 
 # Ownership

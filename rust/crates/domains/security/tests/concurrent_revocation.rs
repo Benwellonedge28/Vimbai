@@ -14,7 +14,7 @@ use vimbai_store::{
     JOURNAL_ENTRY, JOURNAL_SECURITY_EVIDENCE, SECURITY_AUTHORITY,
 };
 
-const ACCOUNT: RecordKind = RecordKind::new("Account", "OWNS_ACCOUNT");
+const ACCOUNT: RecordKind = vimbai_store::PERSON;
 const BOOK: RecordKind = RecordKind::new("SyncBook", "OWNS_SYNC_BOOK");
 const MEMBER: RecordKind = RecordKind::new("SyncMembership", "OWNS_SYNC_MEMBERSHIP");
 

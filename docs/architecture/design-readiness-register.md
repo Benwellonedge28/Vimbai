@@ -218,7 +218,9 @@ Settled from the designs' own text:
   belongs to `ledger-core`, the next part.
 - **Fixed:** alerts, events and notifications counted, or sent to, the newest 500 or 1,000 only. Marking all notifications as read left older ones
   unread. All are read now. Tested.
-- **Open:** other places in `rust/crates` still read a fixed number of records. Most only show a list.
+- **Fixed:** 227 places in `rust/crates` and `rust/apps` read a fixed number of records and then searched them or added them up, among them the chart
+  ledger services reads, costing, compliance, equity, the worker's rules and checking that an organization's name is free. They read every record now.
+  Corrected on 2027-01-01. Listings that a person reads a page at a time keep their page, and a cursor still walks past it.
 - **Fixed:** an unreadable amount counted as zero in budgeting, personal money, investments, trade finance, partnerships, tax returns, leave, donors and
   cost splitting. It is an error now. A tax band with an unreadable limit was taken for the top band, and a discount with an unreadable minimum
   was given on every invoice. Corrected on 2026-12-26, partly tested; each page says which.
@@ -292,8 +294,9 @@ Settled from the designs' own text:
   earlier is not repaired: what it left out is still in the old store, or in `store.json.migrated` on a device.
 - **Fixed:** leave entered twice with the same date, or with none, carried the first balance forward and not the last. Corrected on 2026-12-26 in
   `rust/crates/domains/payroll/src/benefits.rs`, with tests.
-- **Open:** a person's account and a ledger account are stored under one label, `Account`. A ledger account cannot be used to sign in, but signing in
-  reads the newest 100,000 of both together, so on a server with very many Books an older person could stop being found.
+- **Fixed:** a person's account and a ledger account were stored under one label, `Account`, and signing in read the newest 100,000 of both together,
+  so on a server with very many Books an older person could stop being found. A person is a `Person` now, moved there when the store opens, and signing
+  in and registering read every person. Corrected on 2027-01-01, with tests on every store.
 - **Fixed:** the app's payroll screen took tax and contributions off at rates nobody chose: PAYE 25%, NSSA 3% and pension 5%, and 7% and 3% from the
   employer. It now uses the pay runs, which take off only what was entered. Corrected on 2026-12-26, with tests. Months posted earlier keep those
   rates and are not changed.
@@ -436,6 +439,35 @@ ledger-services (709). All of ledger-core's are named; the earlier figure of 502
   hours and dates that nobody entered, such as "Entity_1" and a start on 1 January. They have to come from the Book or be shown as missing.
 - **Open, for the owner:** who may sign a newer list of currencies for every installation. Until then a list is a file that whoever runs the engine puts there.
 - **Open, for the owner:** whether to ask for permission to use the official ISO 4217 list. Until then Vimbai keeps its own table.
+- **Open, for the owner:** which source of country, territory and subdivision data Vimbai uses, and its licence. Until then Jurisdiction keeps Vimbai's own
+  table of 244 places and the changes its users meet, and holds no authorities, unions or subdivisions.
+- **Known limits of the places a Book is in, 2026-12-28:** taxes do not yet say which place they are for, so a Book's taxes in force are shown beside its
+  places, not matched to them. Nothing else in the engine reads the places yet.
+- **Open, for the owner:** which Unicode and CLDR version and library Vimbai uses for languages. Until then Internationalisation keeps its own table
+  of English, French, Portuguese and Spanish, and the translations were written without a native speaker's review.
+- **Known limits of the app's languages, 2026-12-28:** the home page and the list of services are translated; the words inside each page, the engine's own
+  messages and dates are still English. Amounts written through `context.amount` keep every digit; pages that write amounts themselves have not moved to it yet.
+- **Open, for the owner:** which accounting standards and editions Vimbai ships, and which country adopted which, from which source. Only the IFRS for
+  SMEs Accounting Standard is held, by reference. The older catalogue of fourteen standards at `/standards` has dates nobody has checked and is kept apart
+  until it is.
+- **Known limits of the standard on a report, 2026-12-29:** the reports served from a published snapshot do not carry it yet, and the cash flow statement
+  does not name it.
+- **Decided by the owner, 2026-12-29:** after a sale paid in instalments come leases, loans, employment and insurance, in that order; and when
+  the terms change part-way, the person making the change chooses how the remaining instalments are reshaped. The choice is built.
+- **Decided by the owner, 2027-01-01:** the ledger keeps six decimal places and refuses more, reverses an entry only whole, and uses format 1
+  of the commitment bytes for new entries while the legacy formats stay verifiable.
+- **Known limits of the ledger's new door, 2027-01-01:** Accounting stamps new entries under format 1 but keeps its own checks rather than
+  posting through the door, because it does not store line identities, currencies per line or dimensions yet. Lines in the Book's own money
+  are committed with no currency code. Checkpoints, proofs and the legacy chain's move into `integrity` are not built.
+- **Known limits of what happened before it is posted, 2026-12-30:** nothing is posted from an event yet, and an event's counterparty is the name the
+  Book writes. Kinds of event are a fixed list of six. A quantity in another unit than its order's is refused rather than converted.
+- **Known limits of sales paid over time, 2026-12-29:** a sale's buyer is the name the Book writes, not yet a customer from "Everyone you bill"; nothing is
+  invoiced or posted from the schedule, and what was paid is not matched to the instalments.
+- **Open, for the owner:** which published classification schemes Vimbai may ship, such as ISIC or NACE, and from which source. Many are sold under
+  licence, so none is bundled until the owner says so.
+- **Known limits of a Book's groups of accounts, 2026-12-28:** the balance sheet and the profit and loss statement do not read the groups yet; they are
+  read at `/accounting/account-groups`. A group's total is debits less credits, whatever kind of account it holds. A group cannot yet be changed from the app,
+  only made, filled and removed; a rename or a move is at `/accounting/account-groups/change`.
 - Sixteen masters still open with a "Worked for" line. Their SHA-256 is recorded by other
   files, so editing them would invalidate those records.
 - 24 of the 227 hashes in `rust/crates/calculations/DESIGN-MANIFEST.json` no longer match. It is a data file, outside a

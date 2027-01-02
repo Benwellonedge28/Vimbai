@@ -21,6 +21,7 @@ import 'package:vimbai_mobile_client/features/accounting/models/accounting_model
 import 'package:vimbai_mobile_client/features/banking/data/currencies.dart';
 import 'package:vimbai_mobile_client/features/cashbook/data/cashbook_service.dart';
 import 'package:vimbai_mobile_client/features/expenses/data/expense_posting.dart';
+import 'package:vimbai_mobile_client/core/locale/language.dart';
 
 class RecordExpensePage extends StatefulWidget {
   const RecordExpensePage({
@@ -190,32 +191,40 @@ class _RecordExpensePageState extends State<RecordExpensePage> {
   /// Everything that would stop the engine posting, said before it is asked.
   String? get _refusal {
     if (_expenseAccount.isEmpty) {
-      return 'Say which account the cost belongs in, so it shows in the right '
-          'part of the accounts.';
+      return context.say(
+        'Say which account the cost belongs in, so it shows in the right part of the accounts.',
+      );
     }
     if (_reference.text.trim().isEmpty) {
-      return 'Give the expense a reference of your own, so the same one cannot '
-          'be recorded twice.';
+      return context.say(
+        'Give the expense a reference of your own, so the same one cannot be recorded twice.',
+      );
     }
     final total = _figure(_total);
     if (total == null || total.isZero || total.isNegative) {
-      return 'Say what was actually spent, which is the figure on the receipt.';
+      return context.say(
+        'Say what was actually spent, which is the figure on the receipt.',
+      );
     }
     final tax = _figure(_tax);
     if (tax != null && tax > total) {
-      return 'The tax cannot be bigger than what was spent.';
+      return context.say('The tax cannot be bigger than what was spent.');
     }
     if (tax != null && !tax.isZero && _taxAccount.isEmpty) {
-      return 'This Book has more than one account for tax, so say which one this '
-          'cost\'s tax belongs in.';
+      return context.say(
+        'This Book has more than one account for tax, so say which one this cost\'s tax belongs in.',
+      );
     }
     if (_paidFrom.isNotEmpty && _moneyAccount.isEmpty) {
-      return 'Say which account in the chart the money sits in, so the payment '
-          'is posted against it as well as recorded in the cash book.';
+      return context.say(
+        'Say which account in the chart the money sits in, so the payment is posted against it as well as recorded in the cash book.',
+      );
     }
     if (_currency.isNotEmpty && (_figure(_rate)?.isZero ?? true)) {
-      return 'Say what one $_currency is worth in this Book\'s money, so the '
-          'cost is carried at a figure the books can use.';
+      return context.sayWith(
+        'Say what one {currency} is worth in this Book\'s money, so the cost is carried at a figure the books can use.',
+        {'currency': _currency},
+      );
     }
     return null;
   }
@@ -262,13 +271,14 @@ class _RecordExpensePageState extends State<RecordExpensePage> {
     final theme = Theme.of(context);
     final paid = _paidFrom.isNotEmpty;
     return Scaffold(
-      appBar: AppBar(title: const Text('An expense')),
+      appBar: AppBar(title: Text(context.say('An expense'))),
       body: ListView(
         padding: const EdgeInsets.all(16),
         children: [
           Text(
-            'Rent, fuel, airtime, wages, bank charges: the costs of being open '
-            'that are not stock and not a supplier\'s bill.',
+            context.say(
+              'Rent, fuel, airtime, wages, bank charges: the costs of being open that are not stock and not a supplier\'s bill.',
+            ),
             style: theme.textTheme.bodySmall,
           ),
           const SizedBox(height: 16),
@@ -277,17 +287,21 @@ class _RecordExpensePageState extends State<RecordExpensePage> {
             Padding(
               padding: const EdgeInsets.only(bottom: 12),
               child: Text(
-                'The chart of accounts could not be read, so the accounts to '
-                'choose from are not here: $_readError',
+                context.sayWith(
+                  'The chart of accounts could not be read, so the accounts to choose from are not here: {readerror}',
+                  {'readerror': '${_readError}'},
+                ),
                 style: theme.textTheme.bodySmall,
               ),
             ),
           if (_expenseAccounts.isNotEmpty)
             DropdownButtonFormField<String>(
               initialValue: _expenseAccount.isEmpty ? null : _expenseAccount,
-              decoration: const InputDecoration(
-                labelText: 'What the cost was',
-                helperText: 'Where this expense lands in the accounts.',
+              decoration: InputDecoration(
+                labelText: context.say('What the cost was'),
+                helperText: context.say(
+                  'Where this expense lands in the accounts.',
+                ),
               ),
               items: [
                 for (final account in _expenseAccounts)
@@ -304,29 +318,33 @@ class _RecordExpensePageState extends State<RecordExpensePage> {
           const SizedBox(height: 8),
           TextField(
             controller: _reference,
-            decoration: const InputDecoration(
-              labelText: 'Your reference for this expense',
-              helperText:
-                  'The receipt or voucher number, so it cannot be '
-                  'entered twice.',
+            decoration: InputDecoration(
+              labelText: context.say('Your reference for this expense'),
+              helperText: context.say(
+                'The receipt or voucher number, so it cannot be entered twice.',
+              ),
             ),
             onChanged: (_) => setState(() {}),
           ),
           const SizedBox(height: 8),
           TextField(
             controller: _payee,
-            decoration: const InputDecoration(
-              labelText: 'Who it was paid to (if any)',
-              helperText: 'The landlord, the filling station, the bank.',
+            decoration: InputDecoration(
+              labelText: context.say('Who it was paid to (if any)'),
+              helperText: context.say(
+                'The landlord, the filling station, the bank.',
+              ),
             ),
           ),
           const SizedBox(height: 8),
           TextField(
             controller: _total,
             keyboardType: const TextInputType.numberWithOptions(decimal: true),
-            decoration: const InputDecoration(
-              labelText: 'What was spent',
-              helperText: 'The figure on the receipt, tax included.',
+            decoration: InputDecoration(
+              labelText: context.say('What was spent'),
+              helperText: context.say(
+                'The figure on the receipt, tax included.',
+              ),
             ),
             onChanged: (_) => setState(() {}),
           ),
@@ -334,11 +352,11 @@ class _RecordExpensePageState extends State<RecordExpensePage> {
           TextField(
             controller: _tax,
             keyboardType: const TextInputType.numberWithOptions(decimal: true),
-            decoration: const InputDecoration(
-              labelText: 'Tax inside that figure (if any)',
-              helperText:
-                  'Comes out of what was spent rather than being added '
-                  'to it, so the same amount is reclaimed as was charged.',
+            decoration: InputDecoration(
+              labelText: context.say('Tax inside that figure (if any)'),
+              helperText: context.say(
+                'Comes out of what was spent rather than being added to it, so the same amount is reclaimed as was charged.',
+              ),
             ),
             onChanged: (_) => setState(() {}),
           ),
@@ -346,7 +364,9 @@ class _RecordExpensePageState extends State<RecordExpensePage> {
             const SizedBox(height: 8),
             DropdownButtonFormField<String>(
               initialValue: _taxAccount.isEmpty ? null : _taxAccount,
-              decoration: const InputDecoration(labelText: 'Which tax account'),
+              decoration: InputDecoration(
+                labelText: context.say('Which tax account'),
+              ),
               items: [
                 for (final account in _taxAccounts)
                   DropdownMenuItem(
@@ -362,13 +382,13 @@ class _RecordExpensePageState extends State<RecordExpensePage> {
           const SizedBox(height: 8),
           DropdownButtonFormField<String>(
             initialValue: _currency,
-            decoration: const InputDecoration(
-              labelText: 'Which money it was spent in',
+            decoration: InputDecoration(
+              labelText: context.say('Which money it was spent in'),
             ),
             items: [
-              const DropdownMenuItem(
+              DropdownMenuItem(
                 value: '',
-                child: Text('This Book\'s own money'),
+                child: Text(context.say('This Book\'s own money')),
               ),
               for (final currency in _currenciesHeld)
                 DropdownMenuItem(
@@ -386,11 +406,11 @@ class _RecordExpensePageState extends State<RecordExpensePage> {
                 decimal: true,
               ),
               decoration: InputDecoration(
-                labelText: 'Rate on the day it was spent',
-                helperText:
-                    'How much one $_currency is worth in this Book\'s money. '
-                    'The engine converts at this rate and keeps what the '
-                    'receipt showed.',
+                labelText: context.say('Rate on the day it was spent'),
+                helperText: context.sayWith(
+                  'How much one {currency} is worth in this Book\'s money. The engine converts at this rate and keeps what the receipt showed.',
+                  {'currency': '${_currency}'},
+                ),
               ),
               onChanged: (_) => setState(() {}),
             ),
@@ -398,32 +418,36 @@ class _RecordExpensePageState extends State<RecordExpensePage> {
           const SizedBox(height: 8),
           ListTile(
             contentPadding: EdgeInsets.zero,
-            title: const Text('Spent on'),
+            title: Text(context.say('Spent on')),
             subtitle: Text(_day(_spentOn)),
             trailing: TextButton(
               onPressed: _pickDay,
-              child: const Text('Change'),
+              child: Text(context.say('Change')),
             ),
           ),
           const SizedBox(height: 8),
           // one plain question decides what is written, because a cost incurred and a cost paid are not the same event
           DropdownButtonFormField<String>(
             initialValue: _paidFrom,
-            decoration: const InputDecoration(
-              labelText: 'Has it been paid?',
-              helperText:
-                  'Paid moves the account it left. Not yet paid is owed '
-                  'instead, and touches no cash.',
+            decoration: InputDecoration(
+              labelText: context.say('Has it been paid?'),
+              helperText: context.say(
+                'Paid moves the account it left. Not yet paid is owed instead, and touches no cash.',
+              ),
             ),
             items: [
-              const DropdownMenuItem(
+              DropdownMenuItem(
                 value: '',
-                child: Text('Not paid yet: it is owed'),
+                child: Text(context.say('Not paid yet: it is owed')),
               ),
               for (final account in _held)
                 DropdownMenuItem(
                   value: account.code,
-                  child: Text('Paid from ${account.name}'),
+                  child: Text(
+                    context.sayWith('Paid from {name}', {
+                      'name': '${account.name}',
+                    }),
+                  ),
                 ),
             ],
             onChanged: (picked) => setState(() => _paidFrom = picked ?? ''),
@@ -432,9 +456,11 @@ class _RecordExpensePageState extends State<RecordExpensePage> {
             const SizedBox(height: 8),
             DropdownButtonFormField<String>(
               initialValue: _moneyAccount.isEmpty ? null : _moneyAccount,
-              decoration: const InputDecoration(
-                labelText: 'The account that money sits in',
-                helperText: 'What the ledger credits when the money leaves.',
+              decoration: InputDecoration(
+                labelText: context.say('The account that money sits in'),
+                helperText: context.say(
+                  'What the ledger credits when the money leaves.',
+                ),
               ),
               items: [
                 for (final account in _moneyAccounts)
@@ -452,15 +478,19 @@ class _RecordExpensePageState extends State<RecordExpensePage> {
           const SizedBox(height: 8),
           TextField(
             controller: _description,
-            decoration: const InputDecoration(
-              labelText: 'What it was for (if any)',
-              helperText: 'A few words for whoever reads the ledger.',
+            decoration: InputDecoration(
+              labelText: context.say('What it was for (if any)'),
+              helperText: context.say(
+                'A few words for whoever reads the ledger.',
+              ),
             ),
           ),
           const SizedBox(height: 8),
           TextField(
             controller: _notes,
-            decoration: const InputDecoration(labelText: 'Notes (if any)'),
+            decoration: InputDecoration(
+              labelText: context.say('Notes (if any)'),
+            ),
           ),
           const SizedBox(height: 16),
           Card(
@@ -470,19 +500,18 @@ class _RecordExpensePageState extends State<RecordExpensePage> {
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   Text(
-                    'What this will write',
+                    context.say('What this will write'),
                     style: theme.textTheme.titleSmall,
                   ),
                   const SizedBox(height: 4),
                   Text(
                     paid
-                        ? 'The cost goes into the accounts, the tax inside it '
-                              'goes to its own account to be reclaimed, and the '
-                              'money the business holds falls by what was spent. '
-                              'The cash book and the ledger are written together.'
-                        : 'The cost goes into the accounts and what the business '
-                              'owes goes up by the same. No cash or bank account '
-                              'is touched, because nothing has been paid yet.',
+                        ? context.say(
+                            'The cost goes into the accounts, the tax inside it goes to its own account to be reclaimed, and the money the business holds falls by what was spent. The cash book and the ledger are written together.',
+                          )
+                        : context.say(
+                            'The cost goes into the accounts and what the business owes goes up by the same. No cash or bank account is touched, because nothing has been paid yet.',
+                          ),
                     style: theme.textTheme.bodySmall,
                   ),
                 ],
@@ -501,7 +530,11 @@ class _RecordExpensePageState extends State<RecordExpensePage> {
           const SizedBox(height: 16),
           FilledButton(
             onPressed: _saving ? null : _post,
-            child: Text(_saving ? 'Recording…' : 'Record the expense'),
+            child: Text(
+              _saving
+                  ? context.say('Recording…')
+                  : context.say('Record the expense'),
+            ),
           ),
           const SizedBox(height: 24),
         ],

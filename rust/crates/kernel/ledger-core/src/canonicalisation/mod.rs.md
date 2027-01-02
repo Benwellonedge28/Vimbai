@@ -1,3 +1,9 @@
+## As built, 2027-01-01
+
+This section describes the current code. Everything below it is the earlier design; where it says no Rust file exists, it is out of date.
+
+Built: `version.rs` (`FormatVersion`: the two legacy formats and format 1; anything else is `UnsupportedVersion`), `domain_separation.rs` (`Purpose`), `contract.rs` (`CanonicalBytes`, made only inside the crate), `encoding.rs` (the one framed encoder, charged to the caller's budget, with absent and empty kept apart) and `journal_encoding.rs` (format 1 of a journal entry, with its field numbers fixed in the file's own notes). Format 1 was approved by the owner on 2027-01-01. CAN-02, 03, 04, 05, 07, 09 and 11 are tested in `the_same_facts_give_the_same_bytes_and_different_facts_different_bytes` in `src/tests.rs`. Not built: `historical_formats.rs` and `verification.rs` for the legacy formats, which stay in `src/hash_chain.rs`, and golden vectors in `test_vectors/`.
+
 # canonicalisation: one specification for the whole module
 
 Design only. No Rust file exists here yet and every test below is **NotRun**. This page specifies the sixteen files of

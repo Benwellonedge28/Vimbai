@@ -53,3 +53,7 @@ Apply [B03](../../../BOOKS-ACCEPTANCE-167.md#b03) plus the named invariant. Chec
 **File-specific proposed acceptance (NotRun):** An isolated synthetic container has complete metadata but no qualified access-result reference. Expected: refused unreadable state and no returned records.
 
 Original acceptance trace: `rust/crates/platform/books/BOOKS-ACCEPTANCE-167.md#b03`. This is design qualification only; execution and owner acceptance remain NotRun.
+
+## As built, 2027-01-02
+
+Built in `unlocking.rs`. Tested by `nothing_is_released_without_the_right_answer`.

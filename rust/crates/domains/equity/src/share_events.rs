@@ -123,7 +123,7 @@ pub fn list_bonus_issues<G: Graph + ?Sized>(
     scope: &BookScope,
     company_id: Option<&str>,
 ) -> Result<Value, StoreError> {
-    let rows = Records::new(graph, BONUS_ISSUE).list(scope, 1000)?;
+    let rows = Records::new(graph, BONUS_ISSUE).all_or_page(scope, 1000)?;
     let filtered: Vec<Value> = match company_id {
         Some(company) => rows
             .into_iter()
@@ -337,7 +337,7 @@ pub fn list_right_issues<G: Graph + ?Sized>(
     scope: &BookScope,
     company_id: Option<&str>,
 ) -> Result<Value, StoreError> {
-    let rows = Records::new(graph, RIGHT_ISSUE).list(scope, 1000)?;
+    let rows = Records::new(graph, RIGHT_ISSUE).all_or_page(scope, 1000)?;
     let filtered: Vec<Value> = match company_id {
         Some(company) => rows
             .into_iter()

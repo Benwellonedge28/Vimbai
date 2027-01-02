@@ -45,3 +45,7 @@ Carry ReportEdition, ComponentRefs, CurrentCut, ObservedCoverage with schema ver
 # Testing
 
 **Proposed; NotRun.** ACC103-10: Given: Qualified scope shows USD 85 revenue and USD 10 expenses; stock issue cost is unavailable and a render was generated. Expected: Show verified components, but not USD 75 qualified profit; publication and delivery remain separately unproved. Confirm the presentation currency outcome keeps the same scoped evidence reference at the declared cut; unrelated effects remain unchanged.
+
+## As built, 2027-01-02
+
+Built in `reporting/presentation_currency.rs`. Tested by `all_three_values_and_the_rate_are_kept`.

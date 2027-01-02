@@ -1,3 +1,15 @@
+# src/persistence_contracts/append_contract.rs
+
+## As built, 2027-01-01
+
+What a store must do to append: write entries in order, keep the exact bytes, and let the result be read back. An append is trusted only once the entry read back gives the commitment that was written.
+
+| Rule | Where it is tested |
+| --- | --- |
+| An append is confirmed only by reading the same commitment back | `an_append_is_confirmed_only_by_reading_the_same_commitment_back` in this file |
+
+## The design
+
 # Ownership
 
 This file owns the Ledger Core `persistence_contracts/append_contract` contract for history, recovery and receipt verifier. Its source destination, `rust/crates/kernel/ledger-core/src/persistence_contracts/append_contract.rs`, is planned in the [pinned crate design](https://github.com/Benwellonedge28/Vimbai/blob/2187ba166dcc30a77bdfd54f24547caff9a3f0cb/rust/crates/kernel/ledger-core/LEDGER-DESIGN.md) and is not implemented at this commit.

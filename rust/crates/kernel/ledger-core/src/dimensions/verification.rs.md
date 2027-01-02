@@ -1,3 +1,15 @@
+# src/dimensions/verification.rs
+
+## As built, 2027-01-01
+
+A line's dimensions pass only against the schema they cite: the schema is the approved one, every required key is present, and every combination is allowed.
+
+| Rule | Where it is tested |
+| --- | --- |
+| Dimensions checked against another schema are refused | `dimensions_checked_against_another_schema_are_refused` in this file |
+
+## The design
+
 <!-- Ledger Core verification; planned design only, no implementation claimed. -->
 
 # Ownership

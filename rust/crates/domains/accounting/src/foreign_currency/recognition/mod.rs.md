@@ -54,3 +54,7 @@ For persisted own-state and interoperable results use an explicitly versioned sc
 File-specific acceptance (NotRun): Synthetic document EUR100 has approved functional USD110, classification R1; reopening after classification metadata R2 returns original recognition EUR100/USD110 with R1, not overwritten.
 
 Use the [ACC104-06 acceptance case](../../../ACCOUNTING-CUTOVER-ACCEPTANCE-104.md#acc104-06) for the end-to-end boundary. Add module-level checks for this specific rule: Route initial recognition according to monetary classification and approved basis; preserve original currency in both cases. Include at least one negative case from Errors; compare causal IDs and effects, not only totals. New contract tests are NotRun; existing test results cover the unchanged source only.
+
+## As built, 2027-01-02
+
+Built in `foreign_currency/recognition.rs`.

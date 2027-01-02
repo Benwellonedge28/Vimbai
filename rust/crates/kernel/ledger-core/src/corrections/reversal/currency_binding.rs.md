@@ -1,3 +1,15 @@
+# src/corrections/reversal/currency_binding.rs
+
+## As built, 2027-01-01
+
+Each mirror line is in the same currency as its original line, with no conversion.
+
+| Rule | Where it is tested |
+| --- | --- |
+| A mirror in another currency does not bind | `a_mirror_in_another_currency_does_not_bind` in this file |
+
+## The design
+
 # Ownership
 
 This file owns the corrections / reversal / currency binding financial integrity contract over supplied exact records and independently supplied immutable evidence.

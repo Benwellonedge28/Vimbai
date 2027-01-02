@@ -45,3 +45,7 @@ Version persisted or exchanged evidence. Bind scope, Book/organisation identity,
 # Testing
 
 **Proposed; NotRun.** On isolated Book fixtures verify stage read-only and separately verify record, descriptor, owner identity and scope before routing writes. A violating edition or mismatched scoped identity cannot change an existing authoritative owner record. Verified historic evidence is not current access or authority; keep restored history read-only until separate authoritative checks.
+
+## As built, 2027-01-02
+
+Built in `restoration.rs`. Tested by `a_restore_stays_read_only_until_every_check_passes`.

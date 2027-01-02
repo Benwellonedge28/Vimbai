@@ -1,3 +1,15 @@
+# src/journal/header.rs
+
+## As built, 2027-01-01
+
+An entry's header: its Book and id, the day it counts, where it sits in the record, and how many lines it has. The header and the lines must agree before anything else is read.
+
+| Rule | Where it is tested |
+| --- | --- |
+| A header that counts other lines than the entry has is refused | `a_header_that_counts_other_lines_than_the_entry_has_is_refused` in this file |
+
+## The design
+
 <!-- Ledger Core header; planned design only, no implementation claimed. -->
 
 # Ownership

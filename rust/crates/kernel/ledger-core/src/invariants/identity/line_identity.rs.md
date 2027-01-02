@@ -1,3 +1,15 @@
+# src/invariants/identity/line_identity.rs
+
+## As built, 2027-01-01
+
+Lines are told apart by their ids within their entry, so two lines with equal figures are still two. One id on two different lines is refused.
+
+| Rule | Where it is tested |
+| --- | --- |
+| Two equal lines need two ids | `two_equal_lines_need_two_ids` in this file |
+
+## The design
+
 # Ownership
 
 This file owns the invariants / identity / line identity financial integrity contract over supplied exact records and independently supplied immutable evidence.

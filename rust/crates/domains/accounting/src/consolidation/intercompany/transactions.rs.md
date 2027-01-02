@@ -45,3 +45,7 @@ Carry MemberScope, CurrencyBasis, MatchState, ExactDifference with schema versio
 # Testing
 
 **Proposed; NotRun.** ACC103-09 (NotRun). Given: Two member Books carry equal numbers in different currencies; the group view has valid authorization on only one side. Expected: Keep incomparable or limited match, do not reveal restricted entity IDs, and do not adjust either member's independent ledger. Separate synthetic fixture: Group adjustment G1 references independent A1 and B1 receipts. Rebuild group view from those IDs; reversing G1 changes neither A1 nor B1.
+
+## As built, 2027-01-02
+
+Built in `consolidation/intercompany/transactions.rs`. Tested by `the_adjustment_is_separate_from_both_sides`.

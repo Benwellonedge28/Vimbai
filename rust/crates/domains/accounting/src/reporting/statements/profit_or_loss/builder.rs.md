@@ -45,3 +45,7 @@ Carry RecognitionCut, ExactRevenue, ExactCost, Coverage with schema version, sco
 # Testing
 
 **Proposed; NotRun.** Revenue 85 and observed expenses 10 with missing stock cost support partial components only.
+
+## As built, 2027-01-02
+
+Built in `reporting/statements/profit_or_loss/builder.rs`. Tested by `a_missing_cost_leaves_profit_incomplete`.

@@ -1,3 +1,15 @@
+# tests/journal_integrity.rs
+
+## As built, 2027-01-01
+
+Journals across the public face: an entry missing an expected line is incomplete even when its totals still agree.
+
+| Rule | Where it is tested |
+| --- | --- |
+| A missing line is found though the totals agree | `a_missing_line_is_found_though_the_totals_agree` in this file |
+
+## The design
+
 # Ownership
 
 This file owns the Ledger Core `tests/journal_integrity` contract for implementation acceptance runner. Its implementation or test destination, `rust/crates/kernel/ledger-core/tests/journal_integrity.rs`, is planned in the [pinned crate design](https://github.com/Benwellonedge28/Vimbai/blob/2187ba166dcc30a77bdfd54f24547caff9a3f0cb/rust/crates/kernel/ledger-core/LEDGER-DESIGN.md) and is not implemented at this commit.

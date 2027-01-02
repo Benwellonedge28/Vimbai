@@ -53,3 +53,7 @@ Version the applicable `SourceEventId, FactRevision, BookScope, EffectId, Approv
 File-specific proposed acceptance (NotRun): A missing receipt and B mismatched receipt yield separate blockers, each with original record retained.
 
 Run [ACC105-02](../../ACCOUNTING-EVIDENCE-ACCEPTANCE-105.md#acc105-02) plus a module-specific test for the following rule: Persist typed blockers and next allowed actions by work item; resolution cannot silently reinterpret a submitted intent. Assert the affected records and evidence links, not just totals. New behavior remains NotRun.
+
+## As built, 2027-01-02
+
+Built in `bookkeeping/exceptions.rs`. Tested by `each_blocker_has_its_own_actions`.

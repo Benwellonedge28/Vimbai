@@ -1,3 +1,11 @@
+# src/monetary/allocation/mod.rs
+
+## As built, 2027-01-01
+
+Splitting a whole into parts with nothing lost: the residual is stated and the record must add up (LC-018).
+
+## The design
+
 # Ownership
 
 This file owns the monetary / allocation / mod financial integrity contract over supplied exact records and independently supplied immutable evidence.

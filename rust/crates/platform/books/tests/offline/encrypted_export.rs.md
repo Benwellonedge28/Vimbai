@@ -53,3 +53,7 @@ Apply [B05](../../BOOKS-ACCEPTANCE-167.md#b05) plus the named invariant. Check e
 **File-specific proposed acceptance (NotRun):** Synthetic offline archive has created label but unknown independent protection evidence and no import receipt. Expected export unqualified, no destination activation, NotRun.
 
 Original acceptance trace: `rust/crates/platform/books/BOOKS-ACCEPTANCE-167.md#b05`. This is design qualification only; execution and owner acceptance remain NotRun.
+
+## As built, 2027-01-02
+
+Built in `encrypted_export.rs`. Tested by `an_export_without_protection_evidence_is_not_importable`.

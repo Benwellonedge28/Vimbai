@@ -45,3 +45,7 @@ For persisted own-state and interoperable results use an explicitly versioned sc
 # Testing
 
 **Proposed; NotRun.** **Continuous / NotRun.** Two cuts differ in ledger or policy revision. Reject final publication on mixed evidence even when net income coincides. Replay the same qualified event twice and expose one projected financial effect. Separate synthetic fixture: Keep the numeric values equal but substitute the scoped catch up evidence from another Book or owner revision. The result remains unqualified; neither source record is rewritten.
+
+## As built, 2027-01-02
+
+Built in `continuous/schedules/catch_up.rs`. Tested by `each_missing_month_gets_its_own_intent`.

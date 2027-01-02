@@ -1,3 +1,13 @@
+## As built, 2027-01-01
+
+This section describes the current code. Everything below it is the earlier design; where it says no Rust file exists, it is out of date.
+
+`verify_snapshot`: the history must end where the snapshot does, cover the same entries and sum to the same balances. Figures that agree over other entries are a coverage mismatch, not a pass.
+
+| Rule | Where it is tested |
+| --- | --- |
+| A changed amount, another entry and a different cut are each refused | `kept_balances_move_forward_with_only_the_new_entries_and_are_checked_against_the_entries` in `src/tests.rs` |
+
 <!-- Ledger Core verification; planned design only, no implementation claimed. -->
 
 # Ownership

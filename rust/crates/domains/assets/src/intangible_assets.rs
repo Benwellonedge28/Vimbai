@@ -208,7 +208,7 @@ pub fn list_entries<G: Graph + ?Sized>(
     scope: &BookScope,
     asset_id: &str,
 ) -> Result<Value, StoreError> {
-    let rows = kept(graph, AMORTIZATION_ENTRY).list(scope, 1000)?;
+    let rows = kept(graph, AMORTIZATION_ENTRY).all_or_page(scope, 1000)?;
     Ok(Value::Array(
         rows.into_iter()
             .filter(|row| row.get("asset_id").and_then(Value::as_str) == Some(asset_id))

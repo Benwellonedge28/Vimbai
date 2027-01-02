@@ -85,7 +85,7 @@ fn fund_of(
     fund_id: &str,
 ) -> Result<Value, StoreError> {
     kept(graph, PETTY_CASH_FUND)
-        .list(scope, 2000)?
+        .all_or_page(scope, 2000)?
         .into_iter()
         .find(|row| field(row, "id") == fund_id)
         .ok_or(StoreError::NotFound)
@@ -136,7 +136,7 @@ pub fn list_funds(
     let status = optional(query, "status");
     let custodian = optional(query, "custodian_id");
     let mut funds: Vec<Value> = kept(graph, PETTY_CASH_FUND)
-        .list(scope, 2000)?
+        .all_or_page(scope, 2000)?
         .into_iter()
         .filter(|row| {
             status
@@ -327,7 +327,7 @@ pub fn get_transaction(
     transaction_id: &str,
 ) -> Result<Value, StoreError> {
     kept(graph, PETTY_CASH_TRANSACTION)
-        .list(scope, 2000)?
+        .all_or_page(scope, 2000)?
         .into_iter()
         .find(|row| field(row, "id") == transaction_id)
         .ok_or(StoreError::NotFound)
@@ -480,7 +480,7 @@ pub fn list_vouchers(
     let limit = query_page(query, 100, 2000);
 
     let mut rows: Vec<Value> = kept(graph, PETTY_CASH_VOUCHER)
-        .list(scope, 2000)?
+        .all_or_page(scope, 2000)?
         .into_iter()
         .filter(|row| {
             fund_id
@@ -515,7 +515,7 @@ pub fn approve_voucher(
 ) -> Result<Value, StoreError> {
     let vouchers = kept(graph, PETTY_CASH_VOUCHER);
     let voucher = vouchers
-        .list(scope, 2000)?
+        .all_or_page(scope, 2000)?
         .into_iter()
         .find(|row| field(row, "id") == voucher_id)
         .ok_or(StoreError::NotFound)?;
@@ -573,7 +573,7 @@ pub fn list_replenishments(
     let fund_id = optional(query, "fund_id");
     let status = optional(query, "status");
     let mut rows: Vec<Value> = kept(graph, PETTY_CASH_REPLENISHMENT)
-        .list(scope, 2000)?
+        .all_or_page(scope, 2000)?
         .into_iter()
         .filter(|row| {
             fund_id
@@ -599,7 +599,7 @@ pub fn approve_replenishment(
 ) -> Result<Value, StoreError> {
     let replenishments = kept(graph, PETTY_CASH_REPLENISHMENT);
     let found = replenishments
-        .list(scope, 2000)?
+        .all_or_page(scope, 2000)?
         .into_iter()
         .find(|row| field(row, "id") == replenishment_id)
         .ok_or(StoreError::NotFound)?;

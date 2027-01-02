@@ -45,3 +45,7 @@ Version `ReportCut, PresentationRuleId, MeasurementBasisId, EvidenceRef` with ca
 # Testing
 
 **Proposed; NotRun.** **Gross versus net / NotRun.** Two eligible-looking gross positions of USD 100 and USD 80 without explicit offsetting evidence stay presented gross on the qualified cut. Preserve both references when later approved policy permits a USD 20 net display. Separate synthetic fixture: Keep the numeric values equal but substitute the scoped comparative information evidence from another Book or owner revision. The result remains unqualified; neither source record is rewritten.
+
+## As built, 2027-01-02
+
+Built in `principles/presentation/comparative_information.rs`. Tested by `restated_figures_keep_the_original`.

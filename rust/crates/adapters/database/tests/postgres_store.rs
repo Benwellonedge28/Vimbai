@@ -150,7 +150,7 @@ fn an_amount_of_thirty_nine_digits_survives_the_crossing() {
         return skip("an_amount_of_thirty_nine_digits_survives_the_crossing");
     };
     let store = PostgresGraph::connect(database.dsn(), 4).expect("a store");
-    let people = PlatformRecords::new(&store, RecordKind::new("Account", "OWNS_ACCOUNT"));
+    let people = PlatformRecords::new(&store, vimbai_store::PERSON);
     let amount = "123456789012345678901234567890.123456789";
     let made = people
         .create(&json!({"id": "sam-1", "email": "sam@example.test", "balance": amount, "big": 39}))
@@ -169,7 +169,7 @@ fn a_platform_record_is_stored_found_changed_and_removed() {
         return skip("a_platform_record_is_stored_found_changed_and_removed");
     };
     let store = PostgresGraph::connect(database.dsn(), 4).expect("a store");
-    let people = PlatformRecords::new(&store, RecordKind::new("Account", "OWNS_ACCOUNT"));
+    let people = PlatformRecords::new(&store, vimbai_store::PERSON);
 
     people
         .create(&json!({"id": "sam-2", "email": "sam@example.test", "username": "sam"}))
@@ -204,7 +204,7 @@ fn a_platform_write_replaces_rather_than_colliding() {
         return skip("a_platform_write_replaces_rather_than_colliding");
     };
     let store = PostgresGraph::connect(database.dsn(), 4).expect("a store");
-    let people = PlatformRecords::new(&store, RecordKind::new("Account", "OWNS_ACCOUNT"));
+    let people = PlatformRecords::new(&store, vimbai_store::PERSON);
 
     let first = people
         .create(&json!({"id": "fixed", "email": "sam@example.test"}))
@@ -602,5 +602,43 @@ fn every_entry_is_read_with_its_own_lines() {
             ("none", vec![]),
             ("three", vec!["three 0", "three 1", "three 2"]),
         ]
+    );
+}
+
+#[test]
+fn people_written_under_the_old_shared_label_are_moved_to_their_own() {
+    let Some(database) = database() else {
+        return skip("people_written_under_the_old_shared_label_are_moved_to_their_own");
+    };
+    use vimbai_store::{PlatformRecords, LEDGER_ACCOUNT, PERSON};
+    {
+        let store = PostgresGraph::connect(database.dsn(), 2).expect("a store");
+        PlatformRecords::new(&store, LEDGER_ACCOUNT)
+            .create(&json!({"id": "ana", "email": "ana@example.test"}))
+            .expect("an old person");
+        Records::new(&store, LEDGER_ACCOUNT)
+            .create(
+                &scope("book-1", "u"),
+                &json!({"id": "bank", "account_number": "1010", "name": "Bank"}),
+            )
+            .expect("a ledger account");
+    }
+    let mut client = postgres::Client::connect(database.dsn(), postgres::NoTls).expect("a client");
+    client
+        .execute("UPDATE schema_version SET version = 6", &[])
+        .expect("the store is put back to before the step");
+    drop(client);
+
+    let store = PostgresGraph::connect(database.dsn(), 2).expect("the store reopens and migrates");
+    let people = PlatformRecords::new(&store, PERSON)
+        .every()
+        .expect("the people");
+    assert_eq!(people.len(), 1);
+    assert_eq!(people[0]["email"], json!("ana@example.test"));
+    assert_eq!(
+        PlatformRecords::new(&store, LEDGER_ACCOUNT)
+            .count()
+            .expect("a count"),
+        1
     );
 }

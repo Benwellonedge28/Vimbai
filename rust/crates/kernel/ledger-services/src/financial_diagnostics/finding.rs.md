@@ -45,3 +45,7 @@ Carry the schema version, scoped IDs and actual grade with DiagnosticPlan, Findi
 # Testing
 
 **Proposed; NotRun.** Given: Two EUR postings with different effect IDs reference the same operation and a third incoming row repeats one identical effect ID. Expected: Detect the two durable effects as a possible duplicate-operation discrepancy, not the retry delivery. No automatic reversal or deletion. At this module, retain separate scoped records from before and after an unavailable required observation; preserve the previously qualified value and make local coverage visibly incomplete.
+
+## As built, 2027-01-01
+
+Built in `finding.rs`. The ledger kernel's own types are reused rather than made again.

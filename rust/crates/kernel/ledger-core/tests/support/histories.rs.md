@@ -1,3 +1,11 @@
+# tests/support/histories.rs
+
+## As built, 2027-01-01
+
+A short history for the integration tests: an original sale of ten dollars in January and a correction of two in February, kept as two separate entries.
+
+## The design
+
 # Ownership
 
 This file owns synthetic historical period datasets for the kernel/ledger-core/tests/support test fixture contract. The exact planned path is identified at [`rust/crates/kernel/ledger-core/LEDGER-DESIGN.md`](../../LEDGER-DESIGN.md#L1835). It establishes a documentary contract and proposed qualification criterion, not current executable behavior.

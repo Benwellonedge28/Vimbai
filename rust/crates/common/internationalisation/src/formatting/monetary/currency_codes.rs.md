@@ -1,3 +1,13 @@
+## As built, 2026-12-28
+
+This section describes the current code. Everything below it is the earlier design; where it says no Rust file exists, it is out of date.
+
+`format_amount`: at least the currency's places and every digit beyond, the code before or after as the language writes it, and a minus leading the whole amount. A code is shown, never a symbol, because `$` names many currencies.
+
+| Rule | Where it is tested |
+| --- | --- |
+| An amount carries its code where the language puts it, and a symbol alone is no currency | `an_amount_carries_its_code_where_the_language_puts_it_and_a_symbol_alone_is_no_currency` in `tests/financial_presentation/currency_patterns.rs` |
+
 <!-- Internationalisation currency codes contract; planned design only, no implementation claimed. -->
 
 # Ownership

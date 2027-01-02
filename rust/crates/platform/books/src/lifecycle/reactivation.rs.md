@@ -45,3 +45,7 @@ Version persisted or exchanged evidence. Bind scope, Book/organisation identity,
 # Testing
 
 **Proposed; NotRun.** On isolated Book fixtures verify require current authorization and no stale generation takeover. History stays readable according to role. A violating edition or mismatched scoped identity cannot change an existing authoritative owner record. Verified historic evidence is not current access or authority; keep restored history read-only until separate authoritative checks.
+
+## As built, 2027-01-02
+
+Built in `reactivation.rs`. Tested by `an_older_generation_cannot_take_over`.

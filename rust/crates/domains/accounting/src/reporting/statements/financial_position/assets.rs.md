@@ -45,3 +45,7 @@ Carry GroupOrBook, Cut, Basis, ExactAmount with schema version, scoped stable re
 # Testing
 
 **Proposed; NotRun.** Equal balances from independent revisions remain distinct; missing third required source leaves position incomplete.
+
+## As built, 2027-01-02
+
+Built in `reporting/statements/financial_position/assets.rs`. Tested by `an_unmeasured_class_leaves_assets_incomplete`.

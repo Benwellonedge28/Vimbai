@@ -49,3 +49,7 @@ Version `snapshot_revision`, `backup_ref`, `original_operation_id`, `writer_epoc
 File-specific proposed acceptance (NotRun): Select an empty usable directory and an unavailable directory in separate calls. Only the usable directory qualifies; neither is listed as already containing a backup.
 
 Original acceptance context: Apply [B04](../../../BOOKS-ACCEPTANCE-167.md#b04) plus the named invariant. Check exact amounts and scope, independent receipts and no unintended writes. Planned acceptance is **NotRun**.
+
+## As built, 2027-01-02
+
+Built in `local.rs`. Tested by `unreachable_and_empty_are_different`.

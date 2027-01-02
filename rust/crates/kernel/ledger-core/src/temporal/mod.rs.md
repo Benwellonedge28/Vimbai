@@ -1,3 +1,11 @@
+# temporal/mod.rs
+
+## As built, 2027-01-01
+
+When a fact takes effect, kept apart from when it was recorded.
+
+## The design
+
 # Ownership
 
 This file owns the Ledger Core `temporal/mod` contract for authorized historical verifier. Its implementation or test destination, `rust/crates/kernel/ledger-core/src/temporal/mod.rs`, is planned in the [pinned crate design](https://github.com/Benwellonedge28/Vimbai/blob/2187ba166dcc30a77bdfd54f24547caff9a3f0cb/rust/crates/kernel/ledger-core/LEDGER-DESIGN.md) and is not implemented at this commit.

@@ -94,7 +94,7 @@ pub fn list_transactions<G: Graph + ?Sized>(
     let from = optional(query, "from_entity");
     let to = optional(query, "to_entity");
     let status = optional(query, "status");
-    let rows = Records::new(graph, INTERCOMPANY_TRANSACTION).list(scope, 1000)?;
+    let rows = Records::new(graph, INTERCOMPANY_TRANSACTION).all_or_page(scope, 1000)?;
     let kept: Vec<Value> = rows
         .into_iter()
         .filter(|row| {

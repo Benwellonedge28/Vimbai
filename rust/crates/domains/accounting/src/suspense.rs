@@ -11,6 +11,13 @@
 //! Every amount is Money, so a suspense balance past double precision stays
 //! exact; nothing here divides, so there is no ratio to keep.
 
+pub mod classification;
+pub mod clearance;
+pub mod investigation;
+pub mod recognition;
+pub mod reporting;
+pub mod unresolved_items;
+
 use serde::{Deserialize, Serialize};
 use serde_json::{json, Value};
 use vimbai_common::Money;

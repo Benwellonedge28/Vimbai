@@ -55,3 +55,7 @@ Historical named case `LS97-10` (NotRun), exact verified owner master line 12344
 File-specific proposed acceptance (NotRun): Catalogue revision 1 lists two reference labels while revision 2 adds one; historical read at 1 returns original two.
 
 [LS97-10 acceptance](../../LEDGER-SERVICES-DESIGN.md) (NotRun). In this module, compare a balanced illustrative draft with missing required classification, and assert no effect occurs. Check the stated invariant, typed result or refusal, comparable cut and absence of unintended writes.
+
+## As built, 2027-01-01
+
+Built in `catalogue.rs`. Tested by `a_read_at_revision_one_answers_what_one_listed`. The ledger kernel's own types are reused rather than made again.

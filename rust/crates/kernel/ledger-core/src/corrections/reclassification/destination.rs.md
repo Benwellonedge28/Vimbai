@@ -1,3 +1,15 @@
+# src/corrections/reclassification/destination.rs
+
+## As built, 2027-01-01
+
+Where a reclassification moves an amount to: an account the caller names, at its classification edition. The kernel never picks a destination, and moving to the account it came from is not a reclassification.
+
+| Rule | Where it is tested |
+| --- | --- |
+| A destination is named and is not the source | `a_destination_is_named_and_is_not_the_source` in this file |
+
+## The design
+
 # Ownership
 
 This file owns the corrections / reclassification / destination financial integrity contract over supplied exact records and independently supplied immutable evidence.

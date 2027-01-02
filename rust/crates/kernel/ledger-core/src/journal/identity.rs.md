@@ -1,3 +1,15 @@
+# src/journal/identity.rs
+
+## As built, 2027-01-01
+
+A journal entry's identity: its Book and its id. Re-exported from the invariants so the journal and the checks share one type.
+
+| Rule | Where it is tested |
+| --- | --- |
+| The journals identity is the invariants identity | `the_journals_identity_is_the_invariants_identity` in this file |
+
+## The design
+
 <!-- Ledger Core identity; planned design only, no implementation claimed. -->
 
 # Ownership

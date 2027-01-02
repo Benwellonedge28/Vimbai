@@ -55,3 +55,7 @@ Historical named case `LS95-04` (NotRun), exact verified owner master line 12389
 File-specific proposed acceptance (NotRun): Read original J1 with candidate successor C lacking owner outcome; expose original and candidate separately without applied correction.
 
 LS95-04 (NotRun), in the owning [Ledger Services design](../../LEDGER-SERVICES-DESIGN.md). Exercise a qualifying result and then alter the exact input implicated by this rule. Assert the grade, evidence reference and preserved prior edition rather than only checking success.
+
+## As built, 2027-01-01
+
+Built in `mod.rs`. The ledger kernel's own types are reused rather than made again.

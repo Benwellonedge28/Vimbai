@@ -1,3 +1,11 @@
+# tests/support/assertions.rs
+
+## As built, 2027-01-01
+
+Assertions the integration tests share: two totals are only compared when they are for the same Book.
+
+## The design
+
 # Ownership
 
 This file owns independent ledger expected observation assertions for the kernel/ledger-core/tests/support test fixture contract. The exact planned path is identified at [`rust/crates/kernel/ledger-core/LEDGER-DESIGN.md`](../../LEDGER-DESIGN.md#L1838). It establishes a documentary contract and proposed qualification criterion, not current executable behavior.

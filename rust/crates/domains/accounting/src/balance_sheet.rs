@@ -118,7 +118,7 @@ fn history_of<G: Graph + ?Sized>(
     company_id: &str,
 ) -> Result<Vec<Value>, StoreError> {
     let mut rows: Vec<Value> = Records::new(graph, BALANCE_SHEET)
-        .list(scope, 1000)?
+        .all_or_page(scope, 1000)?
         .into_iter()
         .filter(|row| row.get("company_id").and_then(Value::as_str) == Some(company_id))
         .collect();

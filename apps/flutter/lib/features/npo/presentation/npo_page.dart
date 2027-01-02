@@ -12,6 +12,7 @@ import 'package:vimbai_mobile_client/core/widgets/could_not_read.dart';
 import 'package:vimbai_mobile_client/core/api/amount.dart';
 
 import 'package:vimbai_mobile_client/features/npo/data/npo_scale_service.dart';
+import 'package:vimbai_mobile_client/core/locale/language.dart';
 
 class NpoPage extends StatefulWidget {
   const NpoPage({super.key, this.service});
@@ -55,7 +56,7 @@ class _NpoPageState extends State<NpoPage> {
       if (!mounted) return;
       setState(() {
         _loading = false;
-        _error = 'Could not load organizations - are you offline?';
+        _error = context.say('Could not load organizations - are you offline?');
       });
     }
   }
@@ -69,7 +70,7 @@ class _NpoPageState extends State<NpoPage> {
       builder: (ctx) {
         return StatefulBuilder(
           builder: (ctx, setDialog) => AlertDialog(
-            title: const Text('New organization'),
+            title: Text(context.say('New organization')),
             // Five organisation types plus two fields do not fit a short phone screen, so the choices scroll instead
             // of pushing the Create button out of reach.
             content: SingleChildScrollView(
@@ -78,45 +79,45 @@ class _NpoPageState extends State<NpoPage> {
                 children: [
                   TextField(
                     controller: nameCtrl,
-                    decoration: const InputDecoration(
-                      labelText: 'Organization name',
+                    decoration: InputDecoration(
+                      labelText: context.say('Organization name'),
                     ),
                   ),
                   RadioListTile<String>(
                     value: 'nonprofit',
                     groupValue: orgType,
                     onChanged: (v) => setDialog(() => orgType = v ?? orgType),
-                    title: const Text('Non-profit'),
+                    title: Text(context.say('Non-profit')),
                   ),
                   RadioListTile<String>(
                     value: 'commercial',
                     groupValue: orgType,
                     onChanged: (v) => setDialog(() => orgType = v ?? orgType),
-                    title: const Text('Business'),
+                    title: Text(context.say('Business')),
                   ),
                   RadioListTile<String>(
                     value: 'partnership',
                     groupValue: orgType,
                     onChanged: (v) => setDialog(() => orgType = v ?? orgType),
-                    title: const Text('Partnership'),
+                    title: Text(context.say('Partnership')),
                   ),
                   RadioListTile<String>(
                     value: 'company',
                     groupValue: orgType,
                     onChanged: (v) => setDialog(() => orgType = v ?? orgType),
-                    title: const Text('Private company'),
+                    title: Text(context.say('Private company')),
                   ),
                   RadioListTile<String>(
                     value: 'plc',
                     groupValue: orgType,
                     onChanged: (v) => setDialog(() => orgType = v ?? orgType),
-                    title: const Text('Public company (PLC)'),
+                    title: Text(context.say('Public company (PLC)')),
                   ),
                   TextField(
                     controller: revenueCtrl,
                     keyboardType: TextInputType.number,
-                    decoration: const InputDecoration(
-                      labelText: 'Annual revenue (USD, optional)',
+                    decoration: InputDecoration(
+                      labelText: context.say('Annual revenue (USD, optional)'),
                     ),
                   ),
                 ],
@@ -125,7 +126,7 @@ class _NpoPageState extends State<NpoPage> {
             actions: [
               TextButton(
                 onPressed: () => Navigator.pop(ctx),
-                child: const Text('Cancel'),
+                child: Text(context.say('Cancel')),
               ),
               ElevatedButton(
                 onPressed: () => Navigator.pop(ctx, {
@@ -133,7 +134,7 @@ class _NpoPageState extends State<NpoPage> {
                   'revenue': revenueCtrl.text.trim(),
                   'org_type': orgType,
                 }),
-                child: const Text('Create'),
+                child: Text(context.say('Create')),
               ),
             ],
           ),
@@ -148,8 +149,10 @@ class _NpoPageState extends State<NpoPage> {
       // and quietly shrinking the organisation.
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(
-            content: Text('Annual revenue must be a number, such as 50000'),
+          SnackBar(
+            content: Text(
+              context.say('Annual revenue must be a number, such as 50000'),
+            ),
           ),
         );
       }
@@ -166,7 +169,11 @@ class _NpoPageState extends State<NpoPage> {
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
-            content: Text('That was not created: ${CouldNotRead.reasonOf(e)}'),
+            content: Text(
+              context.sayWith('That was not created: {reason}', {
+                'reason': (CouldNotRead.reasonOf(e)).toString(),
+              }),
+            ),
           ),
         );
       }
@@ -179,32 +186,34 @@ class _NpoPageState extends State<NpoPage> {
     final result = await showDialog<Map<String, String>>(
       context: context,
       builder: (ctx) => AlertDialog(
-        title: const Text('Record sale'),
+        title: Text(context.say('Record sale')),
         content: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
             TextField(
               controller: customerCtrl,
-              decoration: const InputDecoration(labelText: 'Customer'),
+              decoration: InputDecoration(labelText: context.say('Customer')),
             ),
             TextField(
               controller: amountCtrl,
               keyboardType: TextInputType.number,
-              decoration: const InputDecoration(labelText: 'Amount (USD)'),
+              decoration: InputDecoration(
+                labelText: context.say('Amount (USD)'),
+              ),
             ),
           ],
         ),
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(ctx),
-            child: const Text('Cancel'),
+            child: Text(context.say('Cancel')),
           ),
           ElevatedButton(
             onPressed: () => Navigator.pop(ctx, {
               'customer': customerCtrl.text.trim(),
               'amount': amountCtrl.text.trim(),
             }),
-            child: const Text('Save'),
+            child: Text(context.say('Save')),
           ),
         ],
       ),
@@ -220,7 +229,13 @@ class _NpoPageState extends State<NpoPage> {
       );
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text('Receipt ${resp['receipt_no']} issued')),
+          SnackBar(
+            content: Text(
+              context.sayWith('Receipt {receiptno} issued', {
+                'receiptno': (resp['receipt_no']).toString(),
+              }),
+            ),
+          ),
         );
       }
     } catch (e) {
@@ -228,7 +243,9 @@ class _NpoPageState extends State<NpoPage> {
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
             content: Text(
-              'That sale was not recorded: ${CouldNotRead.reasonOf(e)}',
+              context.sayWith('That sale was not recorded: {reason}', {
+                'reason': (CouldNotRead.reasonOf(e)).toString(),
+              }),
             ),
           ),
         );
@@ -243,29 +260,35 @@ class _NpoPageState extends State<NpoPage> {
     final result = await showDialog<Map<String, String>>(
       context: context,
       builder: (ctx) => AlertDialog(
-        title: const Text('Record purchase (on credit)'),
+        title: Text(context.say('Record purchase (on credit)')),
         content: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
             TextField(
               controller: vendorCtrl,
-              decoration: const InputDecoration(labelText: 'Vendor name'),
+              decoration: InputDecoration(
+                labelText: context.say('Vendor name'),
+              ),
             ),
             TextField(
               controller: descCtrl,
-              decoration: const InputDecoration(labelText: 'What was bought'),
+              decoration: InputDecoration(
+                labelText: context.say('What was bought'),
+              ),
             ),
             TextField(
               controller: amountCtrl,
               keyboardType: TextInputType.number,
-              decoration: const InputDecoration(labelText: 'Amount (USD)'),
+              decoration: InputDecoration(
+                labelText: context.say('Amount (USD)'),
+              ),
             ),
           ],
         ),
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(ctx),
-            child: const Text('Cancel'),
+            child: Text(context.say('Cancel')),
           ),
           ElevatedButton(
             onPressed: () => Navigator.pop(ctx, {
@@ -273,7 +296,7 @@ class _NpoPageState extends State<NpoPage> {
               'desc': descCtrl.text.trim(),
               'amount': amountCtrl.text.trim(),
             }),
-            child: const Text('Save'),
+            child: Text(context.say('Save')),
           ),
         ],
       ),
@@ -291,8 +314,10 @@ class _NpoPageState extends State<NpoPage> {
       await _npo.recordPurchase(org.id, vendorId, result['desc'] ?? '', amount);
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(
-            content: Text('Purchase recorded - it is now owed to the vendor'),
+          SnackBar(
+            content: Text(
+              context.say('Purchase recorded - it is now owed to the vendor'),
+            ),
           ),
         );
       }
@@ -301,7 +326,9 @@ class _NpoPageState extends State<NpoPage> {
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
             content: Text(
-              'That purchase was not recorded: ${CouldNotRead.reasonOf(e)}',
+              context.sayWith('That purchase was not recorded: {reason}', {
+                'reason': (CouldNotRead.reasonOf(e)).toString(),
+              }),
             ),
           ),
         );
@@ -317,18 +344,27 @@ class _NpoPageState extends State<NpoPage> {
       await showDialog(
         context: context,
         builder: (ctx) => AlertDialog(
-          title: Text('${org.name} - creditors'),
+          title: Text(
+            context.sayWith('{name} - creditors', {'name': '${org.name}'}),
+          ),
           content: creditors.isEmpty
-              ? const Text('Nothing owed to vendors.')
+              ? Text(context.say('Nothing owed to vendors.'))
               : Column(
                   mainAxisSize: MainAxisSize.min,
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     for (final c in creditors)
-                      Text('${c['vendor']}: owed ${c['owed']} USD'),
+                      Text(
+                        context.sayWith('{vendor}: owed {owed} USD', {
+                          'vendor': (c['vendor']).toString(),
+                          'owed': (c['owed']).toString(),
+                        }),
+                      ),
                     const SizedBox(height: 8),
                     Text(
-                      'Total owed: ${r['total_owed']} USD',
+                      context.sayWith('Total owed: {totalowed} USD', {
+                        'totalowed': (r['total_owed']).toString(),
+                      }),
                       style: const TextStyle(fontWeight: FontWeight.bold),
                     ),
                   ],
@@ -336,7 +372,7 @@ class _NpoPageState extends State<NpoPage> {
           actions: [
             TextButton(
               onPressed: () => Navigator.pop(ctx),
-              child: const Text('Close'),
+              child: Text(context.say('Close')),
             ),
           ],
         ),
@@ -346,7 +382,10 @@ class _NpoPageState extends State<NpoPage> {
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
             content: Text(
-              'The creditors could not be read just now: ${CouldNotRead.reasonOf(e)}',
+              context.sayWith(
+                'The creditors could not be read just now: {reason}',
+                {'reason': (CouldNotRead.reasonOf(e)).toString()},
+              ),
             ),
           ),
         );
@@ -361,9 +400,11 @@ class _NpoPageState extends State<NpoPage> {
       await showDialog(
         context: context,
         builder: (ctx) => AlertDialog(
-          title: Text('${org.name} - shareholders'),
+          title: Text(
+            context.sayWith('{name} - shareholders', {'name': '${org.name}'}),
+          ),
           content: holders.isEmpty
-              ? const Text('No shareholders yet.')
+              ? Text(context.say('No shareholders yet.'))
               : SizedBox(
                   width: 320,
                   child: SingleChildScrollView(
@@ -374,9 +415,18 @@ class _NpoPageState extends State<NpoPage> {
                           Padding(
                             padding: const EdgeInsets.only(bottom: 10),
                             child: Text(
-                              '${h['name']}: ${h['shares']} shares '
-                              '(${h['amount_paid']} paid in)\n'
-                              'Investor verify code: ${h['verify_code'] ?? 'not issued'}',
+                              context.sayWith(
+                                '{name}: {shares} shares ({amountpaid} paid in). Investor verify code: {verifycode}',
+                                {
+                                  'name': (h['name']).toString(),
+                                  'shares': (h['shares']).toString(),
+                                  'amountpaid': (h['amount_paid']).toString(),
+                                  'verifycode':
+                                      (h['verify_code'] ??
+                                              context.say('not issued'))
+                                          .toString(),
+                                },
+                              ),
                             ),
                           ),
                       ],
@@ -386,7 +436,7 @@ class _NpoPageState extends State<NpoPage> {
           actions: [
             TextButton(
               onPressed: () => Navigator.pop(ctx),
-              child: const Text('Close'),
+              child: Text(context.say('Close')),
             ),
           ],
         ),
@@ -396,7 +446,10 @@ class _NpoPageState extends State<NpoPage> {
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
             content: Text(
-              'The shareholders could not be read just now: ${CouldNotRead.reasonOf(e)}',
+              context.sayWith(
+                'The shareholders could not be read just now: {reason}',
+                {'reason': (CouldNotRead.reasonOf(e)).toString()},
+              ),
             ),
           ),
         );
@@ -410,32 +463,34 @@ class _NpoPageState extends State<NpoPage> {
     final result = await showDialog<Map<String, String>>(
       context: context,
       builder: (ctx) => AlertDialog(
-        title: const Text('Record donation'),
+        title: Text(context.say('Record donation')),
         content: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
             TextField(
               controller: nameCtrl,
-              decoration: const InputDecoration(labelText: 'Donor name'),
+              decoration: InputDecoration(labelText: context.say('Donor name')),
             ),
             TextField(
               controller: amountCtrl,
               keyboardType: TextInputType.number,
-              decoration: const InputDecoration(labelText: 'Amount (USD)'),
+              decoration: InputDecoration(
+                labelText: context.say('Amount (USD)'),
+              ),
             ),
           ],
         ),
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(ctx),
-            child: const Text('Cancel'),
+            child: Text(context.say('Cancel')),
           ),
           ElevatedButton(
             onPressed: () => Navigator.pop(ctx, {
               'donor': nameCtrl.text.trim(),
               'amount': amountCtrl.text.trim(),
             }),
-            child: const Text('Save'),
+            child: Text(context.say('Save')),
           ),
         ],
       ),
@@ -458,7 +513,13 @@ class _NpoPageState extends State<NpoPage> {
       if (mounted) {
         final receipt = resp['receipt'] as Map<String, dynamic>;
         ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text('Receipt ${receipt['receipt_no']} issued')),
+          SnackBar(
+            content: Text(
+              context.sayWith('Receipt {receiptno} issued', {
+                'receiptno': (receipt['receipt_no']).toString(),
+              }),
+            ),
+          ),
         );
       }
     } catch (e) {
@@ -466,7 +527,9 @@ class _NpoPageState extends State<NpoPage> {
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
             content: Text(
-              'That donation was not recorded: ${CouldNotRead.reasonOf(e)}',
+              context.sayWith('That donation was not recorded: {reason}', {
+                'reason': (CouldNotRead.reasonOf(e)).toString(),
+              }),
             ),
           ),
         );
@@ -482,35 +545,58 @@ class _NpoPageState extends State<NpoPage> {
       await showDialog(
         context: context,
         builder: (ctx) => AlertDialog(
-          title: Text('${org.name} - reports'),
+          title: Text(
+            context.sayWith('{name} - reports', {'name': '${org.name}'}),
+          ),
           content: SingleChildScrollView(
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               mainAxisSize: MainAxisSize.min,
               children: [
-                const Text(
-                  'Financial position',
+                Text(
+                  context.say('Financial position'),
                   style: TextStyle(fontWeight: FontWeight.bold),
                 ),
-                Text('Assets: ${pos['assets']}'),
-                Text('Liabilities: ${pos['liabilities']}'),
-                Text('Net assets: ${pos['net_assets']}'),
+                Text(
+                  context.sayWith('Assets: {assets}', {
+                    'assets': (pos['assets']).toString(),
+                  }),
+                ),
+                Text(
+                  context.sayWith('Liabilities: {liabilities}', {
+                    'liabilities': (pos['liabilities']).toString(),
+                  }),
+                ),
+                Text(
+                  context.sayWith('Net assets: {netassets}', {
+                    'netassets': (pos['net_assets']).toString(),
+                  }),
+                ),
                 const SizedBox(height: 12),
-                const Text(
-                  'Statement of activities',
+                Text(
+                  context.say('Statement of activities'),
                   style: TextStyle(fontWeight: FontWeight.bold),
                 ),
                 for (final f in (act['funds'] as List<dynamic>))
-                  Text('${(f as Map)['fund']}: net ${(f)['net']}'),
+                  Text(
+                    context.sayWith('{fund}: net {net}', {
+                      'fund': ((f as Map)['fund']).toString(),
+                      'net': ((f)['net']).toString(),
+                    }),
+                  ),
                 const SizedBox(height: 12),
-                Text('Total net: ${act['total_net']}'),
+                Text(
+                  context.sayWith('Total net: {totalnet}', {
+                    'totalnet': (act['total_net']).toString(),
+                  }),
+                ),
               ],
             ),
           ),
           actions: [
             TextButton(
               onPressed: () => Navigator.pop(ctx),
-              child: const Text('Close'),
+              child: Text(context.say('Close')),
             ),
           ],
         ),
@@ -520,7 +606,10 @@ class _NpoPageState extends State<NpoPage> {
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
             content: Text(
-              'The reports could not be read just now: ${CouldNotRead.reasonOf(e)}',
+              context.sayWith(
+                'The reports could not be read just now: {reason}',
+                {'reason': (CouldNotRead.reasonOf(e)).toString()},
+              ),
             ),
           ),
         );
@@ -548,13 +637,13 @@ class _NpoPageState extends State<NpoPage> {
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(
-        title: const Text('Non-profit organizations'),
+        title: Text(context.say('Non-profit organizations')),
         actions: [
           // A bare plus tells a first-time user nothing; this is where an organisation starts.
           TextButton.icon(
             onPressed: _createOrg,
             icon: const Icon(Icons.add, size: 18),
-            label: const Text('New organization'),
+            label: Text(context.say('New organization')),
           ),
         ],
       ),
@@ -577,14 +666,13 @@ class _NpoPageState extends State<NpoPage> {
                   Expanded(
                     child: _orgs.isEmpty
                         ? ListView(
-                            children: const [
+                            children: [
                               Padding(
                                 padding: EdgeInsets.all(24),
                                 child: Text(
-                                  'No organizations yet. Create one for your '
-                                  'spaza shop, company, trust, church or NGO - '
-                                  'Vimbai scales from a sole trader to a '
-                                  'national federation.',
+                                  context.say(
+                                    'No organizations yet. Create one for your spaza shop, company, trust, church or NGO - Vimbai scales from a sole trader to a national federation.',
+                                  ),
                                 ),
                               ),
                             ],
@@ -598,9 +686,27 @@ class _NpoPageState extends State<NpoPage> {
                                   leading: const Icon(Icons.volunteer_activism),
                                   title: Text(org.name),
                                   subtitle: Text(
-                                    '${_bandLabels[org.sizeBand] ?? org.sizeBand}'
-                                    ' (${_typeLabels[org.orgType] ?? org.orgType})'
-                                    ' - revenue ${org.annualRevenue.toDecimalString()} USD',
+                                    context.sayWith(
+                                      '{size} ({kind}), revenue {revenue} USD',
+                                      {
+                                        'size': context
+                                            .say(
+                                              _bandLabels[org.sizeBand] ??
+                                                  org.sizeBand,
+                                            )
+                                            .toString(),
+                                        'kind': context
+                                            .say(
+                                              _typeLabels[org.orgType] ??
+                                                  org.orgType,
+                                            )
+                                            .toString(),
+                                        'revenue':
+                                            (org.annualRevenue
+                                                    .toDecimalString())
+                                                .toString(),
+                                      },
+                                    ),
                                   ),
                                   trailing: PopupMenuButton<String>(
                                     onSelected: (v) {
@@ -615,39 +721,53 @@ class _NpoPageState extends State<NpoPage> {
                                     },
                                     itemBuilder: (ctx) => [
                                       if (org.orgType == 'commercial')
-                                        const PopupMenuItem(
+                                        PopupMenuItem(
                                           value: 'sale',
-                                          child: Text('Record sale'),
+                                          child: Text(
+                                            context.say('Record sale'),
+                                          ),
                                         )
                                       else if (org.orgType == 'partnership' ||
                                           org.orgType == 'company' ||
                                           org.orgType == 'plc')
-                                        const PopupMenuItem(
+                                        PopupMenuItem(
                                           value: 'sale',
-                                          child: Text('Record revenue'),
+                                          child: Text(
+                                            context.say('Record revenue'),
+                                          ),
                                         )
                                       else
-                                        const PopupMenuItem(
+                                        PopupMenuItem(
                                           value: 'donation',
-                                          child: Text('Record donation'),
+                                          child: Text(
+                                            context.say('Record donation'),
+                                          ),
                                         ),
-                                      const PopupMenuItem(
+                                      PopupMenuItem(
                                         value: 'purchase',
-                                        child: Text('Record purchase'),
+                                        child: Text(
+                                          context.say('Record purchase'),
+                                        ),
                                       ),
-                                      const PopupMenuItem(
+                                      PopupMenuItem(
                                         value: 'reports',
-                                        child: Text('View reports'),
+                                        child: Text(
+                                          context.say('View reports'),
+                                        ),
                                       ),
-                                      const PopupMenuItem(
+                                      PopupMenuItem(
                                         value: 'creditors',
-                                        child: Text('Creditors (owed)'),
+                                        child: Text(
+                                          context.say('Creditors (owed)'),
+                                        ),
                                       ),
                                       if (org.orgType == 'company' ||
                                           org.orgType == 'plc')
-                                        const PopupMenuItem(
+                                        PopupMenuItem(
                                           value: 'shareholders',
-                                          child: Text('Shareholders'),
+                                          child: Text(
+                                            context.say('Shareholders'),
+                                          ),
                                         ),
                                     ],
                                   ),

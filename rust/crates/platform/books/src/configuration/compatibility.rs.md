@@ -45,3 +45,7 @@ Version configuration migration compatibility with Book ID, policy revision, evi
 # Testing
 
 **Proposed; NotRun.** Swap Company and Sole Trader owner IDs and block import.
+
+## As built, 2027-01-02
+
+Built in `compatibility.rs`. Tested by `equal_counts_under_other_owners_are_broken`.

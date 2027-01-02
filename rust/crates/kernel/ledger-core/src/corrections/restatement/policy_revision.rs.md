@@ -1,3 +1,15 @@
+# src/corrections/restatement/policy_revision.rs
+
+## As built, 2027-01-01
+
+The policy revision a restatement was made under, recorded with it. Reading a restatement never substitutes today's policy.
+
+| Rule | Where it is tested |
+| --- | --- |
+| A restatement without its policy revision is refused | `a_restatement_without_its_policy_revision_is_refused` in this file |
+
+## The design
+
 # Ownership
 
 This file owns the corrections / restatement / policy revision financial integrity contract over supplied exact records and independently supplied immutable evidence.

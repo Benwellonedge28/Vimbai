@@ -1,3 +1,9 @@
+## As built, 2026-12-30
+
+This section describes the current code. Everything below it is the earlier design; where it says no Rust file exists, it is out of date.
+
+The families of events.
+
 # Ownership
 
 This file owns the events module surface contract in Economic Events `events`. Planned Rust target: `src/events/mod.rs`. See pinned [Economic Events design](../../ECONOMIC-EVENTS-DESIGN.md) at pinned source line 513. This is not an implemented target at the pin.

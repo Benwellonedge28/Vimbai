@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:vimbai_mobile_client/core/widgets/could_not_read.dart';
 import 'package:vimbai_mobile_client/core/api/amount.dart';
 import 'package:vimbai_mobile_client/features/personal_finance/data/personal_finance_service.dart';
+import 'package:vimbai_mobile_client/core/locale/language.dart';
 
 /// What this page reads, so a test can drive its loading, failed and empty states without a server. The real thing is
 /// the engine, through the service; nothing else about the page changes when it is swapped.
@@ -105,7 +106,7 @@ class _PersonalFinancePageState extends State<PersonalFinancePage> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(title: const Text('Personal finance')),
+      appBar: AppBar(title: Text(context.say('Personal finance'))),
       bottomNavigationBar: NavigationBar(
         selectedIndex: _section,
         onDestinationSelected: (i) {
@@ -113,17 +114,23 @@ class _PersonalFinancePageState extends State<PersonalFinancePage> {
           _taxResult = null;
           _reload();
         },
-        destinations: const [
-          NavigationDestination(icon: Icon(Icons.repeat), label: 'Recurring'),
+        destinations: [
+          NavigationDestination(
+            icon: Icon(Icons.repeat),
+            label: context.say('Recurring'),
+          ),
           NavigationDestination(
             icon: Icon(Icons.account_balance),
-            label: 'Debts',
+            label: context.say('Debts'),
           ),
           NavigationDestination(
             icon: Icon(Icons.trending_up),
-            label: 'Investments',
+            label: context.say('Investments'),
           ),
-          NavigationDestination(icon: Icon(Icons.calculate), label: 'Tax'),
+          NavigationDestination(
+            icon: Icon(Icons.calculate),
+            label: context.say('Tax'),
+          ),
         ],
       ),
       body: _section == 0
@@ -157,15 +164,15 @@ class _PersonalFinancePageState extends State<PersonalFinancePage> {
 
   Widget _recurringView() {
     return _read(
-      'Your recurring transactions',
-      const Center(child: Text('No recurring transactions yet.')),
+      context.say('Your recurring transactions'),
+      Center(child: Text(context.say('No recurring transactions yet.'))),
       _recurringList,
     );
   }
 
   Widget _recurringList() {
     if (_recurring.isEmpty) {
-      return const Center(child: Text('No recurring transactions yet.'));
+      return Center(child: Text(context.say('No recurring transactions yet.')));
     }
     return ListView.builder(
       itemCount: _recurring.length,
@@ -179,8 +186,13 @@ class _PersonalFinancePageState extends State<PersonalFinancePage> {
           ),
           title: Text(r['description']),
           subtitle: Text(
-            '${r['currency']} ${r['amount']} - ${r['frequency']}'
-            ' - next ${r['next_due']}',
+            context
+                .sayWith('{currency} {amount} - {frequency} - next {nextdue}', {
+                  'currency': (r['currency']).toString(),
+                  'amount': (r['amount']).toString(),
+                  'frequency': context.say((r['frequency']).toString()),
+                  'nextdue': (r['next_due']).toString(),
+                }),
           ),
           trailing: Row(
             mainAxisSize: MainAxisSize.min,
@@ -191,7 +203,7 @@ class _PersonalFinancePageState extends State<PersonalFinancePage> {
                     await _pf.runRecurring(r['id'] as String);
                     _reload();
                   },
-                  child: const Text('Record'),
+                  child: Text(context.say('Record')),
                 ),
               IconButton(
                 icon: const Icon(Icons.delete_outline),
@@ -219,39 +231,54 @@ class _PersonalFinancePageState extends State<PersonalFinancePage> {
       context: context,
       builder: (ctx) => StatefulBuilder(
         builder: (ctx, setDialog) => AlertDialog(
-          title: const Text('New recurring transaction'),
+          title: Text(context.say('New recurring transaction')),
           content: Column(
             mainAxisSize: MainAxisSize.min,
             children: [
               SegmentedButton<String>(
-                segments: const [
-                  ButtonSegment(value: 'bill', label: Text('Bill')),
-                  ButtonSegment(value: 'income', label: Text('Income')),
+                segments: [
+                  ButtonSegment(
+                    value: 'bill',
+                    label: Text(context.say('Bill')),
+                  ),
+                  ButtonSegment(
+                    value: 'income',
+                    label: Text(context.say('Income')),
+                  ),
                 ],
                 selected: {kind},
                 onSelectionChanged: (s) => setDialog(() => kind = s.first),
               ),
               TextField(
                 controller: desc,
-                decoration: const InputDecoration(labelText: 'Description'),
+                decoration: InputDecoration(
+                  labelText: context.say('Description'),
+                ),
               ),
               TextField(
                 controller: amount,
-                decoration: const InputDecoration(labelText: 'Amount'),
+                decoration: InputDecoration(labelText: context.say('Amount')),
                 keyboardType: TextInputType.number,
               ),
               DropdownButtonFormField<String>(
                 initialValue: freq,
                 items: ['weekly', 'monthly', 'quarterly', 'yearly']
-                    .map((f) => DropdownMenuItem(value: f, child: Text(f)))
+                    .map(
+                      (f) => DropdownMenuItem(
+                        value: f,
+                        child: Text(context.say(f)),
+                      ),
+                    )
                     .toList(),
                 onChanged: (v) => setDialog(() => freq = v ?? freq),
-                decoration: const InputDecoration(labelText: 'Frequency'),
+                decoration: InputDecoration(
+                  labelText: context.say('Frequency'),
+                ),
               ),
               TextField(
                 controller: due,
-                decoration: const InputDecoration(
-                  labelText: 'Next due (YYYY-MM-DD)',
+                decoration: InputDecoration(
+                  labelText: context.say('Next due (YYYY-MM-DD)'),
                 ),
               ),
             ],
@@ -262,7 +289,7 @@ class _PersonalFinancePageState extends State<PersonalFinancePage> {
                 Navigator.pop(ctx);
                 final typed = ExactAmount.tryParse(amount.text);
                 if (typed == null) {
-                  _say('Amount must be a number, such as 250');
+                  _say(context.say('Amount must be a number, such as 250'));
                   return;
                 }
                 _pf
@@ -275,7 +302,7 @@ class _PersonalFinancePageState extends State<PersonalFinancePage> {
                     )
                     .then((_) => _reload());
               },
-              child: const Text('Save'),
+              child: Text(context.say('Save')),
             ),
           ],
         ),
@@ -285,15 +312,15 @@ class _PersonalFinancePageState extends State<PersonalFinancePage> {
 
   Widget _debtsView() {
     return _read(
-      'Your debts',
-      const Center(child: Text('No debts tracked yet.')),
+      context.say('Your debts'),
+      Center(child: Text(context.say('No debts tracked yet.'))),
       _debtsList,
     );
   }
 
   Widget _debtsList() {
     if (_debts.isEmpty) {
-      return const Center(child: Text('No debts tracked yet.'));
+      return Center(child: Text(context.say('No debts tracked yet.')));
     }
     return ListView.builder(
       itemCount: _debts.length,
@@ -304,12 +331,21 @@ class _PersonalFinancePageState extends State<PersonalFinancePage> {
           leading: const Icon(Icons.account_balance),
           title: Text(d['name']),
           subtitle: Text(
-            'Balance ${s['balance']} - pay ${s['scheduled_monthly_payment']}/mo'
-            ' - ${s['months_remaining'] == null ? 'this payment never pays it off' : '${s['months_remaining']} months left'}',
+            context.sayWith('Balance {balance} - pay {monthly}/mo - {left}', {
+              'balance': (s['balance']).toString(),
+              'monthly': (s['scheduled_monthly_payment']).toString(),
+              'left':
+                  (s['months_remaining'] == null
+                          ? context.say('this payment never pays it off')
+                          : context.sayWith('{months} months left', {
+                              'months': '${s['months_remaining']}',
+                            }))
+                      .toString(),
+            }),
           ),
           trailing: TextButton(
             onPressed: () => _payDebt(d['id'] as String, d['name'] as String),
-            child: const Text('Pay'),
+            child: Text(context.say('Pay')),
           ),
         );
       },
@@ -321,10 +357,10 @@ class _PersonalFinancePageState extends State<PersonalFinancePage> {
     await showDialog(
       context: context,
       builder: (ctx) => AlertDialog(
-        title: Text('Payment - $name'),
+        title: Text(context.sayWith('Payment - {name}', {'name': '${name}'})),
         content: TextField(
           controller: amount,
-          decoration: const InputDecoration(labelText: 'Amount'),
+          decoration: InputDecoration(labelText: context.say('Amount')),
           keyboardType: TextInputType.number,
         ),
         actions: [
@@ -333,12 +369,12 @@ class _PersonalFinancePageState extends State<PersonalFinancePage> {
               Navigator.pop(ctx);
               final typed = ExactAmount.tryParse(amount.text);
               if (typed == null) {
-                _say('Amount must be a number, such as 250');
+                _say(context.say('Amount must be a number, such as 250'));
                 return;
               }
               _pf.payDebt(id, typed).then((_) => _reload());
             },
-            child: const Text('Record'),
+            child: Text(context.say('Record')),
           ),
         ],
       ),
@@ -353,27 +389,31 @@ class _PersonalFinancePageState extends State<PersonalFinancePage> {
     await showDialog(
       context: context,
       builder: (ctx) => AlertDialog(
-        title: const Text('New debt'),
+        title: Text(context.say('New debt')),
         content: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
             TextField(
               controller: name,
-              decoration: const InputDecoration(labelText: 'Name'),
+              decoration: InputDecoration(labelText: context.say('Name')),
             ),
             TextField(
               controller: principal,
-              decoration: const InputDecoration(labelText: 'Principal'),
+              decoration: InputDecoration(labelText: context.say('Principal')),
               keyboardType: TextInputType.number,
             ),
             TextField(
               controller: rate,
-              decoration: const InputDecoration(labelText: 'Annual rate %'),
+              decoration: InputDecoration(
+                labelText: context.say('Annual rate %'),
+              ),
               keyboardType: TextInputType.number,
             ),
             TextField(
               controller: term,
-              decoration: const InputDecoration(labelText: 'Term (months)'),
+              decoration: InputDecoration(
+                labelText: context.say('Term (months)'),
+              ),
               keyboardType: TextInputType.number,
             ),
           ],
@@ -383,12 +423,12 @@ class _PersonalFinancePageState extends State<PersonalFinancePage> {
             onPressed: () {
               final typed = ExactAmount.tryParse(principal.text);
               if (typed == null) {
-                _say('Principal must be a number, such as 5000');
+                _say(context.say('Principal must be a number, such as 5000'));
                 return;
               }
               final yearly = ExactAmount.tryParse(rate.text);
               if (yearly == null) {
-                _say('Annual rate must be a number, such as 12.5');
+                _say(context.say('Annual rate must be a number, such as 12.5'));
                 return;
               }
               Navigator.pop(ctx);
@@ -405,7 +445,7 @@ class _PersonalFinancePageState extends State<PersonalFinancePage> {
                   )
                   .then((_) => _reload());
             },
-            child: const Text('Save'),
+            child: Text(context.say('Save')),
           ),
         ],
       ),
@@ -414,8 +454,8 @@ class _PersonalFinancePageState extends State<PersonalFinancePage> {
 
   Widget _investmentsView() {
     return _read(
-      'Your investments',
-      const Center(child: Text('No investments yet.')),
+      context.say('Your investments'),
+      Center(child: Text(context.say('No investments yet.'))),
       _investmentsList,
     );
   }
@@ -429,14 +469,16 @@ class _PersonalFinancePageState extends State<PersonalFinancePage> {
         Padding(
           padding: const EdgeInsets.all(12),
           child: Text(
-            'Portfolio: ${p['market_value'] ?? 0} '
-            '(gain ${p['unrealized_gain'] ?? 0})',
+            context.sayWith('Portfolio: {value} (gain {gain})', {
+              'value': (p['market_value'] ?? 0).toString(),
+              'gain': (p['unrealized_gain'] ?? 0).toString(),
+            }),
             style: const TextStyle(fontWeight: FontWeight.bold),
           ),
         ),
         Expanded(
           child: invs.isEmpty
-              ? const Center(child: Text('No investments yet.'))
+              ? Center(child: Text(context.say('No investments yet.')))
               : ListView.builder(
                   itemCount: invs.length,
                   itemBuilder: (ctx, i) {
@@ -446,8 +488,12 @@ class _PersonalFinancePageState extends State<PersonalFinancePage> {
                       leading: const Icon(Icons.trending_up),
                       title: Text(iv['name']),
                       subtitle: Text(
-                        '${iv['units']} units @ ${iv['avg_cost']} - '
-                        'now ${iv['last_price']}',
+                        context
+                            .sayWith('{units} units @ {cost} - now {price}', {
+                              'units': (iv['units']).toString(),
+                              'cost': (iv['avg_cost']).toString(),
+                              'price': (iv['last_price']).toString(),
+                            }),
                       ),
                       trailing: Text(
                         '$gain',
@@ -473,22 +519,24 @@ class _PersonalFinancePageState extends State<PersonalFinancePage> {
     await showDialog(
       context: context,
       builder: (ctx) => AlertDialog(
-        title: const Text('New investment'),
+        title: Text(context.say('New investment')),
         content: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
             TextField(
               controller: name,
-              decoration: const InputDecoration(labelText: 'Name'),
+              decoration: InputDecoration(labelText: context.say('Name')),
             ),
             TextField(
               controller: units,
-              decoration: const InputDecoration(labelText: 'Units'),
+              decoration: InputDecoration(labelText: context.say('Units')),
               keyboardType: TextInputType.number,
             ),
             TextField(
               controller: price,
-              decoration: const InputDecoration(labelText: 'Price per unit'),
+              decoration: InputDecoration(
+                labelText: context.say('Price per unit'),
+              ),
               keyboardType: TextInputType.number,
             ),
           ],
@@ -498,12 +546,12 @@ class _PersonalFinancePageState extends State<PersonalFinancePage> {
             onPressed: () {
               final typed = ExactAmount.tryParse(price.text);
               if (typed == null) {
-                _say('Price must be a number, such as 12.50');
+                _say(context.say('Price must be a number, such as 12.50'));
                 return;
               }
               final held = ExactAmount.tryParse(units.text);
               if (held == null) {
-                _say('Units must be a number, such as 10');
+                _say(context.say('Units must be a number, such as 10'));
                 return;
               }
               Navigator.pop(ctx);
@@ -515,7 +563,7 @@ class _PersonalFinancePageState extends State<PersonalFinancePage> {
                   )
                   .then((_) => _reload());
             },
-            child: const Text('Save'),
+            child: Text(context.say('Save')),
           ),
         ],
       ),
@@ -529,24 +577,26 @@ class _PersonalFinancePageState extends State<PersonalFinancePage> {
     return ListView(
       padding: const EdgeInsets.all(16),
       children: [
-        const Text(
-          'Estimate your annual tax',
+        Text(
+          context.say('Estimate your annual tax'),
           style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
         ),
         const SizedBox(height: 12),
         TextField(
           controller: income,
-          decoration: const InputDecoration(labelText: 'Annual income'),
+          decoration: InputDecoration(labelText: context.say('Annual income')),
           keyboardType: TextInputType.number,
         ),
         TextField(
           controller: deductions,
-          decoration: const InputDecoration(labelText: 'Deductions'),
+          decoration: InputDecoration(labelText: context.say('Deductions')),
           keyboardType: TextInputType.number,
         ),
         TextField(
           controller: paye,
-          decoration: const InputDecoration(labelText: 'PAYE already paid'),
+          decoration: InputDecoration(
+            labelText: context.say('PAYE already paid'),
+          ),
           keyboardType: TextInputType.number,
         ),
         const SizedBox(height: 12),
@@ -561,7 +611,9 @@ class _PersonalFinancePageState extends State<PersonalFinancePage> {
             final claimed = read(deductions);
             final paid = read(paye);
             if (earned == null || claimed == null || paid == null) {
-              _say('Income, deductions and PAYE paid must be numbers');
+              _say(
+                context.say('Income, deductions and PAYE paid must be numbers'),
+              );
               return;
             }
             final j = await _pf.estimateTax(
@@ -571,15 +623,35 @@ class _PersonalFinancePageState extends State<PersonalFinancePage> {
             );
             setState(() => _taxResult = j);
           },
-          child: const Text('Estimate'),
+          child: Text(context.say('Estimate')),
         ),
         if (_taxResult != null) ...[
           const SizedBox(height: 16),
-          Text('Taxable income: ${_taxResult!['taxable_income']}'),
-          Text('Estimated tax: ${_taxResult!['estimated_tax']}'),
-          Text('Effective rate: ${_taxResult!['effective_rate']}'),
-          Text('Monthly withholding: ${_taxResult!['monthly_withholding']}'),
-          Text('Balance due: ${_taxResult!['balance_due']}'),
+          Text(
+            context.sayWith('Taxable income: {value}', {
+              'value': (_taxResult!['taxable_income']).toString(),
+            }),
+          ),
+          Text(
+            context.sayWith('Estimated tax: {value}', {
+              'value': (_taxResult!['estimated_tax']).toString(),
+            }),
+          ),
+          Text(
+            context.sayWith('Effective rate: {value}', {
+              'value': (_taxResult!['effective_rate']).toString(),
+            }),
+          ),
+          Text(
+            context.sayWith('Monthly withholding: {value}', {
+              'value': (_taxResult!['monthly_withholding']).toString(),
+            }),
+          ),
+          Text(
+            context.sayWith('Balance due: {value}', {
+              'value': (_taxResult!['balance_due']).toString(),
+            }),
+          ),
         ],
       ],
     );

@@ -1,3 +1,9 @@
+## As built, 2026-12-30
+
+This section describes the current code. Everything below it is the earlier design; where it says no Rust file exists, it is out of date.
+
+`ResourceLeg`: a resource and an exact quantity in a unit of the Units crate, never below nothing.
+
 <!-- Exact event resource quantity; planned design only, no implementation claimed. -->
 
 # Ownership

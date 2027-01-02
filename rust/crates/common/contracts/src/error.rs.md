@@ -1,3 +1,9 @@
+## As built, 2026-12-29
+
+This section describes the current code. Everything below it is the earlier design; where it says no Rust file exists, it is out of date.
+
+`ContractError`, each with a fixed code: unreadable, definition, conflict, and not in effect for a day.
+
 # Ownership
 
 This file owns the error contract in Common Contracts `src`. Planned Rust target: `src/error.rs`. See pinned [Common Contracts design](../CONTRACTS-DESIGN.md) at source line 414. This is not an implemented target at the pin.

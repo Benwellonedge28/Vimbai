@@ -45,3 +45,7 @@ Version persisted or exchanged evidence. Bind scope, Book/organisation identity,
 # Testing
 
 **Proposed; NotRun.** On isolated Book fixtures verify bind tenant/Book and exact descriptor revision for protected operations; display label is not a stable reference. A violating edition or mismatched scoped identity cannot change an existing authoritative owner record. For shared profile rules test each selected descriptor: Personal, Household, Community, Hustle, Sole Trader and Company; unknown legacy descriptors remain unresolved.
+
+## As built, 2027-01-02
+
+Built in `reference.rs`. Tested by `another_tenant_another_book_or_an_old_revision_is_refused`.

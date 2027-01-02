@@ -1,3 +1,15 @@
+# src/balance_integrity/control_totals.rs
+
+## As built, 2027-01-01
+
+A subsidiary ledger against its control account. Equal figures count only when the subsidiary's list of members is complete; a difference is given exactly.
+
+| Rule | Where it is tested |
+| --- | --- |
+| Equal totals over an incomplete list do not agree | `equal_totals_over_an_incomplete_list_do_not_agree` in this file |
+
+## The design
+
 <!-- Ledger Core control totals; planned design only, no implementation claimed. -->
 
 # Ownership

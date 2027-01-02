@@ -1,3 +1,13 @@
+## As built, 2027-01-01
+
+This section describes the current code. Everything below it is the earlier design; where it says no Rust file exists, it is out of date.
+
+Each line is a debit or a credit above zero, never both or neither, never below zero, in a three-letter currency, within six places.
+
+| Rule | Where it is tested |
+| --- | --- |
+| A line with both sides, a negative amount or a seventh place is refused | `an_entry_balances_in_each_currency_within_six_places_or_is_refused` in `src/tests.rs` |
+
 # Ownership
 
 This file owns the invariants / double entry / line structure financial integrity contract over supplied exact records and independently supplied immutable evidence.

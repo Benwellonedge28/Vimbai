@@ -28,6 +28,21 @@
 //! because an agreement to sell is not a sale. Both accounts are found by type and name in the Book's own chart, and a
 //! Book that has no receivable account is told what is missing rather than posting into the wrong one.
 
+pub mod allocation;
+pub mod contract;
+pub mod contract_balances;
+pub mod contract_combination;
+pub mod disclosures;
+pub mod modifications;
+pub mod performance_obligation;
+pub mod posting;
+pub mod principal_agent;
+pub mod recognition;
+pub mod refunds;
+pub mod transaction_price;
+pub mod variable_consideration;
+pub mod warranties;
+
 use serde_json::{json, Value};
 use vimbai_common::Money;
 
@@ -316,7 +331,7 @@ pub fn list_contracts<G: Graph + ?Sized>(
     scope: &BookScope,
     company_id: &str,
 ) -> Result<Value, StoreError> {
-    let rows = Records::new(graph, REVENUE_CONTRACT).list(scope, 1000)?;
+    let rows = Records::new(graph, REVENUE_CONTRACT).all_or_page(scope, 1000)?;
     let mine: Vec<Value> = rows
         .into_iter()
         .filter(|row| row.get("company_id").and_then(Value::as_str) == Some(company_id))

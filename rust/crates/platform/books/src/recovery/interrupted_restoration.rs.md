@@ -45,3 +45,7 @@ Version `snapshot_revision`, `backup_ref`, `original_operation_id`, `writer_epoc
 # Testing
 
 **Proposed; NotRun.** Exercise a qualifying fixture and one counterexample at this boundary: For interrupted restoration, bind the recovery record to a stable scoped reference and effective edition; separate the planned, applied and independently verified states. The latter must retain prior qualified state and cannot grant authority.
+
+## As built, 2027-01-02
+
+Built in `interrupted_restoration.rs`. Tested by `an_interrupted_restoration_resumes_under_its_own_id`.

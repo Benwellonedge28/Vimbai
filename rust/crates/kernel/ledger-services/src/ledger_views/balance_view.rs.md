@@ -45,3 +45,7 @@ Carry the schema version, scoped IDs and actual grade with ViewDefinition, Sourc
 # Testing
 
 **Proposed; NotRun.** Given: A filtered account view returns exact debit USD 70 and credit USD 60, and a later adjustment has a prior effective date. Expected: Return USD 10 signed difference within selected scope only; never assert the full ledger is unbalanced. Earlier as-known edition remains unchanged. At this module, retain separate scoped records from before and after an unavailable required observation; preserve the previously qualified value and make local coverage visibly incomplete.
+
+## As built, 2027-01-01
+
+Built in `balance_view.rs`. The ledger kernel's own types are reused rather than made again.

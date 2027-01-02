@@ -1,3 +1,13 @@
+## As built, 2026-12-28
+
+This section describes the current code. Everything below it is the earlier design; where it says no Rust file exists, it is out of date.
+
+`ContextKind` (the fifteen of section 27), `ContextEntry` and `JurisdictionContext`. It holds identities of places, never addresses. This one file holds what the pages beside it describe one reason at a time.
+
+| Rule | Where it is tested |
+| --- | --- |
+| J2: each reason has its own places, and a reason not given is an error | `each_reason_has_its_own_places_and_a_reason_not_given_is_an_error` in `context/jurisdiction_context.rs` |
+
 <!-- Jurisdiction jurisdiction context contract; planned design only, no implementation claimed. -->
 
 # Ownership

@@ -57,3 +57,7 @@ New local acceptance (NotRun): Two equally sized row populations contain differi
 Historical reference LS96-08 below is unresolved in the exact pinned master or missing linked suite; it is retained as historical context, not recovered execution or case evidence.
 
 LS96-08 acceptance (historical unresolved reference) (NotRun). In this module, force exhaustion or cancellation at a durable boundary and compare subsequent remaining work with an uninterrupted run. Check the stated invariant, typed result or refusal, comparable cut and absence of unintended writes.
+
+## As built, 2027-01-01
+
+Built in `memory_budget.rs`. The ledger kernel's own types are reused rather than made again.

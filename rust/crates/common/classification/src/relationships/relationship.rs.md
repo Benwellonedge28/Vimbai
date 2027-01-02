@@ -1,3 +1,9 @@
+## As built, 2026-12-28
+
+This section describes the current code. Everything below it is the earlier design; where it says no Rust file exists, it is out of date.
+
+`RelationshipType` and `ConceptRelationship`. Broader and narrower are hierarchy; related, equivalent and the others are not and are never walked as hierarchy.
+
 <!-- Classification relationship contract; planned design only, no implementation claimed. -->
 
 # Ownership

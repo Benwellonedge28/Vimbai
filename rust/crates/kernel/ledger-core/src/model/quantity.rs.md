@@ -1,3 +1,15 @@
+# src/model/quantity.rs
+
+## As built, 2027-01-01
+
+A quantity of something with its unit, kept apart from money: seven kilograms and seven dollars are not interchangeable, and quantities in different units do not add.
+
+| Rule | Where it is tested |
+| --- | --- |
+| Quantities add only in the same unit | `quantities_add_only_in_the_same_unit` in this file |
+
+## The design
+
 <!-- Ledger Core quantity; planned design only, no implementation claimed. -->
 
 # Ownership

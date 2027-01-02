@@ -1,3 +1,15 @@
+# src/interoperability/export_validation.rs
+
+## As built, 2027-01-01
+
+An export holds only what the reader was allowed to see, with private fields taken out before it is written. An export of part of a Book says so, and never claims to be enough to restore the Book.
+
+| Rule | Where it is tested |
+| --- | --- |
+| A partial export is never enough to restore and private fields are caught | `a_partial_export_is_never_enough_to_restore_and_private_fields_are_caught` in this file |
+
+## The design
+
 # Ownership
 
 This file owns the Ledger Core `interoperability/export_validation` contract for staged migration verifier. Its implementation or test destination, `rust/crates/kernel/ledger-core/src/interoperability/export_validation.rs`, is planned in the [pinned crate design](https://github.com/Benwellonedge28/Vimbai/blob/2187ba166dcc30a77bdfd54f24547caff9a3f0cb/rust/crates/kernel/ledger-core/LEDGER-DESIGN.md) and is not implemented at this commit.

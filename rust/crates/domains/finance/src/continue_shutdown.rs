@@ -137,7 +137,7 @@ pub fn list(
     let entity_type = optional(query, "entity_type");
 
     let mut rows: Vec<Value> = Records::new(graph, CONTINUE_SHUTDOWN_DECISION)
-        .list(scope, 2000)?
+        .all_or_page(scope, 2000)?
         .into_iter()
         .filter(|row| {
             entity_id
@@ -162,7 +162,7 @@ pub fn get(
     decision_id: &str,
 ) -> Result<Value, StoreError> {
     let found = Records::new(graph, CONTINUE_SHUTDOWN_DECISION)
-        .list(scope, 2000)?
+        .all_or_page(scope, 2000)?
         .into_iter()
         .find(|row| field(row, "id") == decision_id);
 

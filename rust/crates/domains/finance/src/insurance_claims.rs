@@ -68,7 +68,7 @@ pub fn claims<G: Graph + ?Sized>(
     company_id: &str,
     status: Option<&str>,
 ) -> Result<Vec<Value>, StoreError> {
-    let rows = Records::new(graph, INSURANCE_CLAIM).list(scope, 500)?;
+    let rows = Records::new(graph, INSURANCE_CLAIM).all_or_page(scope, 500)?;
     let mut out: Vec<Value> = rows
         .into_iter()
         .filter(|record| record.get("company_id").and_then(Value::as_str) == Some(company_id))

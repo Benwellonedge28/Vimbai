@@ -45,3 +45,7 @@ Carry schema version and scoped stable IDs with OriginalEffect, CorrectionEffect
 # Testing
 
 **Proposed; NotRun.** Given: A USD 120 effect posted in March, followed by a durable USD −40 partial reversal recorded in April with a March effective date. One duplicated delivery has the same reversal effect ID. Expected: The March as-known view remains USD 120; the later qualified March effective view is USD 80. Duplicate delivery changes neither amount nor lineage. A pending reversal does not count. Test the original outcome at this module boundary; retain prior source state when local qualification refuses.
+
+## As built, 2027-01-01
+
+Built in `cumulative_effect.rs`. The ledger kernel's own types are reused rather than made again.

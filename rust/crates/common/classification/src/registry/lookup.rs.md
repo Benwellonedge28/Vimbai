@@ -1,3 +1,9 @@
+## As built, 2026-12-28
+
+This section describes the current code. Everything below it is the earlier design; where it says no Rust file exists, it is out of date.
+
+`CodeQuery` and `CodeLookup`: a code in a named edition gives its category, or says plainly that the edition holds no such code.
+
 <!-- Scheme-scoped classification lookup; planned design only, no implementation claimed. -->
 
 # Ownership

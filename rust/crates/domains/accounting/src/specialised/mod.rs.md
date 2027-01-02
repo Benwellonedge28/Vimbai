@@ -54,3 +54,7 @@ Version the applicable `FrameworkEdition, ApplicabilityDecision, SourceId, Measu
 File-specific acceptance (NotRun): Fixture Book B1 has a qualified lease source and configured lease family, but agriculture family lacks applicable framework decision. Report shows qualified lease evidence separately and agriculture unsupported or pending.
 
 Run [ACC105-11](../../ACCOUNTING-EVIDENCE-ACCEPTANCE-105.md#acc105-11) plus a module-specific test for the following rule: Expose specialised Accounting policies only when approved framework edition and source evidence qualify; disable unsupported families explicitly. Assert the affected records and evidence links, not just totals. New behavior remains NotRun.
+
+## As built, 2027-01-02
+
+Built in `specialised.rs`. Tested by `a_family_without_a_framework_decision_waits`.

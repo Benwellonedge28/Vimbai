@@ -1,3 +1,15 @@
+# src/journal/draft_constraints.rs
+
+## As built, 2027-01-01
+
+A draft may be incomplete: no day yet, lines that do not yet balance. It stays a draft; it is never posted or reported as a figure until every rule passes.
+
+| Rule | Where it is tested |
+| --- | --- |
+| An unbalanced draft stays a draft and says why | `an_unbalanced_draft_stays_a_draft_and_says_why` in this file |
+
+## The design
+
 <!-- Ledger Core draft constraints; planned design only, no implementation claimed. -->
 
 # Ownership

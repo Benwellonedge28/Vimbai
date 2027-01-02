@@ -45,3 +45,7 @@ Version persisted or exchanged evidence. Bind scope, Book/organisation identity,
 # Testing
 
 **Proposed; NotRun.** On isolated Book fixtures verify persist canonical Book ID, explicit profile provenance, scope and lifecycle result independently of client tier label and local cache state. A violating edition or mismatched scoped identity cannot change an existing authoritative owner record. For shared profile rules test each selected descriptor: Personal, Household, Community, Hustle, Sole Trader and Company; unknown legacy descriptors remain unresolved.
+
+## As built, 2027-01-02
+
+Built in `book.rs`. Tested by `a_legacy_book_keeps_its_tier_and_stays_unresolved`, `each_launch_profile_is_read_as_itself_with_its_provenance`.

@@ -1,3 +1,15 @@
+# src/recovery_contracts/restoration_requirements.rs
+
+## As built, 2027-01-01
+
+A restore is judged in steps kept apart: the records can be read, all of them came back, they mean the same as before, and someone approved serving from them. Each step is its own answer.
+
+| Rule | Where it is tested |
+| --- | --- |
+| Readable records with a missing mapping are not served | `readable_records_with_a_missing_mapping_are_not_served` in this file |
+
+## The design
+
 # Ownership
 
 This file owns the Ledger Core `recovery_contracts/restoration_requirements` contract for responsible activation owner. Its implementation or test destination, `rust/crates/kernel/ledger-core/src/recovery_contracts/restoration_requirements.rs`, is planned in the [pinned crate design](https://github.com/Benwellonedge28/Vimbai/blob/2187ba166dcc30a77bdfd54f24547caff9a3f0cb/rust/crates/kernel/ledger-core/LEDGER-DESIGN.md) and is not implemented at this commit.

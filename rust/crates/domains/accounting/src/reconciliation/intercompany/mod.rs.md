@@ -53,3 +53,7 @@ Version the applicable `SessionId, SourceCut, LedgerCut, MatchId, Money` envelop
 File-specific proposed acceptance (NotRun): Synthetic equal amount values from different currencies yield incomparable comparison.
 
 Run [ACC105-09](../../../ACCOUNTING-EVIDENCE-ACCEPTANCE-105.md#acc105-09) plus a module-specific test for the following rule: Compare member evidence and produce candidate eliminations without changing either authoritative ledger. Assert the affected records and evidence links, not just totals. New behavior remains NotRun.
+
+## As built, 2027-01-02
+
+Built in `reconciliation/intercompany.rs`.

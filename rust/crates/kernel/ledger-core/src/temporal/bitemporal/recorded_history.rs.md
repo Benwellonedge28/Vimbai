@@ -1,3 +1,15 @@
+# src/temporal/bitemporal/recorded_history.rs
+
+## As built, 2027-01-01
+
+The records as known at a position in the stream: only those recorded by then. Later records are not in it.
+
+| Rule | Where it is tested |
+| --- | --- |
+| A record made after the cut is not in the view | `a_record_made_after_the_cut_is_not_in_the_view` in this file |
+
+## The design
+
 # Ownership
 
 This file owns the temporal / bitemporal / recorded history financial integrity contract over supplied exact records and independently supplied immutable evidence.

@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:vimbai_mobile_client/features/reporting_standard/presentation/reporting_standard_page.dart';
 import 'package:vimbai_mobile_client/features/accounting/data/accounting_api_service.dart';
 import 'package:vimbai_mobile_client/features/accounting/models/accounting_models.dart';
 import 'package:intl/intl.dart';
@@ -126,13 +127,16 @@ class _IncomeStatementPageState extends State<IncomeStatementPage> {
                         ),
                       ),
                       Text(
-                        '\$${statement.netIncome.toDecimalString()}',
+                        statement.netIncome.toDecimalString(),
                         style: const TextStyle(
                           fontSize: 18,
                           fontWeight: FontWeight.bold,
                         ),
                       ),
                     ],
+                  ),
+                  PreparedUnderLine(
+                    day: _endDate.toIso8601String().substring(0, 10),
                   ),
                 ],
               ),
@@ -165,7 +169,7 @@ class _IncomeStatementPageState extends State<IncomeStatementPage> {
               crossAxisAlignment: WrapCrossAlignment.center,
               children: [
                 Text(item.category),
-                Text('\$${item.amount.toDecimalString()}'),
+                Text(item.amount.toDecimalString()),
               ],
             ),
           ),
@@ -183,7 +187,7 @@ class _IncomeStatementPageState extends State<IncomeStatementPage> {
                 style: const TextStyle(fontWeight: FontWeight.bold),
               ),
               Text(
-                '\$${total.toDecimalString()}',
+                total.toDecimalString(),
                 style: const TextStyle(fontWeight: FontWeight.bold),
               ),
             ],

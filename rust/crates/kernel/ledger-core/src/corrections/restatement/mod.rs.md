@@ -1,3 +1,11 @@
+# src/corrections/restatement/mod.rs
+
+## As built, 2027-01-01
+
+Restatements: a reported figure replaced by a new one, with the old kept and the policy recorded.
+
+## The design
+
 # Ownership
 
 This file owns the corrections / restatement / mod financial integrity contract over supplied exact records and independently supplied immutable evidence.

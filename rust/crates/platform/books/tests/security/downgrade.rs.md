@@ -51,3 +51,7 @@ Version `legacy_record_id`, `target_book_id`, `profile_mapping_revision`, `verif
 File-specific proposed acceptance (NotRun): Mock report has legacy format 1 and current required format 2 with result unresolved. Assert incompatibility observation unresolved and no content visibility.
 
 Apply [B05](../../BOOKS-ACCEPTANCE-167.md#b05) plus the named invariant. Check exact amounts and scope, independent receipts and no unintended writes. Planned acceptance is **NotRun**.
+
+## As built, 2027-01-02
+
+Built in `downgrade.rs`. Tested by `an_older_format_is_not_qualified`.

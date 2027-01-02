@@ -1,3 +1,9 @@
+## As built, 2026-12-28
+
+This section describes the current code. Everything below it is the earlier design; where it says no Rust file exists, it is out of date.
+
+There is no Rust file for this page: it would hold nothing of its own. It is `AuthorityDefinition`; no traditional authority is listed.
+
 # Ownership
 
 This file owns **traditional authority** for `jurisdiction/customary`. Planned target `src/customary/traditional_authority.rs` appears in the [pinned design](../../JURISDICTION-DESIGN.md) at source line 652; no existing source is replaced.

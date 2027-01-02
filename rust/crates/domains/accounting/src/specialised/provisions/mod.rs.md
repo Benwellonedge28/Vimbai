@@ -45,3 +45,7 @@ Version the applicable `FrameworkEdition, ApplicabilityDecision, SourceId, Measu
 # Testing
 
 **Proposed; NotRun.** **Specialised / NotRun.** A signed lease with unverified commencement must not produce a commencement posting; a later qualified commencement with USD 500 approved basis produces one intent without asserting settlement. Separate synthetic fixture: A provision estimate USD40 is present but no owner qualification supports later discharge. Keep estimate and discharge statuses independent rather than marking zero balance.
+
+## As built, 2027-01-02
+
+Built in `specialised/provisions.rs`.

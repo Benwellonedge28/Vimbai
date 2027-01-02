@@ -54,3 +54,7 @@ Version the applicable `SourceId, TargetId, MappingRevision, ManifestRef, Ledger
 File-specific acceptance (NotRun): Two equal numeric balances for USD and EUR remain separate after imported historical view.
 
 Run [ACC105-05](../../ACCOUNTING-EVIDENCE-ACCEPTANCE-105.md#acc105-05) plus a module-specific test for the following rule: Reconcile scoped opening and closing totals by account, currency and period; never substitute totals for line provenance. Assert the affected records and evidence links, not just totals. New behavior remains NotRun.
+
+## As built, 2027-01-02
+
+Built in `migration/historical_balances.rs`. Tested by `equal_amounts_in_two_currencies_stay_two`.

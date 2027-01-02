@@ -45,3 +45,7 @@ Version `FrameworkId, EditionId, PurposeId, AuthorityRef, EffectiveRange` with c
 # Testing
 
 **Proposed; NotRun.** **Edition lookup / NotRun.** A known catalog label is present, but no approved edition covers this entity, date and purpose. Return PendingConfiguration. On later approved activation, earlier decisions replay under the old pinned edition. Separate synthetic fixture: Keep the numeric values equal but substitute the scoped disclosures evidence from another Book or owner revision. The result remains unqualified; neither source record is rewritten.
+
+## As built, 2027-01-02
+
+Built in `standards/frameworks/ifrs/disclosures.rs`. Tested by `an_earlier_edition_does_not_fill_a_gap`.

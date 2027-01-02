@@ -54,3 +54,7 @@ Version the applicable `SourceId, TargetId, MappingRevision, ManifestRef, Ledger
 File-specific acceptance (NotRun): A synthetic migration has one missing legacy ID and one changed amount; return both distinct findings without modifying source.
 
 Run [ACC105-05](../../ACCOUNTING-EVIDENCE-ACCEPTANCE-105.md#acc105-05) plus a module-specific test for the following rule: Verify coverage inventory, schemas, evidence links and configuration cut before treating a migrated view as authoritative. Assert the affected records and evidence links, not just totals. New behavior remains NotRun.
+
+## As built, 2027-01-02
+
+Built in `migration/verification.rs`. Tested by `every_check_must_pass`.

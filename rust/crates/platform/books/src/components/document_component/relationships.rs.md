@@ -45,3 +45,7 @@ Version `container_edition`, `book_id`, `manifest_revision`, `scope_ref`, `compa
 # Testing
 
 **Proposed; NotRun.** Use positive and violating scoped fixtures for this rule: For relationships, bind the components / document component record to a stable scoped reference and effective edition; separate the planned, applied and independently verified states. Replay in the same scope using one incompatible source edition and verify the original qualified result is retained.
+
+## As built, 2027-01-02
+
+Built in `relationships.rs`. Tested by `links_are_by_document_id`.

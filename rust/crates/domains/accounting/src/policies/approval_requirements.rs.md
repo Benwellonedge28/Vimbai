@@ -55,3 +55,7 @@ Carry PolicyEdition, ApplicabilityWindow, Scope, Decision with schema version, s
 **File-specific proposed acceptance (NotRun):** Two hypothetical requirement descriptors share action name and differ edition IDs; view preserves distinct supplied approval reference coverage without choosing policy or authorizing journal.
 
 Original acceptance trace: `ACC102-06`. This is design qualification only; execution and owner acceptance remain NotRun.
+
+## As built, 2027-01-02
+
+Built in `policies/approval_requirements.rs`. Tested by `requirements_are_kept_by_edition`.

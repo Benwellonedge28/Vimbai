@@ -1,3 +1,9 @@
+## As built, 2026-12-28
+
+This section describes the current code. Everything below it is the earlier design; where it says no Rust file exists, it is out of date.
+
+`Period`: the days an assignment holds, half open, from its first day to the day it ends.
+
 <!-- Historical classification assignment validity; planned design only, no implementation claimed. -->
 
 # Ownership

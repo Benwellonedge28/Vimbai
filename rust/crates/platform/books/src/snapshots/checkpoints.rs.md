@@ -45,3 +45,7 @@ Version recorded recovery read cut with Book ID, policy revision, evidence cut a
 # Testing
 
 **Proposed; NotRun.** Recover yesterday's historical view under permitted access only, no posting.
+
+## As built, 2027-01-02
+
+Built in `checkpoints.rs`. Tested by `a_checkpoint_does_not_restore_a_revoked_writer`.

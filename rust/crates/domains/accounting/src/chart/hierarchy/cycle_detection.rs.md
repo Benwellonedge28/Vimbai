@@ -1,3 +1,9 @@
+## As built, 2026-12-28
+
+This section describes the current code. Everything below it is the earlier design; where it says no Rust file exists, it is out of date.
+
+There is no Rust file for this page. Loops are refused by Classification's `EditionBuilder::build`, called from `tree.rs` for every day a change touches.
+
 <!-- Accounting cycle detection contract; planned design only, no implementation claimed. -->
 
 # Ownership

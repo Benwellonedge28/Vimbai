@@ -55,3 +55,7 @@ Historical named case `ACC103-09` (NotRun), exact verified owner master line 211
 File-specific proposed acceptance (NotRun): Two observations both USD 20 but acquisition refs A and B differ; preserve distinct references and no merged qualified amount.
 
 [ACC103-09 acceptance](../../../ACCOUNTING-DESIGN.md) (NotRun). Cover this file’s exact invariant with qualifying and failing fixtures, checking typed result, scope/edition, and any actual owner outcome rather than a display status.
+
+## As built, 2027-01-02
+
+Built in `consolidation/business_combinations/goodwill.rs`. Tested by `goodwill_is_not_a_plug`.

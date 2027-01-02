@@ -49,3 +49,7 @@ Version `container_edition`, `book_id`, `manifest_revision`, `scope_ref`, `compa
 File-specific proposed acceptance (NotRun): Request an empty selection, then request contacts by ID where a different module shares its display name; verify no data in the first and only contacts in the second.
 
 Original acceptance context: Apply [B03](../../../BOOKS-ACCEPTANCE-167.md#b03) plus the named invariant. Check exact amounts and scope, independent receipts and no unintended writes. Planned acceptance is **NotRun**.
+
+## As built, 2027-01-02
+
+Built in `component_selection.rs`. Tested by `an_empty_choice_is_not_everything`.

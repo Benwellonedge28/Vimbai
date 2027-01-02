@@ -45,3 +45,7 @@ Encode scope, version, typed status and cut independently from projected labels.
 # Testing
 
 **Proposed; NotRun.** Synthetic: A registered component is not proof of its bytes being present in archive. No external or owner state changes.
+
+## As built, 2027-01-02
+
+Built in `registry.rs`. Tested by `registered_is_not_present_in_an_archive`.

@@ -392,3 +392,59 @@ async fn a_first_book_is_made_and_found_without_a_book_header() {
     assert_eq!(status, StatusCode::OK, "{membership}");
     assert_eq!(membership["role"], json!("owner"));
 }
+
+#[tokio::test]
+async fn a_book_is_opened_as_a_type_and_an_older_apps_tier_stays_unresolved() {
+    let client = Client::new();
+    let (status, typed) = client
+        .call(
+            Method::POST,
+            "/books",
+            json!({"name": "Rudo's Hardware", "book_type": "vimbai.book.sole_trader", "now": 1000.0}),
+        )
+        .await;
+    assert_eq!(status, StatusCode::OK, "{typed}");
+    assert_eq!(
+        typed["book"]["type"]["book_type"],
+        json!("vimbai.book.sole_trader"),
+        "{typed}"
+    );
+    assert_eq!(typed["book"]["type"]["resolved"], json!(true), "{typed}");
+    // an older app still reads a tier, and sees the one a trading Book was always shown as
+    assert_eq!(typed["book"]["tier"], json!("business"), "{typed}");
+
+    let (status, older) = client
+        .call(
+            Method::POST,
+            "/books",
+            json!({"name": "The Stall", "tier": "business", "now": 1000.0}),
+        )
+        .await;
+    assert_eq!(status, StatusCode::OK, "{older}");
+    assert_eq!(older["book"]["type"]["resolved"], json!(false), "{older}");
+    assert_eq!(
+        older["book"]["type"]["legacy_tier"],
+        json!("business"),
+        "{older}"
+    );
+    assert_eq!(
+        older["book"]["type"]["could_be"].as_array().map(Vec::len),
+        Some(3),
+        "a business could be any of three trading Books, and nothing picks one: {older}"
+    );
+
+    for (body, why) in [
+        (
+            json!({"name": "X", "book_type": "vimbai.book.farm"}),
+            "an unknown type",
+        ),
+        (
+            json!({"name": "X", "book_type": "vimbai.book.company", "book_type_edition": 9}),
+            "an edition not registered",
+        ),
+        (json!({"name": "X"}), "no type at all"),
+    ] {
+        let (status, refused) = client.call(Method::POST, "/books", body).await;
+        assert_eq!(status, StatusCode::UNPROCESSABLE_ENTITY, "{why}: {refused}");
+    }
+}

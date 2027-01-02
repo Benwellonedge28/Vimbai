@@ -45,3 +45,7 @@ Version `FrameworkId, EditionId, PurposeId, AuthorityRef, EffectiveRange` with c
 # Testing
 
 **Proposed; NotRun.** **Edition lookup / NotRun.** A known catalog label is present, but no approved edition covers this entity, date and purpose. Return PendingConfiguration. On later approved activation, earlier decisions replay under the old pinned edition. Separate synthetic fixture: Compare an explicit exact zero measurement from the pinned fixture with absent evidence for the same field. Preserve zero without coercing the absent field into a comparable numeric result.
+
+## As built, 2027-01-02
+
+Built in `standards/frameworks/ifrs/measurement.rs`. Tested by `bases_route_to_their_owners`.

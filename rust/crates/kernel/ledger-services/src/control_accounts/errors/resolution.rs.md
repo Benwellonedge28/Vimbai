@@ -55,3 +55,7 @@ LS95-01 (NotRun), in the owning [Ledger Services design](../../../LEDGER-SERVICE
 **File-specific proposed acceptance (NotRun):** Mock discrepancy R1 has an assignee note but lacks supporting evidence pointer; R2 has supplied resolution pointer. Reader distinguishes unresolved and evidence-linked states without closing a record.
 
 Original acceptance trace: `LS95-01`. This is design qualification only; execution and owner acceptance remain NotRun.
+
+## As built, 2027-01-01
+
+Built in `resolution.rs`. The ledger kernel's own types are reused rather than made again.

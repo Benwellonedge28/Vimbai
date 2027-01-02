@@ -1,3 +1,15 @@
+# src/distributed_contracts/replica_reference.rs
+
+## As built, 2027-01-01
+
+A copy of a ledger, with how far it has caught up. A copy behind the authority answers for the point it has reached, not for now.
+
+| Rule | Where it is tested |
+| --- | --- |
+| A copy answers only up to where it has caught up | `a_copy_answers_only_up_to_where_it_has_caught_up` in this file |
+
+## The design
+
 # Ownership
 
 This file owns the Ledger Core `distributed_contracts/replica_reference` contract for distributed financial verifier. Its implementation or test destination, `rust/crates/kernel/ledger-core/src/distributed_contracts/replica_reference.rs`, is planned in the [pinned crate design](https://github.com/Benwellonedge28/Vimbai/blob/2187ba166dcc30a77bdfd54f24547caff9a3f0cb/rust/crates/kernel/ledger-core/LEDGER-DESIGN.md) and is not implemented at this commit.

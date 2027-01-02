@@ -45,3 +45,7 @@ Version persisted or exchanged evidence. Bind scope, Book/organisation identity,
 # Testing
 
 **Proposed; NotRun.** On isolated Book fixtures verify use exact identified content references and verify original bytes without substituting identity from equal document metadata. A violating edition or mismatched scoped identity cannot change an existing authoritative owner record. Reconcile original stable Book, owner and source edition; equal counts or labels do not repair a broken relationship.
+
+## As built, 2027-01-02
+
+Built in `content_provider.rs`. Tested by `different_bytes_under_the_same_id_do_not_qualify`.

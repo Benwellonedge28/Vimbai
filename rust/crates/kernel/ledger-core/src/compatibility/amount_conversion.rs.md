@@ -1,3 +1,15 @@
+# src/compatibility/amount_conversion.rs
+
+## As built, 2027-01-01
+
+Reading an amount that an old entry stored as a JSON number. The number's text is read exactly; if it carries more than six places the loss is reported, never hidden, and the result is marked as coming from a legacy figure.
+
+| Rule | Where it is tested |
+| --- | --- |
+| A legacy number is read by its text and any loss is reported | `a_legacy_number_is_read_by_its_text_and_any_loss_is_reported` in this file |
+
+## The design
+
 <!-- Ledger Core amount conversion; planned design only, no implementation claimed. -->
 
 # Ownership

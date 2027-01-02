@@ -45,3 +45,7 @@ Carry ActorRef, ActionScope, PolicyEdition, EvidenceCoverage with schema version
 # Testing
 
 **Proposed; NotRun.** ACC102-09: Given: One actor without independent approval tries to bypass a required second decision by changing the record label. Expected: Refuse the protected action; label or arithmetic success does not grant authority. Confirm the audit requirements outcome keeps the same scoped evidence reference at the declared cut; unrelated effects remain unchanged.
+
+## As built, 2027-01-02
+
+Built in `governance/audit_requirements.rs`. Tested by `coverage_is_not_assurance`.

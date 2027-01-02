@@ -1,3 +1,15 @@
+# src/period_constraints/period_snapshot.rs
+
+## As built, 2027-01-01
+
+A period as read before posting: its days, whether it is open, and the edition read. A post is committed only if the period is still at that edition, so a period closed in between is not posted into.
+
+| Rule | Where it is tested |
+| --- | --- |
+| A period that moved on after it was read refuses the commit | `a_period_that_moved_on_after_it_was_read_refuses_the_commit` in this file |
+
+## The design
+
 <!-- Period Snapshot owner evidence; planned design only, no implementation claimed. -->
 
 # Ownership

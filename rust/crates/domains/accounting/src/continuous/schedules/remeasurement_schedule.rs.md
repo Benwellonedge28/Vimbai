@@ -45,3 +45,7 @@ For persisted own-state and interoperable results use an explicitly versioned sc
 # Testing
 
 **Proposed; NotRun.** **Continuous / NotRun.** Two cuts differ in ledger or policy revision. Reject final publication on mixed evidence even when net income coincides. Replay the same qualified event twice and expose one projected financial effect. Separate synthetic fixture: Compare an explicit exact zero remeasurement schedule from the pinned fixture with absent evidence for the same field. Preserve zero without coercing the absent field into a comparable numeric result.
+
+## As built, 2027-01-02
+
+Built in `continuous/schedules/remeasurement_schedule.rs`. Tested by `a_missing_rate_holds_back_only_its_item`.

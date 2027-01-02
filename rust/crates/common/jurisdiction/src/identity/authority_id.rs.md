@@ -1,3 +1,9 @@
+## As built, 2026-12-28
+
+This section describes the current code. Everything below it is the earlier design; where it says no Rust file exists, it is out of date.
+
+`AuthorityId`, read from `namespace/key`. No authorities are in the register yet: no source for them is chosen.
+
 <!-- Jurisdiction authority id contract; planned design only, no implementation claimed. -->
 
 # Ownership

@@ -217,14 +217,14 @@ pub fn approve_reconstruction<G: Graph + ?Sized>(
     )?;
 
     let adjustments: Vec<Value> = Records::new(graph, RECONSTRUCTION_ADJUSTMENT)
-        .list(scope, 1000)?
+        .all_or_page(scope, 1000)?
         .into_iter()
         .filter(|row| {
             row.get("reconstruction_id").and_then(Value::as_str) == Some(reconstruction_id)
         })
         .collect();
     let conversions: Vec<Value> = Records::new(graph, RESERVE_CONVERSION)
-        .list(scope, 1000)?
+        .all_or_page(scope, 1000)?
         .into_iter()
         .filter(|row| {
             row.get("reconstruction_id").and_then(Value::as_str) == Some(reconstruction_id)
@@ -282,7 +282,7 @@ pub fn list_reconstructions<G: Graph + ?Sized>(
     company_id: Option<&str>,
     status: Option<&str>,
 ) -> Result<Value, StoreError> {
-    let rows = Records::new(graph, CAPITAL_RECONSTRUCTION).list(scope, 1000)?;
+    let rows = Records::new(graph, CAPITAL_RECONSTRUCTION).all_or_page(scope, 1000)?;
     let filtered: Vec<Value> = rows
         .into_iter()
         .filter(|row| match company_id {

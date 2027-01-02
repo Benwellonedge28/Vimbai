@@ -55,3 +55,7 @@ Historical named case `LS97-01` (NotRun), exact verified owner master line 12326
 File-specific proposed acceptance (NotRun): Two findings share label Gap but target versions V1 and V2; return both distinct findings.
 
 [LS97-01 acceptance](../../../LEDGER-SERVICES-DESIGN.md) (NotRun). In this module, vary the specific evidence required by this predicate while keeping aggregate counts equal. Check the stated invariant, typed result or refusal, comparable cut and absence of unintended writes.
+
+## As built, 2027-01-01
+
+Built in `finding.rs`. The ledger kernel's own types are reused rather than made again.

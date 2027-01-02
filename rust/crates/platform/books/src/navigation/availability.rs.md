@@ -45,3 +45,7 @@ Version navigation availability status with Book ID, policy revision, evidence c
 # Testing
 
 **Proposed; NotRun.** Show offline unsupported Company cloud action without activating it.
+
+## As built, 2027-01-02
+
+Built in `availability.rs`. Tested by `an_old_screen_does_not_authorise`.

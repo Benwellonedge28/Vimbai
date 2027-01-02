@@ -45,3 +45,7 @@ Version `container_edition`, `book_id`, `manifest_revision`, `scope_ref`, `compa
 # Testing
 
 **Proposed; NotRun.** At src/container/chunking/sequence.rs, use an isolated fixture for this contract: For sequence, bind original scoped identity and durable evidence; resume only the qualified range or operation. Feed a contrasting observation with identical presentation but conflicting provenance; verify the original scope and no protected effect.
+
+## As built, 2027-01-02
+
+Built in `sequence.rs`. Tested by `cut_and_join_round_trip_and_a_gap_is_caught`.

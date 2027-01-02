@@ -1,3 +1,15 @@
+# src/persistence_contracts/snapshot_contract.rs
+
+## As built, 2027-01-01
+
+A read from a store is taken at one cut, held for a lease. A read that runs past its lease may have seen a later cut and is refused, not reported as the earlier one.
+
+| Rule | Where it is tested |
+| --- | --- |
+| A read past its lease is refused | `a_read_past_its_lease_is_refused` in this file |
+
+## The design
+
 <!-- Snapshot Contract owner evidence; planned design only, no implementation claimed. -->
 
 # Ownership

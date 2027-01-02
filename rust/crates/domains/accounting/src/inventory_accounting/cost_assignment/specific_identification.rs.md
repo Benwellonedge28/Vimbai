@@ -55,3 +55,7 @@ Historical named case `ACC103-04` (NotRun), exact verified owner master line 210
 File-specific proposed acceptance (NotRun): Two office-stock items share label Chair but IDs A,B; recorded cost for A does not qualify B.
 
 [ACC103-04 acceptance](../../../ACCOUNTING-DESIGN.md) (NotRun). Cover this file’s exact invariant with qualifying and failing fixtures, checking typed result, scope/edition, and any actual owner outcome rather than a display status.
+
+## As built, 2027-01-02
+
+Built in `inventory_accounting/cost_assignment/specific_identification.rs`. Tested by `a_missing_lot_does_not_fall_back`.

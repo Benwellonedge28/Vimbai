@@ -9,6 +9,7 @@ import 'package:flutter/material.dart';
 
 import 'package:vimbai_mobile_client/core/widgets/could_not_read.dart';
 import 'package:vimbai_mobile_client/features/progress/data/measures_reading.dart';
+import 'package:vimbai_mobile_client/core/locale/language.dart';
 
 class WhatIMeasurePage extends StatefulWidget {
   const WhatIMeasurePage({super.key, this.measures});
@@ -82,19 +83,22 @@ class _WhatIMeasurePageState extends State<WhatIMeasurePage> {
     final sure = await showDialog<bool>(
       context: context,
       builder: (context) => AlertDialog(
-        title: Text('Stop measuring ${row.label}?'),
-        content: const Text(
-          'The figure leaves the screens. Nothing it counted is changed: the '
-          'accounts and entries behind it stay exactly as they are.',
+        title: Text(
+          context.sayWith('Stop measuring {label}?', {'label': '${row.label}'}),
+        ),
+        content: Text(
+          context.say(
+            'The figure leaves the screens. Nothing it counted is changed: the accounts and entries behind it stay exactly as they are.',
+          ),
         ),
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(context, false),
-            child: const Text('Keep it'),
+            child: Text(context.say('Keep it')),
           ),
           FilledButton(
             onPressed: () => Navigator.pop(context, true),
-            child: const Text('Stop measuring it'),
+            child: Text(context.say('Stop measuring it')),
           ),
         ],
       ),
@@ -117,11 +121,11 @@ class _WhatIMeasurePageState extends State<WhatIMeasurePage> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(title: const Text('What I measure')),
+      appBar: AppBar(title: Text(context.say('What I measure'))),
       floatingActionButton: FloatingActionButton.extended(
         onPressed: _reading ? null : _add,
         icon: const Icon(Icons.add),
-        label: const Text('Add a measure'),
+        label: Text(context.say('Add a measure')),
       ),
       body: RefreshIndicator(onRefresh: _read, child: _body(context)),
     );
@@ -135,7 +139,7 @@ class _WhatIMeasurePageState extends State<WhatIMeasurePage> {
         padding: const EdgeInsets.all(16),
         children: [
           CouldNotRead(
-            what: 'What this Book measures',
+            what: context.say('What this Book measures'),
             error: _problem,
             onRetry: _read,
           ),
@@ -147,13 +151,15 @@ class _WhatIMeasurePageState extends State<WhatIMeasurePage> {
         padding: const EdgeInsets.all(24),
         children: [
           Text(
-            'This Book measures nothing yet.',
+            context.say('This Book measures nothing yet.'),
             style: theme.textTheme.titleMedium,
             textAlign: TextAlign.center,
           ),
           const SizedBox(height: 8),
           Text(
-            'Add a figure you watch, and it appears on How am I doing.',
+            context.say(
+              'Add a figure you watch, and it appears on How am I doing.',
+            ),
             style: theme.textTheme.bodyMedium,
             textAlign: TextAlign.center,
           ),
@@ -167,8 +173,9 @@ class _WhatIMeasurePageState extends State<WhatIMeasurePage> {
       itemBuilder: (context, index) {
         if (index == 0) {
           return Text(
-            'These are the figures this Book reads. Each one is a row, so '
-            'adding or dropping one changes no code.',
+            context.say(
+              'These are the figures this Book reads. Each one is a row, so adding or dropping one changes no code.',
+            ),
             style: theme.textTheme.bodySmall?.copyWith(
               color: theme.colorScheme.onSurfaceVariant,
             ),
@@ -195,20 +202,22 @@ class _MeasureCard extends StatelessWidget {
     return Card(
       child: ListTile(
         title: Text(row.label.isEmpty ? row.name : row.label),
-        subtitle: Text(howItIsWorkedOut(row)),
+        subtitle: Text(howItIsWorkedOut(context, row)),
         isThreeLine: row.leads,
         trailing: IconButton(
           onPressed: onDrop,
           icon: const Icon(Icons.close),
-          tooltip: 'Stop measuring ${row.label}',
+          tooltip: context.sayWith('Stop measuring {label}', {
+            'label': '${row.label}',
+          }),
         ),
       ),
     );
   }
 }
 
-/// What a measure counts, in a sentence.
-String howItIsWorkedOut(MeasureRow row) {
+/// What a measure counts, in a sentence, in the app's language.
+String howItIsWorkedOut(BuildContext context, MeasureRow row) {
   final reads = row.reads;
   final source = (reads['source'] as String?) ?? '';
   String joined(String key) {
@@ -223,38 +232,60 @@ String howItIsWorkedOut(MeasureRow row) {
       final named = kinds.isNotEmpty ? kinds : numbers;
       final moneyOnly = reads['money_only'] == true;
       final held = reads['window'] == 'as_of';
-      final what = named.isEmpty ? 'its accounts' : 'its $named accounts';
-      final counted = moneyOnly ? 'What money $what' : 'What $what';
-      return held
-          ? '$counted held at the end'
-          : '$counted moved over the period';
+      final template = switch ((named.isEmpty, moneyOnly, held)) {
+        (true, false, true) => 'What its accounts held at the end',
+        (true, false, false) => 'What its accounts moved over the period',
+        (true, true, true) => 'What money its accounts held at the end',
+        (true, true, false) => 'What money its accounts moved over the period',
+        (false, false, true) => 'What its {named} accounts held at the end',
+        (false, false, false) =>
+          'What its {named} accounts moved over the period',
+        (false, true, true) =>
+          'What money its {named} accounts held at the end',
+        (false, true, false) =>
+          'What money its {named} accounts moved over the period',
+      };
+      return context.sayWith(template, {'named': named});
     }(),
     'documents' =>
       reads['documents'] == 'purchases'
-          ? 'What is still owed on purchases'
-          : 'What is still owed on sales',
-    'tax' => 'What tax is set aside',
+          ? context.say('What is still owed on purchases')
+          : context.say('What is still owed on sales'),
+    'tax' => context.say('What tax is set aside'),
     'entries' =>
       reads['status'] == 'posted'
-          ? 'How many entries are posted'
-          : 'How many entries are not yet posted',
+          ? context.say('How many entries are posted')
+          : context.say('How many entries are not yet posted'),
     'difference' => () {
       final from = (reads['of'] as String?) ?? '';
       final minus = joined('minus');
-      if (from.isEmpty) return 'One measure less others';
-      return minus.isEmpty ? '$from, on its own' : '$from less $minus';
+      if (from.isEmpty) return context.say('One measure less others');
+      return minus.isEmpty
+          ? context.sayWith('{from}, on its own', {'from': from})
+          : context.sayWith('{from} less {minus}', {
+              'from': from,
+              'minus': minus,
+            });
     }(),
     'percent' => () {
       final of = (reads['of'] as String?) ?? '';
       final over = (reads['over'] as String?) ?? '';
-      if (of.isEmpty || over.isEmpty)
-        return 'One measure as a share of another';
-      return '$of as a share of $over';
+      if (of.isEmpty || over.isEmpty) {
+        return context.say('One measure as a share of another');
+      }
+      return context.sayWith('{of} as a share of {over}', {
+        'of': of,
+        'over': over,
+      });
     }(),
     _ =>
-      source.isEmpty ? 'A figure this Book reads' : 'Worked out from $source',
+      source.isEmpty
+          ? context.say('A figure this Book reads')
+          : context.sayWith('Worked out from {source}', {'source': source}),
   };
-  return row.leads ? '$said. Shown first.' : said;
+  return row.leads
+      ? context.sayWith('{said}. Shown first.', {'said': said})
+      : said;
 }
 
 /// The shapes a measure can take, in the words a person reads rather than the engine's.
@@ -359,15 +390,15 @@ class _AddMeasureSheetState extends State<_AddMeasureSheet> {
 
   void _send() {
     if (_label.text.trim().isEmpty) {
-      setState(() => _problem = 'Say what the measure is called.');
+      setState(() => _problem = context.say('Say what the measure is called.'));
       return;
     }
     if ((_shape == 'difference' || _shape == 'percent') &&
         widget.measures.isEmpty) {
       setState(
-        () => _problem =
-            'This Book measures nothing yet, so there is nothing to work '
-            'from. Add a plain measure first.',
+        () => _problem = context.say(
+          'This Book measures nothing yet, so there is nothing to work from. Add a plain measure first.',
+        ),
       );
       return;
     }
@@ -390,27 +421,29 @@ class _AddMeasureSheetState extends State<_AddMeasureSheet> {
           mainAxisSize: MainAxisSize.min,
           children: [
             Text(
-              'Add a measure',
+              context.say('Add a measure'),
               style: Theme.of(context).textTheme.titleLarge,
             ),
             const SizedBox(height: 12),
             TextField(
               controller: _label,
-              decoration: const InputDecoration(
-                labelText: 'What it is called',
-                hintText: 'Marketing spend',
+              decoration: InputDecoration(
+                labelText: context.say('What it is called'),
+                hintText: context.say('Marketing spend'),
               ),
             ),
             const SizedBox(height: 12),
             DropdownButtonFormField<String>(
               isExpanded: true,
               initialValue: _shape,
-              decoration: const InputDecoration(labelText: 'What it counts'),
+              decoration: InputDecoration(
+                labelText: context.say('What it counts'),
+              ),
               items: [
                 for (final shape in _shapes)
                   DropdownMenuItem(
                     value: shape,
-                    child: Text(_shapeWords(shape)),
+                    child: Text(context.say(_shapeWords(shape))),
                   ),
               ],
               onChanged: (chosen) =>
@@ -421,7 +454,9 @@ class _AddMeasureSheetState extends State<_AddMeasureSheet> {
               DropdownButtonFormField<String>(
                 isExpanded: true,
                 initialValue: _accountKind,
-                decoration: const InputDecoration(labelText: 'Which accounts'),
+                decoration: InputDecoration(
+                  labelText: context.say('Which accounts'),
+                ),
                 items: const [
                   DropdownMenuItem(value: 'asset', child: Text('assets')),
                   DropdownMenuItem(
@@ -438,19 +473,23 @@ class _AddMeasureSheetState extends State<_AddMeasureSheet> {
               SwitchListTile(
                 value: _heldAtTheEnd,
                 onChanged: (on) => setState(() => _heldAtTheEnd = on),
-                title: const Text('As it stands at the end, not what moved'),
+                title: Text(
+                  context.say('As it stands at the end, not what moved'),
+                ),
               ),
               SwitchListTile(
                 value: _moneyOnly,
                 onChanged: (on) => setState(() => _moneyOnly = on),
-                title: const Text('Only the money accounts'),
+                title: Text(context.say('Only the money accounts')),
               ),
             ],
             if (_shape == 'documents')
               DropdownButtonFormField<String>(
                 isExpanded: true,
                 initialValue: _documents,
-                decoration: const InputDecoration(labelText: 'Which documents'),
+                decoration: InputDecoration(
+                  labelText: context.say('Which documents'),
+                ),
                 items: const [
                   DropdownMenuItem(value: 'sales', child: Text('sales')),
                   DropdownMenuItem(
@@ -465,11 +504,13 @@ class _AddMeasureSheetState extends State<_AddMeasureSheet> {
               DropdownButtonFormField<String>(
                 isExpanded: true,
                 initialValue: _entryState,
-                decoration: const InputDecoration(labelText: 'Which entries'),
-                items: const [
+                decoration: InputDecoration(
+                  labelText: context.say('Which entries'),
+                ),
+                items: [
                   DropdownMenuItem(
                     value: 'draft',
-                    child: Text('not yet posted'),
+                    child: Text(context.say('not yet posted')),
                   ),
                   DropdownMenuItem(value: 'posted', child: Text('posted')),
                 ],
@@ -482,8 +523,8 @@ class _AddMeasureSheetState extends State<_AddMeasureSheet> {
                 initialValue: _from.isEmpty ? null : _from,
                 decoration: InputDecoration(
                   labelText: _shape == 'percent'
-                      ? 'The measure to take a share of'
-                      : 'The measure to start from',
+                      ? context.say('The measure to take a share of')
+                      : context.say('The measure to start from'),
                 ),
                 items: [
                   for (final name in names)
@@ -499,8 +540,8 @@ class _AddMeasureSheetState extends State<_AddMeasureSheet> {
                     : (_minus.isEmpty ? null : _minus),
                 decoration: InputDecoration(
                   labelText: _shape == 'percent'
-                      ? 'The measure it is a share of'
-                      : 'The measure to take away',
+                      ? context.say('The measure it is a share of')
+                      : context.say('The measure to take away'),
                 ),
                 items: [
                   for (final name in names)
@@ -518,7 +559,7 @@ class _AddMeasureSheetState extends State<_AddMeasureSheet> {
             SwitchListTile(
               value: _leads,
               onChanged: (on) => setState(() => _leads = on),
-              title: const Text('Show it first'),
+              title: Text(context.say('Show it first')),
             ),
             if (_problem != null) ...[
               const SizedBox(height: 8),
@@ -533,10 +574,13 @@ class _AddMeasureSheetState extends State<_AddMeasureSheet> {
               children: [
                 TextButton(
                   onPressed: () => Navigator.pop(context),
-                  child: const Text('Leave it'),
+                  child: Text(context.say('Leave it')),
                 ),
                 const SizedBox(width: 8),
-                FilledButton(onPressed: _send, child: const Text('Add it')),
+                FilledButton(
+                  onPressed: _send,
+                  child: Text(context.say('Add it')),
+                ),
               ],
             ),
           ],

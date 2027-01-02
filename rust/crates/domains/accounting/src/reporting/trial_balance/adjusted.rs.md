@@ -45,3 +45,7 @@ Version the applicable `StatementKind, CoverageState, LedgerCut, PolicyRevision,
 # Testing
 
 **Proposed; NotRun.** **Reporting / NotRun.** Two trial balances sum to USD 100 debit and USD 100 credit. One omits a balanced USD 20 entry required by the coverage manifest; only the complete view may be marked complete. Separate negative fixture: keep the other pinned inputs and the numeric value equal, but substitute the evidence record for adjusted from another Book or owner revision. The current adjusted evidence must not qualify, even with equal values; neither record is rewritten.
+
+## As built, 2027-01-02
+
+Built in `reporting/trial_balance/adjusted.rs`. Tested by `the_unadjusted_figures_stay_for_comparison`.

@@ -1,0 +1,12 @@
+[package]
+name = "vimbai_economic_events"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+authors.workspace = true
+description = "What happened economically, before anyone decides how to record it: who, what, when, how much, and what it corrects"
+
+[dependencies]
+vimbai_common = { path = ".." }
+vimbai_contracts = { path = "../contracts" }
+vimbai_units = { path = "../units" }

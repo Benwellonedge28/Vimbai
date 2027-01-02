@@ -55,3 +55,7 @@ Historical named case `LS97-02` (NotRun), exact verified owner master line 12328
 File-specific proposed acceptance (NotRun): Expected cut C5 but observed staged cut C4; retain both references and mismatch, no activation claim.
 
 [LS97-02 acceptance](../../LEDGER-SERVICES-DESIGN.md) (NotRun). In this module, restore equal counts with a changed endpoint, then retry an interrupted operation under the original ID. Check the stated invariant, typed result or refusal, comparable cut and absence of unintended writes.
+
+## As built, 2027-01-01
+
+Built in `recovery_context.rs`. The ledger kernel's own types are reused rather than made again.

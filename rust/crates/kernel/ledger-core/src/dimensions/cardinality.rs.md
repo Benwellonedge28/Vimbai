@@ -1,3 +1,15 @@
+# dimensions/cardinality.rs
+
+## As built, 2027-01-01
+
+How many dimensions a line may carry, as its schema declares: at least the fewest, at most the most, and no cap the schema did not set.
+
+| Rule | Where it is tested |
+| --- | --- |
+| A line carries between the fewest and the most the schema sets | `a_line_carries_between_the_fewest_and_the_most_the_schema_sets` in this file |
+
+## The design
+
 <!-- Ledger Core cardinality; planned design only, no implementation claimed. -->
 
 # Ownership

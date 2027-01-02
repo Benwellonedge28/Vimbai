@@ -15,6 +15,7 @@ import 'package:vimbai_mobile_client/features/assets/data/fixed_asset_register.d
 import 'package:vimbai_mobile_client/features/assets/data/fixed_assets_service.dart';
 import 'package:vimbai_mobile_client/features/assets/presentation/fixed_asset_page.dart';
 import 'package:vimbai_mobile_client/core/widgets/whole_amount.dart';
+import 'package:vimbai_mobile_client/core/locale/language.dart';
 
 class FixedAssetsPage extends StatefulWidget {
   const FixedAssetsPage({super.key, this.service, this.today});
@@ -88,11 +89,11 @@ class _FixedAssetsPageState extends State<FixedAssetsPage> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(title: const Text('Things you own')),
+      appBar: AppBar(title: Text(context.say('Things you own'))),
       floatingActionButton: FloatingActionButton.extended(
         onPressed: _buy,
         icon: const Icon(Icons.add),
-        label: const Text('Record a purchase'),
+        label: Text(context.say('Record a purchase')),
       ),
       body: _body(context),
     );
@@ -102,7 +103,7 @@ class _FixedAssetsPageState extends State<FixedAssetsPage> {
     if (_loading) return const Center(child: CircularProgressIndicator());
     if (_error != null) {
       return CouldNotRead(
-        what: 'the register of things you own',
+        what: context.say('the register of things you own'),
         error: _error,
         onRetry: _load,
       );
@@ -122,12 +123,18 @@ class _FixedAssetsPageState extends State<FixedAssetsPage> {
             _noLifeNote(context, register),
           ],
           const SizedBox(height: 20),
-          Text('What you hold', style: Theme.of(context).textTheme.titleMedium),
+          Text(
+            context.say('What you hold'),
+            style: Theme.of(context).textTheme.titleMedium,
+          ),
           const SizedBox(height: 8),
           for (final asset in register.assets) _assetTile(context, asset),
           if (register.byCategory.isNotEmpty) ...[
             const SizedBox(height: 24),
-            Text('By kind', style: Theme.of(context).textTheme.titleMedium),
+            Text(
+              context.say('By kind'),
+              style: Theme.of(context).textTheme.titleMedium,
+            ),
             const SizedBox(height: 8),
             for (final total in register.byCategory)
               _categoryRow(context, total),
@@ -151,15 +158,15 @@ class _FixedAssetsPageState extends State<FixedAssetsPage> {
             ),
             const SizedBox(height: 16),
             Text(
-              'Nothing is on the register yet',
+              context.say('Nothing is on the register yet'),
               style: Theme.of(context).textTheme.titleMedium,
               textAlign: TextAlign.center,
             ),
             const SizedBox(height: 8),
             Text(
-              'Record a vehicle, a machine or a computer and the register will '
-              'write it off a month at a time, so what the business is worth '
-              'stays honest.',
+              context.say(
+                'Record a vehicle, a machine or a computer and the register will write it off a month at a time, so what the business is worth stays honest.',
+              ),
               textAlign: TextAlign.center,
               style: Theme.of(context).textTheme.bodyMedium,
             ),
@@ -167,7 +174,7 @@ class _FixedAssetsPageState extends State<FixedAssetsPage> {
             FilledButton.icon(
               onPressed: _buy,
               icon: const Icon(Icons.add),
-              label: const Text('Record a purchase'),
+              label: Text(context.say('Record a purchase')),
             ),
           ],
         ),
@@ -185,7 +192,7 @@ class _FixedAssetsPageState extends State<FixedAssetsPage> {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Text('Worth now', style: theme.textTheme.labelLarge),
+            Text(context.say('Worth now'), style: theme.textTheme.labelLarge),
             const SizedBox(height: 4),
             Text(
               register.worthNow.toDecimalString(),
@@ -193,17 +200,31 @@ class _FixedAssetsPageState extends State<FixedAssetsPage> {
             ),
             const SizedBox(height: 8),
             Text(
-              '${register.held.length} '
-              '${register.held.length == 1 ? 'thing' : 'things'} held, bought '
-              'for ${cost.toDecimalString()}, with '
-              '${writtenOff.toDecimalString()} written off so far.',
+              register.held.length == 1
+                  ? context.sayWith(
+                      '1 thing held, bought for {cost}, with {off} written off so far.',
+                      {
+                        'cost': cost.toDecimalString(),
+                        'off': writtenOff.toDecimalString(),
+                      },
+                    )
+                  : context.sayWith(
+                      '{count} things held, bought for {cost}, with {off} written off so far.',
+                      {
+                        'count': '${register.held.length}',
+                        'cost': cost.toDecimalString(),
+                        'off': writtenOff.toDecimalString(),
+                      },
+                    ),
               style: theme.textTheme.bodyMedium,
             ),
             if (register.assets.length > register.held.length) ...[
               const SizedBox(height: 6),
               Text(
-                '${register.assets.length - register.held.length} more on the '
-                'register have been sold or scrapped, and are listed below.',
+                context.sayWith(
+                  '{count} more on the register have been sold or scrapped, and are listed below.',
+                  {'count': '${register.assets.length - register.held.length}'},
+                ),
                 style: theme.textTheme.bodySmall,
               ),
             ],
@@ -229,8 +250,10 @@ class _FixedAssetsPageState extends State<FixedAssetsPage> {
             const SizedBox(width: 12),
             Expanded(
               child: Text(
-                'These have no useful life recorded, so nothing is being '
-                'written off them: $names. Open each one and give it a life.',
+                context.sayWith(
+                  'These have no useful life recorded, so nothing is being written off them: {names}. Open each one and give it a life.',
+                  {'names': '${names}'},
+                ),
                 style: theme.textTheme.bodyMedium?.copyWith(
                   color: theme.colorScheme.onErrorContainer,
                 ),
@@ -260,9 +283,10 @@ class _FixedAssetsPageState extends State<FixedAssetsPage> {
         ),
         subtitle: Text(
           [
-            asset.category.label,
+            context.say(asset.category.label),
             if (asset.code.isNotEmpty) asset.code,
-            if (asset.acquiredOn.isNotEmpty) 'bought ${asset.acquiredOn}',
+            if (asset.acquiredOn.isNotEmpty)
+              context.sayWith('bought {day}', {'day': asset.acquiredOn}),
             if (gone) 'sold or scrapped',
           ].join(' · '),
         ),
@@ -276,7 +300,9 @@ class _FixedAssetsPageState extends State<FixedAssetsPage> {
                 style: theme.textTheme.titleMedium,
               ),
               Text(
-                'of ${asset.cost.toDecimalString()}',
+                context.sayWith('of {cost}', {
+                  'cost': asset.cost.toDecimalString(),
+                }),
                 style: theme.textTheme.bodySmall,
               ),
             ],
@@ -294,7 +320,7 @@ class _FixedAssetsPageState extends State<FixedAssetsPage> {
         children: [
           Expanded(
             child: Text(
-              '${total.category.label} (${total.count})',
+              '${context.say(total.category.label)} (${total.count})',
               style: theme.textTheme.bodyMedium,
             ),
           ),
@@ -371,21 +397,24 @@ class _BuyAssetSheetState extends State<BuyAssetSheet> {
 
   /// What the method the person has picked actually does, in one sentence.
   String get _methodExplanation => switch (_method) {
-    DepreciationMethod.straightLine =>
-      'The same every month: what it cost, less what it will be worth at the '
-          'end, spread over the months you will use it.',
-    DepreciationMethod.reducingBalance =>
-      'A share of what is left each year, so the charges are bigger now and '
-          'smaller later. Leave the rate empty to use its life.',
-    DepreciationMethod.timeBased =>
-      'Charged for the time you have actually held it, so the month it '
-          'arrived is charged only for the days from then.',
+    DepreciationMethod.straightLine => context.say(
+      'The same every month: what it cost, less what it will be worth at the end, spread over the months you will use it.',
+    ),
+    DepreciationMethod.reducingBalance => context.say(
+      'A share of what is left each year, so the charges are bigger now and smaller later. Leave the rate empty to use its life.',
+    ),
+    DepreciationMethod.timeBased => context.say(
+      'Charged for the time you have actually held it, so the month it arrived is charged only for the days from then.',
+    ),
   };
 
   Future<void> _save() async {
     final cost = ExactAmount.tryParse(_cost.text);
     if (cost == null) {
-      setState(() => _problem = 'Type the cost as a figure, like 4500.00.');
+      setState(
+        () =>
+            _problem = context.say('Type the cost as a figure, like 4500.00.'),
+      );
       return;
     }
     final salvage = _salvage.text.trim().isEmpty
@@ -393,13 +422,19 @@ class _BuyAssetSheetState extends State<BuyAssetSheet> {
         : ExactAmount.tryParse(_salvage.text);
     if (salvage == null) {
       setState(
-        () => _problem = 'Type what it will be worth at the end as a figure.',
+        () => _problem = context.say(
+          'Type what it will be worth at the end as a figure.',
+        ),
       );
       return;
     }
     final life = int.tryParse(_life.text.trim());
     if (life == null) {
-      setState(() => _problem = 'Type the years it will be used as a number.');
+      setState(
+        () => _problem = context.say(
+          'Type the years it will be used as a number.',
+        ),
+      );
       return;
     }
     // only a reducing-balance asset reads a rate, and only when one is typed
@@ -409,9 +444,9 @@ class _BuyAssetSheetState extends State<BuyAssetSheet> {
       rate = ExactAmount.tryParse(_rate.text);
       if (rate == null) {
         setState(
-          () => _problem =
-              'Type the rate as a percentage a year, like 25, or leave it '
-              'empty to use the life.',
+          () => _problem = context.say(
+            'Type the rate as a percentage a year, like 25, or leave it empty to use the life.',
+          ),
         );
         return;
       }
@@ -459,38 +494,42 @@ class _BuyAssetSheetState extends State<BuyAssetSheet> {
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Text('Record a purchase', style: theme.textTheme.titleLarge),
+            Text(
+              context.say('Record a purchase'),
+              style: theme.textTheme.titleLarge,
+            ),
             const SizedBox(height: 4),
             Text(
-              'The register writes it off over the years you will use it, a '
-              'month at a time.',
+              context.say(
+                'The register writes it off over the years you will use it, a month at a time.',
+              ),
               style: theme.textTheme.bodySmall,
             ),
             const SizedBox(height: 16),
             TextField(
               controller: _name,
-              decoration: const InputDecoration(
-                labelText: 'What it is',
-                hintText: 'Delivery van',
+              decoration: InputDecoration(
+                labelText: context.say('What it is'),
+                hintText: context.say('Delivery van'),
               ),
             ),
             const SizedBox(height: 12),
             TextField(
               controller: _code,
-              decoration: const InputDecoration(
-                labelText: 'Code',
-                hintText: 'VEH-001',
+              decoration: InputDecoration(
+                labelText: context.say('Code'),
+                hintText: context.say('VEH-001'),
               ),
             ),
             const SizedBox(height: 12),
             DropdownButtonFormField<AssetCategory>(
               initialValue: _category,
-              decoration: const InputDecoration(labelText: 'Kind'),
+              decoration: InputDecoration(labelText: context.say('Kind')),
               items: [
                 for (final category in AssetCategory.values)
                   DropdownMenuItem(
                     value: category,
-                    child: Text(category.label),
+                    child: Text(context.say(category.label)),
                   ),
               ],
               onChanged: (picked) {
@@ -506,8 +545,8 @@ class _BuyAssetSheetState extends State<BuyAssetSheet> {
                     keyboardType: const TextInputType.numberWithOptions(
                       decimal: true,
                     ),
-                    decoration: const InputDecoration(
-                      labelText: 'What it cost',
+                    decoration: InputDecoration(
+                      labelText: context.say('What it cost'),
                       hintText: '4500.00',
                     ),
                   ),
@@ -519,8 +558,8 @@ class _BuyAssetSheetState extends State<BuyAssetSheet> {
                     keyboardType: const TextInputType.numberWithOptions(
                       decimal: true,
                     ),
-                    decoration: const InputDecoration(
-                      labelText: 'Worth at the end',
+                    decoration: InputDecoration(
+                      labelText: context.say('Worth at the end'),
                       hintText: '500.00',
                     ),
                   ),
@@ -534,8 +573,8 @@ class _BuyAssetSheetState extends State<BuyAssetSheet> {
                   child: TextField(
                     controller: _life,
                     keyboardType: TextInputType.number,
-                    decoration: const InputDecoration(
-                      labelText: 'Years it will be used',
+                    decoration: InputDecoration(
+                      labelText: context.say('Years it will be used'),
                       hintText: '5',
                     ),
                   ),
@@ -544,8 +583,8 @@ class _BuyAssetSheetState extends State<BuyAssetSheet> {
                 Expanded(
                   child: TextField(
                     controller: _date,
-                    decoration: const InputDecoration(
-                      labelText: 'Bought on',
+                    decoration: InputDecoration(
+                      labelText: context.say('Bought on'),
                       hintText: '2026-11-18',
                     ),
                   ),
@@ -555,10 +594,15 @@ class _BuyAssetSheetState extends State<BuyAssetSheet> {
             const SizedBox(height: 12),
             DropdownButtonFormField<DepreciationMethod>(
               initialValue: _method,
-              decoration: const InputDecoration(labelText: 'Written off'),
+              decoration: InputDecoration(
+                labelText: context.say('Written off'),
+              ),
               items: [
                 for (final method in DepreciationMethod.values)
-                  DropdownMenuItem(value: method, child: Text(method.label)),
+                  DropdownMenuItem(
+                    value: method,
+                    child: Text(context.say(method.label)),
+                  ),
               ],
               onChanged: (picked) {
                 if (picked != null) setState(() => _method = picked);
@@ -571,8 +615,8 @@ class _BuyAssetSheetState extends State<BuyAssetSheet> {
               TextField(
                 controller: _rate,
                 keyboardType: TextInputType.number,
-                decoration: const InputDecoration(
-                  labelText: 'Rate a year (optional)',
+                decoration: InputDecoration(
+                  labelText: context.say('Rate a year (optional)'),
                   hintText: '25',
                   suffixText: '%',
                 ),
@@ -581,9 +625,9 @@ class _BuyAssetSheetState extends State<BuyAssetSheet> {
             const SizedBox(height: 12),
             TextField(
               controller: _location,
-              decoration: const InputDecoration(
-                labelText: 'Where it is kept (optional)',
-                hintText: 'Head office',
+              decoration: InputDecoration(
+                labelText: context.say('Where it is kept (optional)'),
+                hintText: context.say('Head office'),
               ),
             ),
             if (_problem != null) ...[
@@ -601,12 +645,16 @@ class _BuyAssetSheetState extends State<BuyAssetSheet> {
               children: [
                 TextButton(
                   onPressed: _saving ? null : () => Navigator.of(context).pop(),
-                  child: const Text('Cancel'),
+                  child: Text(context.say('Cancel')),
                 ),
                 const SizedBox(width: 8),
                 FilledButton(
                   onPressed: _saving ? null : _save,
-                  child: Text(_saving ? 'Recording…' : 'Record it'),
+                  child: Text(
+                    _saving
+                        ? context.say('Recording…')
+                        : context.say('Record it'),
+                  ),
                 ),
               ],
             ),

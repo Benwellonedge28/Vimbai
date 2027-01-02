@@ -45,3 +45,7 @@ Carry ActualCoverage, Scope, CurrencyBasis, QueryCut with schema version, scoped
 # Testing
 
 **Proposed; NotRun.** ACC102-13 (NotRun). Given: Revenue is USD 85 and confirmed other expenses USD 10, but cost of goods sold is unknown. Expected: Do not show USD 75 as verified profit. Retain verified component amounts, missing cost and incomplete reporting grade. Proposed acceptance IDs GCX05, GCX06, GCX11 in PROFILE-ACCEPTANCE.md. These cases are NotRun. Proposed acceptance IDs ML04, ML06, ML09, ML12 in PROFILE-ACCEPTANCE.md. These cases are NotRun. Proposed acceptance IDs PF05, PF07, PF11, PF12 in PROFILE-ACCEPTANCE.md. These cases are NotRun. ---. Separate synthetic fixture: Start a pinned reporting readiness read, then revoke the synthetic Book grant before the next page. Subsequent output contains no protected values and is not labelled complete.
+
+## As built, 2027-01-02
+
+Built in `queries/reporting_readiness.rs`. Tested by `a_generated_report_is_not_readiness`.

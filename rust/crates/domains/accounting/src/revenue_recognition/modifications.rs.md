@@ -55,3 +55,7 @@ File-specific proposed acceptance (NotRun): Original C1/E1 and proposed C1/E2 ha
 Case trace: [ACCOUNTING-DESIGN.md](../../ACCOUNTING-DESIGN.md) / ACC103-03.
 
 [ACC103-03 acceptance](../../ACCOUNTING-DESIGN.md) (NotRun). Cover this file’s exact invariant with qualifying and failing fixtures, checking typed result, scope/edition, and any actual owner outcome rather than a display status.
+
+## As built, 2027-01-02
+
+Built in `revenue_recognition/modifications.rs`. Tested by `distinct_goods_go_forward_and_others_catch_up`.

@@ -1,3 +1,11 @@
+# tests/support/mod.rs
+
+## As built, 2027-01-01
+
+What the integration tests share: made-up entries built for a stated Book and fixture version.
+
+## The design
+
 # Ownership
 
 This file owns exact owner-tree facade over independently defined child companions fixtures.rs.md, journals.rs.md, amounts.rs.md, policies.rs.md, snapshots.rs.md, histories.rs.md, checkpoints.rs.md, generators.rs.md, assertions.rs.md for the kernel/ledger-core/tests/support test fixture contract. The exact planned path is identified at [`rust/crates/kernel/ledger-core/LEDGER-DESIGN.md`](../../LEDGER-DESIGN.md#L1829). It establishes a documentary contract and proposed qualification criterion, not current executable behavior.

@@ -54,3 +54,7 @@ For persisted own-state and interoperable results use an explicitly versioned sc
 File-specific acceptance (NotRun): Synthetic asset A1 has valuation V2 USD125 and previous carrying USD120, but no accounting treatment reference. Show V2 observed, retain USD120 carrying; no new accounting record.
 
 Use the [ACC104-02 acceptance case](../../../ACCOUNTING-CUTOVER-ACCEPTANCE-104.md#acc104-02) for the end-to-end boundary. Add module-level checks for this specific rule: Require valuation and accounting presentation decisions separately before generating revaluation intent. Include at least one negative case from Errors; compare causal IDs and effects, not only totals. New contract tests are NotRun; existing test results cover the unchanged source only.
+
+## As built, 2027-01-02
+
+Built in `assets/revaluation.rs`. Tested by `both_decisions_are_needed`.

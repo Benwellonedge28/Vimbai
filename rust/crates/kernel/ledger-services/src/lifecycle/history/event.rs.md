@@ -51,3 +51,7 @@ Historical named case `LS94-07` (NotRun), exact verified owner master line 12377
 File-specific proposed acceptance (NotRun): A synthetic workflow event E at time T has no receipt reference; read event and outcome unavailable as separate fields.
 
 LS94-07 (NotRun), in the [owning master](../../../LEDGER-SERVICES-DESIGN.md). Verify the module outcome and prove a refused operation does not advance the cut or mutate the source.
+
+## As built, 2027-01-01
+
+Built in `event.rs`. The ledger kernel's own types are reused rather than made again.

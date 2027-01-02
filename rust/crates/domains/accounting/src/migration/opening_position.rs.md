@@ -54,3 +54,7 @@ Version the applicable `SourceId, TargetId, MappingRevision, ManifestRef, Ledger
 File-specific acceptance (NotRun): With prior balance USD 20 and missing supporting record, preserve proposed balance and incomplete opening evidence.
 
 Run [ACC105-05](../../ACCOUNTING-EVIDENCE-ACCEPTANCE-105.md#acc105-05) plus a module-specific test for the following rule: Prevent duplicated opening effects when imported historical entries already account for the opening position. Assert the affected records and evidence links, not just totals. New behavior remains NotRun.
+
+## As built, 2027-01-02
+
+Built in `migration/opening_position.rs`. Tested by `the_opening_is_not_counted_twice`.

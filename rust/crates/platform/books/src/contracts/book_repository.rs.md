@@ -45,3 +45,7 @@ Version persisted or exchanged evidence. Bind scope, Book/organisation identity,
 # Testing
 
 **Proposed; NotRun.** On isolated Book fixtures verify require durable create outcome and same-operation lookup. Scope owner membership and Book record atomicity to supported authority boundary. A violating edition or mismatched scoped identity cannot change an existing authoritative owner record. Reconcile original stable Book, owner and source edition; equal counts or labels do not repair a broken relationship.
+
+## As built, 2027-01-02
+
+Built in `book_repository.rs`. Tested by `a_yes_that_cannot_be_read_back_is_not_a_create`.

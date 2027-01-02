@@ -105,3 +105,7 @@ Carry FundId, RestrictionEdition, ExactPosition, DurableEffect with schema versi
 ## Testing
 
 **Proposed; NotRun.** A synthetic 30 commitment without payable evidence remains a commitment, not payable or paid.
+
+## As built, 2027-01-02
+
+Built in `public_sector/commitments.rs`. Tested by `a_commitment_needs_authority`.

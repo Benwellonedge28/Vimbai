@@ -53,3 +53,7 @@ For persisted own-state and interoperable results use an explicitly versioned sc
 File-specific proposed acceptance (NotRun): Two supplied observations 10 and 8 lack common basis; return both values and incomplete comparison instead of a verified residual.
 
 Use the [ACC104-04 acceptance case](../../../ACCOUNTING-CUTOVER-ACCEPTANCE-104.md#acc104-04) for the end-to-end boundary. Add module-level checks for this specific rule: Publish a variance cut only when component variances reconcile to actual-minus-standard; favorable display does not change sign semantics. Include at least one negative case from Errors; compare causal IDs and effects, not only totals. New contract tests are NotRun; existing test results cover the unchanged source only.
+
+## As built, 2027-01-02
+
+Built in `cost_accounting/variances.rs`. Tested by `components_must_reconcile`.

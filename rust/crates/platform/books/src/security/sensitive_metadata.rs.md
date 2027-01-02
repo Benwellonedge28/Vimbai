@@ -45,3 +45,7 @@ Version `container_edition`, `book_id`, `manifest_revision`, `scope_ref`, `compa
 # Testing
 
 **Proposed; NotRun.** NotRun. An archive metadata match with incomplete package bytes is refused without partial import or granting access. In the sensitive metadata projection, verify the scoped outcome specified in Invariants without assigning a new authoritative state.
+
+## As built, 2027-01-02
+
+Built in `sensitive_metadata.rs`. Tested by `sensitive_fields_are_stripped_at_every_level`.

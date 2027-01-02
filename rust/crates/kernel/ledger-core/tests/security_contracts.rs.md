@@ -1,3 +1,16 @@
+# tests/security_contracts.rs
+
+## As built, 2027-01-01
+
+Defences across the public face: an approval for an earlier edition does not approve the current one, and every adversarial amount text is refused.
+
+| Rule | Where it is tested |
+| --- | --- |
+| An expired approval does not approve the current edition | `an_expired_approval_does_not_approve_the_current_edition` in this file |
+| Every adversarial amount is refused | `every_adversarial_amount_is_refused` in this file |
+
+## The design
+
 # Ownership
 
 This file owns the Ledger Core `tests/security_contracts` contract for implementation acceptance runner. Its implementation or test destination, `rust/crates/kernel/ledger-core/tests/security_contracts.rs`, is planned in the [pinned crate design](https://github.com/Benwellonedge28/Vimbai/blob/2187ba166dcc30a77bdfd54f24547caff9a3f0cb/rust/crates/kernel/ledger-core/LEDGER-DESIGN.md) and is not implemented at this commit.

@@ -55,3 +55,7 @@ Historical named case `LS97-08` (NotRun), exact verified owner master line 12340
 File-specific proposed acceptance (NotRun): Fixture returns one observed discrepancy and one unexamined category; output both and no remediation result.
 
 [LS97-08 acceptance](../../LEDGER-SERVICES-DESIGN.md) (NotRun). In this module, exercise an observation and an indeterminate case, checking that no remediation or ledger write occurs. Check the stated invariant, typed result or refusal, comparable cut and absence of unintended writes.
+
+## As built, 2027-01-01
+
+Built in `mod.rs`. The ledger kernel's own types are reused rather than made again.

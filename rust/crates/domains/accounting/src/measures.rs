@@ -24,6 +24,13 @@
 
 use std::collections::BTreeMap;
 
+pub mod accounting_aggregates;
+pub mod carrying_amounts;
+pub mod gross_profit;
+pub mod net_profit;
+pub mod recognised_amounts;
+pub mod working_capital_components;
+
 use serde_json::{json, Value};
 use vimbai_common::Money;
 use vimbai_store::amounts::{amount, wire};
@@ -106,7 +113,7 @@ pub fn install_default_measures<G: Graph + ?Sized>(
     graph: &G,
     scope: &BookScope,
 ) -> Result<Value, StoreError> {
-    let held = Records::new(graph, MEASURE).list(scope, 5000)?;
+    let held = Records::new(graph, MEASURE).all_or_page(scope, 5000)?;
     let names: Vec<String> = held.iter().map(|row| text(row, "name")).collect();
     let mut added = Vec::new();
     let mut already = Vec::new();
@@ -578,7 +585,7 @@ pub fn create_measure<G: Graph + ?Sized>(
         )));
     }
     let chart = chart_of(graph, scope)?;
-    let held = Records::new(graph, MEASURE).list(scope, 5000)?;
+    let held = Records::new(graph, MEASURE).all_or_page(scope, 5000)?;
     let names: Vec<String> = held.iter().map(|row| text(row, "name")).collect();
     if names.contains(&name) {
         return Err(StoreError::Conflict(format!(
@@ -660,7 +667,7 @@ pub fn delete_measure<G: Graph + ?Sized>(
     scope: &BookScope,
     name: &str,
 ) -> Result<Value, StoreError> {
-    let held = Records::new(graph, MEASURE).list(scope, 5000)?;
+    let held = Records::new(graph, MEASURE).all_or_page(scope, 5000)?;
     let row = held
         .iter()
         .find(|row| text(row, "name") == name)

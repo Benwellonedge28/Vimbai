@@ -1,3 +1,15 @@
+# invariants/invariant_id.rs
+
+## As built, 2027-01-01
+
+The name of one of the ledger's mandatory invariants, LC-001 to LC-050. A name outside that range is refused, so a test or a diagnostic can never cite a rule the catalogue does not hold.
+
+| Rule | Where it is tested |
+| --- | --- |
+| Only the fifty catalogued invariants can be named | `only_the_fifty_catalogued_invariants_can_be_named` in this file |
+
+## The design
+
 <!-- Ledger Core invariant id; planned design only, no implementation claimed. -->
 
 # Ownership

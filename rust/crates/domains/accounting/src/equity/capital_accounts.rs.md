@@ -45,3 +45,7 @@ Carry OwnerScope, Declaration, EquityComponent, DurableEffect with schema versio
 # Testing
 
 **Proposed; NotRun.** ACC103-08 (NotRun). Given: A USD 100 dividend is declared and local history shows a posted liability, but there is no verified payment receipt. Expected: Retain declaration and qualified payable effect; payment remains unknown and must not modify legal share records. Separate synthetic fixture: USD50 contribution and USD50 retained earnings are equal valued; keep different financial classifiers and source IDs rather than netting or merging them.
+
+## As built, 2027-01-02
+
+Built in `equity/capital_accounts.rs`. Tested by `classes_are_never_merged`.

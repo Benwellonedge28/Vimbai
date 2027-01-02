@@ -54,3 +54,7 @@ Version the applicable `FundId, AuthorityRevision, FiscalPeriod, CommitmentId, M
 File-specific acceptance (NotRun): A budget source v1 and actual source v2 with unmatched period definitions show comparison incomplete rather than a computed variance.
 
 Run [ACC105-08](../../ACCOUNTING-EVIDENCE-ACCEPTANCE-105.md#acc105-08) plus a module-specific test for the following rule: Reconcile budget versus actual from nominated cuts and disclose basis differences rather than overwrite either position. Assert the affected records and evidence links, not just totals. New behavior remains NotRun.
+
+## As built, 2027-01-02
+
+Built in `public_sector/reporting.rs`. Tested by `mismatched_periods_give_no_variance`.

@@ -291,7 +291,7 @@ fn rules_of(
         .iter()
         .map(value_text)
         .collect();
-    let stored = Records::new(graph, MODELING_RULE).list(scope, 2000)?;
+    let stored = Records::new(graph, MODELING_RULE).all_or_page(scope, 2000)?;
     Ok(wanted
         .iter()
         .filter_map(|id| stored.iter().find(|rule| field(rule, "id") == id).cloned())
@@ -304,7 +304,7 @@ fn scenario_of(
     scenario_id: &str,
 ) -> Result<Value, StoreError> {
     Records::new(graph, SCENARIO_MODEL)
-        .list(scope, 2000)?
+        .all_or_page(scope, 2000)?
         .into_iter()
         .find(|row| field(row, "id") == scenario_id)
         .ok_or(StoreError::NotFound)
@@ -330,7 +330,7 @@ pub fn open_model_scenario(
         .collect();
 
     // every rule a scenario names must be one the caller holds, so a scenario cannot borrow another's rules
-    let stored = Records::new(graph, MODELING_RULE).list(scope, 2000)?;
+    let stored = Records::new(graph, MODELING_RULE).all_or_page(scope, 2000)?;
     for rule_id in &rules {
         if !stored.iter().any(|rule| field(rule, "id") == rule_id) {
             return Err(refused(&format!("Rule {rule_id} not found")));
@@ -366,7 +366,7 @@ pub fn list_model_scenarios(
     let wanted_type = optional(query, "scenario_type").unwrap_or_default();
     Ok(Value::Array(
         Records::new(graph, SCENARIO_MODEL)
-            .list(scope, 2000)?
+            .all_or_page(scope, 2000)?
             .into_iter()
             .filter(|row| wanted_status.is_empty() || field(row, "status") == wanted_status)
             .filter(|row| wanted_type.is_empty() || field(row, "scenario_type") == wanted_type)
@@ -481,7 +481,7 @@ pub fn list_rules(
             .unwrap_or(false);
     Ok(Value::Array(
         Records::new(graph, MODELING_RULE)
-            .list(scope, 2000)?
+            .all_or_page(scope, 2000)?
             .into_iter()
             .filter(|row| !enabled_only || matches!(row.get("enabled"), Some(Value::Bool(true))))
             .collect(),
@@ -494,7 +494,7 @@ fn rule_of(
     rule_id: &str,
 ) -> Result<Value, StoreError> {
     Records::new(graph, MODELING_RULE)
-        .list(scope, 2000)?
+        .all_or_page(scope, 2000)?
         .into_iter()
         .find(|row| field(row, "id") == rule_id)
         .ok_or(StoreError::NotFound)
@@ -619,7 +619,7 @@ pub fn get_what_if(
     analysis_id: &str,
 ) -> Result<Value, StoreError> {
     Records::new(graph, WHAT_IF_RESULT)
-        .list(scope, 2000)?
+        .all_or_page(scope, 2000)?
         .into_iter()
         .find(|row| field(row, "analysis_id") == analysis_id || field(row, "id") == analysis_id)
         .ok_or(StoreError::NotFound)
@@ -634,7 +634,7 @@ pub fn list_what_if(
     let wanted = scenario_id.to_string();
     Ok(Value::Array(
         Records::new(graph, WHAT_IF_RESULT)
-            .list(scope, 2000)?
+            .all_or_page(scope, 2000)?
             .into_iter()
             .filter(|row| field(row, "scenario_id") == wanted)
             .collect(),

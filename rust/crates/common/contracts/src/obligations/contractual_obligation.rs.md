@@ -1,3 +1,13 @@
+## As built, 2026-12-29
+
+This section describes the current code. Everything below it is the earlier design; where it says no Rust file exists, it is out of date.
+
+`Obligation` and `owed`: owed, not yet due, waiting on conditions, released by a condition shown not met, or disputed. A dispute holds back its own obligation and no other.
+
+| Rule | Where it is tested |
+| --- | --- |
+| A disputed obligation holds back only itself | `a_disputed_obligation_holds_back_only_itself` in `obligations/contractual_obligation.rs` |
+
 # Ownership
 
 This file owns the contractual obligation contract in Common Contracts `obligations`. Planned Rust target: `src/obligations/contractual_obligation.rs`. See pinned [Common Contracts design](../../CONTRACTS-DESIGN.md) at pinned source line 622. This is not an implemented target at the pin.

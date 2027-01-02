@@ -176,7 +176,7 @@ fn abroad(
     let held = crate::foreign_currency::functional_currency::posted_with_journals(
         graph,
         scope,
-        Records::new(graph, journal).list(scope, 4000)?,
+        Records::new(graph, journal).all_or_page(scope, 4000)?,
         &["total_amount", "document_rate"],
     )?;
     for record in held {
@@ -253,7 +253,7 @@ fn cash_book_settlements(
         .trim()
         .to_uppercase();
     let mut settled: Vec<Settled> = Vec::new();
-    for record in Records::new(graph, CASH_ENTRY).list(scope, 4000)? {
+    for record in Records::new(graph, CASH_ENTRY).all_or_page(scope, 4000)? {
         let currency = text(&record, "currency").trim().to_uppercase();
         if currency.is_empty() || currency == book {
             continue;
@@ -282,7 +282,7 @@ fn recorded_against(
     journal: vimbai_store::RecordKind,
 ) -> Result<Vec<Settled>, StoreError> {
     let mut settled: Vec<Settled> = Vec::new();
-    for record in Records::new(graph, journal).list(scope, 4000)? {
+    for record in Records::new(graph, journal).all_or_page(scope, 4000)? {
         let currency = text(&record, "document_currency").trim().to_uppercase();
         if currency.is_empty() {
             continue;

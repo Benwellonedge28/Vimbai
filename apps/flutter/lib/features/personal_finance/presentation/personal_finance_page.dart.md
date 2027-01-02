@@ -1,5 +1,10 @@
 # File companion: personal_finance_page.dart
 
+## As built, 2027-01-01
+
+Every word on this page, its dialogs and its notes, is said in the app's language through `context.say` and `context.sayWith`, with French,
+Portuguese and Spanish held for each.
+
 **Exact source:** [apps/flutter/lib/features/personal_finance/presentation/personal_finance_page.dart](https://github.com/Benwellonedge28/Vimbai/blob/ddae2b599eecf9032955ce2d6fa2698e358ccd1d/apps/flutter/lib/features/personal_finance/presentation/personal_finance_page.dart)
 
 **Git blob:** `8865aa523c5c417e8c171ecb1acf4dcaa5d3bcbe` · 18756 bytes · mode `100644`

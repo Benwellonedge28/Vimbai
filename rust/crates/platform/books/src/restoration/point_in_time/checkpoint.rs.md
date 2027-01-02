@@ -45,3 +45,7 @@ Version persisted or exchanged evidence. Bind scope, Book/organisation identity,
 # Testing
 
 **Proposed; NotRun.** Exercise a qualifying fixture and one counterexample at this boundary: Use cut on exact Book/generation with device/profile metadata consistent at that date. The latter must retain prior qualified state and cannot grant authority.
+
+## As built, 2027-01-02
+
+Built in `checkpoint.rs`. Tested by `the_cut_is_the_latest_at_or_before_the_time`.

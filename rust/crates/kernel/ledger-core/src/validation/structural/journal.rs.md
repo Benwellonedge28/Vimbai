@@ -1,3 +1,15 @@
+# src/validation/structural/journal.rs
+
+## As built, 2027-01-01
+
+A journal entry as received must have what the contract requires: an id, an operation, a Book, a day and at least two lines. A missing part is named; nothing is filled in.
+
+| Rule | Where it is tested |
+| --- | --- |
+| A missing day or line is named not filled in | `a_missing_day_or_line_is_named_not_filled_in` in this file |
+
+## The design
+
 # Ownership
 
 This file owns the validation / structural / journal financial integrity contract over supplied exact records and independently supplied immutable evidence.

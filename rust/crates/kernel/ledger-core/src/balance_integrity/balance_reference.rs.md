@@ -1,3 +1,15 @@
+# src/balance_integrity/balance_reference.rs
+
+## As built, 2027-01-01
+
+A balance as someone may cite it: the Book, the account, the money and the point in the history it was taken at. A balance without its point in history says nothing checkable.
+
+| Rule | Where it is tested |
+| --- | --- |
+| A balance at another point in history is another balance | `a_balance_at_another_point_in_history_is_another_balance` in this file |
+
+## The design
+
 <!-- Ledger Core balance reference; planned design only, no implementation claimed. -->
 
 # Ownership

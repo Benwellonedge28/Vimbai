@@ -21,25 +21,7 @@ use vimbai_store::read::{field, refused, text};
 use vimbai_store::{BookScope, Graph, Records, StoreError, FINANCIAL_DOCUMENT};
 
 /// The six states, in the order the service listed them.
-pub const STATES: [&str; 6] = [
-    "draft",
-    "pending_approval",
-    "approved",
-    "posted",
-    "cancelled",
-    "archived",
-];
-
-/// What may follow each state.
-pub fn allowed_from(state: &str) -> &'static [&'static str] {
-    match state {
-        "draft" => &["pending_approval", "cancelled"],
-        "pending_approval" => &["approved", "draft", "cancelled"],
-        "approved" => &["posted", "cancelled"],
-        "posted" => &["archived"],
-        _ => &[],
-    }
-}
+pub use crate::lifecycle::state_catalogue::{allowed_from, STATES};
 
 fn known(state: &str) -> bool {
     STATES.contains(&state)

@@ -49,3 +49,7 @@ Version `legacy_record_id`, `target_book_id`, `profile_mapping_revision`, `verif
 File-specific proposed acceptance (NotRun): Change Hustle profile for same owner and preserve history; create separate Company and prove no automatic copying of debts, assets or member references.
 
 Original acceptance context: Apply [B05](../../BOOKS-ACCEPTANCE-167.md#b05) plus the named invariant. Check exact amounts and scope, independent receipts and no unintended writes. Planned acceptance is **NotRun**.
+
+## As built, 2027-01-02
+
+Built in `book_invariants.rs`. Tested by `a_type_change_keeps_the_book_and_a_new_company_starts_clean`.

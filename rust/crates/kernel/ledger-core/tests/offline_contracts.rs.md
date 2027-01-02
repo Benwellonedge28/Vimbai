@@ -1,3 +1,16 @@
+# tests/offline_contracts.rs
+
+## As built, 2027-01-01
+
+Offline work across the public face: pending work restored under a device whose authority has moved on is not posted and does not become a writer, and positions in different streams never compare.
+
+| Rule | Where it is tested |
+| --- | --- |
+| Restored pending work under stale authority is not posted | `restored_pending_work_under_stale_authority_is_not_posted` in this file |
+| Every stream position pair orders as the vectors say | `every_stream_position_pair_orders_as_the_vectors_say` in this file |
+
+## The design
+
 # Ownership
 
 This file owns the Ledger Core `tests/offline_contracts` contract for implementation acceptance runner. Its implementation or test destination, `rust/crates/kernel/ledger-core/tests/offline_contracts.rs`, is planned in the [pinned crate design](https://github.com/Benwellonedge28/Vimbai/blob/2187ba166dcc30a77bdfd54f24547caff9a3f0cb/rust/crates/kernel/ledger-core/LEDGER-DESIGN.md) and is not implemented at this commit.

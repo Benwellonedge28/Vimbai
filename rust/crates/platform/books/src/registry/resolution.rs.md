@@ -45,3 +45,7 @@ Version persisted or exchanged evidence. Bind scope, Book/organisation identity,
 # Testing
 
 **Proposed; NotRun.** On isolated Book fixtures verify resolve supported explicit profile with exact version; confirm compatible tier projection only through an approved mapping. A violating edition or mismatched scoped identity cannot change an existing authoritative owner record. Reconcile original stable Book, owner and source edition; equal counts or labels do not repair a broken relationship.
+
+## As built, 2027-01-02
+
+Built in `resolution.rs`. Tested by `a_profile_resolves_a_tier_stays_a_tier_and_nothing_is_not_personal`.

@@ -1,3 +1,15 @@
+# src/invariants/double_entry/compound_entries.rs
+
+## As built, 2027-01-01
+
+An entry may have many lines; it balances when its sides are equal, and every line keeps its own identity. Two equal lines are never merged into one.
+
+| Rule | Where it is tested |
+| --- | --- |
+| Five lines balance and two equal lines stay two | `five_lines_balance_and_two_equal_lines_stay_two` in this file |
+
+## The design
+
 # Ownership
 
 This file owns the invariants / double entry / compound entries financial integrity contract over supplied exact records and independently supplied immutable evidence.

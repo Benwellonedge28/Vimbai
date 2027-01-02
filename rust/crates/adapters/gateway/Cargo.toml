@@ -12,3 +12,8 @@ chrono = "0.4"
 serde_json = { version = "1", features = ["preserve_order"] }
 sso = { package = "vimbai_sso", path = "../../platform/identity" }
 tower = { version = "0.5", features = ["util"] }
+
+[dev-dependencies]
+api = { package = "vimbai_api", path = "../../../apps/api-server" }
+store = { package = "vimbai_store", path = "../database" }
+tokio = { version = "1", features = ["rt-multi-thread", "macros"] }

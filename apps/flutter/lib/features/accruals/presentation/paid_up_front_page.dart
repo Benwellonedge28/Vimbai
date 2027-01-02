@@ -19,6 +19,7 @@ import 'package:vimbai_mobile_client/features/accounting/models/accounting_model
 import 'package:vimbai_mobile_client/features/accounting/presentation/account_picker_sheet.dart';
 import 'package:vimbai_mobile_client/features/accruals/data/accrual_posting.dart';
 import 'package:vimbai_mobile_client/features/cashbook/data/cashbook_service.dart';
+import 'package:vimbai_mobile_client/core/locale/language.dart';
 
 class PaidUpFrontPage extends StatefulWidget {
   const PaidUpFrontPage({super.key, this.posting, this.ledger, this.cashbook});
@@ -288,24 +289,26 @@ class _PaidUpFrontPageState extends State<PaidUpFrontPage> {
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     return Scaffold(
-      appBar: AppBar(title: const Text('Paid up front')),
+      appBar: AppBar(title: Text(context.say('Paid up front'))),
       body: _reading
           ? const Center(child: CircularProgressIndicator())
           : ListView(
               padding: const EdgeInsets.fromLTRB(16, 16, 16, 32),
               children: [
                 Text(
-                  'Money already paid for something used over several months is not one month\'s cost. It is kept as '
-                  'something the business still has, and each month takes its share out of it.',
+                  context.say(
+                    'Money already paid for something used over several months is not one month\'s cost. It is kept as something the business still has, and each month takes its share out of it.',
+                  ),
                   style: theme.textTheme.bodyMedium,
                 ),
                 const SizedBox(height: 16),
                 TextField(
                   controller: _reference,
-                  decoration: const InputDecoration(
-                    labelText: 'Your reference',
-                    helperText:
-                        'The policy number, or whatever you would call it.',
+                  decoration: InputDecoration(
+                    labelText: context.say('Your reference'),
+                    helperText: context.say(
+                      'The policy number, or whatever you would call it.',
+                    ),
                     border: OutlineInputBorder(),
                   ),
                 ),
@@ -315,8 +318,8 @@ class _PaidUpFrontPageState extends State<PaidUpFrontPage> {
                   keyboardType: const TextInputType.numberWithOptions(
                     decimal: true,
                   ),
-                  decoration: const InputDecoration(
-                    labelText: 'What was paid',
+                  decoration: InputDecoration(
+                    labelText: context.say('What was paid'),
                     border: OutlineInputBorder(),
                   ),
                 ),
@@ -324,17 +327,19 @@ class _PaidUpFrontPageState extends State<PaidUpFrontPage> {
                 TextField(
                   controller: _months,
                   keyboardType: TextInputType.number,
-                  decoration: const InputDecoration(
-                    labelText: 'How many months it covers',
+                  decoration: InputDecoration(
+                    labelText: context.say('How many months it covers'),
                     border: OutlineInputBorder(),
                   ),
                 ),
                 const SizedBox(height: 12),
                 TextField(
                   controller: _coversFrom,
-                  decoration: const InputDecoration(
-                    labelText: 'The month the cover starts',
-                    helperText: 'As 2026-01. Its own month is the first share.',
+                  decoration: InputDecoration(
+                    labelText: context.say('The month the cover starts'),
+                    helperText: context.say(
+                      'As 2026-01. Its own month is the first share.',
+                    ),
                     border: OutlineInputBorder(),
                   ),
                 ),
@@ -349,14 +354,16 @@ class _PaidUpFrontPageState extends State<PaidUpFrontPage> {
                     setState(() => _expenseAccount = picked.accountNumber);
                   },
                   child: InputDecorator(
-                    decoration: const InputDecoration(
-                      labelText: 'What it becomes as it is used',
-                      helperText: 'The cost each month takes its share into.',
+                    decoration: InputDecoration(
+                      labelText: context.say('What it becomes as it is used'),
+                      helperText: context.say(
+                        'The cost each month takes its share into.',
+                      ),
                       border: OutlineInputBorder(),
                     ),
                     child: Text(
                       _expenseAccount.isEmpty
-                          ? 'Choose the cost'
+                          ? context.say('Choose the cost')
                           : '$_expenseAccount · ${_costName(_expenseAccount)}',
                     ),
                   ),
@@ -364,15 +371,19 @@ class _PaidUpFrontPageState extends State<PaidUpFrontPage> {
                 const SizedBox(height: 12),
                 DropdownButtonFormField<String>(
                   initialValue: _paidFrom.isEmpty ? null : _paidFrom,
-                  decoration: const InputDecoration(
-                    labelText: 'Paid from',
+                  decoration: InputDecoration(
+                    labelText: context.say('Paid from'),
                     border: OutlineInputBorder(),
                   ),
                   items: [
                     for (final account in _held)
                       DropdownMenuItem(
                         value: account.code,
-                        child: Text('Paid from ${account.name}'),
+                        child: Text(
+                          context.sayWith('Paid from {name}', {
+                            'name': '${account.name}',
+                          }),
+                        ),
                       ),
                   ],
                   onChanged: _saving
@@ -382,10 +393,11 @@ class _PaidUpFrontPageState extends State<PaidUpFrontPage> {
                 const SizedBox(height: 12),
                 DropdownButtonFormField<String>(
                   initialValue: _moneyAccount.isEmpty ? null : _moneyAccount,
-                  decoration: const InputDecoration(
-                    labelText: 'The account the money sits in',
-                    helperText:
-                        'The ledger credits this one; the cash book moves the other.',
+                  decoration: InputDecoration(
+                    labelText: context.say('The account the money sits in'),
+                    helperText: context.say(
+                      'The ledger credits this one; the cash book moves the other.',
+                    ),
                     border: OutlineInputBorder(),
                   ),
                   items: [
@@ -404,10 +416,11 @@ class _PaidUpFrontPageState extends State<PaidUpFrontPage> {
                 const SizedBox(height: 12),
                 TextField(
                   controller: _what,
-                  decoration: const InputDecoration(
-                    labelText: 'What it was for',
-                    helperText:
-                        'Optional: insurance, rent in advance, a licence.',
+                  decoration: InputDecoration(
+                    labelText: context.say('What it was for'),
+                    helperText: context.say(
+                      'Optional: insurance, rent in advance, a licence.',
+                    ),
                     border: OutlineInputBorder(),
                   ),
                 ),
@@ -415,7 +428,9 @@ class _PaidUpFrontPageState extends State<PaidUpFrontPage> {
                 FilledButton(
                   onPressed: _saving ? null : _record,
                   child: Text(
-                    _saving ? 'Recording...' : 'Record what was paid',
+                    _saving
+                        ? context.say('Recording...')
+                        : context.say('Record what was paid'),
                   ),
                 ),
                 if (_trouble != null) ...[
@@ -429,20 +444,20 @@ class _PaidUpFrontPageState extends State<PaidUpFrontPage> {
                 ],
                 const SizedBox(height: 28),
                 ExpansionTile(
-                  title: const Text('Unregistered prepayments'),
+                  title: Text(context.say('Unregistered prepayments')),
                   children: [
                     Wrap(
                       spacing: 8,
                       children: [
                         ChoiceChip(
-                          label: const Text('Journal entries'),
+                          label: Text(context.say('Journal entries')),
                           selected: !_cashOnly,
                           onSelected: _scanning
                               ? null
                               : (_) => _selectUnregisteredSource(false),
                         ),
                         ChoiceChip(
-                          label: const Text('Cash entries'),
+                          label: Text(context.say('Cash entries')),
                           selected: _cashOnly,
                           onSelected: _scanning
                               ? null
@@ -475,20 +490,32 @@ class _PaidUpFrontPageState extends State<PaidUpFrontPage> {
                               ].where((text) => text.isNotEmpty).join(' · '),
                             ),
                             if (finding.journalId.isNotEmpty)
-                              SelectableText('Journal ${finding.journalId}'),
+                              SelectableText(
+                                context.sayWith('Journal {journalid}', {
+                                  'journalid': '${finding.journalId}',
+                                }),
+                              ),
                             if (finding.cashEntryId.isNotEmpty)
                               SelectableText(
-                                'Cash entry ${finding.cashEntryId}',
+                                context.sayWith('Cash entry {cashentryid}', {
+                                  'cashentryid': '${finding.cashEntryId}',
+                                }),
                               ),
                             if (finding.cashCandidateId.isNotEmpty)
                               SelectableText(
-                                'Possible cash entry ${finding.cashCandidateId}',
+                                context.sayWith(
+                                  'Possible cash entry {cashcandidateid}',
+                                  {
+                                    'cashcandidateid':
+                                        '${finding.cashCandidateId}',
+                                  },
+                                ),
                               ),
                             if (finding.reason == 'missing_register' &&
                                 finding.journalId.isNotEmpty)
                               TextButton(
                                 onPressed: () => _openRegisterPreview(finding),
-                                child: const Text('Preview register'),
+                                child: Text(context.say('Preview register')),
                               ),
                           ],
                         ),
@@ -499,8 +526,12 @@ class _PaidUpFrontPageState extends State<PaidUpFrontPage> {
                       ListTile(
                         title: Text(
                           _cashOnly
-                              ? 'No cash-only prepayment candidates found.'
-                              : 'No unregistered prepayment journals found.',
+                              ? context.say(
+                                  'No cash-only prepayment candidates found.',
+                                )
+                              : context.say(
+                                  'No unregistered prepayment journals found.',
+                                ),
                         ),
                       ),
                     if (!_unregisteredScanned || _unregisteredNext != null)
@@ -509,20 +540,27 @@ class _PaidUpFrontPageState extends State<PaidUpFrontPage> {
                         child: Text(
                           _scanning
                               ? (_cashOnly
-                                    ? 'Scanning cash book'
-                                    : 'Scanning journal')
+                                    ? context.say('Scanning cash book')
+                                    : context.say('Scanning journal'))
                               : _unregisteredScanned
-                              ? 'Scan next page'
-                              : (_cashOnly ? 'Scan cash book' : 'Scan journal'),
+                              ? context.say('Scan next page')
+                              : (_cashOnly
+                                    ? context.say('Scan cash book')
+                                    : context.say('Scan journal')),
                         ),
                       ),
                   ],
                 ),
-                Text('Still to be used', style: theme.textTheme.titleSmall),
+                Text(
+                  context.say('Still to be used'),
+                  style: theme.textTheme.titleSmall,
+                ),
                 const SizedBox(height: 6),
                 if (_recorded.isEmpty)
                   Text(
-                    'Nothing has been paid up front yet. Anything recorded here appears until its months are used up.',
+                    context.say(
+                      'Nothing has been paid up front yet. Anything recorded here appears until its months are used up.',
+                    ),
                     style: theme.textTheme.bodySmall,
                   ),
                 for (final prepayment in _recorded)
@@ -540,21 +578,32 @@ class _PaidUpFrontPageState extends State<PaidUpFrontPage> {
                           ),
                           const SizedBox(height: 4),
                           Text(
-                            '${prepayment.stillToUse} still to be used of ${prepayment.total} paid, over '
-                            '${prepayment.months} months from ${prepayment.coversFrom}.',
+                            context.sayWith(
+                              '{stilltouse} still to be used of {total} paid, over {months} months from {coversfrom}.',
+                              {
+                                'stilltouse': '${prepayment.stillToUse}',
+                                'total': '${prepayment.total}',
+                                'months': '${prepayment.months}',
+                                'coversfrom': '${prepayment.coversFrom}',
+                              },
+                            ),
                             style: theme.textTheme.bodySmall,
                           ),
                           const SizedBox(height: 8),
                           if (prepayment.creationNeedsReview)
                             Text(
-                              'Review the original journal and cash entry before releasing another month.',
+                              context.say(
+                                'Review the original journal and cash entry before releasing another month.',
+                              ),
                               style: theme.textTheme.bodySmall?.copyWith(
                                 color: theme.colorScheme.error,
                               ),
                             ),
                           if (prepayment.hasReleaseReview)
                             Text(
-                              'Some months need journal review before they can be confirmed.',
+                              context.say(
+                                'Some months need journal review before they can be confirmed.',
+                              ),
                               style: theme.textTheme.bodySmall?.copyWith(
                                 color: theme.colorScheme.error,
                               ),
@@ -562,7 +611,9 @@ class _PaidUpFrontPageState extends State<PaidUpFrontPage> {
                           if (prepayment.releaseReceipts.isNotEmpty)
                             ExpansionTile(
                               tilePadding: EdgeInsets.zero,
-                              title: const Text('Monthly release history'),
+                              title: Text(
+                                context.say('Monthly release history'),
+                              ),
                               children: [
                                 for (final receipt
                                     in prepayment.releaseReceipts)
@@ -573,7 +624,9 @@ class _PaidUpFrontPageState extends State<PaidUpFrontPage> {
                               prepayment.isUsedUp &&
                               !prepayment.hasReleaseReview)
                             Text(
-                              'Every month of it has been used up.',
+                              context.say(
+                                'Every month of it has been used up.',
+                              ),
                               style: theme.textTheme.bodySmall,
                             ),
                           if (!prepayment.creationNeedsReview &&
@@ -585,7 +638,13 @@ class _PaidUpFrontPageState extends State<PaidUpFrontPage> {
                                     ? null
                                     : () => _useUp(prepayment),
                                 child: Text(
-                                  'Use up ${prepayment.nextMonth} · ${prepayment.nextAmount}',
+                                  context.sayWith(
+                                    'Use up {nextmonth} · {nextamount}',
+                                    {
+                                      'nextmonth': '${prepayment.nextMonth}',
+                                      'nextamount': '${prepayment.nextAmount}',
+                                    },
+                                  ),
                                 ),
                               ),
                             ),
@@ -607,9 +666,11 @@ class _ReleaseEvidence extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final label = switch (receipt.verification) {
-      ReleaseVerification.verified => 'Verified',
-      ReleaseVerification.verifiedLegacy => 'Verified from journal history',
-      ReleaseVerification.needsReview => 'Needs journal review',
+      ReleaseVerification.verified => context.say('Verified'),
+      ReleaseVerification.verifiedLegacy => context.say(
+        'Verified from journal history',
+      ),
+      ReleaseVerification.needsReview => context.say('Needs journal review'),
     };
     if (receipt.verification == ReleaseVerification.needsReview) {
       return ListTile(title: Text(receipt.period), subtitle: Text(label));
@@ -621,7 +682,11 @@ class _ReleaseEvidence extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Text('$label · ${receipt.amount} · ${receipt.entryDate}'),
-          SelectableText('Journal ${receipt.journalEntryId}'),
+          SelectableText(
+            context.sayWith('Journal {journalentryid}', {
+              'journalentryid': '${receipt.journalEntryId}',
+            }),
+          ),
         ],
       ),
     );
@@ -690,18 +755,20 @@ class _RegisterPreviewDialogState extends State<_RegisterPreviewDialog> {
     final confirmed = await showDialog<bool>(
       context: context,
       builder: (dialogContext) => AlertDialog(
-        title: const Text('Restore this register?'),
-        content: const Text(
-          'Confirm the schedule against the original payment documents. Vimbai will add the register row using the existing journal and cash entry.',
+        title: Text(context.say('Restore this register?')),
+        content: Text(
+          context.say(
+            'Confirm the schedule against the original payment documents. Vimbai will add the register row using the existing journal and cash entry.',
+          ),
         ),
         actions: [
           TextButton(
             onPressed: () => Navigator.of(dialogContext).pop(false),
-            child: const Text('Cancel'),
+            child: Text(context.say('Cancel')),
           ),
           FilledButton(
             onPressed: () => Navigator.of(dialogContext).pop(true),
-            child: const Text('Confirm restoration'),
+            child: Text(context.say('Confirm restoration')),
           ),
         ],
       ),
@@ -731,20 +798,26 @@ class _RegisterPreviewDialogState extends State<_RegisterPreviewDialog> {
   Widget build(BuildContext context) {
     final draft = _draft;
     return AlertDialog(
-      title: Text('Preview register · ${widget.finding.reference}'),
+      title: Text(
+        context.sayWith('Preview register · {reference}', {
+          'reference': '${widget.finding.reference}',
+        }),
+      ),
       scrollable: true,
       content: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         mainAxisSize: MainAxisSize.min,
         children: [
-          const Text(
-            'Use the original payment documents to confirm the schedule.',
+          Text(
+            context.say(
+              'Use the original payment documents to confirm the schedule.',
+            ),
           ),
           TextFormField(
             initialValue: _coversFrom,
             enabled: !_loading,
-            decoration: const InputDecoration(
-              labelText: 'Original start month',
+            decoration: InputDecoration(
+              labelText: context.say('Original start month'),
             ),
             onChanged: (value) => setState(() {
               _coversFrom = value;
@@ -754,8 +827,8 @@ class _RegisterPreviewDialogState extends State<_RegisterPreviewDialog> {
           TextFormField(
             enabled: !_loading,
             keyboardType: TextInputType.number,
-            decoration: const InputDecoration(
-              labelText: 'Original months of cover',
+            decoration: InputDecoration(
+              labelText: context.say('Original months of cover'),
             ),
             onChanged: (value) => setState(() {
               _months = value;
@@ -764,8 +837,8 @@ class _RegisterPreviewDialogState extends State<_RegisterPreviewDialog> {
           ),
           DropdownButtonFormField<String>(
             initialValue: _expenseAccount,
-            decoration: const InputDecoration(
-              labelText: 'Original expense account',
+            decoration: InputDecoration(
+              labelText: context.say('Original expense account'),
             ),
             items: [
               for (final account in widget.expenseAccounts)
@@ -783,7 +856,11 @@ class _RegisterPreviewDialogState extends State<_RegisterPreviewDialog> {
           ),
           if (_issue != null) Text(_issue!),
           if (draft != null) ...[
-            Text('Draft total · ${draft.total}'),
+            Text(
+              context.sayWith('Draft total · {total}', {
+                'total': '${draft.total}',
+              }),
+            ),
             for (final month in draft.schedule)
               Text(
                 '${month.period} · ${month.amount}${month.hasReleaseJournal ? ' · Review existing release journal' : ''}',
@@ -794,16 +871,20 @@ class _RegisterPreviewDialogState extends State<_RegisterPreviewDialog> {
       actions: [
         TextButton(
           onPressed: () => Navigator.of(context).pop(),
-          child: const Text('Close'),
+          child: Text(context.say('Close')),
         ),
         FilledButton(
           onPressed: _loading ? null : _preview,
-          child: Text(_loading ? 'Checking evidence' : 'Check evidence'),
+          child: Text(
+            _loading
+                ? context.say('Checking evidence')
+                : context.say('Check evidence'),
+          ),
         ),
         if (draft?.canRestore == true)
           FilledButton(
             onPressed: _loading ? null : _restore,
-            child: const Text('Restore register'),
+            child: Text(context.say('Restore register')),
           ),
       ],
     );

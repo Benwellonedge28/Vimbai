@@ -1,3 +1,15 @@
+# src/security_contracts/verification.rs
+
+## As built, 2027-01-01
+
+What a security check can be reported as: its grade and what it did not cover, for the exact edition checked. The report grants no permission and gives away no detail of keys or decisions.
+
+| Rule | Where it is tested |
+| --- | --- |
+| A report names its limits and nothing secret | `a_report_names_its_limits_and_nothing_secret` in this file |
+
+## The design
+
 # Ownership
 
 This file owns the Ledger Core `security_contracts/verification` contract for protected ledger predicate caller. Its implementation or test destination, `rust/crates/kernel/ledger-core/src/security_contracts/verification.rs`, is planned in the [pinned crate design](https://github.com/Benwellonedge28/Vimbai/blob/2187ba166dcc30a77bdfd54f24547caff9a3f0cb/rust/crates/kernel/ledger-core/LEDGER-DESIGN.md) and is not implemented at this commit.

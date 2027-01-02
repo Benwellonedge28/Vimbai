@@ -45,3 +45,7 @@ Version visible book actions list with Book ID, policy revision, evidence cut an
 # Testing
 
 **Proposed; NotRun.** No budgeting or cloud action offered in Personal Basic.
+
+## As built, 2027-01-02
+
+Built in `capability_entries.rs`. Tested by `an_unavailable_action_is_not_offered`.

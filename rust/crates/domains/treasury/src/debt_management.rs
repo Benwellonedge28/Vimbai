@@ -292,7 +292,7 @@ fn mine<G: Graph + ?Sized>(
     company_id: &str,
 ) -> Result<Vec<Value>, StoreError> {
     let mut rows: Vec<Value> = Records::new(graph, DEBT_LOAN)
-        .list(scope, 4000)?
+        .all_or_page(scope, 4000)?
         .into_iter()
         .filter(|row| field(row, "company_id") == company_id)
         .collect();

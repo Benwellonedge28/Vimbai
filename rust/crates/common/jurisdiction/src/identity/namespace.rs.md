@@ -1,3 +1,13 @@
+## As built, 2026-12-28
+
+This section describes the current code. Everything below it is the earlier design; where it says no Rust file exists, it is out of date.
+
+`JurisdictionNamespace`. A place in `organisation`, `private` or `custom` cannot hold public authority.
+
+| Rule | Where it is tested |
+| --- | --- |
+| A place a business writes down holds no public authority | `a_place_a_business_writes_down_holds_no_public_authority` in `identity/namespace.rs` |
+
 <!-- Jurisdiction namespace contract; planned design only, no implementation claimed. -->
 
 # Ownership

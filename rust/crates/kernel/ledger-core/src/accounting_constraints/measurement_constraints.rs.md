@@ -1,3 +1,15 @@
+# src/accounting_constraints/measurement_constraints.rs
+
+## As built, 2027-01-01
+
+A measurement, such as a fair value, with its exact figure, its unit, its basis and the edition of the rules it was made under. An adjustment to it is a second record, never a change to the first.
+
+| Rule | Where it is tested |
+| --- | --- |
+| An adjustment is kept beside the measurement it changes | `an_adjustment_is_kept_beside_the_measurement_it_changes` in this file |
+
+## The design
+
 <!-- Ledger Core measurement constraints; planned design only, no implementation claimed. -->
 
 # Ownership

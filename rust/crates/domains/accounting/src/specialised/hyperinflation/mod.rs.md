@@ -54,3 +54,7 @@ Version the applicable `FrameworkEdition, ApplicabilityDecision, SourceId, Measu
 File-specific acceptance (NotRun): Synthetic source J1 USD20 has restatement view R1 USD25; new index edition R2 retains original USD20 journal and archived R1 USD25.
 
 Run [ACC105-11](../../../ACCOUNTING-EVIDENCE-ACCEPTANCE-105.md#acc105-11) plus a module-specific test for the following rule: Route approved restatement and presentation while preserving original source ledger amounts and provenance. Assert the affected records and evidence links, not just totals. New behavior remains NotRun.
+
+## As built, 2027-01-02
+
+Built in `specialised/hyperinflation.rs`.

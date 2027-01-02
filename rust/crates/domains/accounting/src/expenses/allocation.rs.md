@@ -45,3 +45,7 @@ For persisted own-state and interoperable results use an explicitly versioned sc
 # Testing
 
 **Proposed; NotRun.** **Expenses / NotRun.** A USD 90 future-benefit component and USD 30 current-consumption component of the same qualified charge must not both be expensed. An unverified reimbursement payment leaves the approved liability outstanding. Separate synthetic fixture: Compare an explicit exact zero allocation from the pinned fixture with absent evidence for the same field. Preserve zero without coercing the absent field into a comparable numeric result.
+
+## As built, 2027-01-02
+
+Built in `expenses/allocation.rs`. Tested by `the_residual_lands_on_the_last_share`.

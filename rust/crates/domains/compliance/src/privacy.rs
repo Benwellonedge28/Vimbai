@@ -77,7 +77,7 @@ pub fn privacy_requests(
     payload: &Value,
 ) -> Result<Value, StoreError> {
     let wanted = text(payload, "status");
-    let rows = Records::new(graph, REQUEST).list(scope, 500)?;
+    let rows = Records::new(graph, REQUEST).all_or_page(scope, 500)?;
     Ok(Value::Array(
         rows.into_iter()
             .filter(|row| wanted.is_empty() || text(row, "status") == wanted)
@@ -162,7 +162,7 @@ pub fn consents_for(
     scope: &BookScope,
     email: &str,
 ) -> Result<Value, StoreError> {
-    let rows = Records::new(graph, CONSENT).list(scope, 500)?;
+    let rows = Records::new(graph, CONSENT).all_or_page(scope, 500)?;
     Ok(Value::Array(
         rows.into_iter()
             .filter(|row| text(row, "subject_email") == email)
@@ -177,8 +177,8 @@ pub fn privacy_dashboard(
     graph: &(impl Graph + ?Sized),
     scope: &BookScope,
 ) -> Result<Value, StoreError> {
-    let requests = Records::new(graph, REQUEST).list(scope, 500)?;
-    let consents = Records::new(graph, CONSENT).list(scope, 500)?;
+    let requests = Records::new(graph, REQUEST).all_or_page(scope, 500)?;
+    let consents = Records::new(graph, CONSENT).all_or_page(scope, 500)?;
     let count_where = |rows: &[Value], test: &dyn Fn(&Value) -> bool| -> u64 {
         rows.iter().filter(|row| test(row)).count() as u64
     };

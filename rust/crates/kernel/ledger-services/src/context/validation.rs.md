@@ -45,3 +45,7 @@ Carry the schema version, scoped IDs and actual grade with CallerContext, Scope,
 # Testing
 
 **Proposed; NotRun.** Given: The same authorized original snapshot exists, but the caller lost Book access between batches. Expected: Refuse continuation without disclosing rows or neighboring-scope IDs. A historical right to inspect is not current right. In this module, restart under the same historical cut after caller access changes and prove no records are disclosed under invalid scope. Check the stated invariant, typed result or refusal, comparable cut and absence of unintended writes.
+
+## As built, 2027-01-01
+
+Built in `validation.rs`. Tested by `a_context_whose_parts_speak_of_two_books_is_refused_before_anything_is_read`. The ledger kernel's own types are reused rather than made again.

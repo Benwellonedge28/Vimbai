@@ -1,3 +1,13 @@
+## As built, 2026-12-29
+
+This section describes the current code. Everything below it is the earlier design; where it says no Rust file exists, it is out of date.
+
+`ConditionStatus` and `all_of`: met, not met, or unresolved, only on evidence. One met and one unshown is unresolved (D145-F).
+
+| Rule | Where it is tested |
+| --- | --- |
+| One condition met and one unshown is unresolved, never met | `one_condition_met_and_one_unshown_is_unresolved_never_met` in `conditions/condition_status.rs` |
+
 <!-- Condition status scoped evidence; planned design only, no implementation claimed. -->
 
 # Ownership

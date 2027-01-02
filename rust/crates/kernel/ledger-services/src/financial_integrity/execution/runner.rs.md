@@ -55,3 +55,7 @@ Carry the schema version, scoped IDs and actual grade with PlanEdition, ScopedCu
 **File-specific proposed acceptance (NotRun):** Mock check run R1 partial and R2 complete have equal first-page counts; reader distinguishes coverage and does not start or resume a job.
 
 Original acceptance trace: `LS97-01`. This is design qualification only; execution and owner acceptance remain NotRun.
+
+## As built, 2027-01-01
+
+Built in `runner.rs`. Tested by `a_check_whose_prerequisite_failed_is_not_run`, `everything_after_cancellation_is_cancelled`. The ledger kernel's own types are reused rather than made again.

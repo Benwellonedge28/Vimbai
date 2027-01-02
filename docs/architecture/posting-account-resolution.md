@@ -2,6 +2,15 @@
 
 Baseline `728f9a22a5371f40fce7278c31566f8a074f2884`. Depends on 01 and ADR-002, ADR-013, ADR-015.
 
+## As built, 2027-01-01
+
+The resolver is `chart::account_for` in Accounting, over `vimbai_ledger_services::accounts`; every journal reaches it through
+`subsidiary_journals::account_for_purpose`. `facts::record_fact` opens a provisional cost or kind of trade for words that name
+nothing, and its rehearsal reports `would_open` without writing. The four acceptance tests below pass, in
+`rust/tests/financial-integrity/tests/account_resolution.rs`. The store transaction that commits the chart row and the
+posting together is not built: a refused fact takes its new account back instead. Bands come from the Book's own chart
+rather than a separate setting.
+
 ## Existing behavior and callers
 
 `rust/crates/domains/accounting/src/facts.rs::record_fact` resolves facts against the Book chart and has a read-only rehearsal. `rust/crates/domains/accounting/src/ledger_book.rs::create_account`, `create_entry`, `post_draft` and `reverse_entry` expose the journal lifecycle. `rust/apps/api-server/src/records.rs::post_fact` and Flutter’s `apps/flutter/lib/features/facts/data/fact_posting.dart` carry that contract. The review base `2384123` also carries the settlement result into Flutter through `FactAnswer.settlesDebt`; keep that response behavior for posted entries and rehearsals. The end-to-end fixture `rust/apps/api-server/tests/accounting_end_to_end_http.rs` checks the figures after the Book trades and closes.

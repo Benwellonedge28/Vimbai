@@ -54,3 +54,7 @@ Version the applicable `SupplierId, BillId, AllocationId, EffectiveDate, Money` 
 File-specific acceptance (NotRun): A synthetic USD 30 settlement observation has no application record; keep original payable USD 100 and candidate unallocated 30.
 
 Run [ACC105-06](../../ACCOUNTING-EVIDENCE-ACCEPTANCE-105.md#acc105-06) plus a module-specific test for the following rule: Apply a qualified settlement or debit note exactly once, rejecting cross-supplier, cross-currency or over-allocation unless explicitly supported. Assert the affected records and evidence links, not just totals. New behavior remains NotRun.
+
+## As built, 2027-01-02
+
+Built in `payables/allocations.rs`. Tested by `each_source_applies_once_and_within_limits`.

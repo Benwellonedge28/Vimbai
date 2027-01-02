@@ -45,3 +45,7 @@ Encode scope, version, typed status and cut independently from projected labels.
 # Testing
 
 **Proposed; NotRun.** Synthetic: Revoked member cannot regain document visibility through restored local collection. No external or owner state changes.
+
+## As built, 2027-01-02
+
+Built in `selective_access.rs`. Tested by `a_restored_copy_does_not_readmit_a_removed_member`.

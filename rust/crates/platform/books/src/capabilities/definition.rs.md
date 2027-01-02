@@ -45,3 +45,7 @@ Version capability specification with Book ID, policy revision, evidence cut and
 # Testing
 
 **Proposed; NotRun.** Personal Basic excludes new budgeting and analysis even if supported by engine.
+
+## As built, 2027-01-02
+
+Built in `definition.rs`. Tested by `being_offered_is_not_being_supported`.

@@ -55,3 +55,7 @@ Historical named case `ACC103-08` (NotRun), exact verified owner master line 211
 File-specific proposed acceptance (NotRun): A share-register descriptor exists but no accounting receipt; report register observation and accounting outcome unknown.
 
 [ACC103-08 acceptance](../../ACCOUNTING-DESIGN.md) (NotRun). Cover this file’s exact invariant with qualifying and failing fixtures, checking typed result, scope/edition, and any actual owner outcome rather than a display status.
+
+## As built, 2027-01-02
+
+Built in `equity.rs`. Tested by `a_notice_alone_is_not_verified`.

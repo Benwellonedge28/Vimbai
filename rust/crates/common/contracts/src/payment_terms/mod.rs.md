@@ -1,3 +1,9 @@
+## As built, 2026-12-29
+
+This section describes the current code. Everything below it is the earlier design; where it says no Rust file exists, it is out of date.
+
+When each part of the price is due.
+
 # Ownership
 
 This file owns the payment terms module surface contract in Common Contracts `payment_terms`. Planned Rust target: `src/payment_terms/mod.rs`. See pinned [Common Contracts design](../../CONTRACTS-DESIGN.md) at source line 584. This is not an implemented target at the pin.

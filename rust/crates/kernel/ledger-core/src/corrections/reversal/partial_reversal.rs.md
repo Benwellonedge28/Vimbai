@@ -1,3 +1,13 @@
+## As built, 2027-01-01
+
+This section describes the current code. Everything below it is the earlier design; where it says no Rust file exists, it is out of date.
+
+`partial_reversal` always refuses, as the owner decided on 2027-01-01: reverse the whole entry and post a new one.
+
+| Rule | Where it is tested |
+| --- | --- |
+| Reversing part of an entry is refused | `a_reversal_is_the_whole_mirror_once_and_never_a_part` in `src/tests.rs` |
+
 # Ownership
 
 This file owns the corrections / reversal / partial reversal financial integrity contract over supplied exact records and independently supplied immutable evidence.

@@ -45,3 +45,7 @@ Version `container_edition`, `book_id`, `manifest_revision`, `scope_ref`, `compa
 # Testing
 
 **Proposed; NotRun.** NotRun. An archive metadata match with incomplete package bytes is refused without partial import or granting access. File-specific observation to verify: For reader, bind the container / streaming record to a stable scoped reference and effective edition; separate the planned, applied and independently verified states. Watch the retained prior cut and prove no newly qualified owner outcome from missing evidence.
+
+## As built, 2027-01-02
+
+Built in `reader.rs`. Tested by `a_stream_is_read_within_its_limit`.

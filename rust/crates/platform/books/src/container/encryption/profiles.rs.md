@@ -45,3 +45,7 @@ Version `container_edition`, `book_id`, `manifest_revision`, `scope_ref`, `compa
 # Testing
 
 **Proposed; NotRun.** NotRun. An archive metadata match with incomplete package bytes is refused without partial import or granting access. For this typed boundary: Compare a complete local synthetic observation with a second observation missing its required owner basis. Keep the original observed values for `container_edition`, `scope_ref`, `compatibility_status` distinct from the unqualified observation; do not flatten the difference to one success/default. Use a local synthetic fixture; observe no source writes.
+
+## As built, 2027-01-02
+
+Built in `profiles.rs`. Tested by `only_a_declared_profile_is_accepted`.

@@ -1,3 +1,11 @@
+# benches/proof_verification.rs
+
+## As built, 2027-01-01
+
+What checking inclusion paths costs. Run with `cargo bench -p vimbai-ledger-core --bench proof_verification`. A path checks against its own root and fails against a root over other leaves.
+
+## The design
+
 # Ownership
 
 This file owns benchmark complete owner-provided proof observation and expected result classification for the kernel/ledger-core/benches benchmark design. The exact planned path is identified at [`rust/crates/kernel/ledger-core/LEDGER-DESIGN.md`](../LEDGER-DESIGN.md#L1961). It establishes a documentary contract and proposed qualification criterion, not current executable behavior.

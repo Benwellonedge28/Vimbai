@@ -45,3 +45,7 @@ Version persisted or exchanged evidence. Bind scope, Book/organisation identity,
 # Testing
 
 **Proposed; NotRun.** On isolated Book fixtures verify distinguish staged, provisional, durable, active and read-only; cache write or HTTP success doesn't itself prove operation readiness. A violating edition or mismatched scoped identity cannot change an existing authoritative owner record. For shared profile rules test each selected descriptor: Personal, Household, Community, Hustle, Sole Trader and Company; unknown legacy descriptors remain unresolved.
+
+## As built, 2027-01-02
+
+Built in `state.rs`. Tested by `a_reported_success_without_a_receipt_is_provisional_and_only_active_is_ready`.

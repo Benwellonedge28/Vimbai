@@ -1,3 +1,15 @@
+# src/persistence_contracts/sequence_requirements.rs
+
+## As built, 2027-01-01
+
+Positions are numbered within a stream and an epoch. Gaps are reported by their actual numbers.
+
+| Rule | Where it is tested |
+| --- | --- |
+| Positions ten and twelve report eleven missing in that stream | `positions_ten_and_twelve_report_eleven_missing_in_that_stream` in this file |
+
+## The design
+
 # Ownership
 
 This file owns the Ledger Core `persistence_contracts/sequence_requirements` contract for history, recovery and receipt verifier. Its source destination, `rust/crates/kernel/ledger-core/src/persistence_contracts/sequence_requirements.rs`, is planned in the [pinned crate design](https://github.com/Benwellonedge28/Vimbai/blob/2187ba166dcc30a77bdfd54f24547caff9a3f0cb/rust/crates/kernel/ledger-core/LEDGER-DESIGN.md) and is not implemented at this commit.

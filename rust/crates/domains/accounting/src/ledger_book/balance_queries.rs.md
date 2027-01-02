@@ -45,3 +45,7 @@ Carry JournalIntent, OriginalOperation, ExpectedCut, CommittedReceipt with schem
 # Testing
 
 **Proposed; NotRun.** ACC102-04 (NotRun). Given: Ledger append commits but Accounting metadata persistence fails after response loss. Expected: Resolve original operation and verify exact durable receipt; repair metadata without a second journal or inferred rollback. Separate synthetic fixture: For balance queries, compare a qualified closed snapshot to the same amounts from a later edition containing pending evidence. The earlier edition cannot acquire later evidence or label it an actual.
+
+## As built, 2027-01-02
+
+Built in `ledger_book/balance_queries.rs`. Tested by `no_opening_means_no_closing`.

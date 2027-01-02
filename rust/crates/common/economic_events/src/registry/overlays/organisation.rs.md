@@ -1,3 +1,9 @@
+## As built, 2026-12-30
+
+This section describes the current code. Everything below it is the earlier design; where it says no Rust file exists, it is out of date.
+
+There is no Rust file for this page. What is built of this part is in `registry/event_type_registry.rs`; the rest waits for a user that needs it.
+
 # Ownership
 
 This file owns the organisation contract in Economic Events `registry/overlays`. Planned Rust target: `src/registry/overlays/organisation.rs`. See pinned [Economic Events design](../../../ECONOMIC-EVENTS-DESIGN.md) at pinned source line 938. This is not an implemented target at the pin.

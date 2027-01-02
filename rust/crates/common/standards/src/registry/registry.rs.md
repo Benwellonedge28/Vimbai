@@ -1,3 +1,13 @@
+## As built, 2026-12-29
+
+This section describes the current code. Everything below it is the earlier design; where it says no Rust file exists, it is out of date.
+
+`StandardsRegistry`, checked as a whole: every issuer, standard and edition named is held, nothing is written twice, and no two editions of one standard apply from the same day. `bundled` holds the IFRS for SMEs Accounting Standard and its three editions, by reference. `with_own` adds a Book's own basis and nothing else. Its first user is the standard a Book reports under, in `rust/crates/platform/books/src/configuration/reporting_standard.rs`.
+
+| Rule | Where it is tested |
+| --- | --- |
+| A Book may add its own basis and nothing else | `a_book_may_add_its_own_basis_and_nothing_else` in `registry/tests.rs` |
+
 <!-- Standards registry contract; planned design only, no implementation claimed. -->
 
 # Ownership

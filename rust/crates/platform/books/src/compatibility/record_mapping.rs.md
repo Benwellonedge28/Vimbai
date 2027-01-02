@@ -45,3 +45,7 @@ Serialize scope, immutable revision, evidence cut and status separately from dis
 # Testing
 
 **Proposed; NotRun.** Synthetic: Exact scope and owner IDs must match rather than merely row counts. Verify no new execution or external publication.
+
+## As built, 2027-01-02
+
+Built in `record_mapping.rs`. Tested by `the_same_id_under_another_owner_is_not_the_same_record`.

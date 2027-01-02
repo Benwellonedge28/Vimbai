@@ -105,3 +105,7 @@ Version `StatementLineId`, `SourceEntryId`, `Currency`, `Scope`, `SnapshotId`, `
 ## Testing
 
 **Proposed; NotRun.** Two USD 30 statement rows share a reference. Do not match the first automatically, and do not treat an unqualified USD 30 observation as applied or posted. Separate synthetic fixture: Keep the numeric values equal but substitute the scoped ledger items evidence from another Book or owner revision. The result remains unqualified; neither source record is rewritten.
+
+## As built, 2027-01-02
+
+Built in `reconciliation/bank/ledger_items.rs`. Tested by `only_this_account_currency_and_range`.

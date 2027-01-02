@@ -1,3 +1,15 @@
+# src/distributed_contracts/replication/predecessor_binding.rs
+
+## As built, 2027-01-01
+
+A copied segment of history names the segment before it. It follows only if that is the segment held before it, for the same ledger.
+
+| Rule | Where it is tested |
+| --- | --- |
+| A segment follows only its named predecessor in the same ledger | `a_segment_follows_only_its_named_predecessor_in_the_same_ledger` in this file |
+
+## The design
+
 # Ownership
 
 This file owns the distributed contracts / replication / predecessor binding financial integrity contract over supplied exact records and independently supplied immutable evidence.

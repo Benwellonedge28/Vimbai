@@ -1,5 +1,10 @@
 # File companion: book_settings_sheet.dart
 
+## As built, 2027-01-01
+
+Every word on this sheet, in its dialogs and in the notes it shows after a change, is said in the app's language through `context.say`
+and `context.sayWith`, with French, Portuguese and Spanish held for each.
+
 **Exact source:** [apps/flutter/lib/features/books/presentation/book_settings_sheet.dart](https://github.com/Benwellonedge28/Vimbai/blob/ddae2b599eecf9032955ce2d6fa2698e358ccd1d/apps/flutter/lib/features/books/presentation/book_settings_sheet.dart)
 
 **Git blob:** `aa47485c4d7d137575564d4b962aaa9051947d64` · 23057 bytes · mode `100644`

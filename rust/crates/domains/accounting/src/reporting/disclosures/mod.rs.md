@@ -45,3 +45,7 @@ Version the applicable `StatementKind, CoverageState, LedgerCut, PolicyRevision,
 # Testing
 
 **Proposed; NotRun.** **Reporting / NotRun.** Two trial balances sum to USD 100 debit and USD 100 credit. One omits a balanced USD 20 entry required by the coverage manifest; only the complete view may be marked complete. Separate synthetic fixture: One disclosure has qualified amount USD85 but a restricted source; allow redacted summary only when approved, and do not expose that source identifier from a prior export.
+
+## As built, 2027-01-02
+
+Built in `reporting/disclosures.rs`. Tested by `every_disclosure_carries_evidence`.

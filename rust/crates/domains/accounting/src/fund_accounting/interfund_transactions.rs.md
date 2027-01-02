@@ -45,3 +45,7 @@ Carry FundId, RestrictionEdition, ExactPosition, DurableEffect with schema versi
 # Testing
 
 **Proposed; NotRun.** F1 shows 50 sent but the scoped F2 receipt is absent; report unmatched without creating the missing entry.
+
+## As built, 2027-01-02
+
+Built in `fund_accounting/interfund_transactions.rs`. Tested by `one_leg_is_not_settled`.

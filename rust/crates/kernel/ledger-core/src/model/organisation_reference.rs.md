@@ -1,3 +1,15 @@
+# src/model/organisation_reference.rs
+
+## As built, 2027-01-01
+
+That a Book belongs to an organisation is a stated fact with its evidence, never read from the Book's name.
+
+| Rule | Where it is tested |
+| --- | --- |
+| Membership comes from a stated fact and not from a name | `membership_comes_from_a_stated_fact_and_not_from_a_name` in this file |
+
+## The design
+
 <!-- Ledger Core organisation reference; planned design only, no implementation claimed. -->
 
 # Ownership

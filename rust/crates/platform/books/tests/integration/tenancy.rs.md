@@ -52,3 +52,7 @@ Version `legacy_record_id`, `target_book_id`, `profile_mapping_revision`, `verif
 File-specific acceptance (NotRun): Two business Books have label Shop and distinct tenant references. Assert query permitted to T1 does not return T2 Book counts.
 
 Apply [B05](../../BOOKS-ACCEPTANCE-167.md#b05) plus the named invariant. Check exact amounts and scope, independent receipts and no unintended writes. Planned acceptance is **NotRun**.
+
+## As built, 2027-01-02
+
+Built in `tenancy.rs`. Tested by `an_answer_about_another_book_of_the_same_name_does_not_count`.

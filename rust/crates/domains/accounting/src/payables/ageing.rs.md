@@ -54,3 +54,7 @@ Version the applicable `SupplierId, BillId, AllocationId, EffectiveDate, Money` 
 File-specific acceptance (NotRun): An item due day 10 viewed as of day 8 and day 12 falls in distinct dated categories; source due date remains unchanged.
 
 Run [ACC105-06](../../ACCOUNTING-EVIDENCE-ACCEPTANCE-105.md#acc105-06) plus a module-specific test for the following rule: Age remaining supplier liability as of the cut after verified applied adjustments, not after unapplied disbursement. Assert the affected records and evidence links, not just totals. New behavior remains NotRun.
+
+## As built, 2027-01-02
+
+Built in `payables/ageing.rs`. Tested by `the_as_of_date_moves_the_category_not_the_due_date`.

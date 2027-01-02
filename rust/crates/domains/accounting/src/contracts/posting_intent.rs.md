@@ -45,3 +45,7 @@ Version `OperationId`, `Scope`, `PolicyEdition`, `SourceRefs`, `IntentRef`, `Pos
 # Testing
 
 **Proposed; NotRun.** An intent is accepted but posting reply is lost. Lookup by original operation yields the same verified receipt once, or explicitly unresolved; no new intent or duplicate journal is allowed. Separate synthetic fixture: Keep the numeric values equal but substitute the scoped posting intent evidence from another Book or owner revision. The result remains unqualified; neither source record is rewritten.
+
+## As built, 2027-01-02
+
+Built in `contracts/posting_intent.rs`. Tested by `an_intent_must_balance`.

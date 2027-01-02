@@ -1,3 +1,15 @@
+# src/compatibility/migration_requirements.rs
+
+## As built, 2027-01-01
+
+Before an old path is replaced, each effect it made is mapped to the new path's effect, in the same Book, and the two are shown to behave the same on recorded cases. Until every case passes, the old path stays.
+
+| Rule | Where it is tested |
+| --- | --- |
+| One unmapped effect or failed case keeps the old path | `one_unmapped_effect_or_failed_case_keeps_the_old_path` in this file |
+
+## The design
+
 <!-- Ledger Core migration requirements; planned design only, no implementation claimed. -->
 
 # Ownership

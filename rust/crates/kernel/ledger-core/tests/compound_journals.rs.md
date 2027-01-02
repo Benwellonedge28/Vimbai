@@ -1,3 +1,15 @@
+# tests/compound_journals.rs
+
+## As built, 2027-01-01
+
+Compound journals across the public face: a dollar group and a euro group that each balance are accepted together; a euro line with no euro on the other side is refused, whatever the rate might be.
+
+| Rule | Where it is tested |
+| --- | --- |
+| Two balanced currencies pass and a one sided euro line is refused | `two_balanced_currencies_pass_and_a_one_sided_euro_line_is_refused` in this file |
+
+## The design
+
 # Ownership
 
 This file owns the Ledger Core `tests/compound_journals` contract for implementation acceptance runner. Its implementation or test destination, `rust/crates/kernel/ledger-core/tests/compound_journals.rs`, is planned in the [pinned crate design](https://github.com/Benwellonedge28/Vimbai/blob/2187ba166dcc30a77bdfd54f24547caff9a3f0cb/rust/crates/kernel/ledger-core/LEDGER-DESIGN.md) and is not implemented at this commit.

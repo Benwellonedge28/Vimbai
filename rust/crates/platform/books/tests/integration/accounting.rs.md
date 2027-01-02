@@ -49,3 +49,7 @@ Version `legacy_record_id`, `target_book_id`, `profile_mapping_revision`, `verif
 File-specific proposed acceptance (NotRun): Two draft expenses amount 25 have different IDs and no accounting receipt; both remain draft with recognized total unchanged.
 
 Apply [B05](../../BOOKS-ACCEPTANCE-167.md#b05) plus the named invariant. Check exact amounts and scope, independent receipts and no unintended writes. Planned acceptance is **NotRun**.
+
+## As built, 2027-01-02
+
+Built in `accounting.rs`. Tested by `unanswered_drafts_stay_pending_and_separate`.

@@ -1,3 +1,15 @@
+# src/reconciliation_contracts/control_account_reference.rs
+
+## As built, 2027-01-01
+
+The control account a subsidiary ledger reconciles to, by number in the Book's chart. Matching totals do not make an account the control account; the link does.
+
+| Rule | Where it is tested |
+| --- | --- |
+| The control account comes from the link | `the_control_account_comes_from_the_link` in this file |
+
+## The design
+
 <!-- Control Account Reference owner evidence; planned design only, no implementation claimed. -->
 
 # Ownership

@@ -1,3 +1,15 @@
+# src/journal/metadata.rs
+
+## As built, 2027-01-01
+
+An entry's committed facts and the notes people add later are kept apart. A note added after commit never changes the committed entry or its stamp.
+
+| Rule | Where it is tested |
+| --- | --- |
+| A note added later leaves the stamp unchanged | `a_note_added_later_leaves_the_stamp_unchanged` in this file |
+
+## The design
+
 <!-- Ledger Core metadata; planned design only, no implementation claimed. -->
 
 # Ownership

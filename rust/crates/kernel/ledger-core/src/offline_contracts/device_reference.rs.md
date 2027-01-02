@@ -1,3 +1,15 @@
+# src/offline_contracts/device_reference.rs
+
+## As built, 2027-01-01
+
+A device named by an opaque id and the generation of its authorisation. Its nickname, or the fact that it is present, gives it no authority; a device from an older generation is no longer the one authorised.
+
+| Rule | Where it is tested |
+| --- | --- |
+| A phone reauthorised since is not the one authorised and a nickname proves nothing | `a_phone_reauthorised_since_is_not_the_one_authorised_and_a_nickname_proves_nothing` in this file |
+
+## The design
+
 # Ownership
 
 This file owns the Ledger Core `offline_contracts/device_reference` contract for offline reconciliation adapter. Its implementation or test destination, `rust/crates/kernel/ledger-core/src/offline_contracts/device_reference.rs`, is planned in the [pinned crate design](https://github.com/Benwellonedge28/Vimbai/blob/2187ba166dcc30a77bdfd54f24547caff9a3f0cb/rust/crates/kernel/ledger-core/LEDGER-DESIGN.md) and is not implemented at this commit.

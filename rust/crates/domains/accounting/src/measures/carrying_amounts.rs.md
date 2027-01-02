@@ -53,3 +53,7 @@ Version the applicable `MeasureKind, LedgerCut, PolicyRevision, CoverageState, M
 File-specific proposed acceptance (NotRun): Record carrying USD50 and estimate USD70 on distinct evidence; preserve both without relabeling.
 
 Run [ACC105-04](../../ACCOUNTING-EVIDENCE-ACCEPTANCE-105.md#acc105-04) plus a module-specific test for the following rule: Derive recognition basis and committed carrying adjustments without turning current market value into carrying amount. Assert the affected records and evidence links, not just totals. New behavior remains NotRun.
+
+## As built, 2027-01-02
+
+Built in `measures/carrying_amounts.rs`. Tested by `carrying_fifty_and_estimate_seventy_stay_distinct`.

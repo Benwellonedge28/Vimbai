@@ -1,3 +1,15 @@
+# src/distributed_contracts/replication/completeness.rs
+
+## As built, 2027-01-01
+
+A copied segment says which places it covers; the places actually received are counted apart. A gap between the two is named.
+
+| Rule | Where it is tested |
+| --- | --- |
+| A segment claiming one to five with three missing names three | `a_segment_claiming_one_to_five_with_three_missing_names_three` in this file |
+
+## The design
+
 # Ownership
 
 This file owns the distributed contracts / replication / completeness financial integrity contract over supplied exact records and independently supplied immutable evidence.

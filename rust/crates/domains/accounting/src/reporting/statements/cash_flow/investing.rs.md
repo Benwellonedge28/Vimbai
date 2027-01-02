@@ -45,3 +45,7 @@ Carry PeriodCut, CashScope, Category, ExactComponent with schema version, scoped
 # Testing
 
 **Proposed; NotRun.** Equal amounts and dates with different source editions remain distinct; only the qualified row enters pinned subtotal.
+
+## As built, 2027-01-02
+
+Built in `reporting/statements/cash_flow/investing.rs`. Tested by `an_asset_on_credit_has_no_investing_flow_yet`.

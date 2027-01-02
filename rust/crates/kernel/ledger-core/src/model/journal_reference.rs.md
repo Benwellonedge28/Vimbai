@@ -1,3 +1,15 @@
+# src/model/journal_reference.rs
+
+## As built, 2027-01-01
+
+A posted entry by its identity in its Book and the commitment it was posted under. An outside reference, such as an invoice number, is a way to find it and never its identity.
+
+| Rule | Where it is tested |
+| --- | --- |
+| The same entry id in two books is two entries | `the_same_entry_id_in_two_books_is_two_entries` in this file |
+
+## The design
+
 <!-- Ledger Core journal reference; planned design only, no implementation claimed. -->
 
 # Ownership

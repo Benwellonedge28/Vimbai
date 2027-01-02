@@ -45,3 +45,7 @@ Version historical book relationship with Book ID, policy revision, evidence cut
 # Testing
 
 **Proposed; NotRun.** Hustle-to-Company relationship is not asset transfer.
+
+## As built, 2027-01-02
+
+Built in `relation.rs`. Tested by `a_relation_links_but_does_not_combine`.

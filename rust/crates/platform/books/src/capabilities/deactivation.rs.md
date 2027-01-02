@@ -45,3 +45,7 @@ Version deactivation projection with Book ID, policy revision, evidence cut and 
 # Testing
 
 **Proposed; NotRun.** Expired paid Personal analysis blocks recompute but preserves authorized raw history.
+
+## As built, 2027-01-02
+
+Built in `deactivation.rs`. Tested by `losing_a_paid_feature_keeps_its_history`.

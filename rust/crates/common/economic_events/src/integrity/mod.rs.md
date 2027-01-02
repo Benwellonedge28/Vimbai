@@ -1,3 +1,9 @@
+## As built, 2026-12-30
+
+This section describes the current code. Everything below it is the earlier design; where it says no Rust file exists, it is out of date.
+
+There is no Rust file for this page. Not built yet: the first user, a sale recorded as events before it is posted, needs none of it.
+
 # Ownership
 
 This file owns the integrity module surface contract in Economic Events `integrity`. Planned Rust target: `src/integrity/mod.rs`. See pinned [Economic Events design](../../ECONOMIC-EVENTS-DESIGN.md) at source line 1018. This is not an implemented target at the pin.

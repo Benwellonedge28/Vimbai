@@ -24,3 +24,7 @@ Map this capability to existing accounting modules before adding source files. V
 ## Controlling reconciliation — revision 103
 
 Resolve uncertain outcome before retry; never mint replacement identity. Accounting owns financial semantics only. Common owns reusable numerical primitives; Calculations is admissible only for evidenced unique pure compositions. Missing contracts block implementation rather than justify duplication. No new ledger or consumer-specific dispatch.
+
+## As built, 2027-01-02
+
+Built in `src/distributed/recovery.rs`, with its tests.

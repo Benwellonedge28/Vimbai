@@ -228,7 +228,7 @@ fn statements<G: Graph + ?Sized>(
     company_id: &str,
 ) -> Result<Vec<Value>, StoreError> {
     let mut mine: Vec<Value> = Records::new(graph, CASH_FLOW_STATEMENT)
-        .list(scope, 500)?
+        .all_or_page(scope, 500)?
         .into_iter()
         .filter(|record| record.get("company_id").and_then(Value::as_str) == Some(company_id))
         .collect();

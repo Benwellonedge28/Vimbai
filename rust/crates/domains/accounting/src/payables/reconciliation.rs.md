@@ -54,3 +54,7 @@ Version the applicable `SupplierId, BillId, AllocationId, EffectiveDate, Money` 
 File-specific acceptance (NotRun): Two datasets both total USD 100 but one assigns amount to supplier S2 instead of S1; report mismatch.
 
 Run [ACC105-06](../../ACCOUNTING-EVIDENCE-ACCEPTANCE-105.md#acc105-06) plus a module-specific test for the following rule: Compare payable detail to qualified control-account effects; equal grand totals cannot close mismatched invoice links. Assert the affected records and evidence links, not just totals. New behavior remains NotRun.
+
+## As built, 2027-01-02
+
+Built in `payables/reconciliation.rs`. Tested by `totals_agree_but_links_do_not`.

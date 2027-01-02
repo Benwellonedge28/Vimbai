@@ -54,3 +54,7 @@ Version the applicable `SessionId, SourceCut, LedgerCut, MatchId, Money` envelop
 File-specific acceptance (NotRun): After creating session S at cuts A and B, a later source update C cannot alter the pinned session view.
 
 Run [ACC105-09](../../ACCOUNTING-EVIDENCE-ACCEPTANCE-105.md#acc105-09) plus a module-specific test for the following rule: Pin Book, comparison stores, cutoff, policy and workflow revision for every relevant status transition. Assert the affected records and evidence links, not just totals. New behavior remains NotRun.
+
+## As built, 2027-01-02
+
+Built in `reconciliation/session.rs`. Tested by `a_later_source_update_does_not_move_the_session`.

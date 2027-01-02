@@ -57,3 +57,7 @@ New local acceptance (NotRun): Required cut 10 and observed watermark 8 in gener
 Historical reference LS96-07 below is unresolved in the exact pinned master or missing linked suite; it is retained as historical context, not recovered execution or case evidence.
 
 LS96-07 acceptance (historical unresolved reference) (NotRun). In this module, contrast independent exact evidence with a missing or withheld input, ensuring no remediation is executed. Check the stated invariant, typed result or refusal, comparable cut and absence of unintended writes.
+
+## As built, 2027-01-01
+
+Built in `stale_projections.rs`. The ledger kernel's own types are reused rather than made again.

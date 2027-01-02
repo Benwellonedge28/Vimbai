@@ -1,3 +1,15 @@
+# src/temporal/recording_time.rs
+
+## As built, 2027-01-01
+
+When the ledger recorded something: its position in the Book's stream, in an epoch, with the clock time kept beside it. Order is by position; two clocks can disagree, positions cannot.
+
+| Rule | Where it is tested |
+| --- | --- |
+| Order comes from the position even when the clocks say otherwise | `order_comes_from_the_position_even_when_the_clocks_say_otherwise` in this file |
+
+## The design
+
 <!-- Ledger Core recording time; planned design only, no implementation claimed. -->
 
 # Ownership

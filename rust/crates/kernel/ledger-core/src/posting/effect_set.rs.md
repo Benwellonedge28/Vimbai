@@ -1,3 +1,15 @@
+# src/posting/effect_set.rs
+
+## As built, 2027-01-01
+
+The effects a posting must apply together: every member named, with what each depends on. A member that cannot be found is reported missing; it is never dropped from the set.
+
+| Rule | Where it is tested |
+| --- | --- |
+| A set with a member missing is not applied in part | `a_set_with_a_member_missing_is_not_applied_in_part` in this file |
+
+## The design
+
 # Ownership
 
 This file owns the Ledger Core `posting/effect_set` contract for Ledger Services and durable adapter. Its source destination, `rust/crates/kernel/ledger-core/src/posting/effect_set.rs`, is planned in the [pinned crate design](https://github.com/Benwellonedge28/Vimbai/blob/2187ba166dcc30a77bdfd54f24547caff9a3f0cb/rust/crates/kernel/ledger-core/LEDGER-DESIGN.md) and is not implemented at this commit.

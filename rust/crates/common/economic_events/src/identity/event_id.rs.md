@@ -1,3 +1,13 @@
+## As built, 2026-12-30
+
+This section describes the current code. Everything below it is the earlier design; where it says no Rust file exists, it is out of date.
+
+`EventId`: a namespace and the producer's own reference. One source number in two Books is two events (D141-A).
+
+| Rule | Where it is tested |
+| --- | --- |
+| One source number in two Books is two events | `one_source_number_in_two_books_is_two_events_and_a_day_is_not_an_instant` in `tests.rs` |
+
 <!-- Economic_Events event id contract; planned design only, no implementation claimed. -->
 
 # Ownership

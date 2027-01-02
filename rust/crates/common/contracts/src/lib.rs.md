@@ -1,3 +1,9 @@
+## As built, 2026-12-29
+
+This section describes the current code. Everything below it is the earlier design; where it says no Rust file exists, it is out of date.
+
+The crate root. The terms of an agreement say what was agreed and decide nothing else: nothing here posts, bills or reads a clock. A condition with no evidence is unresolved and never switches an obligation on. Its first user is the terms of a sale paid over several months, in `rust/crates/platform/books/src/configuration/sale_terms.rs`.
+
 # Ownership
 
 This file owns the lib contract in Common Contracts `src`. Planned Rust target: `src/lib.rs`. See pinned [Common Contracts design](../CONTRACTS-DESIGN.md) at source line 413. This is not an implemented target at the pin.

@@ -1,3 +1,18 @@
+## As built, 2026-12-28
+
+This section describes the current code. Everything below it is the earlier design; where it says no Rust file exists, it is out of date.
+
+`holders` walks from a place to everything that holds it on a day, leaving out what excludes it. `check_graph` refuses a place that would hold itself, succeed itself or delegate to itself, on any day and as known on any day; places that overlap may point at each other. No recursion is used, and every step is charged to the caller's budget.
+
+| Rule | Where it is tested |
+| --- | --- |
+| A district is held by its province, its country and the union the country joined | `a_district_is_held_by_its_province_its_country_and_the_union_the_country_joined` in `relationships/relationship_graph.rs` |
+| A place left out is not held by what leaves it out | `a_place_left_out_is_not_held_by_what_leaves_it_out` in `relationships/relationship_graph.rs` |
+| Places may overlap each other but may not hold each other | `places_may_overlap_each_other_but_may_not_hold_each_other` in `relationships/relationship_graph.rs` |
+| A cycle that appears only later is found | `a_cycle_that_appears_only_later_is_found` in `relationships/relationship_graph.rs` |
+| A place cannot take over from itself through others | `a_place_cannot_take_over_from_itself_through_others` in `relationships/relationship_graph.rs` |
+| A small budget stops the walk | `a_small_budget_stops_the_walk` in `relationships/relationship_graph.rs` |
+
 <!-- Jurisdiction relationship graph contract; planned design only, no implementation claimed. -->
 
 # Ownership

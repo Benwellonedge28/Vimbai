@@ -1,3 +1,13 @@
+## As built, 2026-12-30
+
+This section describes the current code. Everything below it is the earlier design; where it says no Rust file exists, it is out of date.
+
+`EconomicEffect`: the money leg and the resource legs, kept apart. One figure for both is refused until the goods are valued (D141-B).
+
+| Rule | Where it is tested |
+| --- | --- |
+| Money and goods stay separate legs | `money_and_goods_stay_separate_legs_and_a_missing_amount_is_not_zero` in `tests.rs` |
+
 <!-- Economic_Events economic effect contract; planned design only, no implementation claimed. -->
 
 # Ownership

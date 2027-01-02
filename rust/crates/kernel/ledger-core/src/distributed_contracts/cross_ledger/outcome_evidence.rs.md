@@ -1,3 +1,15 @@
+# src/distributed_contracts/cross_ledger/outcome_evidence.rs
+
+## As built, 2027-01-01
+
+Each ledger in a transfer reports its own outcome. The transfer is complete only when every participant has reported committed; a participant with no report leaves the transfer open.
+
+| Rule | Where it is tested |
+| --- | --- |
+| A silent participant leaves the transfer open | `a_silent_participant_leaves_the_transfer_open` in this file |
+
+## The design
+
 # Ownership
 
 This file owns the distributed contracts / cross ledger / outcome evidence financial integrity contract over supplied exact records and independently supplied immutable evidence.

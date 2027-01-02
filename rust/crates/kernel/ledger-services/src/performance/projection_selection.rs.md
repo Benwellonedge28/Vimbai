@@ -45,3 +45,7 @@ Carry the schema version, scoped IDs and actual grade with PlanVersion, InputCut
 # Testing
 
 **Proposed; NotRun.** Given: The index reports position 120 but has missing position 119 and a fast plan yields the same aggregate total as a full scan. Expected: Do not qualify the index read at cut 120. Fall back explicitly to a qualifying owner read if allowed, or report insufficient coverage. In this module, compare full and optimized runs under identical inputs, then introduce a stale index or change in source lineage and verify downgrade or explicit fallback. Check the stated invariant, typed result or refusal, comparable cut and absence of unintended writes.
+
+## As built, 2027-01-01
+
+Built in `projection_selection.rs`. The ledger kernel's own types are reused rather than made again.

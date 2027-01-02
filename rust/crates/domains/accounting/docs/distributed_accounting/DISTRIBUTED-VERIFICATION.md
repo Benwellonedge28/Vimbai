@@ -24,3 +24,7 @@ Map this capability to existing accounting modules before adding source files. V
 ## Controlling reconciliation — revision 103
 
 Verify partition, replay, conflicting revisions and incomplete reporting. Accounting owns financial semantics only. Common owns reusable numerical primitives; Calculations is admissible only for evidenced unique pure compositions. Missing contracts block implementation rather than justify duplication. No new ledger or consumer-specific dispatch.
+
+## As built, 2027-01-02
+
+Built in `src/distributed/verification_tests.rs`, with its tests.

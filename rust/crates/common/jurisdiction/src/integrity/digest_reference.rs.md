@@ -1,3 +1,9 @@
+## As built, 2026-12-28
+
+This section describes the current code. Everything below it is the earlier design; where it says no Rust file exists, it is out of date.
+
+There is no Rust file for this page. Not built: signed lists of places wait for the owner's decision on who signs reference data, the same question as for currencies.
+
 <!-- Jurisdiction digest reference contract; planned design only, no implementation claimed. -->
 
 # Ownership

@@ -53,3 +53,7 @@ For persisted own-state and interoperable results use an explicitly versioned sc
 File-specific proposed acceptance (NotRun): Period P1 has close requested but no final evidence; preserve request, status remains pending.
 
 Use the [ACC104-09 acceptance case](../../../ACCOUNTING-CUTOVER-ACCEPTANCE-104.md#acc104-09) for the end-to-end boundary. Add module-level checks for this specific rule: Expose close preflight and governed closure separately; preserve current-period reports without requiring close. Include at least one negative case from Errors; compare causal IDs and effects, not only totals. New contract tests are NotRun; existing test results cover the unchanged source only.
+
+## As built, 2027-01-02
+
+Built in `periods/close.rs`.

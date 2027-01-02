@@ -55,3 +55,7 @@ Carry ActorRef, ActionScope, PolicyEdition, EvidenceCoverage with schema version
 **File-specific proposed acceptance (NotRun):** Two fictional permission descriptors share display label but reference different accounting operation revisions; one lacks decision pointer. Reader returns distinct metadata, no access decision or journal.
 
 Original acceptance trace: `ACC102-09`. This is design qualification only; execution and owner acceptance remain NotRun.
+
+## As built, 2027-01-02
+
+Built in `governance/accounting_permissions.rs`. Tested by `a_grant_without_a_decision_permits_nothing`.

@@ -45,3 +45,7 @@ Version dependency readiness disclosure with Book ID, policy revision, evidence 
 # Testing
 
 **Proposed; NotRun.** Company reporting capability cannot bypass unavailable data owner.
+
+## As built, 2027-01-02
+
+Built in `dependencies.rs`. Tested by `a_missing_owner_makes_it_unavailable`.

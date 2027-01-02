@@ -1,3 +1,15 @@
+# src/corrections/adjustment/effect.rs
+
+## As built, 2027-01-01
+
+What an adjustment would change, kept apart from the original and from whether it was committed. Each movement keeps its exact amount and currency.
+
+| Rule | Where it is tested |
+| --- | --- |
+| A proposed adjustment is not committed and keeps exact movements | `a_proposed_adjustment_is_not_committed_and_keeps_exact_movements` in this file |
+
+## The design
+
 # Ownership
 
 This file owns the corrections / adjustment / effect financial integrity contract over supplied exact records and independently supplied immutable evidence.

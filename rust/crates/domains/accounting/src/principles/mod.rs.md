@@ -45,3 +45,7 @@ Version `DecisionScope, PrincipleId, PrincipleRevision, Cutoff, EvidenceRef` wit
 # Testing
 
 **Proposed; NotRun.** **Conflicting applicability / NotRun.** Two admitted rules overlap on the same Book, purpose, priority and cutoff. Reversing file load order must produce the same Conflict with both rule IDs. No automatic financial action. Separate synthetic fixture: An approved policy revision governs presentation but not recognition. Dispatcher produces only a presentation signal; absence of a recognition rule stays explicit in the handoff.
+
+## As built, 2027-01-02
+
+Built in `principles.rs`. Tested by `evidence_from_another_book_never_qualifies`.

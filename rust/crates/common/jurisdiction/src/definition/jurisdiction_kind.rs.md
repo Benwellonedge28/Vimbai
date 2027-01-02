@@ -1,3 +1,9 @@
+## As built, 2026-12-28
+
+This section describes the current code. Everything below it is the earlier design; where it says no Rust file exists, it is out of date.
+
+`JurisdictionKind`. A country and a territory are one sort, `CountryOrTerritory`, because whether a place is a state is a claim of its own.
+
 <!-- Jurisdiction jurisdiction kind contract; planned design only, no implementation claimed. -->
 
 # Ownership

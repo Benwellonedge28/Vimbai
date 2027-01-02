@@ -1,3 +1,11 @@
+# examples/verify_financial_snapshot.rs
+
+## As built, 2027-01-01
+
+An example of a balance snapshot checked against its entries: a sale of ten and a sale of five make fifteen in cash. Run with `cargo run -p vimbai-ledger-core --example verify_financial_snapshot`. The same fifteen over only one of the entries is a coverage mismatch, not a pass.
+
+## The design
+
 # Ownership
 
 This file owns exact snapshot scope and completeness comparison for the kernel/ledger-core/examples example contract. The exact planned path is identified at [`rust/crates/kernel/ledger-core/LEDGER-DESIGN.md`](../LEDGER-DESIGN.md#L1982). It establishes a documentary contract and proposed qualification criterion, not current executable behavior.

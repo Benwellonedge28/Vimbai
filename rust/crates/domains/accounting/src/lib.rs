@@ -27,7 +27,8 @@
 pub mod accruals;
 pub mod aged_payables;
 pub mod aged_receivables;
-mod ageing;
+pub mod ageing;
+pub mod assets;
 pub mod bad_debts;
 pub mod balance_sheet;
 pub mod bank_reconciliation;
@@ -38,37 +39,67 @@ mod cash_rounding;
 pub mod cashbook;
 pub mod chart;
 pub mod company_accounting;
+pub mod consolidation;
+pub mod continuous;
+pub mod contracts;
+pub mod corrections;
+pub mod cost_accounting;
 pub mod departments;
 pub mod depreciation;
+pub mod dimensions;
+pub mod distributed;
 pub mod document_currency;
 pub mod doubtful_debts;
+pub mod equity;
+pub mod error;
 pub mod exchange;
 pub mod expenses;
+pub mod extensions;
 pub mod facts;
 pub mod find;
 pub mod foreign_currency;
+pub mod foundation;
 pub mod fund_accounting;
 pub mod fx_balances;
 pub mod fx_revaluation;
 pub mod fx_settlement;
+pub mod governance;
 pub mod ifrs_reports;
 pub mod intercompany;
+pub mod inventory_accounting;
 pub mod ledger_book;
+pub mod ledger_checks;
 pub mod measures;
+pub mod migration;
 pub mod opening_balances;
+pub mod payables;
 pub mod payroll;
+pub mod payroll_accounting;
 pub mod periods;
+pub mod policies;
+pub mod ports;
+pub mod principles;
 pub mod progress;
+pub mod public_sector;
+pub mod queries;
+pub mod receivables;
+pub mod reconciliation;
+pub mod reliability;
 pub mod repeating_entries;
+pub mod reporting;
 pub mod revenue_recognition;
+pub mod specialised;
 pub mod standards;
 pub mod stock_adjustments;
 pub mod subsidiary_journals;
 pub mod suspense;
 pub mod tax;
+pub mod tax_accounting;
 pub mod tax_ledger;
 pub mod taxes;
+pub mod temporal;
 pub mod trading_account;
+pub mod universal;
 pub mod year_end_close;
 pub use balance_sheet::{
     generate as generate_balance_sheet, history as balance_sheet_history, latest_sheet,
@@ -113,8 +144,10 @@ pub use fund_accounting::{
 };
 pub use ifrs_reports::{
     add_note as add_ifrs_note, approve_report as approve_ifrs_report,
-    create_report as create_ifrs_report, get_report as get_ifrs_report,
+    create_report as create_ifrs_report, drill_back as ifrs_report_line,
+    export_report as export_ifrs_report, get_report as get_ifrs_report,
     list_notes as list_ifrs_notes, list_reports as list_ifrs_reports,
+    prepare_report as prepare_ifrs_report,
 };
 pub use intercompany::{
     create_entity as create_intercompany_entity,
@@ -137,6 +170,6 @@ pub use standards::{
     account_mappings, activate_standard, add_account_mapping, compare_standards,
     compliance_history, configure_organization, create_policy, deactivate_standard,
     disclosure_requirements, get_configuration, get_standard, list_policies, list_standards,
-    measurement_guide, policy_for_area, run_compliance_check, standard_categories,
+    measurement_guide, policy_editions, policy_for_area, run_compliance_check, standard_categories,
     standard_requirements, update_configuration,
 };

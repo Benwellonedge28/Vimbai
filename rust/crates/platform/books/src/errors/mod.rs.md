@@ -47,3 +47,7 @@ Version `operation_ref, book_scope_ref, source_component_ref, observed_edition, 
 **Proposed acceptance (NotRun):** Given toy operation O on Book B with reported UnknownOutcome and prior confirmed edition R1, classify the observation UnknownOutcome, not InvalidDescriptor or Success. The reader preserves O and R1, omits a synthetic private payload and does not create any receipt, retry or new operation.
 
 This specification does not claim executed tests, runtime verification, or protected authorization.
+
+## As built, 2027-01-02
+
+Built in `mod.rs`. Tested by `each_category_keeps_its_own_code_and_an_unknown_outcome_is_never_a_refusal`.

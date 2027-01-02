@@ -1,3 +1,15 @@
+# src/verification/report.rs
+
+## As built, 2027-01-01
+
+A verification report: each required check with its own result and what it covered. It is never reduced to one yes or no.
+
+| Rule | Where it is tested |
+| --- | --- |
+| The report keeps each check and names those not run | `the_report_keeps_each_check_and_names_those_not_run` in this file |
+
+## The design
+
 <!-- Ledger Core report; planned design only, no implementation claimed. -->
 
 # Ownership

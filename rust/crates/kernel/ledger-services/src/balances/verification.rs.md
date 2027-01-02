@@ -53,3 +53,7 @@ New local acceptance (NotRun): Two synthetic groups have equal totals but one la
 
 
 Historical reference LS94-03 (NotRun) is unresolved at the exact pinned master; no named original case was found. The local case above is newly specified, not a claim the historical case was recovered. Verify the module outcome and prove a refused operation does not advance the cut or mutate the source.
+
+## As built, 2027-01-01
+
+Built in `verification.rs`. Tested by `a_control_with_members_missing_is_not_judged_and_a_change_from_nothing_known_is_unknown`. The ledger kernel's own types are reused rather than made again.

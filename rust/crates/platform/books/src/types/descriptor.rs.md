@@ -45,3 +45,7 @@ Version profile labels and schema identity with Book ID, policy revision, eviden
 # Testing
 
 **Proposed; NotRun.** A locale rename preserves the old profile ID.
+
+## As built, 2027-01-02
+
+Built in `descriptor.rs`. Tested by `personal_and_household_keep_their_ids_whatever_they_are_called`.

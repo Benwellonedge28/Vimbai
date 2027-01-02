@@ -45,3 +45,7 @@ Version persisted or exchanged evidence. Bind scope, Book/organisation identity,
 # Testing
 
 **Proposed; NotRun.** On isolated Book fixtures verify require independent permission and qualified current Security evidence at activation/restore, not archived role. A violating edition or mismatched scoped identity cannot change an existing authoritative owner record. Verified historic evidence is not current access or authority; keep restored history read-only until separate authoritative checks.
+
+## As built, 2027-01-02
+
+Built in `authorization_provider.rs`. Tested by `an_archived_role_leaves_a_restored_book_read_only`.

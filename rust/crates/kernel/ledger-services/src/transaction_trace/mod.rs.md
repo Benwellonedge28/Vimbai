@@ -55,3 +55,7 @@ LS95-03 (NotRun), in the owning [Ledger Services design](../../LEDGER-SERVICES-D
 **File-specific proposed acceptance (NotRun):** Two synthetic trace views show limited versus full coverage; both preserve local original ID and do not expose restricted peer records or post.
 
 Original acceptance trace: `LS95-03`. This is design qualification only; execution and owner acceptance remain NotRun.
+
+## As built, 2027-01-01
+
+Built in `mod.rs`. The ledger kernel's own types are reused rather than made again.

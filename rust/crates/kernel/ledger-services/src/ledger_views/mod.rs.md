@@ -55,3 +55,7 @@ Historical named case `LS96-05` (NotRun), exact verified owner master line 12356
 File-specific proposed acceptance (NotRun): Two synthetic view requests use same format but different scope selections; results remain separate with coverage tags.
 
 [LS96-05 acceptance](../../LEDGER-SERVICES-DESIGN.md) (NotRun). In this module, compare an authoritative whole-Book view with a filtered or later-restated view and assert separate labels and proof. Check the stated invariant, typed result or refusal, comparable cut and absence of unintended writes.
+
+## As built, 2027-01-01
+
+Built in `mod.rs`. The ledger kernel's own types are reused rather than made again.

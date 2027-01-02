@@ -294,3 +294,140 @@ async fn a_month_the_clock_work_closed_is_reopened_through_the_route_and_the_lat
     .await;
     assert_eq!(status, StatusCode::UNPROCESSABLE_ENTITY, "{refused}");
 }
+
+async fn call_in(
+    router: &axum::Router,
+    book: &str,
+    method: Method,
+    uri: &str,
+    payload: Value,
+) -> (StatusCode, Value) {
+    let request = Request::builder()
+        .method(method)
+        .uri(uri)
+        .header("content-type", "application/json")
+        .header("x-user-id", "user-1")
+        .header("x-book-id", book)
+        .body(Body::from(payload.to_string()))
+        .unwrap();
+    let response = router.clone().oneshot(request).await.unwrap();
+    let status = response.status();
+    let bytes = axum::body::to_bytes(response.into_body(), 1_000_000)
+        .await
+        .unwrap();
+    (
+        status,
+        serde_json::from_slice(&bytes).unwrap_or(Value::Null),
+    )
+}
+
+/// A month a person reopened stays open when the clock work runs again, the late entry goes in, and another Book's close
+/// is untouched.
+#[tokio::test]
+async fn reopen_then_run_clock_work_allows_the_late_entry() {
+    let router = router();
+    let (status, rule) = call(
+        &router,
+        Method::POST,
+        "/automation-rules",
+        json!({"name": "Close October", "company_id": "co-1", "trigger": "scheduled",
+               "steps": [{"step_id": "s1", "step_name": "Close October", "action": "close_period",
+                          "params": {"period": "2026-10", "closes_on": "2026-11-01"}}]}),
+    )
+    .await;
+    assert_eq!(status, StatusCode::OK, "{rule}");
+    let rule = rule["id"].as_str().unwrap().to_owned();
+    let run = |router: axum::Router, rule: String| async move {
+        let (status, run) = call(
+            &router,
+            Method::POST,
+            &format!("/automation-rules/{rule}/execute"),
+            json!({}),
+        )
+        .await;
+        assert_eq!(status, StatusCode::OK, "{run}");
+        assert_eq!(run["status"], json!("completed"), "{run}");
+        run["step_results"][0]["result"].clone()
+    };
+
+    let first = run(router.clone(), rule.clone()).await;
+    assert_eq!(first["outcome"], json!("closed"), "{first}");
+
+    // another Book closes its own October by hand
+    let (status, other) = call_in(
+        &router,
+        "book-2",
+        Method::POST,
+        "/accounting/closed-periods",
+        json!({"period": "2026-10", "closes_on": "2026-11-01", "closed_by": "Tariro"}),
+    )
+    .await;
+    assert_eq!(status, StatusCode::OK, "{other}");
+
+    let (status, reopened) = call(
+        &router,
+        Method::POST,
+        "/accounting/closed-periods/reopen",
+        json!({"period": "2026-10", "reopened_on": "2026-11-03", "reopened_by": "Samuel",
+               "reason": "a supplier bill arrived late"}),
+    )
+    .await;
+    assert_eq!(status, StatusCode::OK, "{reopened}");
+
+    // the clock runs again and leaves the month open, saying why
+    let again = run(router.clone(), rule.clone()).await;
+    assert_eq!(again["closed"], json!(false), "{again}");
+    assert_eq!(again["outcome"], json!("held_open"), "{again}");
+    assert_eq!(
+        again["reopen_reason"],
+        json!("a supplier bill arrived late"),
+        "{again}"
+    );
+    let (_, periods) = call(
+        &router,
+        Method::GET,
+        "/accounting/closed-periods",
+        json!({}),
+    )
+    .await;
+    assert_eq!(periods["closed_months"], json!([]), "{periods}");
+
+    // so the late bill goes into October
+    for (number, name, kind) in [
+        ("6300", "Office costs", "expense"),
+        ("2000", "Suppliers", "liability"),
+    ] {
+        let (status, made) = call(
+            &router,
+            Method::POST,
+            "/accounting/accounts",
+            json!({"account_number": number, "name": name, "account_type": kind}),
+        )
+        .await;
+        assert!(status.is_success(), "{made}");
+    }
+    let (status, late) = call(
+        &router,
+        Method::POST,
+        "/accounting/journal-entries",
+        json!({"entry_date": "2026-10-28", "description": "the late bill", "status": "posted", "lines": [
+            {"account_number": "6300", "debit": "40", "credit": "0"},
+            {"account_number": "2000", "debit": "0", "credit": "40"}]}),
+    )
+    .await;
+    assert!(
+        status.is_success(),
+        "the reopened month takes the late entry: {late}"
+    );
+
+    // and the other Book's October is still closed
+    let (_, theirs) = call_in(
+        &router,
+        "book-2",
+        Method::GET,
+        "/accounting/closed-periods",
+        json!({}),
+    )
+    .await;
+    assert_eq!(theirs["closed_months"], json!(["2026-10"]), "{theirs}");
+}

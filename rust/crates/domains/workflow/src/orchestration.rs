@@ -116,7 +116,7 @@ pub fn orchestrations(
     payload: &Value,
 ) -> Result<Value, StoreError> {
     let wanted = text(payload, "status");
-    let rows = Records::new(graph, WORKFLOW).list(scope, 500)?;
+    let rows = Records::new(graph, WORKFLOW).all_or_page(scope, 500)?;
     Ok(Value::Array(
         rows.into_iter()
             .filter(|row| wanted.is_empty() || text(row, "status") == wanted)

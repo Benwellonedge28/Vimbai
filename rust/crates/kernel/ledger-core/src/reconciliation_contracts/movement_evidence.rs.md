@@ -1,3 +1,15 @@
+# src/reconciliation_contracts/movement_evidence.rs
+
+## As built, 2027-01-01
+
+Two lists of movements match only when they hold the same movements, by identity, with the same exact amounts. Equal totals over different movements are not a match, and a movement on one side only is named.
+
+| Rule | Where it is tested |
+| --- | --- |
+| Equal totals over different movements do not match | `equal_totals_over_different_movements_do_not_match` in this file |
+
+## The design
+
 <!-- Movement Evidence owner evidence; planned design only, no implementation claimed. -->
 
 # Ownership

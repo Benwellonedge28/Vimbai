@@ -1,3 +1,15 @@
+# currency/rate_version.rs
+
+## As built, 2027-01-01
+
+Which rate applies to a day: the latest one in effect on that day, as recorded by the latest edition. A rate that takes effect later is never used for an earlier day, and earlier rates are kept.
+
+| Rule | Where it is tested |
+| --- | --- |
+| An earlier day uses the rate then and never a later one | `an_earlier_day_uses_the_rate_then_and_never_a_later_one` in this file |
+
+## The design
+
 <!-- Ledger Core rate version; planned design only, no implementation claimed. -->
 
 # Ownership

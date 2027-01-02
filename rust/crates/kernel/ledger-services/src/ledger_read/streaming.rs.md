@@ -53,3 +53,7 @@ New local acceptance (NotRun): A stream stopping at position 5 with expected pos
 
 
 Historical reference LS94-02 (NotRun) is unresolved at the exact pinned master; no named original case was found. The local case above is newly specified, not a claim the historical case was recovered. Verify the module outcome and prove a refused operation does not advance the cut or mutate the source.
+
+## As built, 2027-01-01
+
+Built in `streaming.rs`. Tested by `pieces_cover_every_line_once`. The ledger kernel's own types are reused rather than made again.

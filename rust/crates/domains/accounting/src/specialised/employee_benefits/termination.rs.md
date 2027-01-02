@@ -45,3 +45,7 @@ Version the applicable `FrameworkEdition, ApplicabilityDecision, SourceId, Measu
 # Testing
 
 **Proposed; NotRun.** **Specialised / NotRun.** A signed lease with unverified commencement must not produce a commencement posting; a later qualified commencement with USD 500 approved basis produces one intent without asserting settlement. Separate synthetic fixture: Keep the numeric values equal but substitute the scoped termination evidence from another Book or owner revision. The result remains unqualified; neither source record is rewritten.
+
+## As built, 2027-01-02
+
+Built in `specialised/employee_benefits/termination.rs`. Tested by `a_plan_not_communicated_is_a_forecast`.

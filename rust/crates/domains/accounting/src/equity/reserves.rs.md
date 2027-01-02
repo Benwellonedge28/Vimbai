@@ -45,3 +45,7 @@ Carry OwnerScope, Declaration, EquityComponent, DurableEffect with schema versio
 # Testing
 
 **Proposed; NotRun.** ACC103-08 (NotRun). Given: A USD 100 dividend is declared and local history shows a posted liability, but there is no verified payment receipt. Expected: Retain declaration and qualified payable effect; payment remains unknown and must not modify legal share records. Separate synthetic fixture: A public label changes from Reserve A to Reserve B and amount stays USD100. The historical scope and reserve class remain unchanged without independently approved reclassification.
+
+## As built, 2027-01-02
+
+Built in `equity/reserves.rs`. Tested by `reserve_changes_need_authority`.

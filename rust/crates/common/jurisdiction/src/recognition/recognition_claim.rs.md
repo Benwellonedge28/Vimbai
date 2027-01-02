@@ -1,3 +1,13 @@
+## As built, 2026-12-28
+
+This section describes the current code. Everything below it is the earlier design; where it says no Rust file exists, it is out of date.
+
+`RecognitionClaim` and `claims_about`. Claims are returned in a fixed order that does not depend on the order they were written down, and are not weighed against each other. A business's own place takes no position.
+
+| Rule | Where it is tested |
+| --- | --- |
+| Two claimants that disagree both stay, in the same order whatever order they came in | `two_claimants_that_disagree_both_stay_in_the_same_order_whatever_order_they_came_in` in `recognition/recognition_claim.rs` |
+
 # Ownership
 
 This file owns **recognition claim** for `jurisdiction/recognition`. Planned target `src/recognition/recognition_claim.rs` appears in the [pinned design](../../JURISDICTION-DESIGN.md) at source line 817; no existing source is replaced.

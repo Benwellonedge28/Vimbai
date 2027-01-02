@@ -45,3 +45,7 @@ Carry EffectiveDate, KnowledgeCut, RecognitionDate, RecordingCut with schema ver
 # Testing
 
 **Proposed; NotRun.** ACC102-08 (NotRun). Given: An adjustment is recorded March 5 for February 28 economic effect. Expected: February as-known before March remains unchanged; a qualifying later effective view includes the correction with lineage. Separate synthetic fixture: Deliver subsequent events input twice and vary transport timestamps without changing its owner event ID/revision. The second delivery is not a new business event; records and amounts are not duplicated.
+
+## As built, 2027-01-02
+
+Built in `temporal/subsequent_events.rs`. Tested by `conditions_at_the_period_end_adjust`.

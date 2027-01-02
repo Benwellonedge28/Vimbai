@@ -1,3 +1,15 @@
+# src/performance/incremental_validation.rs
+
+## As built, 2027-01-01
+
+A check done earlier counts only while everything it depended on is at the same edition. When any input, policy or record it read moves, every check that depended on it is done again.
+
+| Rule | Where it is tested |
+| --- | --- |
+| Only checks that read the moved record are redone | `only_checks_that_read_the_moved_record_are_redone` in this file |
+
+## The design
+
 # Ownership
 
 This file owns the Ledger Core `performance/incremental_validation` contract for qualified data-path caller. Its implementation or test destination, `rust/crates/kernel/ledger-core/src/performance/incremental_validation.rs`, is planned in the [pinned crate design](https://github.com/Benwellonedge28/Vimbai/blob/2187ba166dcc30a77bdfd54f24547caff9a3f0cb/rust/crates/kernel/ledger-core/LEDGER-DESIGN.md) and is not implemented at this commit.

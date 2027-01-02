@@ -55,3 +55,7 @@ Historical named case `ACC102-11` (NotRun), exact verified owner master line 214
 File-specific proposed acceptance (NotRun): Synthetic port observation returns unavailable with reference R; consumer readback preserves unavailable and R.
 
 [ACC102-11 acceptance](../../ACCOUNTING-DESIGN.md) (NotRun). Cover this file’s exact invariant with qualifying and failing fixtures, checking typed result, scope/edition, and any actual owner outcome rather than a display status.
+
+## As built, 2027-01-02
+
+Built in `ports.rs`. Tested by `unavailable_keeps_its_reference`.

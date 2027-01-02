@@ -45,3 +45,7 @@ Carry Scope, FactId, PolicyEdition, OriginalOperation, ActualOutcome with schema
 # Testing
 
 **Proposed; NotRun.** ACC102-01 (NotRun). Given: Two domains send the same reference and numeric amount for two different scoped owner facts. Expected: Keep independent identities, policies and effect references. Match only actual scoped original IDs and equivalent content. Separate synthetic fixture: Reuse the display label of context on a different exact identifier in a second owner namespace. The qualified first identifier stays distinct and the second cannot inherit its classification, relationship or authority.
+
+## As built, 2027-01-02
+
+Built in `foundation/context.rs`. Tested by `a_different_policy_edition_is_a_different_basis`.

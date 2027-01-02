@@ -1,3 +1,15 @@
+# dimensions/canonical_order.rs
+
+## As built, 2027-01-01
+
+Dimensions in one order everywhere: by key. A key given twice is refused, never settled by keeping the last.
+
+| Rule | Where it is tested |
+| --- | --- |
+| Any given order comes out by key and a repeated key is refused | `any_given_order_comes_out_by_key_and_a_repeated_key_is_refused` in this file |
+
+## The design
+
 <!-- Ledger Core canonical order; planned design only, no implementation claimed. -->
 
 # Ownership

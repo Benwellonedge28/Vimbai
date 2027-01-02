@@ -45,3 +45,7 @@ Carry the schema version, scoped IDs and actual grade with ActorRef, ScopedResou
 # Testing
 
 **Proposed; NotRun.** Given: A reviewer may read a Book but lacks export permission and has lost access to a linked second Book before resuming. Expected: Refuse export and do not reveal second-Book identity through links, errors or logs. First-Book read remains subject to current scope. At this module, retain separate scoped records from before and after an unavailable required observation; preserve the previously qualified value and make local coverage visibly incomplete.
+
+## As built, 2027-01-01
+
+Built in `export_scope.rs`. The ledger kernel's own types are reused rather than made again.

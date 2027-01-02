@@ -1,3 +1,9 @@
+## As built, 2026-12-28
+
+This section describes the current code. Everything below it is the earlier design; where it says no Rust file exists, it is out of date.
+
+There is no Rust file for this page. Not built: forms of government and constitutions are not needed by any part of Vimbai. Positions on places are in `recognition/`.
+
 # Ownership
 
 This file owns **governance structure** for `jurisdiction/political`. Planned target `src/political/governance_structure.rs` appears in the [pinned design](../../JURISDICTION-DESIGN.md) at source line 542; no existing source is replaced.

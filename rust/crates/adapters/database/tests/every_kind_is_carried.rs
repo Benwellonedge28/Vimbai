@@ -92,12 +92,24 @@ fn carried(from: &dyn Graph, to: &dyn Graph) {
             }))
             .expect("a record");
     }
+    let (first, second) = (
+        KINDS_OF_OTHER_CRATES[0].label,
+        KINDS_OF_OTHER_CRATES[1].label,
+    );
+    from.create_edge(&format!("one-{first}"), "NAMES", &format!("one-{second}"))
+        .expect("an edge");
     let taken = Dump::take(from, 10).expect("a dump");
     assert_eq!(taken.records.len(), KINDS_OF_OTHER_CRATES.len());
     let read = Dump::from_text(&taken.to_text()).expect("the dump as text");
+    // a restore cut off half way, then run again from the start, arrives once and whole
+    let half = read.records.len() / 2;
+    assert_eq!(read.restore_records(to, 0, half).expect("half"), half);
     read.restore(to).expect("restored");
+    read.restore_edges(to).expect("the edges again");
     let after = Dump::take(to, 10).expect("a second dump");
     assert_eq!(after.differences(&taken), Vec::<String>::new());
+    assert_eq!(after.manifest(), taken.manifest());
+    assert_eq!(after.edges.len(), 1, "an edge written twice is one edge");
 }
 
 #[test]
@@ -174,4 +186,47 @@ fn a_dump_that_would_leave_records_out_is_refused() {
     );
     let error = Dump::take(&store, 2).expect_err("refused").to_string();
     assert!(error.contains("more than 2"), "{error}");
+}
+
+#[test]
+fn a_manifest_names_a_changed_figure_a_missing_record_and_nothing_when_they_agree() {
+    use vimbai_store::dump::Manifest;
+    let store = SqliteGraph::in_memory().expect("a store");
+    let records = PlatformRecords::new(&store, KINDS_OF_OTHER_CRATES[0]);
+    for (id, amount) in [("one", "10.00"), ("two", "20.00")] {
+        records
+            .reinstate(&json!({"id": id, "amount": amount}))
+            .expect("a record");
+    }
+    let taken = Dump::everything(&store).expect("a dump");
+    let manifest = taken.manifest();
+    assert_eq!(manifest.records(), 2);
+    let reread = Manifest::from_json(&manifest.to_json()).expect("read back");
+    assert_eq!(reread, manifest);
+    assert!(manifest.differences(&reread).is_empty());
+
+    let mut reordered = taken.clone();
+    reordered.records.reverse();
+    assert_eq!(
+        reordered.manifest().digest(),
+        manifest.digest(),
+        "order does not matter"
+    );
+
+    let mut changed = taken.clone();
+    changed.records[0].record["amount"] = json!("10.01");
+    let said = manifest.differences(&changed.manifest());
+    assert!(
+        said.iter().any(|line| line.contains("contents differ")),
+        "{said:?}"
+    );
+
+    let mut short = taken.clone();
+    short.records.pop();
+    let said = manifest.differences(&short.manifest());
+    assert!(
+        said.iter()
+            .any(|line| line.contains("2 in the source, 1 arrived")),
+        "{said:?}"
+    );
 }

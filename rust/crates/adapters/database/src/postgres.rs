@@ -40,11 +40,12 @@ use crate::{
 };
 use crate::{check_revision_deadline, RevisionWrite};
 use crate::{
-    closes_period, draft_changed, journal_already_reversed, journal_day, journal_period_closed,
-    journal_predecessor, journal_predecessor_consumed, journal_reference, journal_reference_taken,
-    journal_reversal, journal_reversal_original_missing, journal_tip_from_candidates,
-    verify_journal_reversal, BookScope, FamilyWrite, Graph, RecordKind, StoreError, CLOSED_PERIOD,
-    JOURNAL_DRAFT, JOURNAL_DRAFT_LINE, JOURNAL_ENTRY, JOURNAL_LINE, LEDGER_ACCOUNT,
+    close_history_changed, close_history_seen, closes_period, draft_changed,
+    journal_already_reversed, journal_day, journal_period_closed, journal_predecessor,
+    journal_predecessor_consumed, journal_reference, journal_reference_taken, journal_reversal,
+    journal_reversal_original_missing, journal_tip_from_candidates, verify_journal_reversal,
+    BookScope, FamilyWrite, Graph, RecordKind, StoreError, CLOSED_PERIOD, JOURNAL_DRAFT,
+    JOURNAL_DRAFT_LINE, JOURNAL_ENTRY, JOURNAL_LINE, LEDGER_ACCOUNT,
 };
 use crate::{
     depreciation_changed, duplicate_depreciation, opening_balance_exists, PostingReceipt,
@@ -120,6 +121,12 @@ pub const SCHEMA: &[Step] = &[
         name: "0006_protected_ledger_by_book",
         up: "CREATE INDEX IF NOT EXISTS store_protected_ledger_by_book ON store_records (kind, book_id, id COLLATE \"C\");",
         down: "DROP INDEX IF EXISTS store_protected_ledger_by_book;",
+    },
+    // people were written under `Account`, the label a ledger account has too; a person belongs to no Book
+    Step {
+        name: "0007_people_apart",
+        up: "UPDATE store_records SET kind = 'Person' WHERE kind = 'Account' AND (book_id IS NULL OR book_id = '');",
+        down: "UPDATE store_records SET kind = 'Account' WHERE kind = 'Person';",
     },
 ];
 
@@ -348,6 +355,23 @@ fn period_is_closed(
          WHERE kind = $1 AND book_id = $2 AND props ->> 'period' = $3
            AND (COALESCE(props ->> 'reopened_on', '') = ''
                 OR jsonb_typeof(props -> 'reopened_on') <> 'string'))",
+            &[&CLOSED_PERIOD.label, &scope.book_id, &period],
+        )
+        .map_err(fault)?
+        .try_get(0)
+        .map_err(fault)
+}
+
+/// How many close records this period has, reopened or not.
+fn close_history_of(
+    client: &mut impl GenericClient,
+    scope: &BookScope,
+    period: &str,
+) -> Result<i64, StoreError> {
+    client
+        .query_one(
+            "SELECT COUNT(*) FROM store_records
+         WHERE kind = $1 AND book_id = $2 AND props ->> 'period' = $3",
             &[&CLOSED_PERIOD.label, &scope.book_id, &period],
         )
         .map_err(fault)?
@@ -1142,6 +1166,11 @@ impl Graph for PostgresGraph {
             if let Some(period) = close {
                 if period_is_closed(&mut transaction, scope, period)? {
                     return Err(journal_period_closed(period));
+                }
+                if let Some(seen) = close_history_seen(&props) {
+                    if close_history_of(&mut transaction, scope, period)? != seen {
+                        return Err(close_history_changed(period));
+                    }
                 }
             }
             insert(&mut transaction, kind.label, &props, false)?;
@@ -2287,6 +2316,38 @@ impl Graph for PostgresGraph {
         limit: usize,
     ) -> Result<Vec<Value>, StoreError> {
         self.with(|client| listed(client, kind.label, None, limit))
+    }
+
+    fn store_page_platform(
+        &self,
+        kind: RecordKind,
+        after: Option<&str>,
+        limit: usize,
+    ) -> Result<Vec<Value>, StoreError> {
+        self.with(|client| {
+            let rows = client
+                .query(
+                    "SELECT props FROM store_records
+                     WHERE kind = $1 AND ($2::text IS NULL OR id COLLATE \"C\" > $2)
+                     ORDER BY id COLLATE \"C\" LIMIT $3",
+                    &[&kind.label, &after, &(limit as i64)],
+                )
+                .map_err(fault)?;
+            rows_to_value(&rows, "props")
+        })
+    }
+
+    fn store_count_platform(&self, kind: RecordKind) -> Result<usize, StoreError> {
+        self.with(|client| {
+            let row = client
+                .query_one(
+                    "SELECT count(*) FROM store_records WHERE kind = $1",
+                    &[&kind.label],
+                )
+                .map_err(fault)?;
+            let counted: i64 = row.get(0);
+            Ok(counted as usize)
+        })
     }
 
     fn store_remove_platform(&self, kind: RecordKind, id: &str) -> Result<bool, StoreError> {

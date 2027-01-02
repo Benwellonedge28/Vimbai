@@ -54,3 +54,7 @@ For persisted own-state and interoperable results use an explicitly versioned sc
 File-specific acceptance (NotRun): Two synthetic revaluation rows for the same exposure E1, cutoff C1 vs C2, each independently evidenced; view retains both revisions and does not collapse by matching amount.
 
 Use the [ACC104-06 acceptance case](../../../ACCOUNTING-CUTOVER-ACCEPTANCE-104.md#acc104-06) for the end-to-end boundary. Add module-level checks for this specific rule: Bind cutoff, source balance and rate revisions to revaluation identity; recover committed outcome before reattempt. Include at least one negative case from Errors; compare causal IDs and effects, not only totals. New contract tests are NotRun; existing test results cover the unchanged source only.
+
+## As built, 2027-01-02
+
+Built in `foreign_currency/revaluation.rs`. Tested by `a_committed_revaluation_is_recovered_not_redone`.

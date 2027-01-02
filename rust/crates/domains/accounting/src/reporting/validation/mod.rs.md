@@ -55,3 +55,7 @@ Historical named case `ACC103-10` (NotRun), exact verified owner master line 211
 File-specific proposed acceptance (NotRun): Synthetic report render succeeds but one required source absent; return render present and qualification incomplete.
 
 [ACC103-10 acceptance](../../../ACCOUNTING-DESIGN.md) (NotRun). Cover this file’s exact invariant with qualifying and failing fixtures, checking typed result, scope/edition, and any actual owner outcome rather than a display status.
+
+## As built, 2027-01-02
+
+Built in `reporting/validation.rs`. Tested by `each_check_reports_on_its_own`.

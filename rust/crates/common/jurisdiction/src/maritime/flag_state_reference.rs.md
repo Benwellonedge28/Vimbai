@@ -1,3 +1,9 @@
+## As built, 2026-12-28
+
+This section describes the current code. Everything below it is the earlier design; where it says no Rust file exists, it is out of date.
+
+There is no Rust file for this page. Nothing in Vimbai records ships or waters yet; P27 (transport and logistics) is its first possible user.
+
 <!-- Jurisdiction flag state reference contract; planned design only, no implementation claimed. -->
 
 # Ownership

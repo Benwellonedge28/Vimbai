@@ -49,3 +49,7 @@ Version `legacy_record_id`, `target_book_id`, `profile_mapping_revision`, `verif
 File-specific proposed acceptance (NotRun): Change owner edge while keeping label/profile and record count unchanged; size or render equality cannot qualify vbook import.
 
 Original acceptance context: Apply [B05](../../BOOKS-ACCEPTANCE-167.md#b05) plus the named invariant. Check exact amounts and scope, independent receipts and no unintended writes. Planned acceptance is **NotRun**.
+
+## As built, 2027-01-02
+
+Built in `vbook.rs`. Tested by `a_changed_owner_with_the_same_size_is_not_the_same_book`, `the_type_travels_as_its_id_not_its_label`.

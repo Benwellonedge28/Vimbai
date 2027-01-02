@@ -1,3 +1,15 @@
+# src/corrections/restatement/historical_binding.rs
+
+## As built, 2027-01-01
+
+A restatement keeps the figure it replaces as it was reported: its value, the day it was for and the point in the record it was reported at. The new figure sits beside it; the old one is never rewritten.
+
+| Rule | Where it is tested |
+| --- | --- |
+| A restatement keeps the old figure and its point in the record | `a_restatement_keeps_the_old_figure_and_its_point_in_the_record` in this file |
+
+## The design
+
 # Ownership
 
 This file owns the corrections / restatement / historical binding financial integrity contract over supplied exact records and independently supplied immutable evidence.

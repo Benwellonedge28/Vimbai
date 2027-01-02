@@ -2065,8 +2065,8 @@ async fn a_standard_is_found_by_its_type_and_refused_by_a_wrong_one() {
 
 #[tokio::test]
 async fn a_compliance_check_needs_the_standard_in_the_query() {
+    // every run is kept, so nothing is deleted first: the four checks are written straight away
     let graph = Scripted::queue(vec![
-        vec![],
         vec![json!({"id": "k-1"})],
         vec![json!({"id": "k-2"})],
         vec![json!({"id": "k-3"})],
@@ -2081,7 +2081,9 @@ async fn a_compliance_check_needs_the_standard_in_the_query() {
     .await;
     assert_eq!(status, StatusCode::OK);
     assert_eq!(body["total_checks"], json!(4));
-    assert_eq!(body["passed"], json!(4));
+    // no evidence was given, so none has passed: all four are not assessed
+    assert_eq!(body["passed"], json!(0));
+    assert_eq!(body["not_assessed"], json!(4));
 }
 
 #[tokio::test]

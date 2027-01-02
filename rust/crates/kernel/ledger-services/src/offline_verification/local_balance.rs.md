@@ -45,3 +45,7 @@ Carry the schema version, scoped IDs and actual grade with DeviceGeneration, Loc
 # Testing
 
 **Proposed; NotRun.** Given: An offline sale is locally saved and its upload accepted. Its original operation has no Core posting receipt, and the restored device lacks current writer authority. Expected: Retain provisional work and transport status; no posted label or writer authority. Reevaluate current scope before remote reads. At this module, retain separate scoped records from before and after an unavailable required observation; preserve the previously qualified value and make local coverage visibly incomplete.
+
+## As built, 2027-01-01
+
+Built in `local_balance.rs`. Tested by `work_not_yet_posted_stays_provisional`. The ledger kernel's own types are reused rather than made again.

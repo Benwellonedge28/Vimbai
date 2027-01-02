@@ -1,3 +1,15 @@
+# src/monetary/precision/canonical_amount.rs
+
+## As built, 2027-01-01
+
+The one way an amount is written for commitment: six places, every one shown. The text someone sent, such as "25" or "25.0", may be kept beside it, but it is the canonical form that is committed.
+
+| Rule | Where it is tested |
+| --- | --- |
+| Twenty five however written commits the same and keeps how it was sent | `twenty_five_however_written_commits_the_same_and_keeps_how_it_was_sent` in this file |
+
+## The design
+
 # Ownership
 
 This file owns the monetary / precision / canonical amount financial integrity contract over supplied exact records and independently supplied immutable evidence.

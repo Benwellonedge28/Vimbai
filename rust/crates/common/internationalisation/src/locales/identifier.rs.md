@@ -1,3 +1,14 @@
+## As built, 2026-12-28
+
+This section describes the current code. Everything below it is the earlier design; where it says no Rust file exists, it is out of date.
+
+`LocaleId`: a language, an optional script and an optional region, read in their usual case. A tag with anything more is refused rather than cut short.
+
+| Rule | Where it is tested |
+| --- | --- |
+| A tag is read in its usual case and a longer one is refused | `a_tag_is_read_in_its_usual_case_and_a_longer_one_is_refused` in `locales/identifier.rs` |
+| Bad tags are refused | `tags_are_read_in_their_usual_case_and_bad_ones_are_refused` in `tests/conformance/language_tags.rs` |
+
 <!-- Internationalisation identifier contract; planned design only, no implementation claimed. -->
 
 # Ownership

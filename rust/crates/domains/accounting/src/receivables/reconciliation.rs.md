@@ -45,3 +45,7 @@ Carry InvoiceEdition, ExactDue, AllocationRef, RecordedCut with schema version, 
 # Testing
 
 **Proposed; NotRun.** ACC103-01: Given: A USD 100 issued invoice receives USD 30 externally verified, but allocation is pending. Expected: Keep USD 100 due until committed allocation; afterwards return exactly USD 70 with original invoice and receipt retained. Confirm the reconciliation outcome keeps the same scoped evidence reference at the declared cut; unrelated effects remain unchanged.
+
+## As built, 2027-01-02
+
+Built in `receivables/reconciliation.rs`. Tested by `identities_not_totals`.

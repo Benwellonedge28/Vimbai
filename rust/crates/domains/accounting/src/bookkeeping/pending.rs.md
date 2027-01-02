@@ -53,3 +53,7 @@ Version the applicable `SourceEventId, FactRevision, BookScope, EffectId, Approv
 File-specific proposed acceptance (NotRun): Two observations of unresolved ID T revision 1 yield one unresolved record with separate observation history.
 
 Run [ACC105-02](../../ACCOUNTING-EVIDENCE-ACCEPTANCE-105.md#acc105-02) plus a module-specific test for the following rule: Track unresolved evidence and ambiguous submission under the original transaction ID and expected revision. Assert the affected records and evidence links, not just totals. New behavior remains NotRun.
+
+## As built, 2027-01-02
+
+Built in `bookkeeping/pending.rs`. Tested by `pending_items_stay_with_their_transaction`.

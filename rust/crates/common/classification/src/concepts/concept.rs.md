@@ -1,3 +1,13 @@
+## As built, 2026-12-28
+
+This section describes the current code. Everything below it is the earlier design; where it says no Rust file exists, it is out of date.
+
+`ClassificationConcept`: identity, code, labels by language, definition and `ConceptStatus`. A label belongs to an edition, so a renamed category keeps its old label in the old edition.
+
+| Rule | Where it is tested |
+| --- | --- |
+| A renamed category keeps its old label in the old edition | `a_renamed_category_keeps_its_old_label_in_the_old_edition` in `registry/tests.rs` |
+
 <!-- Classification concept contract; planned design only, no implementation claimed. -->
 
 # Ownership

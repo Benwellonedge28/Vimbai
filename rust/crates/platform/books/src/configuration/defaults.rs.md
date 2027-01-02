@@ -45,3 +45,7 @@ Version scoped profile defaults with Book ID, policy revision, evidence cut and 
 # Testing
 
 **Proposed; NotRun.** A default Household view cannot expose Personal Basic records.
+
+## As built, 2027-01-02
+
+Built in `defaults.rs`. Tested by `defaults_are_display_choices_for_every_profile`.

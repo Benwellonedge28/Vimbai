@@ -1,3 +1,15 @@
+# src/validation/completeness.rs
+
+## As built, 2027-01-01
+
+Two things are judged apart: whether an entry's figures agree, and whether every line it should have is there. Agreeing figures over an incomplete entry are reported as both.
+
+| Rule | Where it is tested |
+| --- | --- |
+| Equal totals with a line missing report both facts | `equal_totals_with_a_line_missing_report_both_facts` in this file |
+
+## The design
+
 # Ownership
 
 This file owns the Ledger Core `validation/completeness` contract for qualified posting preparer. Its source destination, `rust/crates/kernel/ledger-core/src/validation/completeness.rs`, is planned in the [pinned crate design](https://github.com/Benwellonedge28/Vimbai/blob/2187ba166dcc30a77bdfd54f24547caff9a3f0cb/rust/crates/kernel/ledger-core/LEDGER-DESIGN.md) and is not implemented at this commit.

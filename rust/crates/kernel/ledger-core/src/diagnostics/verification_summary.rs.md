@@ -1,3 +1,15 @@
+# diagnostics/verification_summary.rs
+
+## As built, 2027-01-01
+
+A summary of a verification: how many checks passed, failed and were not run, kept as three counts. It passes only when none failed and none was left unrun.
+
+| Rule | Where it is tested |
+| --- | --- |
+| One passed one not run and one failed are all counted and nothing is called a pass | `one_passed_one_not_run_and_one_failed_are_all_counted_and_nothing_is_called_a_pass` in this file |
+
+## The design
+
 # Ownership
 
 This file owns the Ledger Core `diagnostics/verification_summary` contract for authorized operator or reviewer. Its implementation or test destination, `rust/crates/kernel/ledger-core/src/diagnostics/verification_summary.rs`, is planned in the [pinned crate design](https://github.com/Benwellonedge28/Vimbai/blob/2187ba166dcc30a77bdfd54f24547caff9a3f0cb/rust/crates/kernel/ledger-core/LEDGER-DESIGN.md) and is not implemented at this commit.

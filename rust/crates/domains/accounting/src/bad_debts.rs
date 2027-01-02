@@ -137,7 +137,7 @@ pub fn list_written_off<G: Graph + ?Sized>(
     let debtor = text(query, "debtor");
     let period = text(query, "period");
     let mut rows: Vec<Value> = Records::new(graph, BAD_DEBT)
-        .list(scope, 5000)?
+        .all_or_page(scope, 5000)?
         .into_iter()
         .filter(|row| {
             let debtor_said = debtor.trim().is_empty()

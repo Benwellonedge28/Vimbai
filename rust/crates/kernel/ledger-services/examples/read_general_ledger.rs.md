@@ -45,3 +45,7 @@ Retain the schema and semantic profile revision, exact typed values, scoped inpu
 # Testing
 
 **Proposed; NotRun.** Expected three journal records but two returned: incomplete. Capture the exact expected and observed record set, version and error status independently. Compare repeated execution under the same fixture/profile and record Pass, Fail, Blocked or NotRun. No functional acceptance or benchmark execution is claimed.
+
+## As built, 2027-01-01
+
+Built in `read_general_ledger.rs`. The ledger kernel's own types are reused rather than made again.

@@ -34,7 +34,6 @@ use vimbai_store::{
 };
 
 use crate::periods;
-use crate::subsidiary_journals::account_for_purpose;
 use crate::subsidiary_journals::post_payload;
 
 /// The account the charge is a cost of, and the account that holds the wear.
@@ -86,13 +85,7 @@ fn account_or_open<G: Graph + ?Sized>(
     purpose: &str,
     kind: &str,
 ) -> Result<String, StoreError> {
-    match account_for_purpose(graph, scope, named, purpose, kind) {
-        Err(StoreError::Invalid(reason)) if named.trim().is_empty() => {
-            crate::chart::open_for_purpose(graph, scope, purpose)?
-                .ok_or(StoreError::Invalid(reason))
-        }
-        found => found,
-    }
+    crate::chart::account_for(graph, scope, named, purpose, kind)
 }
 
 /// What the register calls its assets, so a charge can be spoken about as the thing it belongs to rather than by an id
@@ -139,7 +132,7 @@ pub fn rows_for<G: Graph + ?Sized>(
         graph.store_shared_where(DEPRECIATION_ENTRY, &scope.book_id, "period", json!(period))?
     } else {
         Records::new(graph, DEPRECIATION_ENTRY)
-            .list(scope, 5000)?
+            .all_or_page(scope, 5000)?
             .into_iter()
             .filter(|row| field(row, "period") == period)
             .collect()
@@ -497,7 +490,7 @@ pub fn list_posted<G: Graph + ?Sized>(
     let asset = text(query, "asset_id");
     let period = text(query, "period");
     let mut rows: Vec<Value> = kept(graph, DEPRECIATION_ENTRY)
-        .list(scope, 5000)?
+        .all_or_page(scope, 5000)?
         .into_iter()
         .filter(|row| !field(row, "journal_entry_id").trim().is_empty())
         .filter(|row| asset.trim().is_empty() || field(row, "asset_id") == asset.trim())

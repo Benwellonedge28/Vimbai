@@ -45,3 +45,7 @@ Encode scope, version, typed status and cut independently from projected labels.
 # Testing
 
 **Proposed; NotRun.** Synthetic: Legacy Nonprofit remains historic, not relabelled. No external or owner state changes.
+
+## As built, 2027-01-02
+
+Built in `schema_migration.rs`. Tested by `a_nonprofit_stays_a_nonprofit`.

@@ -53,3 +53,7 @@ Version the applicable `JournalPurpose, SourceId, EffectId, BookScope, Lines` en
 File-specific proposed acceptance (NotRun): A USD10 receipt linked to unresolved classification remains observed receipt only.
 
 Run [ACC105-12](../../ACCOUNTING-EVIDENCE-ACCEPTANCE-105.md#acc105-12) plus a module-specific test for the following rule: Create qualified receipt intent without treating funds received as earned revenue unless independently supported. Assert the affected records and evidence links, not just totals. New behavior remains NotRun.
+
+## As built, 2027-01-02
+
+Built in `subsidiary_journals/receipts_journal.rs`. Tested by `money_received_is_not_revenue`.

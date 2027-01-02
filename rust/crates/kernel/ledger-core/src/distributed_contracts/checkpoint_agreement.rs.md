@@ -1,3 +1,15 @@
+# src/distributed_contracts/checkpoint_agreement.rs
+
+## As built, 2027-01-01
+
+Two copies agree at a checkpoint only when it is for the same Book, from the same authority and epoch, at the same place, with the same commitment. Matching totals do not count.
+
+| Rule | Where it is tested |
+| --- | --- |
+| The same place under another epoch is not agreement | `the_same_place_under_another_epoch_is_not_agreement` in this file |
+
+## The design
+
 <!-- Checkpoint Agreement owner evidence; planned design only, no implementation claimed. -->
 
 # Ownership

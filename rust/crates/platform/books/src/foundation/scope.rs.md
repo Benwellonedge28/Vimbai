@@ -45,3 +45,7 @@ Version persisted or exchanged evidence. Bind scope, Book/organisation identity,
 # Testing
 
 **Proposed; NotRun.** On isolated Book fixtures verify hold Book and economic/entity boundary independently of presentation profile; reject changing legal owner by editing metadata. A violating edition or mismatched scoped identity cannot change an existing authoritative owner record. Verified historic evidence is not current access or authority; keep restored history read-only until separate authoritative checks.
+
+## As built, 2027-01-02
+
+Built in `scope.rs`. Tested by `an_edit_cannot_hand_the_book_to_someone_else`.

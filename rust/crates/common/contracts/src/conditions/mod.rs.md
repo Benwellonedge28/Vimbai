@@ -1,3 +1,9 @@
+## As built, 2026-12-29
+
+This section describes the current code. Everything below it is the earlier design; where it says no Rust file exists, it is out of date.
+
+Conditions an obligation waits on.
+
 # Ownership
 
 This file owns the conditions module surface contract in Common Contracts `conditions`. Planned Rust target: `src/conditions/mod.rs`. See pinned [Common Contracts design](../../CONTRACTS-DESIGN.md) at source line 657. This is not an implemented target at the pin.

@@ -53,3 +53,7 @@ For persisted own-state and interoperable results use an explicitly versioned sc
 File-specific proposed acceptance (NotRun): Two same-named cost methods M are tagged editions V1 and V2; return both reference descriptors without inferring assigned cost.
 
 Use the [ACC104-04 acceptance case](../../../ACCOUNTING-CUTOVER-ACCEPTANCE-104.md#acc104-04) for the end-to-end boundary. Add module-level checks for this specific rule: Resolve one approved method revision for the same scope and effective period; incompatible bases cannot be applied together. Include at least one negative case from Errors; compare causal IDs and effects, not only totals. New contract tests are NotRun; existing test results cover the unchanged source only.
+
+## As built, 2027-01-02
+
+Built in `cost_accounting/methods.rs`. Tested by `one_method_per_scope`.

@@ -55,3 +55,7 @@ Historical named case `ACC103-06` (NotRun), exact verified owner master line 211
 File-specific proposed acceptance (NotRun): Two records share tax amount 30 but calculation versions V1 and V2; disclosure view retains nominated V1 reference.
 
 [ACC103-06 acceptance](../../ACCOUNTING-DESIGN.md) (NotRun). Cover this file’s exact invariant with qualifying and failing fixtures, checking typed result, scope/edition, and any actual owner outcome rather than a display status.
+
+## As built, 2027-01-02
+
+Built in `tax_accounting/disclosures.rs`. Tested by `each_line_names_its_status_and_period`.

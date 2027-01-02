@@ -55,3 +55,7 @@ Historical named case `LS95-04` (NotRun), exact verified owner master line 12389
 File-specific proposed acceptance (NotRun): Two source observations reference expected correction C1 versus observed C2; report reference mismatch regardless same amount.
 
 LS95-04 (NotRun), in the owning [Ledger Services design](../../LEDGER-SERVICES-DESIGN.md). Exercise a qualifying result and then alter the exact input implicated by this rule. Assert the grade, evidence reference and preserved prior edition rather than only checking success.
+
+## As built, 2027-01-01
+
+Built in `verification.rs`. The ledger kernel's own types are reused rather than made again.

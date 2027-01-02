@@ -53,3 +53,7 @@ Version the applicable `SourceEventId, FactRevision, BookScope, EffectId, Approv
 File-specific proposed acceptance (NotRun): Candidate ID A with missing currency remains incomplete; no qualified intent or owner receipt.
 
 Run [ACC105-02](../../ACCOUNTING-EVIDENCE-ACCEPTANCE-105.md#acc105-02) plus a module-specific test for the following rule: Build balanced exact-money intent with stable operation identity and evidence references; do not issue an intent from incomplete input. Assert the affected records and evidence links, not just totals. New behavior remains NotRun.
+
+## As built, 2027-01-02
+
+Built in `bookkeeping/intent_builder.rs`. Tested by `incomplete_input_issues_nothing`.

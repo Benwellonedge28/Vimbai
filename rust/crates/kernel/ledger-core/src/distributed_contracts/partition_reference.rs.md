@@ -1,3 +1,15 @@
+# src/distributed_contracts/partition_reference.rs
+
+## As built, 2027-01-01
+
+Which part of a split system a record was written in. Records from a part cut off from the server are provisional until it reconnects and the server accepts them.
+
+| Rule | Where it is tested |
+| --- | --- |
+| A record written while cut off is provisional | `a_record_written_while_cut_off_is_provisional` in this file |
+
+## The design
+
 # Ownership
 
 This file owns the Ledger Core `distributed_contracts/partition_reference` contract for distributed financial verifier. Its implementation or test destination, `rust/crates/kernel/ledger-core/src/distributed_contracts/partition_reference.rs`, is planned in the [pinned crate design](https://github.com/Benwellonedge28/Vimbai/blob/2187ba166dcc30a77bdfd54f24547caff9a3f0cb/rust/crates/kernel/ledger-core/LEDGER-DESIGN.md) and is not implemented at this commit.

@@ -1,3 +1,15 @@
+# concurrency_contracts/state_version.rs
+
+## As built, 2027-01-01
+
+The edition of a piece of state a writer read before it asked to change it. If the state has moved on, the write is refused rather than applied over what the writer never saw.
+
+| Rule | Where it is tested |
+| --- | --- |
+| A write based on an old reading is refused and a current one moves the edition on | `a_write_based_on_an_old_reading_is_refused_and_a_current_one_moves_the_edition_on` in this file |
+
+## The design
+
 <!-- State Version owner evidence; planned design only, no implementation claimed. -->
 
 # Ownership

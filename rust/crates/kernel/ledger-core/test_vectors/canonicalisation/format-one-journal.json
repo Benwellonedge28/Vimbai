@@ -1,0 +1,101 @@
+{
+  "format": "1",
+  "source": "computed by an independent encoder written from the specification, not by the Rust code",
+  "vectors": [
+    {
+      "prev_hash": "0000000000000000000000000000000000000000000000000000000000000000",
+      "entry": {
+        "reference_number": "",
+        "source_module": "Manual",
+        "status": "posted",
+        "hash_format": "1",
+        "ledger_book": "book-1",
+        "id": "e-1",
+        "entry_date": "2027-01-01",
+        "created_at": "2027-01-01T09:00:00Z",
+        "description": "Groceries",
+        "lines": [
+          {
+            "line_no": 1,
+            "account_number": "1000",
+            "debit": "25.000000",
+            "credit": "0.000000",
+            "description": ""
+          },
+          {
+            "line_no": 2,
+            "account_number": "4000",
+            "debit": "0.000000",
+            "credit": "25.000000",
+            "description": ""
+          }
+        ]
+      },
+      "entry_hash": "015dc8222af33383f8aa85b9885528e0ea17ca46edfd7d83c08dc515aca09040"
+    },
+    {
+      "prev_hash": "015dc8222af33383f8aa85b9885528e0ea17ca46edfd7d83c08dc515aca09040",
+      "entry": {
+        "reference_number": "INV-7",
+        "source_module": "Manual",
+        "status": "posted",
+        "hash_format": "1",
+        "ledger_book": "book-1",
+        "id": "e-2",
+        "entry_date": "2027-01-02",
+        "created_at": "2027-01-02T09:00:00Z",
+        "description": "A sale in money kept before",
+        "recorded_in": "ZWL",
+        "lines": [
+          {
+            "line_no": 2,
+            "account_number": "4000",
+            "debit": "0.000000",
+            "credit": "123456789012345678.123456",
+            "description": "sale"
+          },
+          {
+            "line_no": 1,
+            "account_number": "1200",
+            "debit": "123456789012345678.123456",
+            "credit": "0.000000",
+            "description": ""
+          }
+        ]
+      },
+      "entry_hash": "87e53c540f568dd57b8e9315e1ea2820b65991bd7e28bfd049bb2d5b9f57d992"
+    },
+    {
+      "prev_hash": "87e53c540f568dd57b8e9315e1ea2820b65991bd7e28bfd049bb2d5b9f57d992",
+      "entry": {
+        "reference_number": "",
+        "source_module": "Manual",
+        "status": "posted",
+        "hash_format": "1",
+        "ledger_book": "book-1",
+        "id": "e-3",
+        "entry_date": "",
+        "created_at": "2027-01-03T09:00:00Z",
+        "description": "",
+        "reverses_entry_id": "e-1",
+        "lines": [
+          {
+            "line_no": 1,
+            "account_number": "1000",
+            "debit": "0.000000",
+            "credit": "25.000000",
+            "description": ""
+          },
+          {
+            "line_no": 2,
+            "account_number": "4000",
+            "debit": "25.000000",
+            "credit": "0.000000",
+            "description": ""
+          }
+        ]
+      },
+      "entry_hash": "d1e17125bc4ae1028f9b100b459ca1fd848d3dc3c023fed0b31df7aabada314d"
+    }
+  ]
+}

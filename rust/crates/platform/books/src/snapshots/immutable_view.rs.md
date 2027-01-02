@@ -45,3 +45,7 @@ Version immutable book history view with Book ID, policy revision, evidence cut 
 # Testing
 
 **Proposed; NotRun.** Viewing new Company does not combine older Sole Trader debts.
+
+## As built, 2027-01-02
+
+Built in `immutable_view.rs`. Tested by `a_new_company_cannot_take_a_predecessors_data`.

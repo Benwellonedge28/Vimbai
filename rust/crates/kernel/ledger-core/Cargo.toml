@@ -19,3 +19,47 @@ hex = "0.4"
 [features]
 default = []
 
+
+[[bench]]
+name = "resource_consumption"
+harness = false
+
+[[bench]]
+name = "large_amounts"
+harness = false
+
+[[bench]]
+name = "canonicalisation"
+harness = false
+
+[[bench]]
+name = "hash_chain"
+harness = false
+
+[[bench]]
+name = "reversal_matching"
+harness = false
+
+[[bench]]
+name = "streaming_history"
+harness = false
+
+[[bench]]
+name = "merkle_construction"
+harness = false
+
+[[bench]]
+name = "proof_verification"
+harness = false
+
+[[bench]]
+name = "batch_validation"
+harness = false
+
+[[bench]]
+name = "compound_journals"
+harness = false
+
+[[bench]]
+name = "exact_validation"
+harness = false

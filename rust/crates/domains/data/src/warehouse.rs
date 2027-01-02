@@ -98,7 +98,7 @@ fn fact_named(
     name: &str,
 ) -> Result<Option<Value>, StoreError> {
     Ok(Records::new(graph, FACT)
-        .list(scope, 500)?
+        .all_or_page(scope, 500)?
         .into_iter()
         .find(|fact| text(fact, "name") == name))
 }

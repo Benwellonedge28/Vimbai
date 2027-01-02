@@ -97,7 +97,7 @@ pub fn transactions<G: Graph + ?Sized>(
     company_id: &str,
     transaction_type: Option<&str>,
 ) -> Result<Value, StoreError> {
-    let rows = Records::new(graph, EQUITY_TRANSACTION).list(scope, 500)?;
+    let rows = Records::new(graph, EQUITY_TRANSACTION).all_or_page(scope, 500)?;
     let mut out = Vec::new();
     for row in rows {
         if row.get("company_id").and_then(Value::as_str) != Some(company_id) {
@@ -244,7 +244,7 @@ pub fn statements<G: Graph + ?Sized>(
     scope: &BookScope,
     company_id: &str,
 ) -> Result<Value, StoreError> {
-    let rows = Records::new(graph, EQUITY_STATEMENT).list(scope, 500)?;
+    let rows = Records::new(graph, EQUITY_STATEMENT).all_or_page(scope, 500)?;
     let mut out = Vec::new();
     for row in rows {
         if row.get("company_id").and_then(Value::as_str) == Some(company_id) {

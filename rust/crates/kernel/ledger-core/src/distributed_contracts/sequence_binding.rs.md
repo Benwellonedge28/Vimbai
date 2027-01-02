@@ -1,3 +1,15 @@
+# src/distributed_contracts/sequence_binding.rs
+
+## As built, 2027-01-01
+
+A sequence number means something only with its namespace, partition and epoch. Two fours from different namespaces are not equal.
+
+| Rule | Where it is tested |
+| --- | --- |
+| Sequence four in two namespaces is two places | `sequence_four_in_two_namespaces_is_two_places` in this file |
+
+## The design
+
 # Ownership
 
 This file owns the Ledger Core `distributed_contracts/sequence_binding` contract for distributed financial verifier. Its implementation or test destination, `rust/crates/kernel/ledger-core/src/distributed_contracts/sequence_binding.rs`, is planned in the [pinned crate design](https://github.com/Benwellonedge28/Vimbai/blob/2187ba166dcc30a77bdfd54f24547caff9a3f0cb/rust/crates/kernel/ledger-core/LEDGER-DESIGN.md) and is not implemented at this commit.

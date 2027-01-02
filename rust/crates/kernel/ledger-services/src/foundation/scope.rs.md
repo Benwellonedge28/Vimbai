@@ -45,3 +45,7 @@ Carry the schema version, scoped IDs and actual grade with TypedIdentity, Editio
 # Testing
 
 **Proposed; NotRun.** Given: Two independent operations share one trace label and one owner returns the same display reference in two namespaces. Expected: Do not conflate attempts, effects, scopes, or completeness. Unsupported versions remain unqualified. At this module, retain separate scoped records from before and after an unavailable required observation; preserve the previously qualified value and make local coverage visibly incomplete.
+
+## As built, 2027-01-01
+
+Built in `scope.rs`. Tested by `the_same_book_id_in_two_tenants_is_two_scopes`. The ledger kernel's own types are reused rather than made again.

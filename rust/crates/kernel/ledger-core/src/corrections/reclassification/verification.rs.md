@@ -1,3 +1,15 @@
+# src/corrections/reclassification/verification.rs
+
+## As built, 2027-01-01
+
+Checking a reclassification as a whole: it names its original, moves from the named source to a named destination, stays within what may be moved, and takes out exactly what it puts in. The check changes nothing.
+
+| Rule | Where it is tested |
+| --- | --- |
+| A reclassification of more than may move is refused | `a_reclassification_of_more_than_may_move_is_refused` in this file |
+
+## The design
+
 # Ownership
 
 This file owns the corrections / reclassification / verification financial integrity contract over supplied exact records and independently supplied immutable evidence.

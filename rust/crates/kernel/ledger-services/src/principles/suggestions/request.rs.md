@@ -55,3 +55,7 @@ Historical named case `LS97-10` (NotRun), exact verified owner master line 12344
 File-specific proposed acceptance (NotRun): Two requests share description but nominate different basis labels; retain each basis and candidate status only.
 
 [LS97-10 acceptance](../../../LEDGER-SERVICES-DESIGN.md) (NotRun). In this module, compare a balanced illustrative draft with missing required classification, and assert no effect occurs. Check the stated invariant, typed result or refusal, comparable cut and absence of unintended writes.
+
+## As built, 2027-01-01
+
+Built in `request.rs`. The ledger kernel's own types are reused rather than made again.

@@ -1,3 +1,15 @@
+# src/temporal/transaction_time.rs
+
+## As built, 2027-01-01
+
+When the thing itself happened, as its source says, with the offset it was given in. It is kept as provenance and is not when the ledger recorded it.
+
+| Rule | Where it is tested |
+| --- | --- |
+| The sources own offset is kept | `the_sources_own_offset_is_kept` in this file |
+
+## The design
+
 <!-- Ledger Core transaction time; planned design only, no implementation claimed. -->
 
 # Ownership

@@ -45,3 +45,7 @@ Carry FundId, RestrictionEdition, ExactPosition, DurableEffect with schema versi
 # Testing
 
 **Proposed; NotRun.** Fund A observed outbound 40 while B has notification only; keep one observed and one unqualified leg, not settled.
+
+## As built, 2027-01-02
+
+Built in `fund_accounting/transfers.rs`. Tested by `a_missing_side_is_reported_not_made`.

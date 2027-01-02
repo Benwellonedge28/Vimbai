@@ -169,7 +169,7 @@ pub fn list_reports<G: Graph + ?Sized>(
     let wanted = crate::helpers::optional(query, "report_type");
     let limit = query_page(query, 50, 2000);
     let mut all: Vec<Value> = Records::new(graph, TREASURY_REPORT)
-        .list(scope, 2000)?
+        .all_or_page(scope, 2000)?
         .into_iter()
         .filter(|row| {
             wanted
@@ -190,7 +190,7 @@ pub fn get_report<G: Graph + ?Sized>(
     report_id: &str,
 ) -> Result<Value, StoreError> {
     Records::new(graph, TREASURY_REPORT)
-        .list(scope, 2000)?
+        .all_or_page(scope, 2000)?
         .into_iter()
         .find(|row| field(row, "id") == report_id)
         .ok_or(StoreError::NotFound)

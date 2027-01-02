@@ -10,6 +10,7 @@ import 'package:vimbai_mobile_client/features/multimodal/data/multimodal_api_ser
 import 'package:vimbai_mobile_client/core/realtime/realtime_service.dart';
 import 'package:vimbai_mobile_client/core/offline/sync_service.dart';
 import 'package:vimbai_mobile_client/core/widgets/whole_amount.dart';
+import 'package:vimbai_mobile_client/core/locale/language.dart';
 
 /// The Book Inbox: incomplete records wired to this Book.
 ///
@@ -141,10 +142,16 @@ class _BookInboxPageState extends State<BookInboxPage> {
       final file = await _picker.pickImage(source: ImageSource.camera);
       if (file == null) return;
       await _api.capturePhoto(File(file.path));
-      _toast('Saved to this Book\'s inbox. Nothing has read it yet.');
+      _toast(
+        context.say('Saved to this Book\'s inbox. Nothing has read it yet.'),
+      );
       _refresh();
     } catch (e) {
-      _toast('That was not captured: ${CouldNotRead.reasonOf(e)}');
+      _toast(
+        context.sayWith('That was not captured: {reason}', {
+          'reason': (CouldNotRead.reasonOf(e)).toString(),
+        }),
+      );
     }
   }
 
@@ -153,10 +160,16 @@ class _BookInboxPageState extends State<BookInboxPage> {
       final file = await _picker.pickVideo(source: ImageSource.camera);
       if (file == null) return;
       await _api.captureVideo(File(file.path));
-      _toast('Saved to this Book\'s inbox. Nothing has read it yet.');
+      _toast(
+        context.say('Saved to this Book\'s inbox. Nothing has read it yet.'),
+      );
       _refresh();
     } catch (e) {
-      _toast('That was not captured: ${CouldNotRead.reasonOf(e)}');
+      _toast(
+        context.sayWith('That was not captured: {reason}', {
+          'reason': (CouldNotRead.reasonOf(e)).toString(),
+        }),
+      );
     }
   }
 
@@ -176,12 +189,20 @@ class _BookInboxPageState extends State<BookInboxPage> {
         );
         count++;
       } catch (e) {
-        _toast('That page was not captured: ${CouldNotRead.reasonOf(e)}');
+        _toast(
+          context.sayWith('That page was not captured: {reason}', {
+            'reason': (CouldNotRead.reasonOf(e)).toString(),
+          }),
+        );
       }
       scanning = await _showScanNextDialog(count);
     }
     if (count > 0) {
-      _toast('$count page(s) saved to this Book\'s inbox.');
+      _toast(
+        context.sayWith('{count} page(s) saved to this Book\'s inbox.', {
+          'count': '${count}',
+        }),
+      );
       _refresh();
     }
   }
@@ -190,16 +211,21 @@ class _BookInboxPageState extends State<BookInboxPage> {
     final next = await showDialog<bool>(
       context: context,
       builder: (ctx) => AlertDialog(
-        title: const Text('Continuous scan'),
-        content: Text('$scanned page(s) captured so far. Scan another page?'),
+        title: Text(context.say('Continuous scan')),
+        content: Text(
+          context.sayWith(
+            '{scanned} page(s) captured so far. Scan another page?',
+            {'scanned': '${scanned}'},
+          ),
+        ),
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(ctx, false),
-            child: const Text('Done'),
+            child: Text(context.say('Done')),
           ),
           FilledButton(
             onPressed: () => Navigator.pop(ctx, true),
-            child: const Text('Scan next'),
+            child: Text(context.say('Scan next')),
           ),
         ],
       ),
@@ -212,23 +238,23 @@ class _BookInboxPageState extends State<BookInboxPage> {
     final confirmed = await showDialog<bool>(
       context: context,
       builder: (ctx) => AlertDialog(
-        title: const Text('New note'),
+        title: Text(context.say('New note')),
         content: TextField(
           controller: controller,
           maxLines: 4,
           autofocus: true,
-          decoration: const InputDecoration(
-            hintText: 'e.g. Paid school fees 200 USD',
+          decoration: InputDecoration(
+            hintText: context.say('e.g. Paid school fees 200 USD'),
           ),
         ),
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(ctx, false),
-            child: const Text('Cancel'),
+            child: Text(context.say('Cancel')),
           ),
           FilledButton(
             onPressed: () => Navigator.pop(ctx, true),
-            child: const Text('Capture'),
+            child: Text(context.say('Capture')),
           ),
         ],
       ),
@@ -236,10 +262,16 @@ class _BookInboxPageState extends State<BookInboxPage> {
     if (confirmed != true || controller.text.trim().isEmpty) return;
     try {
       await _api.captureText(controller.text.trim());
-      _toast('Saved to this Book\'s inbox. Nothing has read it yet.');
+      _toast(
+        context.say('Saved to this Book\'s inbox. Nothing has read it yet.'),
+      );
       _refresh();
     } catch (e) {
-      _toast('That was not captured: ${CouldNotRead.reasonOf(e)}');
+      _toast(
+        context.sayWith('That was not captured: {reason}', {
+          'reason': (CouldNotRead.reasonOf(e)).toString(),
+        }),
+      );
     }
   }
 
@@ -251,10 +283,14 @@ class _BookInboxPageState extends State<BookInboxPage> {
     try {
       await _api.organizeRecord(record.id);
       // organizing posts the entry the reading proposed, so the toast says what reached the Book
-      _toast('Posted to the Book from that record');
+      _toast(context.say('Posted to the Book from that record'));
       _refresh();
     } catch (e) {
-      _toast('Not organized into the Book: ${CouldNotRead.reasonOf(e)}');
+      _toast(
+        context.sayWith('Not organized into the Book: {reason}', {
+          'reason': (CouldNotRead.reasonOf(e)).toString(),
+        }),
+      );
     }
   }
 
@@ -262,18 +298,20 @@ class _BookInboxPageState extends State<BookInboxPage> {
     final confirmed = await showDialog<bool>(
       context: context,
       builder: (ctx) => AlertDialog(
-        title: const Text('Discard record?'),
-        content: const Text(
-          'This captured record will be removed from the Book inbox.',
+        title: Text(context.say('Discard record?')),
+        content: Text(
+          context.say(
+            'This captured record will be removed from the Book inbox.',
+          ),
         ),
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(ctx, false),
-            child: const Text('Keep'),
+            child: Text(context.say('Keep')),
           ),
           FilledButton(
             onPressed: () => Navigator.pop(ctx, true),
-            child: const Text('Discard'),
+            child: Text(context.say('Discard')),
           ),
         ],
       ),
@@ -283,7 +321,11 @@ class _BookInboxPageState extends State<BookInboxPage> {
       await _api.deleteTask(record.id);
       _refresh();
     } catch (e) {
-      _toast('Not discarded: ${CouldNotRead.reasonOf(e)}');
+      _toast(
+        context.sayWith('Not discarded: {reason}', {
+          'reason': (CouldNotRead.reasonOf(e)).toString(),
+        }),
+      );
     }
   }
 
@@ -305,11 +347,15 @@ class _BookInboxPageState extends State<BookInboxPage> {
                 style: Theme.of(ctx).textTheme.titleLarge,
               ),
               const SizedBox(height: 4),
-              Text('Status: ${_statusLabel(record.status)}'),
+              Text(
+                context.sayWith('Status: {value}', {
+                  'value': (_statusLabel(record.status)).toString(),
+                }),
+              ),
               const SizedBox(height: 12),
               if (doc?.rawText != null && doc!.rawText!.isNotEmpty) ...[
                 Text(
-                  'Extracted text',
+                  context.say('Extracted text'),
                   style: Theme.of(ctx).textTheme.titleSmall,
                 ),
                 const SizedBox(height: 4),
@@ -318,7 +364,7 @@ class _BookInboxPageState extends State<BookInboxPage> {
               ],
               if (audio?.transcribedText != null) ...[
                 Text(
-                  'Transcribed text',
+                  context.say('Transcribed text'),
                   style: Theme.of(ctx).textTheme.titleSmall,
                 ),
                 const SizedBox(height: 4),
@@ -327,7 +373,7 @@ class _BookInboxPageState extends State<BookInboxPage> {
               ],
               if (doc != null && doc.extractedData.isNotEmpty) ...[
                 Text(
-                  'Extracted fields',
+                  context.say('Extracted fields'),
                   style: Theme.of(ctx).textTheme.titleSmall,
                 ),
                 const SizedBox(height: 4),
@@ -347,7 +393,7 @@ class _BookInboxPageState extends State<BookInboxPage> {
               ],
               if (sje != null) ...[
                 Text(
-                  'Suggested record',
+                  context.say('Suggested record'),
                   style: Theme.of(ctx).textTheme.titleSmall,
                 ),
                 const SizedBox(height: 4),
@@ -366,7 +412,10 @@ class _BookInboxPageState extends State<BookInboxPage> {
                 const SizedBox(height: 12),
               ],
               if (record.errors.isNotEmpty) ...[
-                Text('Errors', style: Theme.of(ctx).textTheme.titleSmall),
+                Text(
+                  context.say('Errors'),
+                  style: Theme.of(ctx).textTheme.titleSmall,
+                ),
                 ...record.errors.map((e) => Text(e)),
                 const SizedBox(height: 12),
               ],
@@ -378,7 +427,7 @@ class _BookInboxPageState extends State<BookInboxPage> {
                         Navigator.pop(ctx);
                         _discard(record);
                       },
-                      child: const Text('Discard'),
+                      child: Text(context.say('Discard')),
                     ),
                   ),
                   const SizedBox(width: 12),
@@ -391,7 +440,7 @@ class _BookInboxPageState extends State<BookInboxPage> {
                               Navigator.pop(ctx);
                               _organize(record);
                             },
-                      child: const Text('Organize into Book'),
+                      child: Text(context.say('Organize into Book')),
                     ),
                   ),
                 ],
@@ -415,21 +464,21 @@ class _BookInboxPageState extends State<BookInboxPage> {
   // ------------------------------------------------------------------
 
   String _inputTypeLabel(MultimodalInputType t) => switch (t) {
-    MultimodalInputType.image => 'Photo capture',
-    MultimodalInputType.video => 'Video capture',
-    MultimodalInputType.audio => 'Voice note',
-    MultimodalInputType.document => 'Document',
-    MultimodalInputType.text => 'Typed note',
+    MultimodalInputType.image => context.say('Photo capture'),
+    MultimodalInputType.video => context.say('Video capture'),
+    MultimodalInputType.audio => context.say('Voice note'),
+    MultimodalInputType.document => context.say('Document'),
+    MultimodalInputType.text => context.say('Typed note'),
   };
 
   String _statusLabel(MultimodalProcessingStatus s) => switch (s) {
-    MultimodalProcessingStatus.received => 'Received',
-    MultimodalProcessingStatus.processing => 'Processing',
-    MultimodalProcessingStatus.aiExtracted => 'AI extracted',
-    MultimodalProcessingStatus.reviewPending => 'Needs review',
-    MultimodalProcessingStatus.userCorrected => 'Corrected',
-    MultimodalProcessingStatus.completed => 'Organized',
-    MultimodalProcessingStatus.failed => 'Failed',
+    MultimodalProcessingStatus.received => context.say('Received'),
+    MultimodalProcessingStatus.processing => context.say('Processing'),
+    MultimodalProcessingStatus.aiExtracted => context.say('AI extracted'),
+    MultimodalProcessingStatus.reviewPending => context.say('Needs review'),
+    MultimodalProcessingStatus.userCorrected => context.say('Corrected'),
+    MultimodalProcessingStatus.completed => context.say('Organized'),
+    MultimodalProcessingStatus.failed => context.say('Failed'),
   };
 
   IconData _inputTypeIcon(MultimodalInputType t) => switch (t) {
@@ -455,7 +504,11 @@ class _BookInboxPageState extends State<BookInboxPage> {
     final book = BookContext.instance.current;
     return Scaffold(
       appBar: AppBar(
-        title: Text(book != null ? '${book.name} inbox' : 'Book inbox'),
+        title: Text(
+          book != null
+              ? context.sayWith('{name} inbox', {'name': book.name})
+              : context.say('Book inbox'),
+        ),
         actions: [
           IconButton(onPressed: _refresh, icon: const Icon(Icons.refresh)),
         ],
@@ -471,7 +524,10 @@ class _BookInboxPageState extends State<BookInboxPage> {
                 dense: true,
                 leading: const Icon(Icons.cloud_upload_outlined),
                 title: Text(
-                  '$_pendingSync record(s) saved offline - will sync when online',
+                  context.sayWith(
+                    '{pendingsync} record(s) saved offline - will sync when online',
+                    {'pendingsync': '${_pendingSync}'},
+                  ),
                 ),
               ),
             ),
@@ -486,23 +542,26 @@ class _BookInboxPageState extends State<BookInboxPage> {
                           Padding(
                             padding: const EdgeInsets.all(12),
                             child: CouldNotRead(
-                              what: 'This Book\'s inbox',
+                              what: context.say('This Book\'s inbox'),
                               error: _error,
                               onRetry: _refresh,
                             ),
                           ),
                         _summaryBar(),
                         SegmentedButton<String>(
-                          segments: const [
+                          segments: [
                             ButtonSegment(
                               value: 'incomplete',
-                              label: Text('Incomplete'),
+                              label: Text(context.say('Incomplete')),
                             ),
                             ButtonSegment(
                               value: 'organized',
-                              label: Text('Organized'),
+                              label: Text(context.say('Organized')),
                             ),
-                            ButtonSegment(value: 'all', label: Text('All')),
+                            ButtonSegment(
+                              value: 'all',
+                              label: Text(context.say('All')),
+                            ),
                           ],
                           selected: {_view},
                           onSelectionChanged: (s) => _setView(s.first),
@@ -517,7 +576,7 @@ class _BookInboxPageState extends State<BookInboxPage> {
       floatingActionButton: FloatingActionButton.extended(
         onPressed: _showCaptureSheet,
         icon: const Icon(Icons.photo_camera),
-        label: const Text('Capture'),
+        label: Text(context.say('Capture')),
       ),
     );
   }
@@ -578,8 +637,10 @@ class _BookInboxPageState extends State<BookInboxPage> {
           Center(
             child: Text(
               _view == 'incomplete'
-                  ? 'No records waiting.\nCapture anything with the camera and it\nwaits here until you accept it into the Book.'
-                  : 'Nothing here yet.',
+                  ? context.say(
+                      'No records waiting. Capture anything with the camera and it waits here until you accept it into the Book.',
+                    )
+                  : context.say('Nothing here yet.'),
               textAlign: TextAlign.center,
               style: TextStyle(color: Colors.grey.shade600),
             ),
@@ -641,8 +702,10 @@ class _BookInboxPageState extends State<BookInboxPage> {
             const SizedBox(height: 8),
             ListTile(
               leading: const Icon(Icons.photo_camera),
-              title: const Text('Take a photo'),
-              subtitle: const Text('Receipt, invoice, statement page...'),
+              title: Text(context.say('Take a photo')),
+              subtitle: Text(
+                context.say('Receipt, invoice, statement page...'),
+              ),
               onTap: () {
                 Navigator.pop(ctx);
                 _capturePhoto();
@@ -650,8 +713,8 @@ class _BookInboxPageState extends State<BookInboxPage> {
             ),
             ListTile(
               leading: const Icon(Icons.videocam),
-              title: const Text('Record a video'),
-              subtitle: const Text('Multiple pages or a bulky record'),
+              title: Text(context.say('Record a video')),
+              subtitle: Text(context.say('Multiple pages or a bulky record')),
               onTap: () {
                 Navigator.pop(ctx);
                 _captureVideo();
@@ -659,8 +722,10 @@ class _BookInboxPageState extends State<BookInboxPage> {
             ),
             ListTile(
               leading: const Icon(Icons.document_scanner),
-              title: const Text('Continuous scan'),
-              subtitle: const Text('Keep photographing pages until done'),
+              title: Text(context.say('Continuous scan')),
+              subtitle: Text(
+                context.say('Keep photographing pages until done'),
+              ),
               onTap: () {
                 Navigator.pop(ctx);
                 _continuousScan();
@@ -668,8 +733,8 @@ class _BookInboxPageState extends State<BookInboxPage> {
             ),
             ListTile(
               leading: const Icon(Icons.notes),
-              title: const Text('Type a note'),
-              subtitle: const Text('Quick note for Vimbai to organize'),
+              title: Text(context.say('Type a note')),
+              subtitle: Text(context.say('Quick note for Vimbai to organize')),
               onTap: () {
                 Navigator.pop(ctx);
                 _captureTextNote();

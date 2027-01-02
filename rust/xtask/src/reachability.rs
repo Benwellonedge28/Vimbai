@@ -289,18 +289,12 @@ fn build(root: &Path) -> Graph {
                 }
                 edges.insert((package.clone(), path));
             }
-            // `use treasury::{cash_optimization, treasury_analytics};` hides every module behind the brace.
+            // `use treasury::{cash_optimization, treasury_analytics};` hides every module behind the brace, and a brace can
+            // hold braces of its own: `core::{offline::{sequence, conflict}}` reaches both children, not just `offline`.
             let group = format!("{alias}::{{");
             for at in find_all(&source, &group) {
-                let rest = &source[at + group.len()..];
-                let Some(end) = rest.find('}') else {
-                    continue;
-                };
-                for item in rest[..end].split(',') {
-                    let head = item.trim().split("::").next().unwrap_or("").trim();
-                    if !head.is_empty() && head != "self" && is_module_segment(head) {
-                        edges.insert((package.clone(), vec![head.to_string()]));
-                    }
+                for path in grouped_paths(&source[at + group.len()..]) {
+                    edges.insert((package.clone(), path));
                 }
             }
         }
@@ -342,6 +336,34 @@ fn build(root: &Path) -> Graph {
                 edges.insert((node.0.clone(), target));
             }
         }
+        // A module names its own children by their bare names: `checks::run(check)` in a module that declares `mod checks;`
+        // is a call into `checks` as surely as `crate::..::checks::run` is. Only names the file itself declares as modules
+        // are read this way, so a local variable or a type that happens to share a name is not mistaken for one.
+        for name in declared_children(&source) {
+            let marker = format!("{name}::");
+            for at in find_all(&source, &marker) {
+                if at > 0 {
+                    let before = source[..at].chars().next_back().unwrap_or(' ');
+                    if before.is_ascii_alphanumeric() || before == '_' || before == ':' {
+                        continue;
+                    }
+                }
+                // a re-export is not a call: what reaches it is whatever calls the name it exports, which the
+                // re-export map resolves, so `pub use corporate::tax;` alone reaches nothing
+                let line_start = source[..at].rfind('\n').map_or(0, |newline| newline + 1);
+                let line = source[line_start..].trim_start();
+                if ["use ", "pub use ", "pub(crate) use "]
+                    .iter()
+                    .any(|start| line.starts_with(start))
+                {
+                    continue;
+                }
+                let mut target = node.1.clone();
+                target.push(name.clone());
+                target.extend(leading_module_path(&source[at + marker.len()..]));
+                edges.insert((node.0.clone(), target));
+            }
+        }
         for at in find_all(&source, "vimbai_") {
             let rest = &source[at + "vimbai_".len()..];
             let Some(end) = rest.find("::") else {
@@ -363,6 +385,66 @@ fn build(root: &Path) -> Graph {
         graph.edges.insert(node, edges);
     }
     graph
+}
+
+/// The modules a file declares with `mod name;`, `pub mod name;` or `pub(crate) mod name;`.
+fn declared_children(source: &str) -> Vec<String> {
+    let mut found = Vec::new();
+    for line in source.lines() {
+        let trimmed = line.trim();
+        let rest = trimmed
+            .strip_prefix("pub mod ")
+            .or_else(|| trimmed.strip_prefix("pub(crate) mod "))
+            .or_else(|| trimmed.strip_prefix("mod "));
+        if let Some(name) = rest.and_then(|rest| rest.strip_suffix(';')) {
+            let name = name.trim();
+            if is_module_segment(name) && name != "tests" {
+                found.push(name.to_string());
+            }
+        }
+    }
+    found
+}
+
+/// The module paths named inside one `{...}` group of a `use`, the text starting just after its opening brace. Each item
+/// gives its leading module path; an item that opens a group of its own gives that path joined to each of its items.
+fn grouped_paths(text: &str) -> Vec<Vec<String>> {
+    let mut paths = Vec::new();
+    let mut depth = 0usize;
+    let mut item_start = 0usize;
+    let mut items = Vec::new();
+    for (index, character) in text.char_indices() {
+        match character {
+            '{' => depth += 1,
+            '}' if depth == 0 => {
+                items.push(&text[item_start..index]);
+                break;
+            }
+            '}' => depth -= 1,
+            ',' if depth == 0 => {
+                items.push(&text[item_start..index]);
+                item_start = index + 1;
+            }
+            _ => {}
+        }
+    }
+    for item in items {
+        let item = item.trim();
+        let head = leading_module_path(item);
+        if head.is_empty() || head[0] == "self" {
+            continue;
+        }
+        let consumed: usize = head.iter().map(String::len).sum::<usize>() + (head.len() - 1) * 2;
+        if let Some(inner) = item[consumed..].strip_prefix("::{") {
+            for tail in grouped_paths(inner) {
+                let mut path = head.clone();
+                path.extend(tail);
+                paths.push(path);
+            }
+        }
+        paths.push(head);
+    }
+    paths
 }
 
 fn is_module_segment(text: &str) -> bool {
@@ -620,5 +702,24 @@ mod tests {
         local_use(&tree.tree, &node, node.1.clone(), &mut edges);
         let paths: Vec<_> = edges.iter().map(|(_, path)| path.join("::")).collect();
         assert_eq!(paths, ["a::c::d", "a::c::e", "a::f"]);
+    }
+
+    #[test]
+    fn a_group_inside_a_group_reaches_each_module_it_names() {
+        let paths = grouped_paths(
+            "offline::{sequence::Position, conflict::{classify, Kind}}, verification, self};",
+        );
+        assert!(paths.contains(&vec!["offline".to_string(), "sequence".to_string()]));
+        assert!(paths.contains(&vec!["offline".to_string(), "conflict".to_string()]));
+        assert!(paths.contains(&vec!["verification".to_string()]));
+        assert!(!paths
+            .iter()
+            .any(|path| path.first().is_some_and(|head| head == "self")));
+    }
+
+    #[test]
+    fn a_module_reads_only_the_children_it_declares() {
+        let source = "pub mod checks;\nmod plan;\n#[cfg(test)]\nmod tests;\nfn run() { checks::scope::check(); other::thing(); }";
+        assert_eq!(declared_children(source), ["checks", "plan"]);
     }
 }

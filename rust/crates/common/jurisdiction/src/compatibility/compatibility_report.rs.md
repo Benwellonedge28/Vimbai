@@ -1,3 +1,9 @@
+## As built, 2026-12-28
+
+This section describes the current code. Everything below it is the earlier design; where it says no Rust file exists, it is out of date.
+
+There is no Rust file for this page. Not built yet: Taxation, Compliance and Accounting still keep places as text, and move when their phase brings them here (P23).
+
 <!-- Jurisdiction compatibility report contract; planned design only, no implementation claimed. -->
 
 # Ownership

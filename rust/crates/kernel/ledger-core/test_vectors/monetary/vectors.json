@@ -1,0 +1,15 @@
+{
+  "schema": "vimbai-monetary-vectors",
+  "version": 1,
+  "note": "Expected values were worked out by hand in decimal, not by this crate. Amounts are strings with every digit; results are written with six places.",
+  "vectors": [
+    { "id": "m-001", "op": "sum", "inputs": ["123456789012345678901.550001", "0.449999"], "expected": "123456789012345678902.000000" },
+    { "id": "m-002", "op": "minus", "inputs": ["1", "0.999999"], "expected": "0.000001" },
+    { "id": "m-003", "op": "scale", "inputs": ["1.0000001"], "expected": "refused" },
+    { "id": "m-004", "op": "sum", "inputs": ["-5", "5"], "expected": "0.000000" },
+    { "id": "m-005", "op": "sum", "inputs": ["99999999999999999999999999999999.999999", "0.000001"], "expected": "100000000000000000000000000000000.000000" },
+    { "id": "m-006", "op": "residual", "inputs": ["100", "33", "33", "33"], "expected": "1.000000" },
+    { "id": "m-007", "op": "residual", "inputs": ["10", "3.33", "6.66"], "expected": "0.010000" },
+    { "id": "m-008", "op": "currencies", "inputs": ["USD:5", "EUR:-5"], "expected": "unbalanced" }
+  ]
+}

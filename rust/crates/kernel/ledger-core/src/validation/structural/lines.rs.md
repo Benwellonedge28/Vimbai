@@ -1,3 +1,15 @@
+# src/validation/structural/lines.rs
+
+## As built, 2027-01-01
+
+Each line is checked on its own before any total: it has an id and an account, and money on exactly one side. A bad line is reported by its position and kept; it is never dropped so the rest can add up.
+
+| Rule | Where it is tested |
+| --- | --- |
+| Every bad line is named and none is dropped | `every_bad_line_is_named_and_none_is_dropped` in this file |
+
+## The design
+
 # Ownership
 
 This file owns the validation / structural / lines financial integrity contract over supplied exact records and independently supplied immutable evidence.

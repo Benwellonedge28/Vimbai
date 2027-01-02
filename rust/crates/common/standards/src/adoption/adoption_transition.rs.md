@@ -1,3 +1,9 @@
+## As built, 2026-12-29
+
+This section describes the current code. Everything below it is the earlier design; where it says no Rust file exists, it is out of date.
+
+There is no Rust file for this page. What it would hold is `AdoptionRecord` in `adoption/adoption_record.rs`.
+
 <!-- Standards adoption transition contract; planned design only, no implementation claimed. -->
 
 # Ownership

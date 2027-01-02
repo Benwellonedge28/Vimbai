@@ -1,3 +1,15 @@
+# src/temporal/bitemporal/model.rs
+
+## As built, 2027-01-01
+
+A record with both its times: the span of days it holds for, the span of history in which it was the known version, its revision and where it came from. Both times are kept; neither is derived from the other.
+
+| Rule | Where it is tested |
+| --- | --- |
+| A rate holds only for its days and only while it was the known version | `a_rate_holds_only_for_its_days_and_only_while_it_was_the_known_version` in this file |
+
+## The design
+
 # Ownership
 
 This file owns the temporal / bitemporal / model financial integrity contract over supplied exact records and independently supplied immutable evidence.

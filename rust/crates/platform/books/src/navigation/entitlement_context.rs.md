@@ -45,3 +45,7 @@ Version plan display evidence with Book ID, policy revision, evidence cut and ty
 # Testing
 
 **Proposed; NotRun.** A paid member removed from Household sees no protected capability.
+
+## As built, 2027-01-02
+
+Built in `entitlement_context.rs`. Tested by `a_plan_limit_and_a_role_limit_read_differently`.

@@ -1,3 +1,16 @@
+# tests/recovery_contracts.rs
+
+## As built, 2027-01-01
+
+Recovery across the public face: the last verified state is the latest complete cut, a restore with the same number of records but changed links does not activate, and the vectors' cases all hold.
+
+| Rule | Where it is tested |
+| --- | --- |
+| Every recovery cut case gives the hand worked answer | `every_recovery_cut_case_gives_the_hand_worked_answer` in this file |
+| The same row count with changed links does not activate | `the_same_row_count_with_changed_links_does_not_activate` in this file |
+
+## The design
+
 # Ownership
 
 This file owns the Ledger Core `tests/recovery_contracts` contract for implementation acceptance runner. Its implementation or test destination, `rust/crates/kernel/ledger-core/tests/recovery_contracts.rs`, is planned in the [pinned crate design](https://github.com/Benwellonedge28/Vimbai/blob/2187ba166dcc30a77bdfd54f24547caff9a3f0cb/rust/crates/kernel/ledger-core/LEDGER-DESIGN.md) and is not implemented at this commit.

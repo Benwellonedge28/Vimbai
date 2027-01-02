@@ -54,3 +54,7 @@ For persisted own-state and interoperable results use an explicitly versioned sc
 File-specific acceptance (NotRun): The same synthetic open period cut contains two qualified receipts and one pending occurrence. Show provisional two-record projection, 1 pending, and no final publication.
 
 Use the [ACC104-08 acceptance case](../../ACCOUNTING-CUTOVER-ACCEPTANCE-104.md#acc104-08) for the end-to-end boundary. Add module-level checks for this specific rule: Separate scheduling, posting observation, snapshot coverage and read projection; never block provisional performance views merely because a period is open. Include at least one negative case from Errors; compare causal IDs and effects, not only totals. New contract tests are NotRun; existing test results cover the unchanged source only.
+
+## As built, 2027-01-02
+
+Built in `continuous.rs`. Tested by `an_open_period_gives_a_provisional_view`.

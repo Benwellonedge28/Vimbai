@@ -231,6 +231,10 @@ impl<G: Graph + ?Sized> Kept<'_, G> {
         self.all(scope, self.records().every_newest_first(scope)?)
     }
 
+    pub fn all_or_page(&self, scope: &BookScope, page: usize) -> Result<Vec<Value>, StoreError> {
+        self.all(scope, self.records().all_or_page(scope, page)?)
+    }
+
     pub fn list_by_text(
         &self,
         scope: &BookScope,

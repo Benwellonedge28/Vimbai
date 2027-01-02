@@ -45,3 +45,7 @@ Version `book_id`, `book_type_id`, `profile_edition`, `legacy_tier`, `owner_ref`
 # Testing
 
 **Proposed; NotRun.** On isolated Book fixtures verify personal, Household, Community, Hustle, Sole Trader and Company use one Book engine and stable type IDs. Preserve Group, Business and Nonprofit records and distinguish legacy wire tier from new profile; missing or unknown types are unresolved, never Personal by default. For rollback, bind original scoped identity and durable evidence; resume only the qualified range or operation. Transport acknowledgment never proves business application or posting. A violating edition or mismatched scoped identity cannot change an existing authoritative owner record. Retain history only for the same authoritative Book/owner; creating a separate legal entity never transfers existing history, rights or finances.
+
+## As built, 2027-01-02
+
+Built in `rollback.rs`. Tested by `undo_runs_newest_first_for_this_book`.

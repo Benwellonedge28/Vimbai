@@ -1,3 +1,9 @@
+## As built, 2027-01-01
+
+This section describes the current code. Everything below it is the earlier design; where it says no Rust file exists, it is out of date.
+
+Declares `running_balance`, `snapshot_contract` and `verification`. A kept balance is derived, never a source of truth. The other files of this module are not built yet.
+
 # Ownership
 
 This file owns the Ledger Core `balance_integrity/mod` contract for balance assurance reader. Its source destination, `rust/crates/kernel/ledger-core/src/balance_integrity/mod.rs`, is planned in the [pinned crate design](https://github.com/Benwellonedge28/Vimbai/blob/2187ba166dcc30a77bdfd54f24547caff9a3f0cb/rust/crates/kernel/ledger-core/LEDGER-DESIGN.md) and is not implemented at this commit.

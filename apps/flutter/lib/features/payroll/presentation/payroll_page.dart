@@ -12,6 +12,7 @@ import 'package:vimbai_mobile_client/core/api/amount.dart';
 import 'package:vimbai_mobile_client/core/widgets/could_not_read.dart';
 import 'package:vimbai_mobile_client/features/payroll/data/payroll_service.dart';
 import 'package:vimbai_mobile_client/core/widgets/whole_amount.dart';
+import 'package:vimbai_mobile_client/core/locale/language.dart';
 
 class PayrollPage extends StatefulWidget {
   const PayrollPage({super.key, this.service, this.clock});
@@ -36,14 +37,29 @@ const String _otherDeductions = 'Other deductions';
 ///
 /// Spaces and thousands separators are dropped because people write 10,000 and mean ten thousand. Anything left that is
 /// not a number is refused by name: silently treating "10k" as zero would pay somebody nothing.
-ExactAmount? _figure(TextEditingController box, String what) {
+ExactAmount? _figure(
+  BuildContext context,
+  TextEditingController box,
+  String who,
+  String part,
+) {
   final cleaned = box.text.replaceAll(RegExp('[, %]'), '');
   if (cleaned.isEmpty) return null;
   final amount = ExactAmount.tryParse(cleaned);
+  final what = {'who': who, 'what': context.say(part)};
   if (amount == null) {
-    throw Exception('$what is not an amount: "${box.text.trim()}".');
+    throw Exception(
+      context.sayWith('{who}\'s {what} is not an amount: "{text}".', {
+        ...what,
+        'text': box.text.trim(),
+      }),
+    );
   }
-  if (amount.isNegative) throw Exception('$what cannot be less than nothing.');
+  if (amount.isNegative) {
+    throw Exception(
+      context.sayWith('{who}\'s {what} cannot be less than nothing.', what),
+    );
+  }
   return amount;
 }
 
@@ -83,19 +99,25 @@ class _PersonRow {
       extras.isEmpty &&
       _boxes.values.every((box) => box.text.trim().isEmpty);
 
-  PayrollPerson read() {
+  PayrollPerson read(BuildContext context) {
     final who = name.text.trim();
     if (who.isEmpty) {
-      throw Exception('One of the people on this run has no name.');
+      throw Exception(
+        context.say('One of the people on this run has no name.'),
+      );
     }
     final items = [
       for (final MapEntry(key: (what, kind), value: box) in _boxes.entries)
-        if (_figure(box, '$who\'s ${what.toLowerCase()}') case final amount?)
+        if (_figure(context, box, who, what.toLowerCase()) case final amount?)
           PayItem(name: what, kind: kind, amount: amount),
       ...extras,
     ];
     if (!items.any((item) => item.kind == PayItemKind.earning)) {
-      throw Exception('Say what $who is paid, or clear their row.');
+      throw Exception(
+        context.sayWith('Say what {who} is paid, or clear their row.', {
+          'who': who,
+        }),
+      );
     }
     return PayrollPerson(name: who, personId: personId, items: items);
   }
@@ -127,16 +149,21 @@ class _SharedRow {
   bool get isEmpty =>
       [name, percent, amount, upTo].every((box) => box.text.trim().isEmpty);
 
-  PayItem read() {
+  PayItem read(BuildContext context) {
     final what = name.text.trim();
     if (what.isEmpty) {
-      throw Exception('One of the lines for everybody has no name.');
+      throw Exception(
+        context.say('One of the lines for everybody has no name.'),
+      );
     }
-    final rate = _figure(percent, '$what\'s percentage');
-    final fixed = _figure(amount, '$what\'s amount');
+    final rate = _figure(context, percent, what, 'percentage');
+    final fixed = _figure(context, amount, what, 'amount');
     if ((rate == null) == (fixed == null)) {
       throw Exception(
-        'Give $what either a percentage or an amount, and not both.',
+        context.sayWith(
+          'Give {what} either a percentage or an amount, and not both.',
+          {'what': what},
+        ),
       );
     }
     return PayItem(
@@ -144,7 +171,7 @@ class _SharedRow {
       kind: kind,
       percent: rate,
       amount: fixed,
-      upTo: _figure(upTo, '$what\'s ceiling'),
+      upTo: _figure(context, upTo, what, 'ceiling'),
     );
   }
 
@@ -244,8 +271,10 @@ class _PayrollPageState extends State<PayrollPage> {
     } catch (failure) {
       if (mounted && asked == _asked) {
         setState(
-          () => _problem =
-              'The pay runs of $asked could not be read: ${CouldNotRead.reasonOf(failure)}',
+          () => _problem = context.sayWith(
+            'The pay runs of {month} could not be read: {reason}',
+            {'month': '$asked', 'reason': CouldNotRead.reasonOf(failure)},
+          ),
         );
       }
     }
@@ -321,7 +350,11 @@ class _PayrollPageState extends State<PayrollPage> {
       before,
     )).where((run) => run.runType == 'regular' && run.status != 'cancelled');
     if (held.isEmpty) {
-      throw Exception('There is no pay run for $before to start from.');
+      throw Exception(
+        context.sayWith('There is no pay run for {month} to start from.', {
+          'month': '$before',
+        }),
+      );
     }
     final run = await _payroll.open(held.last.id);
     if (!mounted) return;
@@ -346,19 +379,23 @@ class _PayrollPageState extends State<PayrollPage> {
   Future<void> _workItOut() => _doing(() async {
     final period = _asked;
     if (period == null) {
-      throw Exception('Say which month this payroll is for, as 2026-11.');
+      throw Exception(
+        context.say('Say which month this payroll is for, as 2026-11.'),
+      );
     }
     final forEveryone = [
       for (final row in _everyone)
-        if (!row.isEmpty) row.read(),
+        if (!row.isEmpty) row.read(context),
     ];
     final people = [
       for (final row in _people)
-        if (!row.isEmpty) row.read(),
+        if (!row.isEmpty) row.read(context),
     ];
     if (people.isEmpty) {
       throw Exception(
-        'Add at least one person and what they are paid, then work out the run.',
+        context.say(
+          'Add at least one person and what they are paid, then work out the run.',
+        ),
       );
     }
     final held = _run;
@@ -407,7 +444,11 @@ class _PayrollPageState extends State<PayrollPage> {
       setState(() => _recorded = recorded);
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
-          content: Text('The payroll for ${run.period} is in the books.'),
+          content: Text(
+            context.sayWith('The payroll for {period} is in the books.', {
+              'period': '${run.period}',
+            }),
+          ),
         ),
       );
       await _readTheMonth();
@@ -426,7 +467,11 @@ class _PayrollPageState extends State<PayrollPage> {
   Future<bool?> _confirm(PayrollRun run) => showDialog<bool>(
     context: context,
     builder: (ctx) => AlertDialog(
-      title: Text('Post the wages for ${run.period}'),
+      title: Text(
+        context.sayWith('Post the wages for {period}', {
+          'period': '${run.period}',
+        }),
+      ),
       content: SingleChildScrollView(
         child: Column(
           mainAxisSize: MainAxisSize.min,
@@ -435,8 +480,10 @@ class _PayrollPageState extends State<PayrollPage> {
             Text(_whatItPosts(run)),
             const SizedBox(height: 8),
             Text(
-              'This approves the run and puts it into the books. No money moves. Reference ${run.reference}; once it '
-              'is in the books it cannot be edited.',
+              context.sayWith(
+                'This approves the run and puts it into the books. No money moves. Reference {reference}; once it is in the books it cannot be edited.',
+                {'reference': '${run.reference}'},
+              ),
               style: Theme.of(ctx).textTheme.bodySmall,
             ),
           ],
@@ -445,27 +492,33 @@ class _PayrollPageState extends State<PayrollPage> {
       actions: [
         TextButton(
           onPressed: () => Navigator.of(ctx).pop(false),
-          child: const Text('Not now'),
+          child: Text(context.say('Not now')),
         ),
         ElevatedButton(
           onPressed: () => Navigator.of(ctx).pop(true),
-          child: const Text('Post it'),
+          child: Text(context.say('Post it')),
         ),
       ],
     ),
   );
 
-  String _whatItPosts(PayrollRun run) =>
-      'The work cost ${run.cost}: ${run.gross} of wages and ${run.employer} the business adds on top. '
-      '${run.net} is owed to the staff, and ${run.withheld + run.employer} is held for the tax authority, the pension '
-      'fund and anybody else it is owed to.';
+  String _whatItPosts(PayrollRun run) => context.sayWith(
+    'The work cost {cost}: {gross} of wages and {employer} the business adds on top. {net} is owed to the staff, and {held} is held for the tax authority, the pension fund and anybody else it is owed to.',
+    {
+      'cost': '${run.cost}',
+      'gross': '${run.gross}',
+      'employer': '${run.employer}',
+      'net': '${run.net}',
+      'held': '${run.withheld + run.employer}',
+    },
+  );
 
-  static String _statusWords(PayrollRun run) => switch (run.status) {
-    'draft' => 'worked out, not approved',
-    'approved' => 'approved, not in the books yet',
-    'posting' => 'being put into the books',
-    'posted' => 'in the books',
-    'cancelled' => 'cancelled',
+  String _statusWords(PayrollRun run) => switch (run.status) {
+    'draft' => context.say('worked out, not approved'),
+    'approved' => context.say('approved, not in the books yet'),
+    'posting' => context.say('being put into the books'),
+    'posted' => context.say('in the books'),
+    'cancelled' => context.say('cancelled'),
     final other => other,
   };
 
@@ -476,7 +529,7 @@ class _PayrollPageState extends State<PayrollPage> {
     final heading = Theme.of(context).textTheme.titleMedium;
     final canChange = run == null || run.isOpen;
     return Scaffold(
-      appBar: AppBar(title: const Text('Payroll')),
+      appBar: AppBar(title: Text(context.say('Payroll'))),
       // A form and the answer it produced, built eagerly: the whole month's figures belong to one page, and a list that
       // throws away the part below the fold would lose the answer the moment the person scrolls back up to fix a name.
       body: SingleChildScrollView(
@@ -488,9 +541,9 @@ class _PayrollPageState extends State<PayrollPage> {
               controller: _period,
               enabled: !_busy,
               onChanged: (_) => _monthChanged(),
-              decoration: const InputDecoration(
-                labelText: 'Month',
-                helperText: 'The payroll period, as 2026-11',
+              decoration: InputDecoration(
+                labelText: context.say('Month'),
+                helperText: context.say('The payroll period, as 2026-11'),
               ),
             ),
             for (final held in _month)
@@ -499,7 +552,11 @@ class _PayrollPageState extends State<PayrollPage> {
                 selected: held.id == run?.id,
                 title: Text(held.reference),
                 subtitle: Text(
-                  '${_statusWords(held)} · ${_headcount(held)} · costs ${held.cost}',
+                  context.sayWith('{state} · {people} · costs {cost}', {
+                    'state': _statusWords(held),
+                    'people': _headcount(held),
+                    'cost': '${held.cost}',
+                  }),
                 ),
                 trailing: const Icon(Icons.chevron_right),
                 onTap: _busy ? null : () => _openRun(held),
@@ -510,15 +567,20 @@ class _PayrollPageState extends State<PayrollPage> {
                 child: TextButton.icon(
                   onPressed: _busy ? null : _startFromTheMonthBefore,
                   icon: const Icon(Icons.history),
-                  label: Text('Start from $_monthBefore'),
+                  label: Text(
+                    context.sayWith('Start from {monthbefore}', {
+                      'monthbefore': '${_monthBefore}',
+                    }),
+                  ),
                 ),
               ),
             const SizedBox(height: 16),
-            Text('For everybody', style: heading),
+            Text(context.say('For everybody'), style: heading),
             const SizedBox(height: 4),
             Text(
-              'What comes off everybody\'s pay, such as pension or social security, and what the business pays on top. '
-              'Nothing is taken off unless you enter it here or under a person, so check the rates you use.',
+              context.say(
+                'What comes off everybody\'s pay, such as pension or social security, and what the business pays on top. Nothing is taken off unless you enter it here or under a person, so check the rates you use.',
+              ),
               style: small,
             ),
             for (final row in _everyone) _sharedFields(row, canChange),
@@ -528,15 +590,16 @@ class _PayrollPageState extends State<PayrollPage> {
                 child: TextButton.icon(
                   onPressed: () => setState(() => _everyone.add(_SharedRow())),
                   icon: const Icon(Icons.add),
-                  label: const Text('Another line for everybody'),
+                  label: Text(context.say('Another line for everybody')),
                 ),
               ),
             const SizedBox(height: 16),
-            Text('Who is paid', style: heading),
+            Text(context.say('Who is paid'), style: heading),
             const SizedBox(height: 4),
             Text(
-              'Gross pay, and what comes off this person alone. An amount here takes the place of a line of the same name '
-              'for everybody, so enter 0 for somebody who does not pay it.',
+              context.say(
+                'Gross pay, and what comes off this person alone. An amount here takes the place of a line of the same name for everybody, so enter 0 for somebody who does not pay it.',
+              ),
               style: small,
             ),
             for (final row in _people) _personFields(row, canChange),
@@ -546,7 +609,7 @@ class _PayrollPageState extends State<PayrollPage> {
                 child: TextButton.icon(
                   onPressed: () => setState(() => _people.add(_PersonRow())),
                   icon: const Icon(Icons.person_add_alt),
-                  label: const Text('Another person'),
+                  label: Text(context.say('Another person')),
                 ),
               ),
             if (run == null)
@@ -557,9 +620,11 @@ class _PayrollPageState extends State<PayrollPage> {
                   _extraPayment = on;
                   _reference = null;
                 }),
-                title: const Text('An extra payment'),
-                subtitle: const Text(
-                  'For people already paid for this month, such as a bonus',
+                title: Text(context.say('An extra payment')),
+                subtitle: Text(
+                  context.say(
+                    'For people already paid for this month, such as a bonus',
+                  ),
                 ),
               ),
             const SizedBox(height: 8),
@@ -567,13 +632,15 @@ class _PayrollPageState extends State<PayrollPage> {
               ElevatedButton(
                 onPressed: _busy ? null : _workItOut,
                 child: Text(
-                  run == null ? 'Work out the run' : 'Work it out again',
+                  run == null
+                      ? context.say('Work out the run')
+                      : context.say('Work it out again'),
                 ),
               )
             else
               OutlinedButton(
                 onPressed: _busy ? null : () => setState(_leaveTheRun),
-                child: const Text('Start another run'),
+                child: Text(context.say('Start another run')),
               ),
             if (_busy) ...[
               const SizedBox(height: 12),
@@ -590,8 +657,9 @@ class _PayrollPageState extends State<PayrollPage> {
     );
   }
 
-  static String _headcount(PayrollRun run) =>
-      '${run.people} ${run.people == 1 ? 'person' : 'people'}';
+  String _headcount(PayrollRun run) => run.people == 1
+      ? context.say('1 person')
+      : context.sayWith('{count} people', {'count': '${run.people}'});
 
   Widget _box(
     TextEditingController box,
@@ -605,7 +673,7 @@ class _PayrollPageState extends State<PayrollPage> {
     keyboardType: money
         ? const TextInputType.numberWithOptions(decimal: true)
         : null,
-    decoration: InputDecoration(labelText: label),
+    decoration: InputDecoration(labelText: context.say(label)),
   );
 
   Widget _sharedFields(_SharedRow row, bool enabled) => Card(
@@ -619,10 +687,13 @@ class _PayrollPageState extends State<PayrollPage> {
           DropdownButtonFormField<PayItemKind>(
             initialValue: row.kind,
             isExpanded: true,
-            decoration: const InputDecoration(labelText: 'What it does'),
+            decoration: InputDecoration(labelText: context.say('What it does')),
             items: [
               for (final kind in PayItemKind.values)
-                DropdownMenuItem(value: kind, child: Text(kind.label)),
+                DropdownMenuItem(
+                  value: kind,
+                  child: Text(context.say(kind.label)),
+                ),
             ],
             onChanged: enabled && !_busy
                 ? (kind) {
@@ -639,7 +710,7 @@ class _PayrollPageState extends State<PayrollPage> {
               alignment: Alignment.centerRight,
               child: TextButton(
                 onPressed: _busy ? null : () => _remove(_everyone, row),
-                child: const Text('Remove'),
+                child: Text(context.say('Remove')),
               ),
             ),
         ],
@@ -674,7 +745,11 @@ class _PayrollPageState extends State<PayrollPage> {
             Padding(
               padding: const EdgeInsets.only(top: 8),
               child: Text(
-                'Also: ${item.name}, ${_sizeOf(item)}. ${item.kind.label}.',
+                context.sayWith('Also: {name}, {size}. {kind}.', {
+                  'name': item.name,
+                  'size': _sizeOf(item),
+                  'kind': context.say(item.kind.label),
+                }),
               ),
             ),
           if (enabled && _people.length > 1)
@@ -682,7 +757,7 @@ class _PayrollPageState extends State<PayrollPage> {
               alignment: Alignment.centerRight,
               child: TextButton(
                 onPressed: _busy ? null : () => _remove(_people, row),
-                child: const Text('Remove'),
+                child: Text(context.say('Remove')),
               ),
             ),
         ],
@@ -690,8 +765,11 @@ class _PayrollPageState extends State<PayrollPage> {
     ),
   );
 
-  static String _sizeOf(PayItem item) =>
-      item.percent == null ? '${item.amount}' : '${item.percent}% of gross pay';
+  String _sizeOf(PayItem item) => item.percent == null
+      ? '${item.amount}'
+      : context.sayWith('{percent}% of gross pay', {
+          'percent': '${item.percent}',
+        });
 
   Widget _answer(PayrollRun run) {
     final theme = Theme.of(context).textTheme;
@@ -701,12 +779,20 @@ class _PayrollPageState extends State<PayrollPage> {
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         Text(
-          'This payroll costs ${run.cost} ${run.currency}'.trim(),
+          context.sayWith('This payroll costs {cost} {currency}', {
+            'cost': '${run.cost}',
+            'currency': run.currency,
+          }).trim(),
           style: theme.titleLarge,
         ),
         const SizedBox(height: 4),
         Text(
-          '${run.reference}: ${_statusWords(run)}. ${_headcount(run)}, ${run.period}.',
+          context.sayWith('{reference}: {state}. {people}, {period}.', {
+            'reference': run.reference,
+            'state': _statusWords(run),
+            'people': _headcount(run),
+            'period': run.period,
+          }),
           style: theme.bodySmall,
         ),
         const SizedBox(height: 12),
@@ -718,44 +804,54 @@ class _PayrollPageState extends State<PayrollPage> {
         _total('Paid by the business on top', run.employer),
         _total('Cost to the business', run.cost),
         const SizedBox(height: 20),
-        Text('What each person gets', style: theme.titleMedium),
+        Text(context.say('What each person gets'), style: theme.titleMedium),
         const SizedBox(height: 8),
         for (final slip in run.payslips) _payslip(slip),
         const SizedBox(height: 20),
-        Text('What this posts', style: theme.titleMedium),
+        Text(context.say('What this posts'), style: theme.titleMedium),
         const SizedBox(height: 8),
         Text(_whatItPosts(run), style: theme.bodyMedium),
         const SizedBox(height: 6),
         Text(
-          'Dated the last day of ${run.period}. No money moves: the wages that were paid belong in the cash book.',
+          context.sayWith(
+            'Dated the last day of {period}. No money moves: the wages that were paid belong in the cash book.',
+            {'period': '${run.period}'},
+          ),
           style: theme.bodySmall,
         ),
         if (_changed)
-          const Padding(
+          Padding(
             padding: EdgeInsets.only(top: 8),
             child: Text(
-              'You have changed something since. Work the run out again before it goes into the books.',
+              context.say(
+                'You have changed something since. Work the run out again before it goes into the books.',
+              ),
             ),
           ),
         if (!run.addsUp)
-          const Padding(
+          Padding(
             padding: EdgeInsets.only(top: 8),
             child: Text(
-              'These figures do not add up, so they will not be posted.',
+              context.say(
+                'These figures do not add up, so they will not be posted.',
+              ),
             ),
           ),
         const SizedBox(height: 12),
         if (run.isPosted)
-          const ElevatedButton(onPressed: null, child: Text('In the books'))
+          ElevatedButton(
+            onPressed: null,
+            child: Text(context.say('In the books')),
+          )
         else if (run.status != 'cancelled')
           ElevatedButton(
             onPressed: ready ? () => _postTheRun(run) : null,
-            child: const Text('Post it to the books'),
+            child: Text(context.say('Post it to the books')),
           ),
         if (run.isOpen)
           TextButton(
             onPressed: _busy ? null : () => _cancelTheRun(run),
-            child: const Text('Cancel this run'),
+            child: Text(context.say('Cancel this run')),
           ),
         if (run.isPosted && recorded != null) ...[
           const SizedBox(height: 16),
@@ -765,19 +861,36 @@ class _PayrollPageState extends State<PayrollPage> {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Text('The books now say', style: theme.titleSmall),
+                  Text(
+                    context.say('The books now say'),
+                    style: theme.titleSmall,
+                  ),
                   const SizedBox(height: 6),
                   Text(
-                    '${recorded.period} · reference ${recorded.reference}, dated ${recorded.entryDate}. '
-                    'Gross wages ${_plain(recorded.grossWages)}, ${_plain(recorded.withheld)} withheld, '
-                    '${_plain(recorded.netPay)} owed to staff.',
+                    context.sayWith(
+                      '{period} · reference {reference}, dated {entrydate}. Gross wages {gross}, {withheld} withheld, {owed} owed to staff.',
+                      {
+                        'period': '${recorded.period}',
+                        'reference': '${recorded.reference}',
+                        'entrydate': '${recorded.entryDate}',
+                        'gross': _plain(recorded.grossWages),
+                        'withheld': _plain(recorded.withheld),
+                        'owed': _plain(recorded.netPay),
+                      },
+                    ),
                   ),
                   const SizedBox(height: 4),
                   Text(
-                    'Employing people cost ${_plain(recorded.totalCost)} once the employer\'s own '
-                    '${_plain(recorded.employerContributions)} is counted. The wages sit in account '
-                    '${recorded.wagesAccount}, what is held for others in ${recorded.deductionsAccount}, and what the '
-                    'staff are owed in ${recorded.netAccount}.',
+                    context.sayWith(
+                      'Employing people cost {cost} once the employer\'s own {employer} is counted. The wages sit in account {wagesaccount}, what is held for others in {deductionsaccount}, and what the staff are owed in {netaccount}.',
+                      {
+                        'cost': _plain(recorded.totalCost),
+                        'employer': _plain(recorded.employerContributions),
+                        'wagesaccount': '${recorded.wagesAccount}',
+                        'deductionsaccount': '${recorded.deductionsAccount}',
+                        'netaccount': '${recorded.netAccount}',
+                      },
+                    ),
                     style: theme.bodySmall,
                   ),
                 ],
@@ -802,7 +915,11 @@ class _PayrollPageState extends State<PayrollPage> {
           Text(slip.name, style: Theme.of(context).textTheme.titleSmall),
           const SizedBox(height: 4),
           Text(
-            'Gross ${slip.gross}, ${slip.withheld} off, takes home ${slip.net}',
+            context.sayWith('Gross {gross}, {withheld} off, takes home {net}', {
+              'gross': '${slip.gross}',
+              'withheld': '${slip.withheld}',
+              'net': '${slip.net}',
+            }),
           ),
           if (slip.lines.length > 1)
             Padding(
@@ -826,7 +943,7 @@ class _PayrollPageState extends State<PayrollPage> {
     child: Row(
       mainAxisAlignment: MainAxisAlignment.spaceBetween,
       children: [
-        Expanded(child: Text(label)),
+        Expanded(child: Text(context.say(label))),
         WholeAmount(child: Text(amount.toDecimalString())),
       ],
     ),

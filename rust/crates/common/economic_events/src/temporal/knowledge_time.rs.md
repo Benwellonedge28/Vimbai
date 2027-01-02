@@ -1,3 +1,9 @@
+## As built, 2026-12-30
+
+This section describes the current code. Everything below it is the earlier design; where it says no Rust file exists, it is out of date.
+
+`KnowledgeTime`: the day it was seen, when known, and the day it was written down. Nothing is seen after it is written down.
+
 <!-- Economic_Events knowledge time contract; planned design only, no implementation claimed. -->
 
 # Ownership

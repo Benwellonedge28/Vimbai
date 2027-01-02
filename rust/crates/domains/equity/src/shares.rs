@@ -143,7 +143,7 @@ pub fn list_ordinary_dividends<G: Graph + ?Sized>(
     scope: &BookScope,
     company_id: Option<&str>,
 ) -> Result<Value, StoreError> {
-    let rows = Records::new(graph, ORDINARY_DIVIDEND).list(scope, 1000)?;
+    let rows = Records::new(graph, ORDINARY_DIVIDEND).all_or_page(scope, 1000)?;
     Ok(Value::Array(match company_id {
         Some(company) => rows
             .into_iter()
@@ -190,7 +190,7 @@ pub fn list_preference_classes<G: Graph + ?Sized>(
     scope: &BookScope,
     company_id: Option<&str>,
 ) -> Result<Value, StoreError> {
-    let rows = Records::new(graph, PREFERENCE_CLASS).list(scope, 1000)?;
+    let rows = Records::new(graph, PREFERENCE_CLASS).all_or_page(scope, 1000)?;
     let filtered: Vec<Value> = match company_id {
         Some(company) => rows
             .into_iter()
@@ -380,7 +380,7 @@ pub fn list_preference_dividends<G: Graph + ?Sized>(
     scope: &BookScope,
     company_id: Option<&str>,
 ) -> Result<Value, StoreError> {
-    let rows = Records::new(graph, PREFERENCE_DIVIDEND).list(scope, 1000)?;
+    let rows = Records::new(graph, PREFERENCE_DIVIDEND).all_or_page(scope, 1000)?;
     let filtered: Vec<Value> = match company_id {
         Some(company) => rows
             .into_iter()

@@ -1,0 +1,12 @@
+{
+  "schema": "vimbai-concurrency-orders",
+  "version": 1,
+  "note": "Postings and closes against one period, in the order they committed, starting at period edition 4. Each step names the edition it read. The expected answers were worked out by hand: a step is accepted only if it read the current edition and the period is not yet closed; an accepted close moves the edition on.",
+  "vectors": [
+    { "id": "k-001", "steps": [["close", 4], ["post", 4]], "accepted": [true, false] },
+    { "id": "k-002", "steps": [["post", 4], ["close", 4]], "accepted": [true, true] },
+    { "id": "k-003", "steps": [["post", 4], ["post", 4], ["close", 4], ["post", 5]], "accepted": [true, true, true, false] },
+    { "id": "k-004", "steps": [["close", 3], ["post", 4]], "accepted": [false, true] },
+    { "id": "k-005", "steps": [["close", 4], ["close", 4]], "accepted": [true, false] }
+  ]
+}

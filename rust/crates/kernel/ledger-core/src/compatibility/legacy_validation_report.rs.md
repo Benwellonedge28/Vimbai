@@ -1,3 +1,15 @@
+# src/compatibility/legacy_validation_report.rs
+
+## As built, 2027-01-01
+
+How the old validation report is read now: its pass or fail is kept as given, its totals are shown as the old report's, and it never counts as the current check's verdict.
+
+| Rule | Where it is tested |
+| --- | --- |
+| The old verdict is kept and no current verdict comes from it | `the_old_verdict_is_kept_and_no_current_verdict_comes_from_it` in this file |
+
+## The design
+
 <!-- Ledger Core legacy validation report; planned design only, no implementation claimed. -->
 
 # Ownership

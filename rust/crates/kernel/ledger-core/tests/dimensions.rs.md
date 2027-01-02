@@ -1,3 +1,16 @@
+# tests/dimensions.rs
+
+## As built, 2027-01-01
+
+Dimensions across the public face: a missing required dimension is refused, a value from another schema edition is refused, and an unassigned dimension is not the same as one with an unknown value.
+
+| Rule | Where it is tested |
+| --- | --- |
+| A line without its required dimension is refused | `a_line_without_its_required_dimension_is_refused` in this file |
+| A line checked against another edition is refused even with the same labels | `a_line_checked_against_another_edition_is_refused_even_with_the_same_labels` in this file |
+
+## The design
+
 # Ownership
 
 This file owns the Ledger Core `tests/dimensions` contract for implementation acceptance runner. Its implementation or test destination, `rust/crates/kernel/ledger-core/tests/dimensions.rs`, is planned in the [pinned crate design](https://github.com/Benwellonedge28/Vimbai/blob/2187ba166dcc30a77bdfd54f24547caff9a3f0cb/rust/crates/kernel/ledger-core/LEDGER-DESIGN.md) and is not implemented at this commit.

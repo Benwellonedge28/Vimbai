@@ -45,3 +45,7 @@ Version `OperationId`, `Scope`, `PolicyEdition`, `SourceRefs`, `IntentRef`, `Pos
 # Testing
 
 **Proposed; NotRun.** NotRun. An intent is accepted but posting reply is lost. Lookup by original operation yields the same verified receipt once, or explicitly unresolved; no new intent or duplicate journal is allowed. Exercise the composition with the verified neighboring interfaces `commands.rs`, `compatibility.rs`, `events.rs`, `posting_intent.rs`, `posting_receipt.rs`, `queries.rs`, `report_snapshot.rs`. Omit one required child from the synthetic manifest to verify explicit incomplete composition; the remaining children must preserve their own contracts and no external effect occurs.
+
+## As built, 2027-01-02
+
+Built in `contracts.rs`. Tested by `unavailable_is_not_denied`.

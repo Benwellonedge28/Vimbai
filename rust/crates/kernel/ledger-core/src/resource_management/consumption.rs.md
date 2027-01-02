@@ -1,3 +1,15 @@
+# resource_management/consumption.rs
+
+## As built, 2027-01-01
+
+How much of a budget a check spent and how much is left, in the budget's own units. Measuring work never touches a financial value.
+
+| Rule | Where it is tested |
+| --- | --- |
+| Spent and left are reported and the amounts checked are untouched | `spent_and_left_are_reported_and_the_amounts_checked_are_untouched` in this file |
+
+## The design
+
 # Ownership
 
 This file owns the Ledger Core `resource_management/consumption` contract for financial validation executor. Its implementation or test destination, `rust/crates/kernel/ledger-core/src/resource_management/consumption.rs`, is planned in the [pinned crate design](https://github.com/Benwellonedge28/Vimbai/blob/2187ba166dcc30a77bdfd54f24547caff9a3f0cb/rust/crates/kernel/ledger-core/LEDGER-DESIGN.md) and is not implemented at this commit.

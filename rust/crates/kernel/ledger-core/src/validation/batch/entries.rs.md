@@ -1,3 +1,15 @@
+# src/validation/batch/entries.rs
+
+## As built, 2027-01-01
+
+Each entry in a batch is checked on its own, against its own source edition and Book. One entry passing says nothing about the others.
+
+| Rule | Where it is tested |
+| --- | --- |
+| Each member is judged on its own edition | `each_member_is_judged_on_its_own_edition` in this file |
+
+## The design
+
 # Ownership
 
 This file owns the validation / batch / entries financial integrity contract over supplied exact records and independently supplied immutable evidence.

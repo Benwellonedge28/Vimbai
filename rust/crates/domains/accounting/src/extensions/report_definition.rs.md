@@ -45,3 +45,7 @@ Version the applicable `ProviderId, ProviderRevision, Purpose, CapabilitySet, De
 # Testing
 
 **Proposed; NotRun.** **Extensions / NotRun.** A provider missing the required disclosure capability is not activated for that purpose even if its schema can be decoded. Prior qualified providers remain unaffected. Separate synthetic fixture: Start a pinned report definition read, then revoke the synthetic Book grant before the next page. Subsequent output contains no protected values and is not labelled complete.
+
+## As built, 2027-01-02
+
+Built in `extensions/report_definition.rs`. Tested by `a_layout_maps_classes_once_and_takes_figures_from_the_ledger`.

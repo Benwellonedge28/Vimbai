@@ -45,3 +45,7 @@ Version `ReportCut, PresentationRuleId, MeasurementBasisId, EvidenceRef` with ca
 # Testing
 
 **Proposed; NotRun.** **Gross versus net / NotRun.** Two eligible-looking gross positions of USD 100 and USD 80 without explicit offsetting evidence stay presented gross on the qualified cut. Preserve both references when later approved policy permits a USD 20 net display. Separate synthetic fixture: One report grade has relevance evidence and absent completeness evidence. Preserve the positive flag without promoting overall quality to complete.
+
+## As built, 2027-01-02
+
+Built in `principles/qualitative.rs`. Tested by `a_flag_carries_its_evidence`.

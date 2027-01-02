@@ -1,3 +1,9 @@
+## As built, 2026-12-28
+
+This section describes the current code. Everything below it is the earlier design; where it says no Rust file exists, it is out of date.
+
+There is no Rust file for this page. Not built as files: a language is a `LocaleDefinition`; names of languages in other languages wait for a first user.
+
 <!-- Internationalisation historical languages contract; planned design only, no implementation claimed. -->
 
 # Ownership

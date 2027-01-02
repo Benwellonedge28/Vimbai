@@ -53,3 +53,7 @@ For persisted own-state and interoperable results use an explicitly versioned sc
 File-specific proposed acceptance (NotRun): Estimate E1 and receipt observation R1 use distinct editions; preserve both, no settlement inferred by projection.
 
 Use the [ACC104-01 acceptance case](../../../ACCOUNTING-CUTOVER-ACCEPTANCE-104.md#acc104-01) for the end-to-end boundary. Add module-level checks for this specific rule: Distinguish earned unbilled income from a legally unconditional receivable and cash collected. Include at least one negative case from Errors; compare causal IDs and effects, not only totals. New contract tests are NotRun; existing test results cover the unchanged source only.
+
+## As built, 2027-01-02
+
+Built in `accruals/accrued_income.rs`.

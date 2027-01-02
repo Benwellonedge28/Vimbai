@@ -74,7 +74,7 @@ pub fn list_agreements(
 ) -> Result<Value, StoreError> {
     let wanted = query.get("is_active").and_then(Value::as_bool);
     let agreements: Vec<Value> = Records::new(graph, PARTNERSHIP_AGREEMENT)
-        .list(scope, 2000)?
+        .all_or_page(scope, 2000)?
         .into_iter()
         .filter(|row| {
             wanted

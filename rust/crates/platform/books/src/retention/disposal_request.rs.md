@@ -49,3 +49,7 @@ Version `snapshot_revision`, `backup_ref`, `original_operation_id`, `writer_epoc
 File-specific proposed acceptance (NotRun): Q1 requests a catalogue record disposal, Q2 names a different record with equal label; both remain distinct pending records.
 
 Apply [B04](../../BOOKS-ACCEPTANCE-167.md#b04) plus the named invariant. Check exact amounts and scope, independent receipts and no unintended writes. Planned acceptance is **NotRun**.
+
+## As built, 2027-01-02
+
+Built in `disposal_request.rs`. Tested by `a_request_is_not_an_approval_or_a_deletion`.

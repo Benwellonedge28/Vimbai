@@ -55,3 +55,7 @@ Historical named case `LS96-06` (NotRun), exact verified owner master line 12358
 File-specific proposed acceptance (NotRun): Fixture request expects C7 but returned observation references C6, context records both and mismatch.
 
 [LS96-06 acceptance](../../LEDGER-SERVICES-DESIGN.md) (NotRun). In this module, restart under the same historical cut after caller access changes and prove no records are disclosed under invalid scope. Check the stated invariant, typed result or refusal, comparable cut and absence of unintended writes.
+
+## As built, 2027-01-01
+
+Built in `snapshot_context.rs`. Tested by `expected_c7_and_observed_c6_are_both_kept_and_named_a_mismatch`. The ledger kernel's own types are reused rather than made again.

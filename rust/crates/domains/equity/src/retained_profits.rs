@@ -284,7 +284,7 @@ pub fn list_appropriations<G: Graph + ?Sized>(
     company_id: Option<&str>,
     financial_year: Option<&str>,
 ) -> Result<Value, StoreError> {
-    let rows = Records::new(graph, PROFIT_APPROPRIATION).list(scope, 1000)?;
+    let rows = Records::new(graph, PROFIT_APPROPRIATION).all_or_page(scope, 1000)?;
     let filtered: Vec<Value> = rows
         .into_iter()
         .filter(|row| match company_id {
@@ -304,7 +304,7 @@ pub fn list_interim_dividends<G: Graph + ?Sized>(
     scope: &BookScope,
     company_id: Option<&str>,
 ) -> Result<Value, StoreError> {
-    let rows = Records::new(graph, INTERIM_DIVIDEND).list(scope, 1000)?;
+    let rows = Records::new(graph, INTERIM_DIVIDEND).all_or_page(scope, 1000)?;
     let filtered: Vec<Value> = match company_id {
         Some(company) => rows
             .into_iter()
@@ -320,7 +320,7 @@ pub fn list_adjustments<G: Graph + ?Sized>(
     scope: &BookScope,
     company_id: Option<&str>,
 ) -> Result<Value, StoreError> {
-    let rows = Records::new(graph, PRIOR_YEAR_ADJUSTMENT).list(scope, 1000)?;
+    let rows = Records::new(graph, PRIOR_YEAR_ADJUSTMENT).all_or_page(scope, 1000)?;
     let filtered: Vec<Value> = match company_id {
         Some(company) => rows
             .into_iter()

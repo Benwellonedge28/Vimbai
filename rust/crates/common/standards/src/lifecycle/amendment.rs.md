@@ -1,3 +1,9 @@
+## As built, 2026-12-29
+
+This section describes the current code. Everything below it is the earlier design; where it says no Rust file exists, it is out of date.
+
+There is no Rust file for this page. Not built as files: an edition's issue and first day are on `StandardEdition`; drafts, withdrawals and reaffirmations wait for a first user.
+
 # Ownership
 
 This file owns the amendment contract for Standards `lifecycle`. The planned target `src/lifecycle/amendment.rs` appears in the [pinned master](../../STANDARDS-DESIGN.md) at source line 556.

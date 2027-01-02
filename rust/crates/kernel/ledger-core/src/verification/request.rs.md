@@ -1,3 +1,15 @@
+# src/verification/request.rs
+
+## As built, 2027-01-01
+
+A request to verify: which Book, up to which entry, which checks, and what grade of assurance is wanted. A request for the whole history must name where the history ends; one check passing never answers a request for the whole.
+
+| Rule | Where it is tested |
+| --- | --- |
+| A whole history request needs its end and one passed check does not answer it | `a_whole_history_request_needs_its_end_and_one_passed_check_does_not_answer_it` in this file |
+
+## The design
+
 <!-- Ledger Core request; planned design only, no implementation claimed. -->
 
 # Ownership

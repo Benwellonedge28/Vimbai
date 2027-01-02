@@ -1,3 +1,15 @@
+# src/validation/structural/identifiers.rs
+
+## As built, 2027-01-01
+
+The identities an entry carries are present and well formed: its id, its operation, and each line's id and account. Checked before anything reads the entry's figures.
+
+| Rule | Where it is tested |
+| --- | --- |
+| An entry with two lines sharing an id fails the structural check | `an_entry_with_two_lines_sharing_an_id_fails_the_structural_check` in this file |
+
+## The design
+
 # Ownership
 
 This file owns the validation / structural / identifiers financial integrity contract over supplied exact records and independently supplied immutable evidence.

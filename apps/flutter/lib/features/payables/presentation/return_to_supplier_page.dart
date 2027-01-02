@@ -13,6 +13,7 @@ import 'package:vimbai_mobile_client/core/widgets/could_not_read.dart';
 import 'package:vimbai_mobile_client/features/banking/data/currencies.dart';
 import 'package:vimbai_mobile_client/features/payables/data/payables_service.dart';
 import 'package:vimbai_mobile_client/features/payables/data/purchase_return_posting.dart';
+import 'package:vimbai_mobile_client/core/locale/language.dart';
 
 class ReturnToSupplierPage extends StatefulWidget {
   const ReturnToSupplierPage({
@@ -154,25 +155,32 @@ class _ReturnToSupplierPageState extends State<ReturnToSupplierPage> {
   /// Everything that would stop the engine posting, said before it is asked.
   String? get _refusal {
     if (_vendor.text.trim().isEmpty) {
-      return 'Say which supplier the goods went back to, so what they owe back '
-          'is against a name rather than nobody.';
+      return context.say(
+        'Say which supplier the goods went back to, so what they owe back is against a name rather than nobody.',
+      );
     }
     if (_reference.text.trim().isEmpty) {
-      return 'Give this return a reference of your own, so the same one cannot '
-          'be entered twice by accident.';
+      return context.say(
+        'Give this return a reference of your own, so the same one cannot be entered twice by accident.',
+      );
     }
     final total = _figure(_total);
     if (total == null || total.isZero || total.isNegative) {
-      return 'Say what the supplier is crediting back, which is the figure on '
-          'their credit note.';
+      return context.say(
+        'Say what the supplier is crediting back, which is the figure on their credit note.',
+      );
     }
     final tax = _figure(_tax);
     if (tax != null && tax > total) {
-      return 'The tax cannot be bigger than the credit it came out of.';
+      return context.say(
+        'The tax cannot be bigger than the credit it came out of.',
+      );
     }
     if (_currency.isNotEmpty && (_figure(_rate)?.isZero ?? true)) {
-      return 'Say what one $_currency is worth in this Book\'s money, so the '
-          'cost comes back out at a figure the books can use.';
+      return context.sayWith(
+        'Say what one {currency} is worth in this Book\'s money, so the cost comes back out at a figure the books can use.',
+        {'currency': _currency},
+      );
     }
     return null;
   }
@@ -215,13 +223,14 @@ class _ReturnToSupplierPageState extends State<ReturnToSupplierPage> {
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     return Scaffold(
-      appBar: AppBar(title: const Text('Goods back to a supplier')),
+      appBar: AppBar(title: Text(context.say('Goods back to a supplier'))),
       body: ListView(
         padding: const EdgeInsets.all(16),
         children: [
           Text(
-            'The stock goes back and the supplier owes you what it credits. No '
-            'money arrives with this, so nothing is recorded against the bank.',
+            context.say(
+              'The stock goes back and the supplier owes you what it credits. No money arrives with this, so nothing is recorded against the bank.',
+            ),
             style: theme.textTheme.bodySmall,
           ),
           const SizedBox(height: 16),
@@ -230,8 +239,10 @@ class _ReturnToSupplierPageState extends State<ReturnToSupplierPage> {
             Padding(
               padding: const EdgeInsets.only(bottom: 12),
               child: Text(
-                'The suppliers could not be read, so type the supplier\'s id '
-                'instead: $_readError',
+                context.sayWith(
+                  'The suppliers could not be read, so type the supplier\'s id instead: {readerror}',
+                  {'readerror': '${_readError}'},
+                ),
                 style: theme.textTheme.bodySmall,
               ),
             ),
@@ -241,15 +252,18 @@ class _ReturnToSupplierPageState extends State<ReturnToSupplierPage> {
                   _suppliers.any((one) => one.supplierId == _vendor.text)
                   ? _vendor.text
                   : null,
-              decoration: const InputDecoration(
-                labelText: 'Supplier already on the books',
+              decoration: InputDecoration(
+                labelText: context.say('Supplier already on the books'),
               ),
               items: [
                 for (final supplier in _suppliers)
                   DropdownMenuItem(
                     value: supplier.supplierId,
                     child: Text(
-                      '${supplier.name} · ${supplier.balance.toDecimalString()} owed',
+                      context.sayWith('{name} · {owed} owed', {
+                        'name': supplier.name,
+                        'owed': supplier.balance.toDecimalString(),
+                      }),
                     ),
                   ),
               ],
@@ -259,38 +273,44 @@ class _ReturnToSupplierPageState extends State<ReturnToSupplierPage> {
           if (_suppliers.isNotEmpty) const SizedBox(height: 8),
           TextField(
             controller: _vendor,
-            decoration: const InputDecoration(
-              labelText: 'Supplier',
-              helperText: 'Who the goods went back to, and who owes you.',
+            decoration: InputDecoration(
+              labelText: context.say('Supplier'),
+              helperText: context.say(
+                'Who the goods went back to, and who owes you.',
+              ),
             ),
             onChanged: (_) => setState(() {}),
           ),
           const SizedBox(height: 8),
           TextField(
             controller: _reference,
-            decoration: const InputDecoration(
-              labelText: 'Your reference for this return',
-              helperText: 'So the same return cannot be recorded twice.',
+            decoration: InputDecoration(
+              labelText: context.say('Your reference for this return'),
+              helperText: context.say(
+                'So the same return cannot be recorded twice.',
+              ),
             ),
             onChanged: (_) => setState(() {}),
           ),
           const SizedBox(height: 8),
           TextField(
             controller: _order,
-            decoration: const InputDecoration(
-              labelText: 'The purchase it reverses (if known)',
-              helperText: 'The supplier\'s own number on the purchase.',
+            decoration: InputDecoration(
+              labelText: context.say('The purchase it reverses (if known)'),
+              helperText: context.say(
+                'The supplier\'s own number on the purchase.',
+              ),
             ),
           ),
           const SizedBox(height: 8),
           TextField(
             controller: _total,
             keyboardType: const TextInputType.numberWithOptions(decimal: true),
-            decoration: const InputDecoration(
-              labelText: 'What they are crediting back',
-              helperText:
-                  'The gross figure on their credit note, in the money it was '
-                  'raised in.',
+            decoration: InputDecoration(
+              labelText: context.say('What they are crediting back'),
+              helperText: context.say(
+                'The gross figure on their credit note, in the money it was raised in.',
+              ),
             ),
             onChanged: (_) => setState(() {}),
           ),
@@ -298,24 +318,24 @@ class _ReturnToSupplierPageState extends State<ReturnToSupplierPage> {
           TextField(
             controller: _tax,
             keyboardType: const TextInputType.numberWithOptions(decimal: true),
-            decoration: const InputDecoration(
-              labelText: 'Tax inside that figure (if any)',
-              helperText:
-                  'Comes out of the credit rather than being added to it, so '
-                  'the reclaim is reversed for what was claimed.',
+            decoration: InputDecoration(
+              labelText: context.say('Tax inside that figure (if any)'),
+              helperText: context.say(
+                'Comes out of the credit rather than being added to it, so the reclaim is reversed for what was claimed.',
+              ),
             ),
             onChanged: (_) => setState(() {}),
           ),
           const SizedBox(height: 8),
           DropdownButtonFormField<String>(
             initialValue: _currency,
-            decoration: const InputDecoration(
-              labelText: 'Which money the credit is in',
+            decoration: InputDecoration(
+              labelText: context.say('Which money the credit is in'),
             ),
             items: [
-              const DropdownMenuItem(
+              DropdownMenuItem(
                 value: '',
-                child: Text('This Book\'s own money'),
+                child: Text(context.say('This Book\'s own money')),
               ),
               for (final currency in _held)
                 DropdownMenuItem(
@@ -333,11 +353,11 @@ class _ReturnToSupplierPageState extends State<ReturnToSupplierPage> {
                 decimal: true,
               ),
               decoration: InputDecoration(
-                labelText: 'Rate on the day of the return',
-                helperText:
-                    'How much one $_currency is worth in this Book\'s money. '
-                    'The engine converts at this rate and keeps what the '
-                    'supplier showed.',
+                labelText: context.say('Rate on the day of the return'),
+                helperText: context.sayWith(
+                  'How much one {currency} is worth in this Book\'s money. The engine converts at this rate and keeps what the supplier showed.',
+                  {'currency': '${_currency}'},
+                ),
               ),
               onChanged: (_) => setState(() {}),
             ),
@@ -345,25 +365,29 @@ class _ReturnToSupplierPageState extends State<ReturnToSupplierPage> {
           const SizedBox(height: 8),
           ListTile(
             contentPadding: EdgeInsets.zero,
-            title: const Text('Sent back on'),
+            title: Text(context.say('Sent back on')),
             subtitle: Text(_day(_returned)),
             trailing: TextButton(
               onPressed: _pickDay,
-              child: const Text('Change'),
+              child: Text(context.say('Change')),
             ),
           ),
           const SizedBox(height: 8),
           TextField(
             controller: _reason,
-            decoration: const InputDecoration(
-              labelText: 'Why it went back (if any)',
-              helperText: 'Damaged, wrong item, short delivery, and so on.',
+            decoration: InputDecoration(
+              labelText: context.say('Why it went back (if any)'),
+              helperText: context.say(
+                'Damaged, wrong item, short delivery, and so on.',
+              ),
             ),
           ),
           const SizedBox(height: 8),
           TextField(
             controller: _notes,
-            decoration: const InputDecoration(labelText: 'Notes (if any)'),
+            decoration: InputDecoration(
+              labelText: context.say('Notes (if any)'),
+            ),
           ),
           const SizedBox(height: 16),
           Card(
@@ -373,15 +397,14 @@ class _ReturnToSupplierPageState extends State<ReturnToSupplierPage> {
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   Text(
-                    'What this will write',
+                    context.say('What this will write'),
                     style: theme.textTheme.titleSmall,
                   ),
                   const SizedBox(height: 4),
                   Text(
-                    'Accounts payable goes down by what the supplier credits '
-                    'back, and purchases returns is credited by the same, so '
-                    'the cost taken in comes back out. No bank or cash account '
-                    'is touched.',
+                    context.say(
+                      'Accounts payable goes down by what the supplier credits back, and purchases returns is credited by the same, so the cost taken in comes back out. No bank or cash account is touched.',
+                    ),
                     style: theme.textTheme.bodySmall,
                   ),
                 ],
@@ -400,7 +423,11 @@ class _ReturnToSupplierPageState extends State<ReturnToSupplierPage> {
           const SizedBox(height: 16),
           FilledButton(
             onPressed: _saving ? null : _post,
-            child: Text(_saving ? 'Recording…' : 'Record the return'),
+            child: Text(
+              _saving
+                  ? context.say('Recording…')
+                  : context.say('Record the return'),
+            ),
           ),
           const SizedBox(height: 24),
         ],

@@ -28,8 +28,9 @@
 //!   otherwise, so an account whose normal side is not the literal `debit` is treated as credit-normal;
 //! * a trial balance moves a negative balance to the other column, and calls itself balanced only when
 //!   the two columns are equal to the last digit;
-//! * the income statement reads the period's activity, not the closing balance, and leaves an account
-//!   out entirely when its net movement runs against its natural side;
+//! * the income statement reads the period's activity, not the closing balance. Until 2027-01-01 it left an account out
+//!   when its period ran against its natural side, so its profit could disagree with the entries; it now shows that
+//!   account with a negative figure, worked out by `vimbai_ledger_services::statements`;
 //! * the balance sheet lists every asset, liability and equity account whether or not anything moved,
 //!   and carries no profit for the period, so it can legitimately fail to balance;
 //! * an account is refused for deletion while any journal line touches it;
@@ -39,6 +40,28 @@
 //! entry used to be allowed, which silently broke its own stamp and every stamp after it, and corrections
 //! belong in a reversing entry. A posted entry can therefore not be edited or deleted here, and a draft
 //! can be deleted but still not edited.
+
+pub mod account_activity;
+pub mod adjustment_journal;
+pub mod balance_queries;
+pub mod book_context;
+pub mod corrections;
+pub mod general_journal;
+pub mod integrity_status;
+pub mod journal_classification;
+pub mod journal_queries;
+pub mod pagination;
+pub mod payments_journal;
+pub mod posting_gateway;
+pub mod posting_receipts;
+pub mod purchases_journal;
+pub mod receipts_journal;
+pub mod reconciliation;
+pub mod registry;
+pub mod returns_journal;
+pub mod sales_journal;
+pub mod service;
+pub mod snapshot_queries;
 
 use std::collections::BTreeMap;
 
@@ -51,6 +74,9 @@ use vimbai_common::Money;
 use vimbai_ledger_core::double_entry::{validate_money_lines, ValidationError};
 use vimbai_ledger_core::hash_chain::{
     chain_state_from_digests, compute_entry_hash, journal_link_order, EntryDigest, GENESIS_HASH,
+};
+use vimbai_ledger_core::integrity::hash_chains::stored_journal::{
+    admit_stored, is_format_one, stamp_stored, BOOK_FIELD, FORMAT_FIELD, FORMAT_ONE,
 };
 use vimbai_store::amounts::{wire, WIRE_AMOUNT_SCALE};
 use vimbai_store::read::{field, flag, optional, or_default, refused, text};
@@ -65,9 +91,9 @@ use vimbai_store::{
 /// The source modules whose reference numbers the service keeps unique.
 /// The module that closes a year. Its entries are not trading: they move a year's profit to equity, so no report of what
 /// an account did should count them as though the business had traded again.
-pub const CLOSING_ENTRY_MODULE: &str = "YearEndClose";
+pub const CLOSING_ENTRY_MODULE: &str = vimbai_ledger_services::statements::CLOSING_ENTRY_MODULE;
 
-const REFERENCE_CHECKED: [&str; 20] = [
+const REFERENCE_CHECKED: [&str; 23] = [
     // each time an entry comes back it is posted once: the reference names the entry and the day
     super::repeating_entries::SOURCE,
     "Banking",
@@ -107,6 +133,13 @@ const REFERENCE_CHECKED: [&str; 20] = [
     // a tax is paid over once for the amount it was paid: the reference names the day, the tax account and the figure,
     // so pressing the same payment twice cannot pay the same tax twice while a second, different payment is its own entry
     "TaxLedger",
+    // a receipt is a document with a number: the same number twice is the same money recorded twice. Until 2027-01-01 the
+    // second was refused only when the Book happened to lack the account it would have been credited to
+    "CashReceiptsJournal",
+    // a fact stated with a reference is one event: the same reference twice is the same money recorded twice
+    "facts",
+    // a balance is moved once on a day: the reference names both accounts and the day
+    RECLASSIFICATION_MODULE,
     "Invoicing",
     "Multimodal",
     "SupplyChain",
@@ -120,10 +153,6 @@ fn zero() -> Money {
 
 fn is_zero(value: &Money) -> bool {
     *value == zero()
-}
-
-fn positive(value: &Money) -> bool {
-    *value > zero() && !is_zero(value)
 }
 
 // --- the chart of accounts ---
@@ -437,6 +466,92 @@ pub fn account_balance<G: Graph + ?Sized>(
     Ok(balance_of(account, &debit, &credit))
 }
 
+/// The source module of a reclassification: a balance moved from one account to another by a posted entry.
+pub const RECLASSIFICATION_MODULE: &str = "Reclassification";
+
+/// Move an account's whole balance on a day to another account of the same type, by a posted transfer entry.
+///
+/// This is how a provisional account a posting opened is moved into the account a person wants it in (ADR-015, item 4):
+/// the history of both accounts is kept, the entry says where the balance came from and why, and its reference names both
+/// accounts and the day, so pressing it twice moves nothing twice. An account with nothing in it has nothing to move.
+pub fn reclassify<G: Graph + ?Sized>(
+    graph: &G,
+    scope: &BookScope,
+    payload: &Value,
+) -> Result<Value, StoreError> {
+    let from = text(payload, "from_account");
+    let to = text(payload, "to_account");
+    let day = text(payload, "entry_date");
+    if from.trim().is_empty() || to.trim().is_empty() || day.trim().is_empty() {
+        return Err(refused(
+            "Say which account the balance moves from, which it moves to, and the day it moves.",
+        ));
+    }
+    if from == to {
+        return Err(refused(
+            "A balance cannot be moved to the account it is already in.",
+        ));
+    }
+    let source = require_account(graph, scope, &from)?;
+    let target = require_account(graph, scope, &to)?;
+    if field(&source, "account_type") != field(&target, "account_type") {
+        return Err(refused(&format!(
+            "Account {from} is {} and account {to} is {}. A reclassification moves a balance between accounts of the \
+             same kind; anything else is a correction to post as its own entry.",
+            field(&source, "account_type"),
+            field(&target, "account_type")
+        )));
+    }
+    let rows = movements(&entries(graph, scope)?, &from, None, Some(&day))?;
+    let (debit, credit) = totals(&rows);
+    let net = debit.minus(&credit);
+    if net.is_zero() {
+        return Err(refused(&format!(
+            "Account {from} holds nothing on {day}, so there is no balance to move."
+        )));
+    }
+    let magnitude = if net > zero() {
+        net.clone()
+    } else {
+        zero().minus(&net)
+    };
+    let amount = wire(&magnitude);
+    let nothing = wire(&zero());
+    let (to_line, from_line) = if net > zero() {
+        (
+            json!({"account_number": to, "debit": amount, "credit": nothing}),
+            json!({"account_number": from, "debit": nothing, "credit": amount}),
+        )
+    } else {
+        (
+            json!({"account_number": to, "debit": nothing, "credit": amount}),
+            json!({"account_number": from, "debit": amount, "credit": nothing}),
+        )
+    };
+    let why = text(payload, "reason");
+    let description = if why.trim().is_empty() {
+        format!(
+            "Balance of {from} {} moved to {to} {}",
+            field(&source, "name"),
+            field(&target, "name")
+        )
+    } else {
+        format!("Balance of {from} moved to {to}: {}", why.trim())
+    };
+    create_entry(
+        graph,
+        scope,
+        &json!({
+            "entry_date": day,
+            "description": description,
+            "status": "posted",
+            "source_module": RECLASSIFICATION_MODULE,
+            "reference_number": format!("RECLASS-{from}-{to}-{day}"),
+            "lines": [to_line, from_line],
+        }),
+    )
+}
+
 /// `GET /accounts/{number}/period-activity`: what the account did between two dates.
 pub fn account_period_activity<G: Graph + ?Sized>(
     graph: &G,
@@ -723,6 +838,34 @@ fn newest_first(mut rows: Vec<Value>) -> Vec<Value> {
     rows
 }
 
+/// Every posted journal line dated on or before `until`, as (account, entry id, debit, credit), in the money the Book keeps
+/// now. A report built from these can name the exact entries behind each of its figures.
+pub(crate) fn posted_lines_through<G: Graph + ?Sized>(
+    graph: &G,
+    scope: &BookScope,
+    until: &str,
+) -> Result<Vec<(String, String, Money, Money)>, StoreError> {
+    let mut lines = Vec::new();
+    for entry in entries(graph, scope)?
+        .iter()
+        .filter(|entry| posted(entry) && dated_on_or_before(entry, until))
+    {
+        for line in entry_lines(entry) {
+            let account_number = field(&line, "account_number");
+            if account_number.is_empty() {
+                continue;
+            }
+            lines.push((
+                account_number.to_string(),
+                field(entry, "id").to_string(),
+                money_or_nothing(&line, "debit")?,
+                money_or_nothing(&line, "credit")?,
+            ));
+        }
+    }
+    Ok(lines)
+}
+
 /// `POST /journal-entries/`: validated, stamped, and stored as one entry.
 pub fn create_entry<G: Graph + ?Sized>(
     graph: &G,
@@ -796,10 +939,12 @@ fn recover_protected_entry(
     lines.sort_by_key(|line| line["line_no"].as_u64());
     entry["lines"] = json!(lines);
     let id = field(&entry, "id");
-    let stamp = compute_entry_hash(field(&entry, "prev_hash"), &entry_payload(id, &entry))
-        .map_err(|_| {
-            StoreError::Conflict("protected journal has an invalid integrity stamp".into())
-        })?;
+    let stamp = if is_format_one(&entry) {
+        stamp_stored(field(&entry, "prev_hash"), &entry).map_err(|error| error.to_string())
+    } else {
+        compute_entry_hash(field(&entry, "prev_hash"), &entry_payload(id, &entry))
+    }
+    .map_err(|_| StoreError::Conflict("protected journal has an invalid integrity stamp".into()))?;
     if stamp != field(&entry, "entry_hash") {
         return Err(StoreError::Conflict(
             "protected journal contents changed after posting".into(),
@@ -833,7 +978,7 @@ fn write_posting<G: Graph + ?Sized>(
     scope: &BookScope,
     payload: &Value,
     draft: Option<&Value>,
-    reverses: Option<&str>,
+    reverses: Option<&Value>,
     receipt: Option<vimbai_store::PostingReceipt>,
     security: Option<&JournalSecurityGuard>,
 ) -> Result<Value, StoreError> {
@@ -881,11 +1026,16 @@ fn write_posting<G: Graph + ?Sized>(
 
     let mut body = body;
     if let Some(original) = reverses {
-        body["reverses_entry_id"] = json!(original);
+        body["reverses_entry_id"] = json!(field(original, "id"));
     }
     if let Some(code) = former_money(graph, scope, field(payload, RECORDED_IN))? {
         body[RECORDED_IN] = json!(code);
     }
+
+    // a new entry is committed under format 1, which also vouches for its Book, and for its money when it was recorded in money the
+    // Book used to keep
+    body[FORMAT_FIELD] = json!(FORMAT_ONE);
+    body[BOOK_FIELD] = json!(scope.book_id);
 
     let prev_hash = graph.store_journal_tip(scope)?;
 
@@ -895,8 +1045,10 @@ fn write_posting<G: Graph + ?Sized>(
     if let Some(object) = stamping.as_object_mut() {
         object.insert("lines".into(), Value::Array(lines.clone()));
     }
-    let stamp = compute_entry_hash(&prev_hash, &entry_payload(&entry_id, &stamping))
-        .map_err(|reason| refused(&format!("cannot stamp the entry: {reason}")))?;
+    // the ledger's one door, whatever this module has already checked: the entry is for this Book, it holds to the ledger's rules,
+    // a reversal is the whole mirror of the entry it takes back, and only then is it stamped
+    let stamp = admit_stored(&scope.book_id, &stamping, reverses, &prev_hash)
+        .map_err(|reason| refused(&format!("The ledger refused this entry: {reason}.")))?;
 
     let mut stored_body = body.clone();
     stored_body["entry_hash"] = json!(stamp);
@@ -1388,20 +1540,13 @@ pub(crate) fn write_reversal<G: Graph + ?Sized>(
     receipt: Option<vimbai_store::PostingReceipt>,
 ) -> Result<Value, StoreError> {
     let posting = reversal_posting(original, corrected)?;
-    write_posting(
-        graph,
-        scope,
-        &posting,
-        None,
-        Some(field(original, "id")),
-        receipt,
-        None,
-    )
+    write_posting(graph, scope, &posting, None, Some(original), receipt, None)
 }
 
 /// Exact, verified original and complete inverse posting prepared by accounting.
 pub struct PreparedReversal {
     target: JournalReversalTarget,
+    original: Value,
     posting: Value,
     debit_total: Money,
 }
@@ -1413,6 +1558,11 @@ impl PreparedReversal {
 
     pub fn posting(&self) -> &Value {
         &self.posting
+    }
+
+    /// The verified entry this reversal takes back, with its lines.
+    pub fn original(&self) -> &Value {
+        &self.original
     }
 
     pub fn debit_total(&self) -> &Money {
@@ -1439,10 +1589,14 @@ pub fn prepare_protected_reversal<G: Graph + ?Sized>(
     }
     lines.sort_by_key(|line| line["line_no"].as_u64());
     original["lines"] = json!(lines);
-    let stamp = compute_entry_hash(
-        field(&original, "prev_hash"),
-        &entry_payload(entry_id, &original),
-    )
+    let stamp = if is_format_one(&original) {
+        stamp_stored(field(&original, "prev_hash"), &original).map_err(|error| error.to_string())
+    } else {
+        compute_entry_hash(
+            field(&original, "prev_hash"),
+            &entry_payload(entry_id, &original),
+        )
+    }
     .map_err(|_| StoreError::Conflict("original journal cannot be verified for reversal".into()))?;
     if stamp != field(&original, "entry_hash") {
         return Err(StoreError::Conflict(
@@ -1460,6 +1614,7 @@ pub fn prepare_protected_reversal<G: Graph + ?Sized>(
     let debit_total = protected_journal_amount(&posting)?;
     Ok(PreparedReversal {
         target,
+        original,
         posting,
         debit_total,
     })
@@ -1482,7 +1637,7 @@ pub fn commit_protected_reversal<G: Graph + ?Sized>(
         scope,
         posting,
         None,
-        Some(target.entry_id()),
+        Some(reversal.original()),
         None,
         Some(security),
     );
@@ -1517,7 +1672,7 @@ fn reversal_posting(original: &Value, corrected: Option<&str>) -> Result<Value, 
 
     let description = field(original, "description");
     let reference = field(original, "reference_number");
-    Ok(json!({
+    let mut posting = json!({
         "entry_date": corrected
             .map(str::to_owned)
             .filter(|date| !date.is_empty())
@@ -1538,7 +1693,14 @@ fn reversal_posting(original: &Value, corrected: Option<&str>) -> Result<Value, 
         "source_module": if trading(original) { "Manual" } else { CLOSING_ENTRY_MODULE },
         "status": "posted",
         "lines": lines,
-    }))
+    });
+    // a reversal is in the money of the entry it takes back, so the two always come to nothing; an entry that said its money says it
+    // again here
+    let kept_in = field(original, RECORDED_IN);
+    if !kept_in.is_empty() {
+        posting[RECORDED_IN] = json!(kept_in);
+    }
+    Ok(posting)
 }
 
 /// `DELETE /journal-entries/{id}`: a draft can go, a posted entry cannot.
@@ -1582,6 +1744,9 @@ pub(crate) fn journal_stamp_matches(entry: &Value) -> bool {
     } else {
         predecessor
     };
+    if is_format_one(entry) {
+        return stamp_stored(predecessor, entry).is_ok_and(|hash| hash == stamp);
+    }
     let matches =
         |payload: &Value| compute_entry_hash(predecessor, payload).is_ok_and(|hash| hash == stamp);
     matches(&entry_payload(id, entry)) || matches(&legacy_payload(id, entry))
@@ -1627,8 +1792,13 @@ pub fn verify_journal_snapshot_at(
                 .unwrap_or(false)
         };
 
-        let exact = entry_payload(&entry_id, entry);
-        let payload = if matches(&exact) {
+        let exact = if is_format_one(entry) {
+            // committed under format 1: the kernel stamps the stored facts themselves
+            entry.clone()
+        } else {
+            entry_payload(&entry_id, entry)
+        };
+        let payload = if is_format_one(entry) || matches(&exact) {
             exact
         } else {
             let older = legacy_payload(&entry_id, entry);
@@ -2050,50 +2220,10 @@ fn income_statement_from(
 ) -> Result<Value, StoreError> {
     let from = optional(query, "start_date").ok_or_else(|| refused("start_date is required"))?;
     let until = optional(query, "end_date").ok_or_else(|| refused("end_date is required"))?;
-
-    let mut revenues = Vec::new();
-    let mut expenses = Vec::new();
-    let mut total_revenue = zero();
-    let mut total_expense = zero();
-
-    for account in accounts_of_type(chart, "revenue") {
-        let number = field(account, "account_number").to_string();
-        let (debit, credit) = totals(&movements(
-            all.iter().filter(|entry| trading(entry)),
-            &number,
-            Some(&from),
-            Some(&until),
-        )?);
-        let net = credit.minus(&debit);
-        // an account whose period runs against its natural side is left out entirely
-        if positive(&net) {
-            total_revenue = total_revenue.plus(&net);
-            revenues.push(json!({"category": field(account, "name"), "amount": wire(&net)}));
-        }
-    }
-
-    for account in accounts_of_type(chart, "expense") {
-        let number = field(account, "account_number").to_string();
-        let (debit, credit) = totals(&movements(
-            all.iter().filter(|entry| trading(entry)),
-            &number,
-            Some(&from),
-            Some(&until),
-        )?);
-        let net = debit.minus(&credit);
-        if positive(&net) {
-            total_expense = total_expense.plus(&net);
-            expenses.push(json!({"category": field(account, "name"), "amount": wire(&net)}));
-        }
-    }
-
-    Ok(json!({
-        "start_date": from,
-        "end_date": until,
-        "revenues": revenues,
-        "expenses": expenses,
-        "net_income": wire(&total_revenue.minus(&total_expense)),
-    }))
+    // the ledger's services add it up, so the profit is the entries' profit: an account whose period ran against its
+    // usual side, such as a month whose refunds were more than its sales, is shown with a negative figure, not left out
+    let ledger = vimbai_ledger_services::statements::Ledger::read(chart, all)?;
+    Ok(ledger.profit_and_loss(&from, &until).to_json())
 }
 
 /// `GET /balance-sheet/`: every asset, liability and equity account as of a date.
@@ -2211,7 +2341,8 @@ fn balance_sheet_from(
 /// balances, so the cash it moved is exactly the negative of everything else it moved; grouping those other lines by
 /// their account's type gives each class its share to the last digit, with nothing left over:
 ///
-/// * revenue and expense accounts are operating - trading;
+/// * revenue and expense accounts are operating - trading - and so are the working-capital accounts, found by their
+///   purpose: money from customers, for stock, to suppliers, staff and the tax office (`WORKING_CAPITAL_ROLES`);
 /// * other asset accounts are investing - buying or selling what the business uses;
 /// * liability and equity accounts are financing - borrowing, repaying, and what the owners put in or took out.
 ///
@@ -2222,6 +2353,22 @@ fn balance_sheet_from(
 /// by construction and a statement can never disagree with itself. The cash book's own total is reported beside it,
 /// because the two are kept by different rules (a cash book account can be opened with a balance that was never an
 /// entry) and a person should be told when they differ rather than shown one and left to assume.
+/// The purposes whose balances are the business's working capital: what customers owe, the stock, what was paid ahead,
+/// what is owed to suppliers, staff and the tax office. Money moving through them is operating, not investing or
+/// financing, though they sit among the assets and liabilities.
+const WORKING_CAPITAL_ROLES: [&str; 10] = [
+    "receivable",
+    "doubtful_allowance",
+    "inventory",
+    "prepaid",
+    "payable",
+    "accrued",
+    "tax_payable",
+    "net_pay_payable",
+    "statutory_payable",
+    "suspense",
+];
+
 /// One class of a cash flow statement: its heading, the counterpart accounts that actually moved money through cash,
 /// and how many accounts in that class moved nothing (a count, never a row of zeros).
 struct FlowClass<'a> {
@@ -2254,12 +2401,49 @@ pub fn cash_flow<G: Graph + ?Sized>(
         cash_accounts,
         &[("current_balance", "balance_currency")],
     )?;
-    if !cash_accounts.iter().any(|row| flag(row, "is_active")) {
+    let mut cash_accounts = cash_accounts;
+    let cash_book_kept = cash_accounts.iter().any(|row| flag(row, "is_active"));
+    if !cash_book_kept {
+        // no cash book yet: the chart's own money accounts, found by purpose, are where the money moved
+        cash_accounts = money_accounts_of_chart(graph, scope)?
+            .into_iter()
+            .map(|(number, name)| json!({"account_code": number, "account_name": name, "is_active": true}))
+            .collect();
+    }
+    if cash_accounts.is_empty() {
         return Err(no_cash_account());
     }
     let all = entries(graph, scope)?;
     let chart = accounts(graph, scope)?;
-    cash_flow_from(&chart, &all, &cash_accounts, query)
+    let mut statement = cash_flow_from(&chart, &all, &cash_accounts, query)?;
+    if !cash_book_kept {
+        // there is no second record of the money to compare with, so nothing disagrees
+        statement["cash_book_kept"] = json!(false);
+        statement["cash_book_total"] = statement["closing_cash"].clone();
+        statement["agrees_with_cash_book"] = json!(true);
+    } else {
+        statement["cash_book_kept"] = json!(true);
+    }
+    Ok(statement)
+}
+
+/// The accounts a Book's chart keeps for money, by their purpose (`cash` and `bank`), with their names.
+pub fn money_accounts_of_chart<G: Graph + ?Sized>(
+    graph: &G,
+    scope: &BookScope,
+) -> Result<Vec<(String, String)>, StoreError> {
+    Ok(accounts(graph, scope)?
+        .iter()
+        .filter(|account| matches!(field(account, "role"), "cash" | "bank"))
+        .filter(|account| !flag(account, "is_header"))
+        .map(|account| {
+            (
+                field(account, "account_number").to_string(),
+                field(account, "name").to_string(),
+            )
+        })
+        .filter(|(number, _)| !number.is_empty())
+        .collect())
 }
 
 fn no_cash_account() -> StoreError {
@@ -2298,6 +2482,13 @@ fn cash_flow_from(
             .map(|account| field(account, "account_type").to_string())
             .unwrap_or_default()
     };
+    let role_of = |number: &str| -> String {
+        chart
+            .iter()
+            .find(|account| field(account, "account_number") == number)
+            .map(|account| field(account, "role").to_string())
+            .unwrap_or_default()
+    };
     let name_of = |number: &str| -> String {
         chart
             .iter()
@@ -2332,11 +2523,17 @@ fn cash_flow_from(
             if is_zero(&signed) {
                 continue;
             }
-            let slot = match kind_of(&number).as_str() {
-                "revenue" | "expense" => Some(0usize),
-                "asset" => Some(1),
-                "liability" | "equity" => Some(2),
-                _ => None,
+            let slot = if WORKING_CAPITAL_ROLES.contains(&role_of(&number).as_str()) {
+                // money from customers and to suppliers, staff and the tax office is trading, whichever side of the
+                // balance sheet the debt sat on (IAS 7.14)
+                Some(0usize)
+            } else {
+                match kind_of(&number).as_str() {
+                    "revenue" | "expense" => Some(0usize),
+                    "asset" => Some(1),
+                    "liability" | "equity" => Some(2),
+                    _ => None,
+                }
             };
             match slot {
                 Some(index) => by_class[index].push((name_of(&number), signed.negate())),
@@ -3006,7 +3203,7 @@ mod tests {
     }
 
     #[test]
-    fn the_income_statement_reads_the_period_and_hides_accounts_running_the_other_way() {
+    fn the_income_statement_reads_the_period_and_shows_accounts_running_the_other_way() {
         let graph = FakeGraph::queue(vec![
             vec![
                 entry(
@@ -3036,10 +3233,14 @@ mod tests {
             &json!({"start_date": "2026-03-01", "end_date": "2026-03-31"}),
         )
         .expect("income statement");
-        // revenue nets to -500 and is left out; expenses net to -1100 and are left out too
-        assert_eq!(answer["revenues"], json!([]));
-        assert_eq!(answer["expenses"], json!([]));
-        assert_eq!(answer["net_income"], json!("0.000000"));
+        // revenue nets to -500 and expenses to -1100; both are shown, so the profit is the entries' profit. Until
+        // 2027-01-01 both were left out and the profit read 0.
+        assert_eq!(
+            answer["revenues"],
+            json!([{"category": "revenue 4000", "amount": "-500.000000"}])
+        );
+        assert_eq!(answer["expenses"][0]["amount"], json!("-1100.000000"));
+        assert_eq!(answer["net_income"], json!("600.000000"));
     }
 
     #[test]
@@ -3362,7 +3563,9 @@ mod tests {
                 account("4000", "revenue", "credit"),
             ],
             vec![],
-            vec![json!({"id": "e-9", "created_at": "2026-01-01T00:00:00", "entry_hash": "abc"})],
+            vec![
+                json!({"id": "e-9", "created_at": "2026-01-01T00:00:00", "entry_hash": "ab".repeat(32)}),
+            ],
             vec![json!({"id": "e-1"})],
         ]);
         let answer = create_entry(
@@ -3375,7 +3578,8 @@ mod tests {
             ]}),
         )
         .expect("entry");
-        assert_eq!(answer["prev_hash"], json!("abc"));
+        assert_eq!(answer["prev_hash"], json!("ab".repeat(32)));
+        assert_eq!(answer["hash_format"], json!("1"));
         let stamp = answer["entry_hash"].as_str().expect("stamp");
         assert_eq!(stamp.len(), 64);
     }
@@ -3397,6 +3601,41 @@ mod tests {
         assert_eq!(answer["valid"], json!(true));
         assert_eq!(answer["entries_checked"], json!(1));
         assert_eq!(answer["legacy_stamped"], json!([]));
+    }
+
+    #[test]
+    fn a_history_that_moves_from_the_old_stamp_to_format_one_verifies_and_a_change_after_the_move_is_found(
+    ) {
+        let line = |debit: &str, credit: &str, account: &str| json!({"account_number": account, "debit": debit, "credit": credit, "description": "", "line_no": 1});
+        let mut old = json!({"id": "e-1", "entry_date": "2026-03-15", "description": "sale",
+                             "reference_number": "", "source_module": "Manual", "status": "posted",
+                             "created_at": "2026-03-15T10:00:00",
+                             "lines": [line("10.000000", "0.000000", "1000")]});
+        let first = compute_entry_hash(GENESIS_HASH, &entry_payload("e-1", &old)).expect("stamp");
+        old["entry_hash"] = json!(first);
+        old["prev_hash"] = json!(GENESIS_HASH);
+        let mut new = json!({"id": "e-2", "entry_date": "2026-03-16", "description": "rent",
+                             "reference_number": "", "source_module": "Manual", "status": "posted",
+                             "created_at": "2026-03-16T10:00:00", "hash_format": "1", "ledger_book": "book-1",
+                             "lines": [line("5.000000", "0.000000", "6000")]});
+        let second = stamp_stored(&first, &new).expect("stamp");
+        new["entry_hash"] = json!(second);
+        new["prev_hash"] = json!(first);
+        assert!(journal_stamp_matches(&new));
+        let whole = verify_journal_snapshot(vec![old.clone(), new.clone()]);
+        assert_eq!(
+            (whole["valid"].clone(), whole["entries_checked"].clone()),
+            (json!(true), json!(2)),
+            "{whole}"
+        );
+        let mut moved = new.clone();
+        moved["ledger_book"] = json!("book-2");
+        assert!(!journal_stamp_matches(&moved));
+        let mut edited = new;
+        edited["lines"][0]["account_number"] = json!("6100");
+        assert!(!journal_stamp_matches(&edited));
+        let broken = verify_journal_snapshot(vec![old, edited]);
+        assert_eq!(broken["valid"], json!(false), "{broken}");
     }
 
     #[test]

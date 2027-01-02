@@ -1,3 +1,15 @@
+# src/resource_management/verification.rs
+
+## As built, 2027-01-01
+
+A capped run and an uncapped run over the same items agree on everything the capped run examined, and the capped run stays marked incomplete. Partial work never upgrades to a full result.
+
+| Rule | Where it is tested |
+| --- | --- |
+| A capped run agrees on what it read and stays incomplete | `a_capped_run_agrees_on_what_it_read_and_stays_incomplete` in this file |
+
+## The design
+
 # Ownership
 
 This file owns the Ledger Core `resource_management/verification` contract for financial validation executor. Its implementation or test destination, `rust/crates/kernel/ledger-core/src/resource_management/verification.rs`, is planned in the [pinned crate design](https://github.com/Benwellonedge28/Vimbai/blob/2187ba166dcc30a77bdfd54f24547caff9a3f0cb/rust/crates/kernel/ledger-core/LEDGER-DESIGN.md) and is not implemented at this commit.

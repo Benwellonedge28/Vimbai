@@ -45,3 +45,7 @@ Version `book_id`, `organisation_ref`, `member_ref`, `relation_revision`, `autho
 # Testing
 
 **Proposed; NotRun.** At src/collections/removal.rs, use an isolated fixture for this contract: For removal, bind the collections record to a stable scoped reference and effective edition; separate the planned, applied and independently verified states. Feed a contrasting observation with identical presentation but conflicting provenance; verify the original scope and no protected effect.
+
+## As built, 2027-01-02
+
+Built in `removal.rs`. Tested by `removal_takes_it_out_of_the_collection_only`.

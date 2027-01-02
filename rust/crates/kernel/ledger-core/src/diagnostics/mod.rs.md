@@ -1,3 +1,11 @@
+# diagnostics/mod.rs
+
+## As built, 2027-01-01
+
+What the kernel reports about a refusal or a check, and nothing more: its kind, the rule it upholds, how much it matters, a safe description and the work it took. Diagnostics never decide or change a result.
+
+## The design
+
 # Ownership
 
 This file owns the Ledger Core `diagnostics/mod` contract for authorized operator or reviewer. Its implementation or test destination, `rust/crates/kernel/ledger-core/src/diagnostics/mod.rs`, is planned in the [pinned crate design](https://github.com/Benwellonedge28/Vimbai/blob/2187ba166dcc30a77bdfd54f24547caff9a3f0cb/rust/crates/kernel/ledger-core/LEDGER-DESIGN.md) and is not implemented at this commit.

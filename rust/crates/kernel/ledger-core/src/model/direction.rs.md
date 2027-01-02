@@ -1,3 +1,15 @@
+# src/model/direction.rs
+
+## As built, 2027-01-01
+
+Which side a line is on: debit or credit, and nothing else. A reversal swaps the side explicitly; the side is never read from the sign of a figure as it happens to be shown.
+
+| Rule | Where it is tested |
+| --- | --- |
+| A side is read from the line and a reversal swaps it | `a_side_is_read_from_the_line_and_a_reversal_swaps_it` in this file |
+
+## The design
+
 <!-- Ledger Core direction; planned design only, no implementation claimed. -->
 
 # Ownership

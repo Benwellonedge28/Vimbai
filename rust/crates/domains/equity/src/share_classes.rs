@@ -143,7 +143,7 @@ pub fn list_issuances<G: Graph + ?Sized>(
     class_id: &str,
 ) -> Result<Value, StoreError> {
     get_class(graph, scope, class_id)?;
-    let rows = Records::new(graph, SHARE_ISSUANCE).list(scope, 1000)?;
+    let rows = Records::new(graph, SHARE_ISSUANCE).all_or_page(scope, 1000)?;
     Ok(Value::Array(
         rows.into_iter()
             .filter(|row| row.get("share_class_id").and_then(Value::as_str) == Some(class_id))

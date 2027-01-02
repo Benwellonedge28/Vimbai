@@ -104,3 +104,7 @@ Version `CostObjectId`, `SourceRef`, `Currency`, `MethodEdition`, `AccountingBas
 ## Testing
 
 **Proposed; NotRun.** A USD 100 pool has USD 80 evidenced allocations and USD 20 unassigned. Preserve all amounts and do not recognize a fabricated USD 20 allocation. Separate negative fixture: keep the other pinned inputs and the numeric value equal, but substitute the evidence record for departments from another Book or owner revision. The current departments evidence must not qualify, even with equal values; neither record is rewritten.
+
+## As built, 2027-01-02
+
+Built in `dimensions/departments.rs`. Tested by `an_entry_keeps_the_edition_it_referenced`.

@@ -55,3 +55,7 @@ Historical named case `ACC103-06` (NotRun), exact verified owner master line 211
 File-specific proposed acceptance (NotRun): Provider observation 20 lacks an applied obligation record; display 20 observation and application unknown.
 
 [ACC103-06 acceptance](../../../ACCOUNTING-DESIGN.md) (NotRun). Cover this file’s exact invariant with qualifying and failing fixtures, checking typed result, scope/edition, and any actual owner outcome rather than a display status.
+
+## As built, 2027-01-02
+
+Built in `tax_accounting/indirect_tax/settlement.rs`. Tested by `a_paid_label_is_not_settlement`.

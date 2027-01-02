@@ -49,3 +49,7 @@ Version `container_edition`, `book_id`, `manifest_revision`, `scope_ref`, `compa
 File-specific proposed acceptance (NotRun): A descriptor marks ranges 0-9 and 10-19; observed range 0-9 alone leaves coverage 10 of 20, not complete.
 
 Apply [B03](../../../BOOKS-ACCEPTANCE-167.md#b03) plus the named invariant. Check exact amounts and scope, independent receipts and no unintended writes. Planned acceptance is **NotRun**.
+
+## As built, 2027-01-02
+
+Built in `boundaries.rs`. Tested by `the_last_chunk_is_the_short_one`.

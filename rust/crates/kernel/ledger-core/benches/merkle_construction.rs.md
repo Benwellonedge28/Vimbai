@@ -1,3 +1,11 @@
+# benches/merkle_construction.rs
+
+## As built, 2027-01-01
+
+What building a Merkle root costs, whole and leaf by leaf. Run with `cargo bench -p vimbai-ledger-core --bench merkle_construction`. Both ways give the same root over 1,001 leaves; without the last leaf the root differs.
+
+## The design
+
 # Ownership
 
 This file owns benchmark fixture leaf-set identity and complete owner-supplied Merkle evidence comparison for the kernel/ledger-core/benches benchmark design. The exact planned path is identified at [`rust/crates/kernel/ledger-core/LEDGER-DESIGN.md`](../LEDGER-DESIGN.md#L1960). It establishes a documentary contract and proposed qualification criterion, not current executable behavior.

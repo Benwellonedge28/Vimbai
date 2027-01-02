@@ -1,3 +1,9 @@
+## As built, 2026-12-29
+
+This section describes the current code. Everything below it is the earlier design; where it says no Rust file exists, it is out of date.
+
+There is no Rust file for this page. Not built as files: a Book's own basis is added with `StandardsRegistry::with_own`.
+
 <!-- Standards custom authority contract; planned design only, no implementation claimed. -->
 
 # Ownership

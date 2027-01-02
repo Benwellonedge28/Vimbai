@@ -45,3 +45,7 @@ Version `container_edition`, `book_id`, `manifest_revision`, `scope_ref`, `compa
 # Testing
 
 **Proposed; NotRun.** On isolated Book fixtures verify use approved library interfaces for package integrity and confidentiality; never design new primitives. Verify actual package bytes and scope before reference activation; transport metadata is not verified content. For event provider, enforce current scope and emit versioned, redacted output. Visibility and delivery outcome must not be interpreted as an authority decision. A violating edition or mismatched scoped identity cannot change an existing authoritative owner record. Reconcile original stable Book, owner and source edition; equal counts or labels do not repair a broken relationship.
+
+## As built, 2027-01-02
+
+Built in `event_provider.rs`. Tested by `events_are_versioned_redacted_and_not_proof_of_visibility`.

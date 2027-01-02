@@ -1,3 +1,9 @@
+## As built, 2026-12-28
+
+This section describes the current code. Everything below it is the earlier design; where it says no Rust file exists, it is out of date.
+
+There is no Rust file for this page. What it would hold is the list of tags the caller gives `negotiate`; the app gives the person's choice, then the phone's language.
+
 <!-- Internationalisation user contract; planned design only, no implementation claimed. -->
 
 # Ownership

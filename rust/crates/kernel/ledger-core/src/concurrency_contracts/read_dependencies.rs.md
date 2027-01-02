@@ -1,3 +1,15 @@
+# src/concurrency_contracts/read_dependencies.rs
+
+## As built, 2027-01-01
+
+Everything a proposal read and relied on, with the edition read. These become the expected state the store checks at commit.
+
+| Rule | Where it is tested |
+| --- | --- |
+| What was read is what the commit expects | `what_was_read_is_what_the_commit_expects` in this file |
+
+## The design
+
 # Ownership
 
 This file owns the Ledger Core `concurrency_contracts/read_dependencies` contract for atomic posting or reversal executor. Its source destination, `rust/crates/kernel/ledger-core/src/concurrency_contracts/read_dependencies.rs`, is planned in the [pinned crate design](https://github.com/Benwellonedge28/Vimbai/blob/2187ba166dcc30a77bdfd54f24547caff9a3f0cb/rust/crates/kernel/ledger-core/LEDGER-DESIGN.md) and is not implemented at this commit.

@@ -1,3 +1,13 @@
+## As built, 2026-12-28
+
+This section describes the current code. Everything below it is the earlier design; where it says no Rust file exists, it is out of date.
+
+`SchemeId`, written `namespace/key`, such as `book/account-groups`.
+
+| Rule | Where it is tested |
+| --- | --- |
+| A scheme identity reads back as written | `a_scheme_identity_reads_back_as_written` in `identity/scheme_id.rs` |
+
 <!-- Classification scheme id contract; planned design only, no implementation claimed. -->
 
 # Ownership

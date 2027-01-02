@@ -45,3 +45,7 @@ Carry FundId, RestrictionEdition, ExactPosition, DurableEffect with schema versi
 # Testing
 
 **Proposed; NotRun.** Historic principal 100 and earnings 12 retain independent scope and evidence; missing restriction basis remains unresolved.
+
+## As built, 2027-01-02
+
+Built in `fund_accounting/endowments.rs`. Tested by `the_corpus_is_protected`.

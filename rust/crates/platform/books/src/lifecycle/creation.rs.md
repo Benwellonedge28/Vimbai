@@ -45,3 +45,7 @@ Version persisted or exchanged evidence. Bind scope, Book/organisation identity,
 # Testing
 
 **Proposed; NotRun.** On isolated Book fixtures verify require explicit selected descriptor or supported legacy tier, stable operation and deterministic ready check before owner activation. A violating edition or mismatched scoped identity cannot change an existing authoritative owner record. Retain history only for the same authoritative Book/owner; creating a separate legal entity never transfers existing history, rights or finances.
+
+## As built, 2027-01-02
+
+Built in `creation.rs`. Tested by `nothing_named_is_refused_and_a_tier_is_kept`.

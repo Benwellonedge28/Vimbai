@@ -45,3 +45,7 @@ Version persisted or exchanged evidence. Bind scope, Book/organisation identity,
 # Testing
 
 **Proposed; NotRun.** On isolated Book fixtures verify represent descriptor identity/revision separately from preserved legacy tier; unknown or omitted classification never asserts Personal. A violating edition or mismatched scoped identity cannot change an existing authoritative owner record. For shared profile rules test each selected descriptor: Personal, Household, Community, Hustle, Sole Trader and Company; unknown legacy descriptors remain unresolved.
+
+## As built, 2027-01-02
+
+Built in `book_type.rs`. Tested by `six_profiles_have_distinct_ids_and_an_unresolved_book_is_not_personal`.

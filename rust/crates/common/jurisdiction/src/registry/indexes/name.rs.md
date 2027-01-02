@@ -1,3 +1,9 @@
+## As built, 2026-12-28
+
+This section describes the current code. Everything below it is the earlier design; where it says no Rust file exists, it is out of date.
+
+There is no Rust file for this page: it would hold nothing of its own. It is `find_by_name` in `resolution/name_resolution.rs`, which reads every name; an index is not needed at 250 places.
+
 <!-- Jurisdiction name contract; planned design only, no implementation claimed. -->
 
 # Ownership

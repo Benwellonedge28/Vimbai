@@ -1,3 +1,11 @@
+# tests/support/checkpoints.rs
+
+## As built, 2027-01-01
+
+Histories and checkpoints for the integration tests: a Book of three sales with its commitments in order, and the same with the last one missing.
+
+## The design
+
 # Ownership
 
 This file owns synthetic opaque checkpoint evidence fixture references for the kernel/ledger-core/tests/support test fixture contract. The exact planned path is identified at [`rust/crates/kernel/ledger-core/LEDGER-DESIGN.md`](../../LEDGER-DESIGN.md#L1836). It establishes a documentary contract and proposed qualification criterion, not current executable behavior.

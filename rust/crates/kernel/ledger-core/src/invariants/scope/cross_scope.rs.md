@@ -1,3 +1,15 @@
+# src/invariants/scope/cross_scope.rs
+
+## As built, 2027-01-01
+
+An entry that moves money between Books is two entries, one in each, linked by a reference both carry. No single entry holds lines of two Books.
+
+| Rule | Where it is tested |
+| --- | --- |
+| A transfer between books is two linked entries in two books | `a_transfer_between_books_is_two_linked_entries_in_two_books` in this file |
+
+## The design
+
 # Ownership
 
 This file owns the invariants / scope / cross scope financial integrity contract over supplied exact records and independently supplied immutable evidence.

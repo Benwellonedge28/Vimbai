@@ -1,3 +1,13 @@
+## As built, 2026-12-28
+
+This section describes the current code. Everything below it is the earlier design; where it says no Rust file exists, it is out of date.
+
+`KnownPeriod`: the day a revision was recorded and the day another replaced it.
+
+| Rule | Where it is tested |
+| --- | --- |
+| A revision that was replaced is not what is known now | `a_change_is_neither_known_before_it_is_recorded_nor_in_effect_before_its_day` in `temporal/temporal_query.rs` |
+
 <!-- Knowledge time scoped evidence; planned design only, no implementation claimed. -->
 
 # Ownership

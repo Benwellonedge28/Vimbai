@@ -1,3 +1,15 @@
+# currency/amount_binding.rs
+
+## As built, 2027-01-01
+
+An amount bound to its currency and to the basis it is stated on: as entered, in the Book's functional money, or for a report. An amount is never moved from one basis to another by relabelling; a conversion makes a new amount.
+
+| Rule | Where it is tested |
+| --- | --- |
+| The same figure on another basis or in another currency is another amount | `the_same_figure_on_another_basis_or_in_another_currency_is_another_amount` in this file |
+
+## The design
+
 <!-- Ledger Core amount binding; planned design only, no implementation claimed. -->
 
 # Ownership

@@ -55,3 +55,7 @@ LS95-08 (NotRun), in the owning [Ledger Services design](../../LEDGER-SERVICES-D
 **File-specific proposed acceptance (NotRun):** Two simulated evidence results share a success label but assert different record type references; reader reports exact supplied type and missing/mismatched coverage rather than generic proof.
 
 Original acceptance trace: `LS95-08`. This is design qualification only; execution and owner acceptance remain NotRun.
+
+## As built, 2027-01-01
+
+Built in `proof_verification.rs`. The ledger kernel's own types are reused rather than made again.

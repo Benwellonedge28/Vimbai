@@ -57,3 +57,7 @@ New local acceptance (NotRun): Three checks declared, two observed pass and one 
 Historical reference LS95-05 below is unresolved in the exact pinned master or missing linked suite; it is retained as historical context, not recovered execution or case evidence.
 
 LS95-05 (NotRun), in the owning [Ledger Services design](../../LEDGER-SERVICES-DESIGN.md). Exercise a qualifying result and then alter the exact input implicated by this rule. Assert the grade, evidence reference and preserved prior edition rather than only checking success.
+
+## As built, 2027-01-01
+
+Built in `verification.rs`. Tested by `a_receipt_verifies_and_an_observation_alone_only_completes`. The ledger kernel's own types are reused rather than made again.

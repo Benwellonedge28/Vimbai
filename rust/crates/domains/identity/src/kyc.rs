@@ -198,7 +198,7 @@ pub fn profile_for_subject(
     scope: &BookScope,
     subject_id: &str,
 ) -> Result<Value, StoreError> {
-    let held = Records::new(graph, PROFILE).list(scope, 500)?;
+    let held = Records::new(graph, PROFILE).all_or_page(scope, 500)?;
     let mut mine: Vec<Value> = held
         .into_iter()
         .filter(|profile| field(profile, "subject_id") == subject_id)

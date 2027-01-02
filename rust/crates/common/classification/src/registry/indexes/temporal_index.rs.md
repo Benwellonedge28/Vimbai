@@ -1,3 +1,9 @@
+## As built, 2026-12-28
+
+This section describes the current code. Everything below it is the earlier design; where it says no Rust file exists, it is out of date.
+
+There is no Rust file for this page. What it would hold is plain reads in `registry/registry.rs`; an index is not needed at the sizes held.
+
 <!-- Classification temporal index contract; planned design only, no implementation claimed. -->
 
 # Ownership

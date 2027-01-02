@@ -1,3 +1,11 @@
+# src/invariants/history/mod.rs
+
+## As built, 2027-01-01
+
+What history must keep: an entry read is the entry committed, each entry counts once, and a view as known on a day stays as it was.
+
+## The design
+
 # Ownership
 
 This file owns the invariants / history / mod financial integrity contract over supplied exact records and independently supplied immutable evidence.

@@ -47,3 +47,7 @@ Version `summary_ref, book_scope_ref, observation_interval, source_edition, obse
 **Proposed acceptance (NotRun):** Given a toy summary S of Book B with two report pages expected, first page reports three covered components and the second page is absent, output observed count 3 and total coverage Unknown; do not report all components healthy. Synthetic private note is not included. No telemetry transmission, content access or action.
 
 This specification does not claim executed tests, runtime verification, or protected authorization.
+
+## As built, 2027-01-02
+
+Built in `mod.rs`. Tested by `a_partial_count_says_it_is_partial`.

@@ -45,3 +45,7 @@ Encode scope, version, typed status and cut independently from projected labels.
 # Testing
 
 **Proposed; NotRun.** Synthetic: A successor Company may reference predecessor history without authority to view it. No external or owner state changes.
+
+## As built, 2027-01-02
+
+Built in `references.rs`. Tested by `a_reference_is_not_permission_to_view`.

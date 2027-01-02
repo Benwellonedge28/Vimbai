@@ -194,7 +194,7 @@ pub fn list_provisions<G: Graph + ?Sized>(
     )?;
     let standing_now = standing(graph, scope, &allowance)?;
     let mut rows: Vec<Value> = Records::new(graph, DOUBTFUL_DEBT_PROVISION_JOURNAL)
-        .list(scope, 5000)?
+        .all_or_page(scope, 5000)?
         .into_iter()
         .filter(|row| {
             period.trim().is_empty()

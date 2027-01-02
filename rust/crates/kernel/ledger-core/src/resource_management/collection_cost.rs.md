@@ -1,3 +1,15 @@
+# resource_management/collection_cost.rs
+
+## As built, 2027-01-01
+
+What holding a set of records costs: how many there are and how many bytes they take, measured separately.
+
+| Rule | Where it is tested |
+| --- | --- |
+| Two sets of three with different lengths report different sizes | `two_sets_of_three_with_different_lengths_report_different_sizes` in this file |
+
+## The design
+
 # Ownership
 
 This file owns the Ledger Core `resource_management/collection_cost` contract for financial validation executor. Its implementation or test destination, `rust/crates/kernel/ledger-core/src/resource_management/collection_cost.rs`, is planned in the [pinned crate design](https://github.com/Benwellonedge28/Vimbai/blob/2187ba166dcc30a77bdfd54f24547caff9a3f0cb/rust/crates/kernel/ledger-core/LEDGER-DESIGN.md) and is not implemented at this commit.

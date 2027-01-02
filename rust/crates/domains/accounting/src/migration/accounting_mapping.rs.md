@@ -54,3 +54,7 @@ Version the applicable `SourceId, TargetId, MappingRevision, ManifestRef, Ledger
 File-specific acceptance (NotRun): Two legacy accounts named Cash map to separate target IDs; verify crosswalk preserves both and flags missing mapping for third ID.
 
 Run [ACC105-05](../../ACCOUNTING-EVIDENCE-ACCEPTANCE-105.md#acc105-05) plus a module-specific test for the following rule: Preserve original account and source identities with unique target mappings; do not infer equivalence from labels. Assert the affected records and evidence links, not just totals. New behavior remains NotRun.
+
+## As built, 2027-01-02
+
+Built in `migration/accounting_mapping.rs`. Tested by `same_labels_stay_separate`.

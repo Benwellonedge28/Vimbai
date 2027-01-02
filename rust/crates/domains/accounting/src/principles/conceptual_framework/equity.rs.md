@@ -45,3 +45,7 @@ Version `FactId, EntityScope, FactRevision, EconomicClass, TreatmentRule` with c
 # Testing
 
 **Proposed; NotRun.** **Same amount, different meaning / NotRun.** Provide a USD 500 owner contribution and USD 500 qualified earned fee with distinct origins. Classify only the fee as income. Repeat with missing owner evidence; return pending for that line, not revenue. Separate synthetic fixture: Keep the numeric values equal but substitute the scoped equity evidence from another Book or owner revision. The result remains unqualified; neither source record is rewritten.
+
+## As built, 2027-01-02
+
+Built in `principles/conceptual_framework/equity.rs`. Tested by `equity_is_what_is_left`.

@@ -1,3 +1,15 @@
+# src/posting/batch/validation.rs
+
+## As built, 2027-01-01
+
+A batch passes only when every member does. Balanced totals across the batch cannot hide a member that fails on its own.
+
+| Rule | Where it is tested |
+| --- | --- |
+| Two lopsided members that offset each other both fail | `two_lopsided_members_that_offset_each_other_both_fail` in this file |
+
+## The design
+
 # Ownership
 
 This file owns the posting / batch / validation financial integrity contract over supplied exact records and independently supplied immutable evidence.

@@ -249,13 +249,22 @@ pub fn list_closed_years<G: Graph + ?Sized>(
     let asked = text(query, "year");
     let years = financial_years(graph, scope)?;
     let mut rows: Vec<Value> = Records::new(graph, YEAR_END_CLOSE)
-        .list(scope, 5000)?
+        .all_or_page(scope, 5000)?
         .into_iter()
         .filter(|row| asked.trim().is_empty() || field(row, "year") == asked.trim())
         .map(|mut row| {
             let days = closed_days(&row)?;
             let year = years.year_on(days.first()).map_err(said)?;
-            let reopened = periods::open_in(graph, scope, &year)?;
+            let mut reopened = periods::open_in(graph, scope, &year)?;
+            // a month reopened after the year closed, and closed again since, still moved after the close
+            reopened.extend(periods::reopened_since(
+                graph,
+                scope,
+                &year,
+                field(&row, "entry_date"),
+            )?);
+            reopened.sort();
+            reopened.dedup();
             if let Some(object) = row.as_object_mut() {
                 // a closed year whose month has been reopened no longer describes the year: say so rather than let the
                 // closing entry quietly stand for books that have moved since
@@ -560,6 +569,39 @@ mod tests {
         .expect_err("inside the closed year")
         .to_string();
         assert!(inside.contains("cannot close 2026"), "{inside}");
+    }
+
+    #[test]
+    fn reclosing_a_reopened_month_does_not_restore_year_close_evidence() {
+        let (graph, scope) = business();
+        trade(&graph, &scope);
+        close_months(&graph, &scope, "2026");
+        let closed = close_year(&graph, &scope, &json!({"year": "2026"})).expect("closed");
+        let closed_on = field(&closed, "entry_date").to_string();
+        let reopen_on = if closed_on.is_empty() {
+            "2027-01-05".to_string()
+        } else {
+            closed_on.clone()
+        };
+        crate::periods::reopen_period(
+            &graph,
+            &scope,
+            &json!({"period": "2026-12", "reopened_on": reopen_on, "reason": "a December bill came late"}),
+        )
+        .expect("December reopened");
+        crate::periods::close_period(
+            &graph,
+            &scope,
+            &json!({"period": "2026-12", "closes_on": reopen_on}),
+        )
+        .expect("and closed again");
+
+        let listed = list_closed_years(&graph, &scope, &json!({})).expect("a list");
+        assert_eq!(
+            listed[0]["months_reopened_since"],
+            json!(["2026-12"]),
+            "the year close still says December moved after it: {listed}"
+        );
     }
 
     #[test]

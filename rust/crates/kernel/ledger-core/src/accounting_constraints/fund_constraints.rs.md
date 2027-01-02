@@ -1,3 +1,15 @@
+# src/accounting_constraints/fund_constraints.rs
+
+## As built, 2027-01-01
+
+For a non-profit's restricted funds: every line tagged with a fund balances within that fund, so money is never moved out of a restriction by a line that happens to balance elsewhere. Releasing a restriction is its own entry, never read into a cash transfer.
+
+| Rule | Where it is tested |
+| --- | --- |
+| A transfer out of a restricted fund that balances overall is refused | `a_transfer_out_of_a_restricted_fund_that_balances_overall_is_refused` in this file |
+
+## The design
+
 <!-- Ledger Core fund constraints; planned design only, no implementation claimed. -->
 
 # Ownership

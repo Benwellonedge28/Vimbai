@@ -45,3 +45,7 @@ Version `MeasurementBasisId, Money, UnitId, ValuationCut, AssumptionRevision` wi
 # Testing
 
 **Proposed; NotRun.** **Zero versus missing / NotRun.** One admitted value is USD 0. Another is absent. The first remains a measured zero; the second stays unresolved. Reject combining USD and EUR measurements without a qualified conversion cut. Separate synthetic fixture: Replay the same authorised recoverable amount input after an interrupted response and retain the original result if complete. A reused operation ID tied to a changed scope/revision must not overwrite the preceding result.
+
+## As built, 2027-01-02
+
+Built in `principles/measurement/recoverable_amount.rs`. Tested by `the_higher_measure_and_no_invented_zero`.

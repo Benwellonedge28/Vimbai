@@ -1,3 +1,9 @@
+## As built, 2026-12-29
+
+This section describes the current code. Everything below it is the earlier design; where it says no Rust file exists, it is out of date.
+
+`InstalmentPlan`: how many instalments, the first day and how many months apart. A day past the end of a short month falls on its last day.
+
 <!-- Contracts instalment terms contract; planned design only, no implementation claimed. -->
 
 # Ownership

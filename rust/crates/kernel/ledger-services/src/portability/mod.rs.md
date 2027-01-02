@@ -55,3 +55,7 @@ Historical named case `LS97-03` (NotRun), exact verified owner master line 12330
 File-specific proposed acceptance (NotRun): A synthetic package decodes but target mapping points to wrong identity; display readability and mapping mismatch separately.
 
 [LS97-03 acceptance](../../LEDGER-SERVICES-DESIGN.md) (NotRun). In this module, round-trip an edition with exact amounts and then substitute one equally valued but different linked destination identity. Check the stated invariant, typed result or refusal, comparable cut and absence of unintended writes.
+
+## As built, 2027-01-01
+
+Built in `mod.rs`. The ledger kernel's own types are reused rather than made again.

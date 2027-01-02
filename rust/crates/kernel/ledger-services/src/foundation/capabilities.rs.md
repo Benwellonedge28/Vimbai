@@ -55,3 +55,7 @@ Historical named case `LS97-09` (NotRun), exact verified Candidate 100 owner mas
 File-specific proposed acceptance (NotRun): A read request names snapshot feature C but its provider observation is unavailable; return requested C and actual grade unknown.
 
 [LS97-09 acceptance](../../LEDGER-SERVICES-DESIGN.md) (NotRun). In this module, contrast same-looking values with different namespaces, editions, or evidence grade. Check the stated invariant, typed result or refusal, comparable cut and absence of unintended writes.
+
+## As built, 2027-01-01
+
+Built in `capabilities.rs`. Tested by `a_feature_the_provider_said_nothing_of_is_requested_and_unknown`. The ledger kernel's own types are reused rather than made again.

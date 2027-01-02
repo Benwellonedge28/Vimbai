@@ -57,3 +57,7 @@ New local acceptance (NotRun): Synthetic discrepancy claims written off but lack
 Historical reference LS95-01 below is unresolved in the exact pinned master or missing linked suite; it is retained as historical context, not recovered execution or case evidence.
 
 LS95-01 (NotRun), in the owning [Ledger Services design](../../../LEDGER-SERVICES-DESIGN.md). Exercise a qualifying result and then alter the exact input implicated by this rule. Assert the grade, evidence reference and preserved prior edition rather than only checking success.
+
+## As built, 2027-01-01
+
+Built in `write_off_reference.rs`. The ledger kernel's own types are reused rather than made again.

@@ -45,3 +45,7 @@ Serialize scope, immutable revision, evidence cut and status separately from dis
 # Testing
 
 **Proposed; NotRun.** Synthetic: Conflicting owner identities remain unresolved even with same Book count. Verify no new execution or external publication.
+
+## As built, 2027-01-02
+
+Built in `conflict_context.rs`. Tested by `different_owners_stay_unresolved`.

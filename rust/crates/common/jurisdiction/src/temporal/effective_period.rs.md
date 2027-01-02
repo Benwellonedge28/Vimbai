@@ -1,3 +1,13 @@
+## As built, 2026-12-28
+
+This section describes the current code. Everything below it is the earlier design; where it says no Rust file exists, it is out of date.
+
+`EffectivePeriod`: from a first day, included, to an end, not included; either end may be open. This is the one definition; `definition/effective_period.rs` uses it.
+
+| Rule | Where it is tested |
+| --- | --- |
+| The first day counts and the end does not | `the_first_day_counts_and_the_end_does_not` in `temporal/effective_period.rs` |
+
 <!-- Effective-period containment; planned design only, no implementation claimed. -->
 
 # Ownership

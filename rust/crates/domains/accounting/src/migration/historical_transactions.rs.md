@@ -54,3 +54,7 @@ Version the applicable `SourceId, TargetId, MappingRevision, ManifestRef, Ledger
 File-specific acceptance (NotRun): A historical transaction appears twice with identical source ID; report duplicate and preserve one existing source reference, not two financial effects.
 
 Run [ACC105-05](../../ACCOUNTING-EVIDENCE-ACCEPTANCE-105.md#acc105-05) plus a module-specific test for the following rule: Preserve original IDs, dates, references, reversal links and approved visibility alongside newly assigned internal IDs. Assert the affected records and evidence links, not just totals. New behavior remains NotRun.
+
+## As built, 2027-01-02
+
+Built in `migration/historical_transactions.rs`. Tested by `a_repeated_source_id_is_one_effect`.

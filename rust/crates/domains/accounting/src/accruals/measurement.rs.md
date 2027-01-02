@@ -45,3 +45,7 @@ For persisted own-state and interoperable results use an explicitly versioned sc
 # Testing
 
 **Proposed; NotRun.** **Accruals / NotRun.** A USD 100 service estimate is posted, then an approved USD 120 bill matches it. Reverse USD 100 once, retain the original posted estimate and the USD 120 bill, and show USD 20 variance. Lost reversal reply does not cause another posting. Separate synthetic fixture: Compare an explicit exact zero measurement from the pinned fixture with absent evidence for the same field. Preserve zero without coercing the absent field into a comparable numeric result.
+
+## As built, 2027-01-02
+
+Built in `accruals/measurement.rs`. Tested by `an_unsupported_amount_is_unknown_not_zero`.

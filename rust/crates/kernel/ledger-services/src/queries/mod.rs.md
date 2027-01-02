@@ -55,3 +55,7 @@ Historical named case `LS96-03` (NotRun), exact verified owner master line 12352
 File-specific proposed acceptance (NotRun): Request C2 has observed C1 available only; output mismatch and no inferred complete C2 view.
 
 [LS96-03 acceptance](../../LEDGER-SERVICES-DESIGN.md) (NotRun). In this module, read the same selection in one pass and resumed after a failure, including equal timestamp rows and a changed snapshot. Check the stated invariant, typed result or refusal, comparable cut and absence of unintended writes.
+
+## As built, 2027-01-01
+
+Built in `mod.rs`. Tested by `lines_are_filtered_by_account_and_date_and_come_back_in_order`. The ledger kernel's own types are reused rather than made again.

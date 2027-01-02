@@ -51,3 +51,7 @@ Historical named case `LS94-01` (NotRun), exact verified owner master line 12371
 File-specific proposed acceptance (NotRun): Period label March exists under Calendar C1 and C2; request names C1 and returns C1-tagged selection only.
 
 LS94-01 (NotRun), in the [owning master](../../../LEDGER-SERVICES-DESIGN.md). Verify the module outcome and prove a refused operation does not advance the cut or mutate the source.
+
+## As built, 2027-01-01
+
+Built in `by_period.rs`. Tested by `march_of_two_calendars_is_two_periods`. The ledger kernel's own types are reused rather than made again.

@@ -45,3 +45,7 @@ Version persisted or exchanged evidence. Bind scope, Book/organisation identity,
 # Testing
 
 **Proposed; NotRun.** On isolated Book fixtures verify gate each launch profile independently; choose unavailable for clients without a qualified representation. A violating edition or mismatched scoped identity cannot change an existing authoritative owner record. Reconcile original stable Book, owner and source edition; equal counts or labels do not repair a broken relationship.
+
+## As built, 2027-01-02
+
+Built in `activation.rs`. Tested by `each_profile_is_gated_alone_and_an_app_that_cannot_show_it_is_told_so`.

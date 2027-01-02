@@ -1,3 +1,15 @@
+# dimensions/assignment.rs
+
+## As built, 2027-01-01
+
+Whether a line's dimension values are ones its schema allows: each key must be in the schema and each value one of that key's members.
+
+| Rule | Where it is tested |
+| --- | --- |
+| Only keys in the schema and values they allow are accepted | `only_keys_in_the_schema_and_values_they_allow_are_accepted` in this file |
+
+## The design
+
 <!-- Ledger Core assignment; planned design only, no implementation claimed. -->
 
 # Ownership

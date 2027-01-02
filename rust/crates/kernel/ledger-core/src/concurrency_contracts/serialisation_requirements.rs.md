@@ -1,3 +1,15 @@
+# src/concurrency_contracts/serialisation_requirements.rs
+
+## As built, 2027-01-01
+
+Changes that touch the same record must be ordered one after the other; changes to different records may run together. The kernel states which pairs need ordering; the store enforces it.
+
+| Rule | Where it is tested |
+| --- | --- |
+| Two postings to one book tip are ordered and two books are not | `two_postings_to_one_book_tip_are_ordered_and_two_books_are_not` in this file |
+
+## The design
+
 <!-- Serialisation Requirements owner evidence; planned design only, no implementation claimed. -->
 
 # Ownership

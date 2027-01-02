@@ -45,3 +45,7 @@ Version `container_edition`, `book_id`, `manifest_revision`, `scope_ref`, `compa
 # Testing
 
 **Proposed; NotRun.** NotRun. An archive metadata match with incomplete package bytes is refused without partial import or granting access. At the manifest boundary, verify that for manifest, bind the portability / export record to a stable scoped reference and effective edition; separate the planned, applied and independently verified states. Record unfinished coverage separately.
+
+## As built, 2027-01-02
+
+Built in `manifest.rs`. Tested by `only_chosen_components_go_in`.

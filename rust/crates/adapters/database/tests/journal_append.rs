@@ -73,6 +73,53 @@ fn check_conflicting_appends(left: &(impl Graph + Sync), right: &(impl Graph + S
     post(right, &book, "following", head).expect("the successful posting can be extended");
 }
 
+/// A close decided against an older history of its month is refused once a person has closed and reopened it meanwhile.
+fn check_stale_close_after_reopening(one: &impl Graph, two: &impl Graph) {
+    let book = BookScope::new("clock", "reopened-book");
+    // the clock reads the month's history on the first handle: nothing has closed it yet
+    let seen = Records::new(one, CLOSED_PERIOD)
+        .list(&book, 10)
+        .expect("the history")
+        .len();
+    assert_eq!(seen, 0);
+    // a person closes it and reopens it through the second handle
+    let person = Records::new(two, CLOSED_PERIOD);
+    let closed = person
+        .create(
+            &book,
+            &json!({"period": "2026-10", "closes_on": "2026-11-01"}),
+        )
+        .expect("the person closes October");
+    person
+        .update(
+            &book,
+            closed["id"].as_str().expect("close ID"),
+            &json!({"reopened_on": "2026-11-03", "reopen_reason": "a late bill"}),
+        )
+        .expect("and reopens it");
+    // the clock's close, decided before all that, lands now and is refused
+    let stale = Records::new(one, CLOSED_PERIOD).create(
+        &book,
+        &json!({"period": "2026-10", "closes_on": "2026-11-04", "close_history_seen": seen}),
+    );
+    assert!(matches!(stale, Err(StoreError::Conflict(_))), "{stale:?}");
+    let rows = Records::new(one, CLOSED_PERIOD)
+        .list(&book, 10)
+        .expect("the history");
+    assert_eq!(
+        rows.len(),
+        1,
+        "the reopening is the month's whole history: {rows:?}"
+    );
+    // decided again against the history as it is, a close is a new cycle and is kept
+    Records::new(one, CLOSED_PERIOD)
+        .create(
+            &book,
+            &json!({"period": "2026-10", "closes_on": "2026-11-04", "close_history_seen": 1}),
+        )
+        .expect("a close decided on the current history");
+}
+
 fn check_closure_before_append(one: &impl Graph, two: &impl Graph) {
     let book = BookScope::new("writer", "period-book");
     let periods = Records::new(one, CLOSED_PERIOD);
@@ -1074,7 +1121,7 @@ fn check_hosted_review_revocation(store: &impl Graph) {
         SECURITY_AUTHORITY,
     };
 
-    let accounts = PlatformRecords::new(store, RecordKind::new("Account", "OWNS_ACCOUNT"));
+    let accounts = PlatformRecords::new(store, vimbai_store::PERSON);
     let sessions = PlatformRecords::new(store, AUTHENTICATED_SESSION);
     let books = SharedRecords::new(store, RecordKind::new("SyncBook", "OWNS_SYNC_BOOK"));
     let memberships = SharedRecords::new(
@@ -1135,7 +1182,7 @@ fn check_hosted_review_revocation(store: &impl Graph) {
                 actor,
                 [
                     JournalRecordFence::from_platform(
-                        RecordKind::new("Account", "OWNS_ACCOUNT"),
+                        vimbai_store::PERSON,
                         &account,
                         &["status", "session_epoch"],
                     )
@@ -1743,7 +1790,7 @@ fn check_offline_staging(store: &impl Graph) {
         journal_admission::JournalAdmissionFence,
         PlatformRecords, AUTHENTICATED_SESSION,
     };
-    let account_kind = RecordKind::new("Account", "OWNS_ACCOUNT");
+    let account_kind = vimbai_store::PERSON;
     let book_kind = RecordKind::new("SyncBook", "OWNS_SYNC_BOOK");
     let membership_kind = RecordKind::new("SyncMembership", "OWNS_SYNC_MEMBERSHIP");
     let account = PlatformRecords::new(store, account_kind)
@@ -1839,4 +1886,24 @@ fn postgres_offline_staging_retries_without_duplicate_records() {
         return;
     };
     check_offline_staging(&PostgresGraph::connect(database.dsn(), 1).unwrap());
+}
+
+#[test]
+fn sqlite_automatic_retry_cannot_overwrite_concurrent_reopening() {
+    let dir = tempfile::tempdir().expect("temporary store directory");
+    let path = dir.path().join("reopen.sqlite");
+    let left = SqliteGraph::open(&path).expect("the clock's handle");
+    let right = SqliteGraph::open(&path).expect("the person's handle");
+    check_stale_close_after_reopening(&left, &right);
+}
+
+#[test]
+fn postgres_automatic_retry_cannot_overwrite_concurrent_reopening() {
+    let Some(database) = TestSchema::open("vimbai_reopen_race") else {
+        eprintln!("postgres reopen race: skipped, VIMBAI_TEST_POSTGRES is not set");
+        return;
+    };
+    let left = PostgresGraph::connect(database.dsn(), 1).expect("the clock's handle");
+    let right = PostgresGraph::connect(database.dsn(), 1).expect("the person's handle");
+    check_stale_close_after_reopening(&left, &right);
 }

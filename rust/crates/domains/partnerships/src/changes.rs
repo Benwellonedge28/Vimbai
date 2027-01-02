@@ -247,7 +247,7 @@ pub fn list_changes(
     let wanted_type = optional(query, "change_type");
     let wanted_partnership = optional(query, "partnership_id");
     let changes: Vec<Value> = Records::new(graph, PARTNER_CHANGE)
-        .list(scope, 2000)?
+        .all_or_page(scope, 2000)?
         .into_iter()
         .filter(|row| {
             wanted_type

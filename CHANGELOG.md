@@ -4,8 +4,126 @@ Notable changes, newest first. Format follows Keep a Changelog; versions follow 
 
 ## [Unreleased]
 
+### Security
+
+- The on-device runtime and the sync server let a token through for as long as its signature held, even after its session
+  was ended, its password changed or its account switched off. Their gateway now asks the identity door whether the
+  session is still open before it names the caller, and refuses when it is not or cannot be checked.
+- A viewer or auditor of a Book could change it: the gate asked only whether the caller was a member. It now refuses every
+  change from a role that only reads, while searches, comparisons and sums asked by POST still answer.
+- Two sync cycles from one phone starting together could store the same entry several times. A Book now takes one push at a
+  time, each entry is stored once by its id, and a device's work reaches the Book once however often it is sent.
+- A sync push now answers each entry with the Book's receipt (its place and that it is committed), and names an entry id
+  reused with other content as a conflict instead of counting it as already stored. The app marks as sent only what has a
+  receipt. This is the first route to the ledger kernel's offline contracts.
+
 ### Added
 
+- Reports prepared from the ledger (`POST /ifrs-reporting/reports/prepare`): each line adds up the posted lines of the
+  accounts mapped to it and keeps the entries behind it, the report pins the policy editions and mappings it used, an
+  unmapped account is listed and blocks approval, approval names the exact revision reviewed, and a translated report
+  drills back to the same functional entries (`GET /ifrs-reporting/reports/{id}/lines/{line}`).
+- A prepared report's published export (`GET /ifrs-reporting/reports/{id}/export`) names its framework, policy editions,
+  exclusions, the compliance run it is filed with and its approval, and states that coverage is not yet validated by a
+  checked fixture.
+- Accounting policies are kept as numbered editions: a new policy no longer deletes the old one, and the edition in force
+  on a date can be read (`GET /accounting-standards/organizations/{id}/policies/{area}/editions`).
+- The rest of the accounting design, built page by page (`rust/crates/domains/accounting/src`): principles, reporting,
+  standards, continuous accounting, assets, consolidation, the chart, foreign currency, reconciliation, the cashbook,
+  revenue recognition, periods and year end, the ledger book, accruals, tax, cost, queries, opening balances, inventory,
+  policies, receivables, bookkeeping, equity, fund accounting, time, payroll, expenses, corrections, subsidiary journals,
+  governance, the shared vocabulary, reliability, the public sector, ports, payables, migration, dimensions, contracts,
+  suspense, measures, progress, ageing and the Accounting error type. Each page has a module with its own test, and its
+  design page says where it was built.
+- One accounting engine for every kind of business. A producer the engine has never heard of states its facts through one
+  contract, and the treatment is chosen by what happened, the Book's scope, the policy in force and the evidence, never by
+  who sent it. Treatments are versioned packages that can be pinned for replay and retired without losing history. All
+  twenty business profiles in the design, from farms to telecoms, pass through it as test data, and a test checks that the
+  engine itself names no industry.
+- Accounting across devices, branches and organisations: a proposal made offline, a synchronised fact, a committed posting
+  and a certified statement are kept apart; readings pin their snapshot; a group result with an entity missing says it is
+  incomplete; a cut-off node cannot turn on a new policy; recovery after a crash finds the ledger's receipt and posts
+  nothing twice.
+- Business facts and provider ports: every fact kind and stage from the accounting design (recognition, measurement,
+  classification, corrections, duplicates, submission) and the approved ports for framework, rule, treatment and report
+  providers.
+- The Books design's own acceptance tests (`rust/crates/platform/books/tests`, 13 suites) and benchmarks
+  (`rust/crates/platform/books/benches`, run with `cargo bench -p vimbai_books`). Each benchmark checks its answer before
+  it times anything.
+
+- The Books design, built page by page (`rust/crates/platform/books/src`): errors, foundation, Book types and the type
+  registry, compatibility with older Books, the contracts Books holds other owners to, capabilities, configuration,
+  lifecycle, membership, ownership, organisation, policies, components, provisioning, relationships, navigation,
+  snapshots, the Book container, collections, backup, restoration, concurrency, resources, migration, retention,
+  portability, security, synchronisation, recovery and verification. Each of the 490 pages has its code and tests (465
+  tests) and an "As built" note. Opening a Book takes one of the six Book types; an older app's tier still opens one,
+  which stays unresolved until someone approves its type, and a Business is never made a Company on its own.
+
+- P21's proof: a Book is opened, trades for a month, closes it and is reported on through the engine, and the trial balance,
+  profit and loss, balance sheet, cash flow and general ledger each agree with the entries and with each other
+  (`rust/apps/api-server/tests/a_book_trades_closes_and_reports.rs`).
+
+- Every address that holds a Book's records was checked against a signed-up person who is not a member of the Book: none answers them (`rust/apps/api-server/tests/every_address_refuses_a_stranger.rs`).
+
+- P19 is built. By the owner's decision of 2027-01-02, the ledger modules no route calls yet are handed to the steps whose features call them (P20 and P21), which take them out of the dead-module exception as they route them. The dead-module scan now follows a module's calls into its own children.
+
+- The whole ledger services design is built (704 source pages, 14 benches, 11 examples): reconciliation that leaves ties for a person, fourteen integrity checks with a grade earned only from mandatory checks over the whole Book, queries and pages over the posted journal, the Book as known on a day, document lifecycles marked posted only with the ledger's receipt, traces, corrections judged by the kernel's mirror rule, restore checks, and the rest.
+- Seven routes open the ledger services to a Book: `GET /accounting/ledger/checks`, `GET /accounting/ledger/diagnostics`, `POST /accounting/ledger/query`, `GET /accounting/ledger/accounts/{account}/statement`, `GET /accounting/ledger/as-known`, `POST /accounting/ledger/reconcile` and `GET /accounting/ledger/entries/{entry}/trace`.
+
+- A posting that needs an ordinary account the Book does not have opens it, marked provisional, instead of asking for an account
+  number; a fact stated in words that name nothing opens a cost or kind of trade by those words, and its preview says so.
+  A missing receivables, payables, tax, suspense, inventory, money or owners' account is refused, naming the setting to make.
+- A provisional account's balance can be moved to another account by a posted transfer (`POST /accounting/accounts/reclassify`).
+- People have a label of their own in the store. They shared one with ledger accounts, so signing in read both and could stop finding an older person
+  on a very large server. Stores move them when they are opened.
+- Everything that adds up or searches records now reads all of them, not the newest few thousand, and a dump reads every record it counts or refuses.
+- `vimbai-store-move --verified <note>` moves a store a batch at a time and can be run again to carry on after it stops. Its receipt counts and
+  stamps every kind, compares every record and each Book's trial balance, and says whether the new store may serve. Receipts no longer show
+  database passwords.
+- Every store is checked by copying all of it, every kind of record and its links, into another and comparing them, between SQLite and
+  PostgreSQL in both directions.
+- The ledger kernel's whole design is built: exact money, validation in stages, journals and corrections, the hash chain, Merkle proofs,
+  checkpoints, and the rules for concurrency, offline work, reconciliation, storage and recovery. A write is counted as committed only
+  when the store's read-back matches what was planned, and half a write after a restart is reported as unknown. The database does not yet
+  run through it.
+- The ledger kernel checks a Book's history against a checkpoint: a history with its last entries removed, a rebuilt history, another
+  Book's checkpoint, or a signature checked over other bytes is caught. A checkpoint is trusted only when it was kept apart from the
+  ledger, signed, and signed with a key that was valid then; entries after it are reported as not covered.
+- Every journal entry the Book writes now goes through the ledger kernel's door before it is stamped: an entry for another Book, an
+  unbalanced entry, a line with both sides, an amount past six decimal places, or a reversal that is not the whole mirror of the entry it
+  takes back is refused with the kernel's reason.
+- The list of Books, its settings, personal finance, group savings, the note shown when something could not be read, and the pages for sales paid over time, what happened before it is posted, and the reporting standard, now show every word in French,
+  Portuguese and Spanish, including sentences with dates and amounts in them.
+- The ledger kernel has one door to posting. It refuses an entry for another Book, an unbalanced entry, a line with both a debit and a
+  credit, and an amount with a digit past six decimal places, which is never rounded. The same operation sent twice is posted once, and
+  other content under it is refused. An entry is reversed only whole, once. Each entry gets a commitment that covers its Book, currencies,
+  dimensions and every line, linked to the one before it, so a change anywhere is found where it happened.
+- New journal entries are stamped under the ledger's new format, which also vouches for the Book they belong to. Entries stamped before keep
+  their stamps and still verify, and a journal that moves from one to the other part-way is checked as one history.
+- The ledger can keep each account's balance at a point in its history and bring it up to date from the entries after that point alone,
+  so a large Book need not read every entry again. A kept balance is always checked against the entries, and the entries win.
+- What happened can be written down before anything is posted, in the app under "What happened, before it is posted" and at
+  `/accounting/economic-events`: an order taken, goods delivered or accepted, money received or paid, with the day it happened, who it was
+  with and the sale it belongs to. An amount nobody gave stays missing, never zero. A correction is written as a new event, and the events
+  can be read as they were known on any day. Each order shows how much was delivered, accepted and is still to deliver. Nothing is posted.
+- A sale paid in instalments over several months can be written down, in the app under "Sales paid over time" and at `/accounting/sale-terms`: who
+  buys, what, the price, how many instalments and how far apart, the day the first falls due, and whose law governs it when the sale says.
+  Each instalment's day and amount are worked out so they add back to the price exactly. A change from a day is a new revision, and the days
+  before it keep the earlier terms; a sale can be read as it was known on any day. When some instalments already fell due, the person making
+  the change chooses whether the rest catches up in the next instalment, is spread over what is left, or follows a new plan. What is due is shown apart from what was paid.
+- A Book can say which accounting standard it reports under, in the app under "The standard you report under" and at `/accounting/reporting-standard`,
+  or describe its own basis. The balance sheet and the income statement then name the standard and the edition that applies to their year, such as the
+  IFRS for SMEs Accounting Standard, 2015 edition, and say when a later edition is coming or applied early. A Book that said nothing names no standard.
+- The app can be used in French, Portuguese or Spanish as well as English, chosen under "Language". Until a person chooses, the phone's own language is
+  used when the app has it. The home page and every service a Book offers are translated; the words inside each page follow. Amounts are written the way
+  the language writes them, such as `1 234 567,50 USD` in French, and every digit is kept.
+- A business can group its chart of accounts its own way, such as Current assets under Assets, in the app under "Groups of accounts" and at
+  `/accounting/account-groups`. Each group holds from a day, so a rename or a move leaves earlier reports as they were. An account is in one group
+  at a time, no group can sit under itself, and each group's total counts every account in it or under it once. Accounts in no group are listed apart.
+- A business can say which countries it is in and why: where it is registered, where it works, where its records are kept and twelve more reasons, in the
+  app under "Countries you are in" and at `/accounting/jurisdiction`. Each holds for the days given. Two letters mean the place they meant on the first
+  day, so a business registered in Southern Rhodesia before 18 April 1980 and in Zimbabwe after keeps both. `/accounting/jurisdictions` lists every country
+  and territory on a day by the name it had then. A business that said nothing is in no country, and none is guessed.
 - A business can say where it is, in the app under "Where your business is" and at `/accounting/time-zone`. Its day starts, its month is closed and its
   rent is posted by the clock of that place. Until now this went by universal time, so a month in New York was closed five hours early.
 - A day can be seen in ten other calendars, such as the Ethiopian and the Islamic one, at `/accounting/calendars/day` and in the app. A holiday can follow
@@ -48,6 +166,25 @@ Notable changes, newest first. Format follows Keep a Changelog; versions follow 
 
 ### Fixed
 
+- A Book container's manifest read with a part missing or misnamed, such as its dependency list, as if that part were
+  empty. The manifest now has to write back to exactly the bytes it was read from. The acceptance fuzzing found it.
+
+- A compliance check counted every requirement nobody gave evidence for as passed, and deleted the runs before it. A
+  requirement with no evidence is now not assessed, what a person states is marked as their attestation, and every run
+  is kept with its own id and digest.
+- A month a person reopened was closed again the next time the clock work ran. The clock now leaves it open and says why,
+  a close decided before a reopening landed is refused by the database, and closing it again by hand starts a new close
+  that keeps the old one and its reason. A year close still names a month reopened after it once that month is closed
+  again.
+- The cash flow statement refused a Book that had not registered a cash book, though its chart keeps cash and bank accounts.
+  It now reads those accounts, found by their purpose, and says no cash book was compared.
+- The cash flow statement put money from customers under investing and money to suppliers under financing. Money through
+  receivables, stock, prepayments, payables, accruals, wages and tax owed is now operating, as IAS 7 has it.
+- A receipt or a fact recorded twice with the same number was accepted; it is now refused.
+- The profit and loss left out an account whose period ran against its usual side, such as a month whose refunds were more than its sales,
+  so its profit could disagree with the entries. It now shows that account with a negative figure.
+- The ledger no longer reads an amount written with an exponent, such as 2.5e1, or with a space around it, as a number. A stored entry or a sent amount written that way is refused, as an amount with more than six places already is.
+- A reversal of an entry recorded in money the Book used to keep now says that money itself, so the two are plainly in the same money.
 - A household bill of the 29th, 30th or 31st moved to the 28th after its first month and stayed there. It now keeps its own day and uses the last day of a
   shorter month only in that month. Bills that already moved have to be given their day again.
 - A subscription ran for 30, 90 or 365 days, so it ended some days early or late. It now runs for a month, three months or a year, and a cycle that is not

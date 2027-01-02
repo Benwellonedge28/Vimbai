@@ -1,3 +1,15 @@
+# monetary/contract.rs
+
+## As built, 2027-01-01
+
+An amount together with its currency. Two amounts are equal only in the same currency, and only amounts in the same currency add.
+
+| Rule | Where it is tested |
+| --- | --- |
+| Equal numbers in different currencies are not equal and do not add | `equal_numbers_in_different_currencies_are_not_equal_and_do_not_add` in this file |
+
+## The design
+
 <!-- Ledger Core contract; planned design only, no implementation claimed. -->
 
 # Ownership

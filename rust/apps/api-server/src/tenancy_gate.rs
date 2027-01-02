@@ -78,6 +78,16 @@ pub async fn check(graph: GraphHandle, mut request: Request, next: Next) -> Resp
     };
 
     match tenancy::access::allows(graph.as_ref(), &user_id, &book_id) {
+        Ok(access) if changes_the_book(&request) && !access.may_write() => (
+            StatusCode::FORBIDDEN,
+            Json(json!({
+                "detail": format!("A {} of this Book may read it but not change it", access.role),
+                "error": "read_only_role",
+                "book_id": book_id,
+                "role": access.role,
+            })),
+        )
+            .into_response(),
         Ok(_) => next.run(request).await,
         // a Book nobody has is the route's own 404 to give, not a refusal to make up here
         Err(StoreError::NotFound) => next.run(request).await,
@@ -87,6 +97,65 @@ pub async fn check(graph: GraphHandle, mut request: Request, next: Next) -> Resp
         )
             .into_response(),
     }
+}
+
+/// The last words of an address that asks for an answer without keeping anything: a search, a comparison, a sum worked
+/// out from figures the caller sends. A viewer or an auditor may ask these by POST, because the question is too large for
+/// an address, and nothing in the Book changes.
+const READS_BY_POST: [&str; 21] = [
+    "query",
+    "search",
+    "find",
+    "analyze",
+    "analyse",
+    "analysis",
+    "variance-analysis",
+    "quick-analysis",
+    "compare",
+    "comparison",
+    "decision",
+    "calculate",
+    "quote",
+    "convert",
+    "batch-convert",
+    "preview",
+    "simulate",
+    "what-if",
+    "estimate",
+    "validate",
+    "verify",
+];
+
+/// Addresses about the caller's own account rather than the Book, such as their second factor. A reader of a Book still
+/// looks after their own sign-in while the Book is open.
+const ABOUT_THE_CALLER: [&str; 1] = ["/mfa-auth"];
+
+/// True when the request may change the Book: every method but the ones that only read, unless its address is one of the
+/// questions in [`READS_BY_POST`]. An address that ends in an id is never one of them, so an unknown address is treated as
+/// a change and refused to a reader rather than let through.
+fn changes_the_book(request: &Request) -> bool {
+    use axum::http::Method;
+    if ABOUT_THE_CALLER
+        .iter()
+        .any(|own| request.uri().path().starts_with(own))
+    {
+        return false;
+    }
+    let method = request.method();
+    if method == Method::GET || method == Method::HEAD || method == Method::OPTIONS {
+        return false;
+    }
+    if method != Method::POST {
+        return true;
+    }
+    let last = request
+        .uri()
+        .path()
+        .trim_end_matches('/')
+        .rsplit('/')
+        .next()
+        .unwrap_or_default();
+    !READS_BY_POST.contains(&last)
 }
 
 /// A door that says which Book a caller may open, for the gateway's membership check.

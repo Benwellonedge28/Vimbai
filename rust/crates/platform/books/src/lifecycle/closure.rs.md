@@ -45,3 +45,7 @@ Version persisted or exchanged evidence. Bind scope, Book/organisation identity,
 # Testing
 
 **Proposed; NotRun.** On isolated Book fixtures verify book close stops applicable new operations without closing accounting periods or deleting ledger history. A violating edition or mismatched scoped identity cannot change an existing authoritative owner record. Retain history only for the same authoritative Book/owner; creating a separate legal entity never transfers existing history, rights or finances.
+
+## As built, 2027-01-02
+
+Built in `closure.rs`. Tested by `closing_a_book_leaves_periods_and_history_alone`.

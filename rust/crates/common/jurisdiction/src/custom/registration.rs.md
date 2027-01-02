@@ -1,3 +1,13 @@
+## As built, 2026-12-28
+
+This section describes the current code. Everything below it is the earlier design; where it says no Rust file exists, it is out of date.
+
+`register_own_places`: a business adds places in `organisation`, `private` or `custom`, which may contain, overlap or be associated with public places and never change them. Built, waiting for its user: no Book screen adds such a place yet.
+
+| Rule | Where it is tested |
+| --- | --- |
+| A sales region holds countries and changes none of them | `a_sales_region_holds_countries_and_changes_none_of_them` in `custom/registration.rs` |
+
 # Ownership
 
 This file owns **registration** for `jurisdiction/custom`. Planned target `src/custom/registration.rs` appears in the [pinned design](../../JURISDICTION-DESIGN.md) at source line 985; no existing source is replaced.

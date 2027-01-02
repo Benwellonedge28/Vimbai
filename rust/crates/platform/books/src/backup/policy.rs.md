@@ -49,3 +49,7 @@ Version `snapshot_revision`, `backup_ref`, `original_operation_id`, `writer_epoc
 File-specific proposed acceptance (NotRun): Configure stock and contacts coverage but complete only stock. Display allowed coverage for both and completed coverage for stock alone.
 
 Original acceptance context: Apply [B04](../../BOOKS-ACCEPTANCE-167.md#b04) plus the named invariant. Check exact amounts and scope, independent receipts and no unintended writes. Planned acceptance is **NotRun**.
+
+## As built, 2027-01-02
+
+Built in `policy.rs`. Tested by `allowed_coverage_is_not_a_finished_backup`.

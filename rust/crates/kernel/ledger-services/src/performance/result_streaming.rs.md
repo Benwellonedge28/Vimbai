@@ -55,3 +55,7 @@ Historical named case `LS96-09` (NotRun), exact verified Candidate 100 owner mas
 File-specific proposed acceptance (NotRun): Fixture expects four records but observed two when read stops; return 2 observed and remainder 2.
 
 [LS96-09 acceptance](../../LEDGER-SERVICES-DESIGN.md) (NotRun). In this module, compare full and optimized runs under identical inputs, then introduce a stale index or change in source lineage and verify downgrade or explicit fallback. Check the stated invariant, typed result or refusal, comparable cut and absence of unintended writes.
+
+## As built, 2027-01-01
+
+Built in `result_streaming.rs`. The ledger kernel's own types are reused rather than made again.

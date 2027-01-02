@@ -1,3 +1,9 @@
+## As built, 2026-12-29
+
+This section describes the current code. Everything below it is the earlier design; where it says no Rust file exists, it is out of date.
+
+Who is party to an agreement.
+
 # Ownership
 
 This file owns the parties module surface contract in Common Contracts `parties`. Planned Rust target: `src/parties/mod.rs`. See pinned [Common Contracts design](../../CONTRACTS-DESIGN.md) at source line 457. This is not an implemented target at the pin.

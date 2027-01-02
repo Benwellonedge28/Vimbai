@@ -45,3 +45,7 @@ Carry the schema version, scoped IDs and actual grade with PortableRef, FormatEd
 # Testing
 
 **Proposed; NotRun.** Given: A package decodes and round-trips USD 123456789012345678901.550001. Its history member points to a different original journal with an equal amount. Expected: Exact Money round-trip passes while semantic equivalence fails. No live import or activation follows from parseability. At this module, retain separate scoped records from before and after an unavailable required observation; preserve the previously qualified value and make local coverage visibly incomplete.
+
+## As built, 2027-01-01
+
+Built in `evidence_manifest.rs`. The ledger kernel's own types are reused rather than made again.

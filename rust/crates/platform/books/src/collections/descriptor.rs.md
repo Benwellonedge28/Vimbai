@@ -45,3 +45,7 @@ Encode scope, version, typed status and cut independently from projected labels.
 # Testing
 
 **Proposed; NotRun.** Synthetic: Read old profile labels at their cut without transferring underlying records. No external or owner state changes.
+
+## As built, 2027-01-02
+
+Built in `descriptor.rs`. Tested by `an_old_label_is_read_as_it_was`.

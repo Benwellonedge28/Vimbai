@@ -59,3 +59,7 @@ File-specific proposed acceptance (NotRun): Two stored assessment descriptors sh
 Case trace: [acc106-08](../../../ACCOUNTING-QUALIFICATION-ACCEPTANCE-106.md#acc106-08).
 
 Run [ACC106-08](../../../ACCOUNTING-QUALIFICATION-ACCEPTANCE-106.md#acc106-08) and a focused positive/negative fixture for the file rule: Expose assessment commands and report readers while preserving provenance and distinguishing operation success from a passed assessment. Assert which approved revision and evidence produced the decision and that no unqualified journal or filing occurred. These are proposed tests, not baseline behavior.
+
+## As built, 2027-01-02
+
+Built in `standards/compliance.rs`. Tested by `running_is_not_passing`.

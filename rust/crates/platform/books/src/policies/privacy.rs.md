@@ -45,3 +45,7 @@ Version `book_id`, `book_type_id`, `profile_edition`, `legacy_tier`, `owner_ref`
 # Testing
 
 **Proposed; NotRun.** On isolated Book fixtures verify personal, Household, Community, Hustle, Sole Trader and Company use one Book engine and stable type IDs. Preserve Group, Business and Nonprofit records and distinguish legacy wire tier from new profile; missing or unknown types are unresolved, never Personal by default. For privacy, bind the policies record to a stable scoped reference and effective edition; separate the planned, applied and independently verified states. A violating edition or mismatched scoped identity cannot change an existing authoritative owner record. Verified historic evidence is not current access or authority; keep restored history read-only until separate authoritative checks.
+
+## As built, 2027-01-02
+
+Built in `privacy.rs`. Tested by `a_restored_privacy_policy_does_not_govern`.

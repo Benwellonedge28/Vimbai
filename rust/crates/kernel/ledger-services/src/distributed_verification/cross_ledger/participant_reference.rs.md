@@ -45,3 +45,7 @@ Carry the schema version, scoped IDs and actual grade with AuthorityEpoch, Parti
 # Testing
 
 **Proposed; NotRun.** Given: Replicas both report position 800 from different epochs. One cross-Book participant's authoritative commit exists while another is unavailable. Expected: Offsets are incomparable; grouped outcome is partial-known with the other side Unknown, not global commit or abort. In this module, vary epoch or remove one participant outcome while preserving equal reported offsets. Check the stated invariant, typed result or refusal, comparable cut and absence of unintended writes.
+
+## As built, 2027-01-01
+
+Built in `participant_reference.rs`. The ledger kernel's own types are reused rather than made again.

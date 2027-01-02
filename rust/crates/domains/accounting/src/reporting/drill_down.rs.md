@@ -45,3 +45,7 @@ Carry ReportEdition, ComponentRefs, CurrentCut, ObservedCoverage with schema ver
 # Testing
 
 **Proposed; NotRun.** Published total 85 traces to 50 and 35; a later receipt outside original cutoff cannot enter historical drill-down.
+
+## As built, 2027-01-02
+
+Built in `reporting/drill_down.rs`. Tested by `a_published_total_traces_to_its_parts_at_the_cutoff`.

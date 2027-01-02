@@ -45,3 +45,7 @@ Version `ConfigurationRevision, EffectiveCut, OriginalEdition, CandidateEdition,
 # Testing
 
 **Proposed; NotRun.** **Interrupted replacement / NotRun.** Stop after staging successor configuration but before activation. Prior approved edition stays active. Replay with stale expected revision is blocked; when the authorized revision is atomically activated, preserve both historical edition audit trails. Separate synthetic fixture: Keep the numeric values equal but substitute the scoped effective dates evidence from another Book or owner revision. The result remains unqualified; neither source record is rewritten.
+
+## As built, 2027-01-02
+
+Built in `standards/effective_dates.rs`. Tested by `touching_intervals_do_not_overlap_and_early_adoption_needs_authority`.

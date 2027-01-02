@@ -1,3 +1,15 @@
+# currency/reporting_currency.rs
+
+## As built, 2027-01-01
+
+The money a report is prepared in. Reporting makes new amounts on the reporting basis; the amounts it reads keep their own money.
+
+| Rule | Where it is tested |
+| --- | --- |
+| A report in another money needs a rate and leaves the source amount as it was | `a_report_in_another_money_needs_a_rate_and_leaves_the_source_amount_as_it_was` in this file |
+
+## The design
+
 <!-- Ledger Core reporting currency; planned design only, no implementation claimed. -->
 
 # Ownership

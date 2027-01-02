@@ -1,3 +1,13 @@
+## As built, 2027-01-01
+
+This section describes the current code. Everything below it is the earlier design; where it says no Rust file exists, it is out of date.
+
+`BalanceKey` (account and currency), `Balances`, `balances_of` and `add_entries`: debits less credits, exactly, per currency. An account back at zero keeps its place, so zero and never moved stay different.
+
+| Rule | Where it is tested |
+| --- | --- |
+| Kept balances equal the entries' sum | `kept_balances_move_forward_with_only_the_new_entries_and_are_checked_against_the_entries` in `src/tests.rs` |
+
 <!-- Ledger Core running balance; planned design only, no implementation claimed. -->
 
 # Ownership

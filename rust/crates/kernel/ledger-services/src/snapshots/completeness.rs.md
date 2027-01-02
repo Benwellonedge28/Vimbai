@@ -57,3 +57,7 @@ New local acceptance (NotRun): Expected IDs A,B and observed A,C yield missing B
 Historical reference LS95-07 below is unresolved in the exact pinned master or missing linked suite; it is retained as historical context, not recovered execution or case evidence.
 
 LS95-07 (NotRun), in the owning [Ledger Services design](../../LEDGER-SERVICES-DESIGN.md). Exercise a qualifying result and then alter the exact input implicated by this rule. Assert the grade, evidence reference and preserved prior edition rather than only checking success.
+
+## As built, 2027-01-01
+
+Built in `completeness.rs`. The ledger kernel's own types are reused rather than made again.

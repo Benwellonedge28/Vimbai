@@ -66,3 +66,7 @@ Acceptance: BK73-09 (NotRun): Open an archived Book with eligible read access bu
 **File-specific proposed acceptance (NotRun):** Fictional member label M has historical delivery receipt for Book B@1 but no active membership evidence for B@2; preserve history and report current access unresolved.
 
 Original acceptance trace: `BK73-09`. This is design qualification only; execution and owner acceptance remain NotRun.
+
+## As built, 2027-01-02
+
+Built in `key_delivery.rs`. Tested by `keys_go_only_to_authorised_members_through_their_owner`.

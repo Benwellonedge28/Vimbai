@@ -1,5 +1,24 @@
 # lib.rs design contract
 
+## As built, 2027-01-01
+
+Every record of a kind can now be read, however many there are. `Graph::store_page_platform` answers one page in the order of the ids, after the id
+given, and `Graph::store_count_platform` counts a kind in the store. `PlatformRecords::every` pages through a kind, and `every_newest_first` gives the
+same records newest first. `Records::all_or_page` reads every record in a Book when the caller is not following a cursor, and the next page when it
+is. 227 reads across the engine that read a fixed number of records and then searched or added them up use these now; listings shown a page at a time
+keep their page.
+
+People have a label of their own, `PERSON` (`Person`). They were written under `Account`, the label of a ledger account, so reading the people read every
+ledger account with them. Migration `0007_people_apart` moves them on SQLite and Postgres, and the file and memory stores move them when they are
+read back.
+
+| Rule | Where it is tested |
+| --- | --- |
+| Every record of a kind is read past the first page, in the order of the ids, each once, on memory, file, SQLite and Postgres | `every_store_reads_every_record_and_keeps_people_apart`, `postgres_reads_every_record_and_keeps_people_apart` (`tests/every_store_keeps_the_same_rules.rs`) |
+| Reading the people reads no ledger account, and the chart reads no person | the same two tests |
+| People written under the old label are moved on opening, and ledger accounts stay | `people_written_under_the_old_shared_label_are_moved_to_their_own` in `tests/sqlite_store.rs` and `tests/postgres_store.rs` |
+| A listing followed by cursor still reaches every row once, in order | `every_row_of_a_book_bigger_than_the_cap_is_reachable` (`apps/api-server/tests/paging_past_the_cap.rs`) |
+
 ## As built, 2026-12-26
 
 This section describes the current code. Everything below it is the earlier design; where it says no Rust file exists, it is out of date.

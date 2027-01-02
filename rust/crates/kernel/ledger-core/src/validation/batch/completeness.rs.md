@@ -1,3 +1,15 @@
+# src/validation/batch/completeness.rs
+
+## As built, 2027-01-01
+
+A batch is checked against the list it declared. A member that did not arrive is named; the batch is never quietly made smaller to fit what came.
+
+| Rule | Where it is tested |
+| --- | --- |
+| A member that did not arrive is named | `a_member_that_did_not_arrive_is_named` in this file |
+
+## The design
+
 # Ownership
 
 This file owns the validation / batch / completeness financial integrity contract over supplied exact records and independently supplied immutable evidence.

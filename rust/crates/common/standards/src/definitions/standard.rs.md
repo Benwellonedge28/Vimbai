@@ -1,3 +1,9 @@
+## As built, 2026-12-29
+
+This section describes the current code. Everything below it is the earlier design; where it says no Rust file exists, it is out of date.
+
+`Standard`: identity, title, issuer and `DistributionRights`. Only a Book's own basis may have no issuer.
+
 <!-- Standards standard contract; planned design only, no implementation claimed. -->
 
 # Ownership

@@ -45,3 +45,7 @@ Carry schema version and scoped stable IDs with VerificationPlan, CheckOutcome, 
 # Testing
 
 **Proposed; NotRun.** Given: A verification plan has a passed checksum check and an actual/equal count, but no authoritative journal posting receipt. The receipt check is required to qualify the result. Expected: Receipt check reports unavailable or blocked with reason; no verified posting and no automatic activation. Preserve the successful checks as narrower observations. Test the original outcome at this module boundary; retain prior source state when local qualification refuses.
+
+## As built, 2027-01-01
+
+Built in `evidence_reader.rs`. The ledger kernel's own types are reused rather than made again.

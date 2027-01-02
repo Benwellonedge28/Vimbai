@@ -1,3 +1,15 @@
+# src/period_constraints/reopening_evidence.rs
+
+## As built, 2027-01-01
+
+Reopening a closed period needs a decision granted elsewhere, for that period at its edition and for the operation asked. The kernel checks the decision fits; it never grants one.
+
+| Rule | Where it is tested |
+| --- | --- |
+| A decision for another edition of the period does not reopen it | `a_decision_for_another_edition_of_the_period_does_not_reopen_it` in this file |
+
+## The design
+
 <!-- Reopening Evidence owner evidence; planned design only, no implementation claimed. -->
 
 # Ownership

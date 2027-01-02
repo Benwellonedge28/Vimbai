@@ -54,3 +54,7 @@ For persisted own-state and interoperable results use an explicitly versioned sc
 File-specific acceptance (NotRun): Synthetic A1 and A2 each retain USD20 residual, A1 custody retired and A2 active. Both carrying records remain separate with their custody records and no unsupported derecognition.
 
 Use the [ACC104-02 acceptance case](../../ACCOUNTING-CUTOVER-ACCEPTANCE-104.md#acc104-02) for the end-to-end boundary. Add module-level checks for this specific rule: Compose accounting treatment for assets while keeping asset condition, custody, and usage evidence in their owning domains. Include at least one negative case from Errors; compare causal IDs and effects, not only totals. New contract tests are NotRun; existing test results cover the unchanged source only.
+
+## As built, 2027-01-02
+
+Built in `assets.rs`. Tested by `cost_120_residual_20_over_10_periods_is_10_each_then_nothing`.

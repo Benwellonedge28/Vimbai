@@ -55,3 +55,7 @@ Historical named case `LS97-01` (NotRun), exact verified Candidate 100 owner mas
 File-specific proposed acceptance (NotRun): Synthetic opening at C1 and closing at C2 produce incomparable cuts even when balances equal.
 
 [LS97-01 acceptance](../../../LEDGER-SERVICES-DESIGN.md) (NotRun). In this module, vary the specific evidence required by this predicate while keeping aggregate counts equal. Check the stated invariant, typed result or refusal, comparable cut and absence of unintended writes.
+
+## As built, 2027-01-01
+
+Built in `account_balance.rs`. The ledger kernel's own types are reused rather than made again.

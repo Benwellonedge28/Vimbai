@@ -55,3 +55,7 @@ Historical named case `LS97-01` (NotRun), exact verified owner master line 12326
 File-specific proposed acceptance (NotRun): Expected positions 1–5, observed 1,2,5; report examined intervals and missing 3–4.
 
 [LS97-01 acceptance](../../../LEDGER-SERVICES-DESIGN.md) (NotRun). In this module, vary the specific evidence required by this predicate while keeping aggregate counts equal. Check the stated invariant, typed result or refusal, comparable cut and absence of unintended writes.
+
+## As built, 2027-01-01
+
+Built in `coverage.rs`. The ledger kernel's own types are reused rather than made again.

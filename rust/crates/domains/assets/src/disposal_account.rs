@@ -222,7 +222,7 @@ pub fn list_disposals<G: Graph + ?Sized>(
     scope: &BookScope,
     status: Option<&str>,
 ) -> Result<Value, StoreError> {
-    let rows = kept(graph, ASSET_DISPOSAL).list(scope, 1000)?;
+    let rows = kept(graph, ASSET_DISPOSAL).all_or_page(scope, 1000)?;
     let kept = match status.filter(|s| !s.is_empty()) {
         None => rows.clone(),
         Some(wanted) => rows

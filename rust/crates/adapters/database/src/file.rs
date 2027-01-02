@@ -110,6 +110,19 @@ impl Graph for FileGraph {
         self.held.store_list_after(kind, scope, after, limit)
     }
 
+    fn store_page_platform(
+        &self,
+        kind: RecordKind,
+        after: Option<&str>,
+        limit: usize,
+    ) -> Result<Vec<Value>, StoreError> {
+        self.held.store_page_platform(kind, after, limit)
+    }
+
+    fn store_count_platform(&self, kind: RecordKind) -> Result<usize, StoreError> {
+        self.held.store_count_platform(kind)
+    }
+
     fn run(&self, statement: crate::Statement<'_>) -> Result<Vec<Value>, StoreError> {
         let (cypher, params) = statement.into_parts();
         if !changes_something(cypher) {

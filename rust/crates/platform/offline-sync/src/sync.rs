@@ -32,6 +32,12 @@ use serde_json::{json, Map, Value};
 use vimbai_common::ids::service_id;
 
 use crate::conflict::{self, Claim};
+use vimbai_books::foundation::book_type::Classification;
+use vimbai_ledger_core::offline_contracts::authoritative_effect::{elevate, LocalWork};
+use vimbai_ledger_core::offline_contracts::authority_model::{standing, OfflineStanding};
+use vimbai_ledger_core::offline_contracts::conflict_classification::{classify, OfflineConflict};
+use vimbai_ledger_core::offline_contracts::reconciliation_evidence::{reconciled, Alignment};
+use vimbai_ledger_core::offline_contracts::verification::failed_checks;
 use vimbai_store::read::{count, flag, refused, seconds, text};
 use vimbai_store::shared::SharedRecords;
 use vimbai_store::{BookScope, Graph, RecordKind, StoreError, JOURNAL_ENTRY};
@@ -141,11 +147,41 @@ fn append_audit(
     Ok(())
 }
 
+/// The tier an older app shows a typed Book as. Only for display: it never decides the Book's type.
+fn tier_shown_for(profile: vimbai_books::foundation::book_type::BookTypeId) -> &'static str {
+    use vimbai_books::foundation::book_type::BookTypeId;
+    match profile {
+        BookTypeId::Personal => "personal",
+        BookTypeId::Household => "household",
+        BookTypeId::Community => "group",
+        BookTypeId::Hustle | BookTypeId::SoleTrader | BookTypeId::Company => "business",
+    }
+}
+
+/// What the Books registry says a stored Book is: its type and edition, or unresolved with its tier.
+fn book_type_answer(record: &Value) -> Value {
+    match vimbai_books::foundation::book::Book::from_record(record) {
+        Ok(book) => match book.descriptor.classification {
+            Classification::Resolved { profile, edition } => {
+                json!({"book_type": profile.id(), "book_type_edition": edition, "resolved": true})
+            }
+            Classification::Unresolved { .. } => {
+                vimbai_books::registry::discovery::legacy(&text(record, "tier"))
+            }
+        },
+        // a type this engine does not know is kept and shown as it was written
+        Err(_) => {
+            json!({"book_type": text(record, "book_type"), "resolved": false, "supported": false})
+        }
+    }
+}
+
 fn book_answer(record: &Value) -> Value {
     json!({
         "id": text(record, "id"),
         "name": text(record, "name"),
         "tier": text(record, "tier"),
+        "type": book_type_answer(record),
         "description": text(record, "description"),
         "folder": text(record, "folder"),
         "created_by": text(record, "created_by"),
@@ -162,6 +198,43 @@ fn stated_limit(payload: &Value, fallback: i64) -> i64 {
     }
 }
 
+/// The server's receipt for one entry: where it sits in the Book, and its standing, which is committed only because the
+/// Book holds it. A device that has only delivered an entry, with no receipt, still shows it as delivered.
+fn receipt(entry_id: &str, seq: i64, book_id: &str) -> Value {
+    let record = entry_record_id(book_id, entry_id);
+    let standing = match standing(true, true, Some(&record)) {
+        Some(OfflineStanding::Committed) => "committed",
+        Some(OfflineStanding::AcceptedNotCommitted) => "accepted",
+        Some(OfflineStanding::RecordedLocally) | None => "recorded_locally",
+    };
+    let posted = matches!(elevate(true, Some(&record)), LocalWork::Posted { .. });
+    json!({"entry_id": entry_id, "seq": seq, "receipt": record, "standing": standing, "posted": posted})
+}
+
+/// The record id an entry is stored under: the same entry in the same Book always has the same one.
+fn entry_record_id(book_id: &str, entry_id: &str) -> String {
+    let digest = vimbai_common::hash::sha256_hex(format!("{book_id}\n{entry_id}").as_bytes());
+    format!("sync-entry-{}", &digest[..32])
+}
+
+/// Hold this Book's push turn until the guard is dropped. The map keeps one small lock per Book pushed to in this
+/// process; a Book is never so busy that the wait is long, and a lock poisoned by a panic still serialises.
+fn pushing(book_id: &str) -> std::sync::MutexGuard<'static, ()> {
+    use std::collections::HashMap;
+    use std::sync::{Mutex, OnceLock};
+    static TURNS: OnceLock<Mutex<HashMap<String, &'static Mutex<()>>>> = OnceLock::new();
+    let turn: &'static Mutex<()> = {
+        let mut turns = TURNS
+            .get_or_init(Default::default)
+            .lock()
+            .unwrap_or_else(|poisoned| poisoned.into_inner());
+        turns
+            .entry(book_id.to_owned())
+            .or_insert_with(|| Box::leak(Box::new(Mutex::new(()))))
+    };
+    turn.lock().unwrap_or_else(|poisoned| poisoned.into_inner())
+}
+
 /// The sequence the Book has reached, which is what a device quotes back when it pulls.
 fn book_seq(graph: &(impl Graph + ?Sized), book_id: &str) -> i64 {
     book_of(graph, book_id)
@@ -175,11 +248,40 @@ pub fn create_book(
     scope: &BookScope,
     payload: &Value,
 ) -> Result<Value, StoreError> {
-    let tier = text(payload, "tier");
-    // anything outside the five tiers is refused by name rather than stored and puzzled over later
-    if !TIERS.contains(&tier.as_str()) {
-        return Err(refused(&format!("tier must be one of {TIERS:?}")));
-    }
+    // What kind of Book this is, as the Books registry resolves it: a launch profile at an exact edition, or the tier an
+    // older app sends, kept as written and unresolved. A tier outside the five is refused by name, and no tier is ever
+    // turned into a profile here.
+    let asked_type = text(payload, "book_type");
+    let asked_tier = text(payload, "tier");
+    let edition = payload
+        .get("book_type_edition")
+        .and_then(Value::as_u64)
+        .and_then(|one| u32::try_from(one).ok());
+    let classification = vimbai_books::registry::resolution::for_new_book(
+        &vimbai_books::registry::registration::Registry::launch(),
+        Some(asked_type.as_str()),
+        edition,
+        Some(asked_tier.as_str()),
+    )
+    .map_err(|error| match error {
+        vimbai_books::errors::BookError::ProfileUnknown(_) if asked_type.trim().is_empty() => {
+            refused(&format!("tier must be one of {TIERS:?}"))
+        }
+        other => refused(other.message()),
+    })?;
+    let (tier, typed) = match &classification {
+        Classification::Resolved { profile, edition } => {
+            // an older app still reads the tier, so a typed Book carries the tier its kind of Book was always shown
+            // as; the type, not the tier, is what the Book is
+            let tier = if TIERS.contains(&asked_tier.as_str()) {
+                asked_tier.clone()
+            } else {
+                tier_shown_for(*profile).to_owned()
+            };
+            (tier, Some((profile.id(), *edition)))
+        }
+        Classification::Unresolved { .. } => (asked_tier.clone(), None),
+    };
     let name = text(payload, "name");
     if name.trim().is_empty() || name.chars().count() > 120 {
         return Err(refused("name must be between 1 and 120 characters"));
@@ -193,6 +295,10 @@ pub fn create_book(
             "id": book_id,
             "name": name,
             "tier": tier,
+            "book_type": typed.map(|(id, _)| id).unwrap_or_default(),
+            "book_type_edition": typed.map(|(_, edition)| edition),
+            "book_type_source": if typed.is_some() { "chosen_at_opening" } else { "" },
+            "descriptor_revision": 1,
             "description": text(payload, "description"),
             "folder": folder,
             "created_by": scope.user_id,
@@ -707,6 +813,9 @@ pub fn push_entries(
         }));
     }
     member_of(graph, book_id, &scope.user_id, Some(&WRITER_ROLES))?;
+    // One push per Book at a time. Without it two sync cycles that start together both find an entry unseen and both
+    // store it, and two batches of different entries both number theirs from the same sequence.
+    let _turn = pushing(book_id);
     let device_id = text(payload, "device_id");
     let owned = held(graph, DEVICE)
         .where_eq(book_id, "device_id", &json!(device_id))?
@@ -719,17 +828,48 @@ pub fn push_entries(
     // declared records are gathered so the whole batch can be decided before any of it is written.
     let mut pending: Vec<(String, String, Value, Option<Claim>)> = Vec::new();
     let mut already_stored = 0;
+    let mut sent: Vec<String> = Vec::new();
+    // how the Book answered each entry sent, in the kernel's words: the same record, or refused
+    let mut answered: Vec<(String, Alignment)> = Vec::new();
+    let mut receipts: Vec<Value> = Vec::new();
+    let mut conflicts: Vec<Value> = Vec::new();
     for entry in entries {
         let entry_id = text(&entry, "entry_id");
         let body = text(&entry, "payload");
         if entry_id.is_empty() || body.is_empty() {
             return Err(refused("each entry needs entry_id and payload"));
         }
-        if seen.iter().any(|held| text(held, "entry_id") == entry_id)
-            || pending.iter().any(|(sent, ..)| sent == &entry_id)
-        {
-            // the same device resent something already stored: count it once, not twice
-            already_stored += 1;
+        sent.push(entry_id.clone());
+        let earlier = seen
+            .iter()
+            .find(|held| text(held, "entry_id") == entry_id)
+            .map(|held| (text(held, "payload"), count(held, "seq")))
+            .or_else(|| {
+                pending
+                    .iter()
+                    .find(|(one, ..)| one == &entry_id)
+                    .map(|(_, held, ..)| (held.clone(), 0))
+            });
+        if let Some((held_body, held_seq)) = earlier {
+            match classify(&held_body, 0, &body, 0) {
+                OfflineConflict::Retry => {
+                    // the same device resent something already stored: count it once, not twice
+                    already_stored += 1;
+                    answered.push((entry_id.clone(), Alignment::SameRecord));
+                    if held_seq > 0 {
+                        receipts.push(receipt(&entry_id, held_seq, book_id));
+                    }
+                }
+                OfflineConflict::Stale | OfflineConflict::Competing => {
+                    // the same id with other content is a different intent, not a retry: the first stands, and the
+                    // sender is told which check failed rather than being told it was stored
+                    answered.push((entry_id.clone(), Alignment::Refused));
+                    conflicts.push(json!({
+                        "entry_id": entry_id,
+                        "failed": failed_checks(true, false, true, true),
+                    }));
+                }
+            }
             continue;
         }
         let claim = match entry.get("record") {
@@ -753,7 +893,12 @@ pub fn push_entries(
         // resend after reopening the record.
         return Err(refusal);
     }
-    let mut seq = book_seq(graph, book_id);
+    // the highest number already given out, whether or not the Book's own counter caught up with it: a push that stored
+    // entries and then failed before moving the counter must not make the next push reuse those numbers
+    let mut seq = seen
+        .iter()
+        .map(|held| count(held, "seq"))
+        .fold(book_seq(graph, book_id), i64::max);
     let mut accepted = 0;
     let mut records = Vec::new();
     let mut won = Vec::new();
@@ -763,7 +908,9 @@ pub fn push_entries(
         let made = held(graph, ENTRY).create(
             book_id,
             &json!({
-                "id": service_id(),
+                // one record per entry in a Book, by name: a store that holds ids unique refuses a second copy even from
+                // another process, and the device's next push finds the first one and counts it as already stored
+                "id": entry_record_id(book_id, &entry_id),
                 "seq": seq,
                 "entry_id": entry_id,
                 "device_id": device_id,
@@ -773,6 +920,8 @@ pub fn push_entries(
             }),
         )?;
         seen.push(made);
+        answered.push((entry_id.clone(), Alignment::SameRecord));
+        receipts.push(receipt(&entry_id, seq, book_id));
         if claim.is_some() {
             let advanced = decided_claims
                 .next()
@@ -784,6 +933,13 @@ pub fn push_entries(
             }
         }
         accepted += 1;
+    }
+    // every entry sent has an answer, or the push says it cannot account for one rather than reporting success
+    if let Err(unanswered) = reconciled(&sent, &answered) {
+        return Err(StoreError::Graph(format!(
+            "the push left {} entries unanswered",
+            unanswered.len()
+        )));
     }
     held(graph, BOOK).update(book_id, book_id, &json!({"seq": seq}))?;
     held(graph, DEVICE).update(
@@ -804,6 +960,9 @@ pub fn push_entries(
         "accepted": accepted,
         // what a resuming device wants to know: these are already in the Book, so its batch needs no other answer
         "already_stored": already_stored,
+        // what the device may now show as part of the Book: the server's receipt for each entry it holds
+        "receipts": receipts,
+        "conflicts": conflicts,
         "book_seq": seq,
         "records": records,
         "last_write_wins": won,

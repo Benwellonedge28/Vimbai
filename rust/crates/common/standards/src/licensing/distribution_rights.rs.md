@@ -1,3 +1,13 @@
+## As built, 2026-12-29
+
+This section describes the current code. Everything below it is the earlier design; where it says no Rust file exists, it is out of date.
+
+`DistributionRights` and `citation`: the title, issuer, edition and dates, and never the text, which the register does not hold.
+
+| Rule | Where it is tested |
+| --- | --- |
+| A restricted standard gives a citation and never its text (S04) | `a_restricted_standard_gives_a_citation_and_never_its_text` in `registry/tests.rs` |
+
 <!-- Distribution rights scoped evidence; planned design only, no implementation claimed. -->
 
 # Ownership

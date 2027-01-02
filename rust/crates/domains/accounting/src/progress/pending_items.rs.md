@@ -53,3 +53,7 @@ Version the applicable `BookScope, WorkItemId, EvidenceCut, Stage, BlockerCode` 
 File-specific proposed acceptance (NotRun): A missing fact, B pending review, C unknown owner outcome yield three distinct rows.
 
 Run [ACC105-07](../../ACCOUNTING-EVIDENCE-ACCEPTANCE-105.md#acc105-07) plus a module-specific test for the following rule: Distinguish missing records, pending approval, submission ambiguity and mismatches with specific next action. Assert the affected records and evidence links, not just totals. New behavior remains NotRun.
+
+## As built, 2027-01-02
+
+Built in `progress/pending_items.rs`. Tested by `each_kind_has_its_own_next_step`.

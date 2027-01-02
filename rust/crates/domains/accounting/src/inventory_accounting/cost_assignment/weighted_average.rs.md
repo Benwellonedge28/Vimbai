@@ -55,3 +55,7 @@ Historical named case `ACC103-04` (NotRun), exact verified owner master line 210
 File-specific proposed acceptance (NotRun): Two supplied average observations both 10 but source populations differ; report distinct evidence references rather than equivalence.
 
 [ACC103-04 acceptance](../../../ACCOUNTING-DESIGN.md) (NotRun). Cover this file’s exact invariant with qualifying and failing fixtures, checking typed result, scope/edition, and any actual owner outcome rather than a display status.
+
+## As built, 2027-01-02
+
+Built in `inventory_accounting/cost_assignment/weighted_average.rs`. Tested by `unmatched_movements_are_left_out`.

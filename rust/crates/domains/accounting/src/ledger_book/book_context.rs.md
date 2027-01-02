@@ -45,3 +45,7 @@ Carry JournalIntent, OriginalOperation, ExpectedCut, CommittedReceipt with schem
 # Testing
 
 **Proposed; NotRun.** ACC102-04 (NotRun). Given: Ledger append commits but Accounting metadata persistence fails after response loss. Expected: Resolve original operation and verify exact durable receipt; repair metadata without a second journal or inferred rollback. Separate synthetic fixture: Reuse the display label of book context on a different exact identifier in a second owner namespace. The qualified first identifier stays distinct and the second cannot inherit its classification, relationship or authority.
+
+## As built, 2027-01-02
+
+Built in `ledger_book/book_context.rs`. Tested by `every_part_of_the_context_is_needed`.

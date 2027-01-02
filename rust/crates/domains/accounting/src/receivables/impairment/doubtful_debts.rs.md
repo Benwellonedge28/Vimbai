@@ -55,3 +55,7 @@ Historical named case `ACC103-02` (NotRun), exact verified owner master line 210
 File-specific proposed acceptance (NotRun): A synthetic record flagged doubtful lacks write-off receipt; display classification only and gross original unchanged.
 
 [ACC103-02 acceptance](../../../ACCOUNTING-DESIGN.md) (NotRun). Cover this file’s exact invariant with qualifying and failing fixtures, checking typed result, scope/edition, and any actual owner outcome rather than a display status.
+
+## As built, 2027-01-02
+
+Built in `receivables/impairment/doubtful_debts.rs`. Tested by `missing_data_is_not_doubt`.

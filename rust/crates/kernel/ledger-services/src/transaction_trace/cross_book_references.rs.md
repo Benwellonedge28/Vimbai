@@ -55,3 +55,7 @@ LS95-03 (NotRun), in the owning [Ledger Services design](../../LEDGER-SERVICES-D
 **File-specific proposed acceptance (NotRun):** Mock trace projection A has supplied limited-coverage marker, B complete; neither reveals unrelated Book IDs. Reader reports coverage statuses distinctly without fetching other Books.
 
 Original acceptance trace: `LS95-03`. This is design qualification only; execution and owner acceptance remain NotRun.
+
+## As built, 2027-01-01
+
+Built in `cross_book_references.rs`. The ledger kernel's own types are reused rather than made again.

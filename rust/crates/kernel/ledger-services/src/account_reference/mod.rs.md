@@ -55,3 +55,7 @@ Historical named case `LS96-02` (NotRun), exact verified owner master line 12350
 File-specific proposed acceptance (NotRun): Two account references share caption Cash but source IDs differ; return both distinct references with their source editions.
 
 [LS96-02 acceptance](../../LEDGER-SERVICES-DESIGN.md) (NotRun). In this module, resolve the same account before and after a chart revision, then introduce a different namespace or invalid hierarchy and verify the applicable result. Check the stated invariant, typed result or refusal, comparable cut and absence of unintended writes.
+
+## As built, 2027-01-01
+
+Built in `mod.rs`. Tested by `two_accounts_called_cash_are_two_references_with_their_editions`. The ledger kernel's own types are reused rather than made again.

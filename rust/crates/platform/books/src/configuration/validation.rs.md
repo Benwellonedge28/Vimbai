@@ -45,3 +45,7 @@ Version configuration mapping verification with Book ID, policy revision, eviden
 # Testing
 
 **Proposed; NotRun.** Legacy Business remains unresolved where owner relationship is missing.
+
+## As built, 2027-01-02
+
+Built in `validation.rs`. Tested by `an_unresolved_book_is_not_checked_as_personal`.

@@ -258,13 +258,13 @@ pub fn list_provisions(
     graph: &(impl Graph + ?Sized),
     scope: &BookScope,
 ) -> Result<Value, StoreError> {
-    let provisions = Records::new(graph, DOUBTFUL_PROVISION).list(scope, 2000)?;
+    let provisions = Records::new(graph, DOUBTFUL_PROVISION).all_or_page(scope, 2000)?;
     Ok(json!({"provisions": provisions, "count": provisions.len()}))
 }
 
 /// `GET /debtors`.
 pub fn list_debtors(graph: &(impl Graph + ?Sized), scope: &BookScope) -> Result<Value, StoreError> {
-    let debtors = Records::new(graph, DOUBTFUL_DEBTOR).list(scope, 2000)?;
+    let debtors = Records::new(graph, DOUBTFUL_DEBTOR).all_or_page(scope, 2000)?;
     Ok(json!({"debtors": debtors, "count": debtors.len()}))
 }
 

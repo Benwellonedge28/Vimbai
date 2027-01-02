@@ -45,3 +45,7 @@ Serialize scope, immutable revision, evidence cut and status separately from dis
 # Testing
 
 **Proposed; NotRun.** Synthetic: Personal Household Community Hustle Sole Trader Company stay distinct. Verify no new execution or external publication.
+
+## As built, 2027-01-02
+
+Built in `compatibility.rs`. Tested by `no_profile_reads_as_another`.

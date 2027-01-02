@@ -55,3 +55,7 @@ Carry ActorRef, ActionScope, PolicyEdition, EvidenceCoverage with schema version
 **File-specific proposed acceptance (NotRun):** Two mock roles share a review label but have distinct opaque IDs; report the IDs and missing independence evidence pointer without granting privileges or authorizing posting.
 
 Original acceptance trace: `ACC102-09`. This is design qualification only; execution and owner acceptance remain NotRun.
+
+## As built, 2027-01-02
+
+Built in `governance/segregation_of_duties.rs`. Tested by `a_renamed_label_does_not_make_a_second_approver`.

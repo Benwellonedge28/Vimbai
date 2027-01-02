@@ -49,3 +49,8 @@ Version `OperationId`, `Scope`, `PolicyEdition`, `SourceRefs`, `IntentRef`, `Pos
 File-specific proposed acceptance (NotRun): Return unresolved after owner handoff with original operation ID, then qualify independently confirmed receipt on lookup. A changed request under same identity remains a conflict and does not create a second journal.
 
 Shared acceptance context: Apply [L](../ACCOUNTING-ACCEPTANCE-154.md#l) plus the named invariant. Check exact amounts and scope, independent receipts and no unintended writes. Planned acceptance is **NotRun**.
+
+
+## As built, 2027-01-02
+
+Built in `error.rs`. Tested by `a_handoff_is_unresolved_until_a_receipt_is_found`, `unavailable_is_not_refused`.

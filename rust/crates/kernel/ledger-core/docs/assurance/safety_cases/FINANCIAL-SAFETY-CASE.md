@@ -1,5 +1,38 @@
 # Vimbai Ledger Core — Financial Safety Case
 
+## As built, 2027-01-01
+
+This section states what the code and tests show today. The design below it is kept as written.
+
+### Top claim
+
+A Book's ledger never shows an amount, balance or history that its committed entries do not support, and says so when it cannot tell.
+Requirements: sections 69 and 70 of [RECONCILED-REQUIREMENTS.md](../../../RECONCILED-REQUIREMENTS.md).
+
+| Claim | Argument | Evidence | Assumption | Status |
+| --- | --- | --- | --- | --- |
+| C1 Every posted entry balances | The one door refuses any unbalanced entry before it is stamped, and Accounting stamps only through it | LC-001, LC-008 in the [invariant catalogue](../../specifications/invariants/INVARIANT-CATALOGUE.md) | Nobody writes to the store around Accounting | Supported |
+| C2 Amounts are exact | Money is exact decimal; seven places are refused; nothing rounds | LC-002 to LC-004 | — | Supported |
+| C3 Posted history is not changed unseen | Each entry commits its facts and its predecessor | LC-012, LC-026, PO-03 | SHA-256 collision resistance | Supported |
+| C4 Missing or rebuilt history is seen | A trusted checkpoint catches both | LC-028, LC-029, PO-06 | A checkpoint is kept apart and signed | Supported in the kernel; not yet in operation |
+| C5 Corrections are honest | Whole reversals only, once, in the same money | LC-013 to LC-016 | — | Supported |
+| C6 Repeats post once | Same operation, same content posts once | LC-022 | Operations are unique per request | Supported |
+| C7 Balances shown are the entries' balances | A kept balance is checked against its entries and the entries win | PO-05 | — | Supported |
+| C8 Offline and multi-device work cannot finalise a partial state | — | — | — | Open |
+
+### Residual risks
+
+1. Checkpoints are not yet taken or kept apart, so C4 does not hold in operation (see the [threat model](../threat_models/THREAT-MODEL.md), T-02, T-03).
+2. C8 is open until Offline Sync and distributed contracts are built.
+3. Six invariants are open in the catalogue.
+
+### Review
+
+Written from the code and tests on 2027-01-01 by the team building P17. It has not been reviewed by anyone independent; an
+independent review is a qualification requirement in [QUALIFICATION-CRITERIA.md](../qualification/QUALIFICATION-CRITERIA.md).
+
+## The design
+
 **Status:** proposed normative design; implementation and independent qualification pending.
 
 **Authority:** `LEDGER-DESIGN.md`, sections 69–70; latest alias dispositions control physical paths.

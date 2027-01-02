@@ -1,3 +1,15 @@
+# diagnostics/error_codes.rs
+
+## As built, 2027-01-01
+
+The kind of each refusal, so a caller can tell a wrong fact from a missing piece of evidence, a clash with something already held, a format it cannot read, or work that ran out. The code of each error is stable whatever its wording.
+
+| Rule | Where it is tested |
+| --- | --- |
+| A wrong fact a clash missing evidence an unknown format and running out are told apart | `a_wrong_fact_a_clash_missing_evidence_an_unknown_format_and_running_out_are_told_apart` in this file |
+
+## The design
+
 <!-- Error Codes owner evidence; planned design only, no implementation claimed. -->
 
 # Ownership

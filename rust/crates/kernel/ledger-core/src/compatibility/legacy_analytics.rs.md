@@ -1,3 +1,15 @@
+# src/compatibility/legacy_analytics.rs
+
+## As built, 2027-01-01
+
+The older analytics module answers with convenient figures and a health word. Those answers are advice: an exact check from the kernel is what decides, and a legacy answer never stands in for one.
+
+| Rule | Where it is tested |
+| --- | --- |
+| A legacy answer is only advice | `a_legacy_answer_is_only_advice` in this file |
+
+## The design
+
 <!-- Ledger Core legacy analytics; planned design only, no implementation claimed. -->
 
 # Ownership

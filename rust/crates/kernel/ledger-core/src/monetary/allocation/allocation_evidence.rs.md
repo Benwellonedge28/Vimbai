@@ -1,3 +1,15 @@
+# src/monetary/allocation/allocation_evidence.rs
+
+## As built, 2027-01-01
+
+A record of an allocation: the whole, the parts, the residual and the policy edition. The record is checked to add up; recording it is not making it.
+
+| Rule | Where it is tested |
+| --- | --- |
+| An allocation is recorded only when its parts and residual make the whole | `an_allocation_is_recorded_only_when_its_parts_and_residual_make_the_whole` in this file |
+
+## The design
+
 # Ownership
 
 This file owns the monetary / allocation / allocation evidence financial integrity contract over supplied exact records and independently supplied immutable evidence.

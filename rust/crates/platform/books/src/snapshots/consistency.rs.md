@@ -45,3 +45,7 @@ Serialize scope, immutable revision, evidence cut and status separately from dis
 # Testing
 
 **Proposed; NotRun.** Synthetic: Required component coverage cannot be inferred from metadata equality. Verify no new execution or external publication.
+
+## As built, 2027-01-02
+
+Built in `consistency.rs`. Tested by `matching_metadata_with_a_missing_part_is_not_consistent`.

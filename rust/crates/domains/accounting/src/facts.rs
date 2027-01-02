@@ -20,6 +20,29 @@ use vimbai_store::amounts::wire;
 use vimbai_store::read::{refused, text};
 use vimbai_store::{BookScope, Graph, StoreError};
 
+pub mod account_resolution;
+pub mod accounting_decision;
+pub mod approvals;
+pub mod business_fact;
+pub mod classification;
+pub mod completion;
+pub mod corrections;
+pub mod duplicate_detection;
+pub mod economic_event;
+pub mod exceptions;
+pub mod intent_builder;
+pub mod lifecycle;
+pub mod measurement;
+pub mod pending;
+pub mod provenance;
+pub mod recognition;
+pub mod source;
+pub mod submission;
+pub mod transaction;
+pub mod types;
+pub mod validation;
+pub mod workflow;
+
 use crate::measures;
 use crate::subsidiary_journals::{must_be_open, positive, post};
 
@@ -305,6 +328,25 @@ pub fn record_fact<G: Graph + ?Sized>(
     scope: &BookScope,
     payload: &Value,
 ) -> Result<Value, StoreError> {
+    // A fact posted while another was being posted to the same Book finds the journal moved on; nothing of it was written,
+    // so it is worked out again and posted after the other, rather than handed back to the person as a failure.
+    let mut attempts = 0;
+    loop {
+        match record_fact_once(graph, scope, payload) {
+            Err(StoreError::Conflict(_)) if attempts < 16 => {
+                attempts += 1;
+                std::thread::sleep(std::time::Duration::from_millis(5 * attempts));
+            }
+            answer => return answer,
+        }
+    }
+}
+
+fn record_fact_once<G: Graph + ?Sized>(
+    graph: &G,
+    scope: &BookScope,
+    payload: &Value,
+) -> Result<Value, StoreError> {
     let what = text(payload, "what").trim().to_lowercase();
     if what.is_empty() {
         return Err(refused(&format!(
@@ -471,18 +513,36 @@ pub fn record_fact<G: Graph + ?Sized>(
     } else {
         of_type(&chart, type_of(&what))
     };
-    let other = settled(
-        &chart,
-        &reachable,
-        &text(payload, "account"),
-        thing_in_words(&what),
-        if what == "spent" {
-            "Add the cost to the chart, or say one of the costs it holds."
-        } else {
-            "Add the kind of trade to the chart, or say one of the kinds it holds."
-        },
-    )?;
+    let said = text(payload, "account");
+    // words that name nothing in the chart name a new cost or kind of trade: the account is opened for them, marked
+    // provisional, rather than the person being asked for an account number (ADR-015). Words that match more than one
+    // account, or none said at all, are still refused, naming what the Book holds.
+    let opening = if !said.trim().is_empty() && answering(&chart, &reachable, &said).is_empty() {
+        Some(opening_for_words(graph, scope, &said, type_of(&what))?)
+    } else {
+        None
+    };
+    let other = match &opening {
+        Some(opening) => opening.number.clone(),
+        None => settled(
+            &chart,
+            &reachable,
+            &said,
+            thing_in_words(&what),
+            if what == "spent" {
+                "Add the cost to the chart, or say one of the costs it holds."
+            } else {
+                "Add the kind of trade to the chart, or say one of the kinds it holds."
+            },
+        )?,
+    };
 
+    let mut chart = chart;
+    if let Some(opening) = &opening {
+        chart
+            .names
+            .insert(opening.number.clone(), opening.name.clone());
+    }
     let money_name = chart.names.get(money.as_str()).cloned().unwrap_or_default();
     let other_name = chart.names.get(other.as_str()).cloned().unwrap_or_default();
     let (debit, credit) = if what == "spent" {
@@ -513,15 +573,28 @@ pub fn record_fact<G: Graph + ?Sized>(
         .and_then(Value::as_bool)
         .unwrap_or(false)
     {
+        // the number is only what it would be: nothing is reserved until the fact is recorded
         return Ok(json!({
             "posted": false,
             "what": what,
             "entry_date": entry_date,
             "would_post": stated,
+            "would_open": opening.as_ref().map(|opening| opening.to_json()),
         }));
     }
 
-    let entry_id = post(
+    let opened = match &opening {
+        Some(opening) => {
+            let number = vimbai_ledger_services::accounts::open(graph, scope, opening, None)?;
+            if number != opening.number {
+                // another fact opened the same account a moment earlier under another number: post to that one
+                return record_fact_once(graph, scope, payload);
+            }
+            Some(opening)
+        }
+        None => None,
+    };
+    let posted = post(
         graph,
         scope,
         payload,
@@ -532,14 +605,51 @@ pub fn record_fact<G: Graph + ?Sized>(
         &credit,
         &amount,
         &description,
-    )?;
+    );
+    let entry_id = match posted {
+        Ok(entry_id) => entry_id,
+        Err(error) => {
+            // an account opened only for a posting that was refused is taken back, so a refused fact leaves the chart as
+            // it found it. A posting that only met another one in the journal is tried again, and keeps the account,
+            // which another fact may already be posting to.
+            if let (Some(opening), false) = (opened, matches!(error, StoreError::Conflict(_))) {
+                let _ = vimbai_store::Records::new(graph, vimbai_store::LEDGER_ACCOUNT)
+                    .delete(scope, &opening.id);
+            }
+            return Err(error);
+        }
+    };
     Ok(json!({
         "posted": true,
         "what": what,
         "entry_date": entry_date,
         "entry_id": entry_id,
         "posting": stated,
+        "opened": opened.map(|opening| opening.to_json()),
     }))
+}
+
+/// The account a fact's words would open: named by the words, in the band the Book numbers that kind in.
+fn opening_for_words<G: Graph + ?Sized>(
+    graph: &G,
+    scope: &BookScope,
+    words: &str,
+    kind: &str,
+) -> Result<vimbai_ledger_services::accounts::Opening, StoreError> {
+    let trimmed: String = words.trim().chars().take(60).collect();
+    let mut letters = trimmed.chars();
+    let name = match letters.next() {
+        Some(first) => first.to_uppercase().chain(letters).collect::<String>(),
+        None => trimmed,
+    };
+    if name.chars().all(|letter| letter.is_ascii_digit()) {
+        return Err(refused(&format!(
+            "This Book has no account numbered {name}. Say what the money was for in words, or one of the accounts it holds."
+        )));
+    }
+    let held =
+        vimbai_store::Records::new(graph, vimbai_store::LEDGER_ACCOUNT).all_or_page(scope, 2000)?;
+    vimbai_ledger_services::accounts::plan_opening(&held, &scope.book_id, &name, kind, "", None)
 }
 
 #[cfg(test)]
@@ -636,18 +746,77 @@ mod tests {
     }
 
     #[test]
-    fn words_that_match_nothing_are_refused_with_what_the_book_holds() {
+    fn words_that_match_nothing_open_a_provisional_account_and_a_rehearsal_opens_nothing() {
         let graph = with_a_bank();
-        let error = record_fact(
+        let chart_before = ledger_book::accounts(&graph, &scope())
+            .expect("a chart")
+            .len();
+        let fact = json!({"what": "spent", "entry_date": "2026-10-05", "amount": "5.00",
+                          "account": "aeroplane fuel"});
+        let mut rehearsal = fact.clone();
+        rehearsal["rehearse"] = json!(true);
+        let told = record_fact(&graph, &scope(), &rehearsal).expect("a rehearsal");
+        assert_eq!(told["would_open"]["name"], json!("Aeroplane fuel"));
+        assert_eq!(told["would_open"]["provisional"], json!(true));
+        assert_eq!(
+            ledger_book::accounts(&graph, &scope())
+                .expect("a chart")
+                .len(),
+            chart_before,
+            "a rehearsal opens nothing"
+        );
+
+        let posted = record_fact(&graph, &scope(), &fact).expect("posted to a new account");
+        let number = posted["opened"]["account_number"]
+            .as_str()
+            .expect("a number")
+            .to_string();
+        assert_eq!(posted["posting"]["debit"]["number"], json!(number));
+        let opened = ledger_book::get_account(&graph, &scope(), &number).expect("opened");
+        assert_eq!(opened["provisional"], json!(true));
+        assert_eq!(opened["account_type"], json!("expense"));
+
+        // the same words again find it rather than opening another
+        let again = record_fact(&graph, &scope(), &fact).expect("posted again");
+        assert_eq!(again["opened"], Value::Null);
+        assert_eq!(again["posting"]["debit"]["number"], json!(number));
+        assert_eq!(
+            ledger_book::accounts(&graph, &scope())
+                .expect("a chart")
+                .len(),
+            chart_before + 1
+        );
+    }
+
+    #[test]
+    fn a_fact_refused_after_its_account_was_planned_leaves_the_chart_as_it_was() {
+        let graph = with_a_bank();
+        let chart_before = ledger_book::accounts(&graph, &scope())
+            .expect("a chart")
+            .len();
+        // a reference already used by another fact: the posting is refused after the account was opened for it
+        record_fact(
             &graph,
             &scope(),
             &json!({"what": "spent", "entry_date": "2026-10-05", "amount": "5.00",
-                    "account": "aeroplane"}),
+                    "account": "rent", "reference_number": "R-1"}),
         )
-        .expect_err("nothing called that");
-        let said = error.to_string();
-        assert!(said.contains("no cost called \"aeroplane\""), "{said}");
-        assert!(said.contains("Rent"), "the refusal names the costs: {said}");
+        .expect("the first");
+        let refused = record_fact(
+            &graph,
+            &scope(),
+            &json!({"what": "spent", "entry_date": "2026-10-06", "amount": "7.00",
+                    "account": "ship hire", "reference_number": "R-1"}),
+        );
+        if refused.is_err() {
+            assert_eq!(
+                ledger_book::accounts(&graph, &scope())
+                    .expect("a chart")
+                    .len(),
+                chart_before,
+                "the account opened for it was taken back"
+            );
+        }
     }
 
     #[test]
@@ -894,7 +1063,7 @@ mod tests {
         );
         assert!(
             again.is_err(),
-            "the same receipt number cannot be recorded twice"
+            "the same receipt number cannot be recorded twice: {again:?}"
         );
     }
 

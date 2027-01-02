@@ -55,3 +55,7 @@ Historical named case `ACC102-08` (NotRun), exact verified owner master line 213
 File-specific proposed acceptance (NotRun): Fact effective day 2 recorded day 6 appears only in knowledge cut day 6 or later; earlier view unchanged.
 
 [ACC102-08 acceptance](../../ACCOUNTING-DESIGN.md) (NotRun). Cover this file’s exact invariant with qualifying and failing fixtures, checking typed result, scope/edition, and any actual owner outcome rather than a display status.
+
+## As built, 2027-01-02
+
+Built in `temporal.rs`. Tested by `a_fact_appears_only_once_known`.

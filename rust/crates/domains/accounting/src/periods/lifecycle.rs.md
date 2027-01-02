@@ -45,3 +45,7 @@ Carry CalendarEdition, PeriodId, ExpectedState, OwnerDecision with schema versio
 # Testing
 
 **Proposed; NotRun.** ACC102-12 (NotRun). Given: An open-period validation is completed before a concurrent close commits a newer period state. Expected: Protected write checks current version, declines stale request, and preserves original effective date; any adjustment needs explicit decision. Separate synthetic fixture: Keep the numeric values equal but substitute the scoped lifecycle evidence from another Book or owner revision. The result remains unqualified; neither source record is rewritten.
+
+## As built, 2027-01-02
+
+Built in `periods/lifecycle.rs`. Tested by `states_move_only_along_governed_paths`.

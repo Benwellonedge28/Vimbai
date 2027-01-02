@@ -1,3 +1,15 @@
+# src/corrections/reversal/account_binding.rs
+
+## As built, 2027-01-01
+
+Each mirror line is on the same account as its original line. Another account with the same balance is not the same account.
+
+| Rule | Where it is tested |
+| --- | --- |
+| A mirror on another account does not bind | `a_mirror_on_another_account_does_not_bind` in this file |
+
+## The design
+
 # Ownership
 
 This file owns the corrections / reversal / account binding financial integrity contract over supplied exact records and independently supplied immutable evidence.

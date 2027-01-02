@@ -1,3 +1,9 @@
+## As built, 2026-12-28
+
+This section describes the current code. Everything below it is the earlier design; where it says no Rust file exists, it is out of date.
+
+There is no Rust file for this page. Not built yet: look-alike letters and hidden direction marks wait for the Unicode choice.
+
 # Ownership
 
 This file owns **sanitisation contract** for `internationalisation/security`. Planned target `src/security/sanitisation_contract.rs` appears in the [pinned design](../../INTERNATIONALISATION-DESIGN.md) at source line 1996; no existing source is replaced.

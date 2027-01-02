@@ -1,3 +1,15 @@
+# src/period_constraints/adjustment_period.rs
+
+## As built, 2027-01-01
+
+An adjustment after a period closes goes in the adjustment window the Book allows, and must name the entry it adjusts and the policy that permits it.
+
+| Rule | Where it is tested |
+| --- | --- |
+| An adjustment needs the window the entry it adjusts and a policy | `an_adjustment_needs_the_window_the_entry_it_adjusts_and_a_policy` in this file |
+
+## The design
+
 <!-- Adjustment Period owner evidence; planned design only, no implementation claimed. -->
 
 # Ownership

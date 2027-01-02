@@ -53,3 +53,7 @@ For persisted own-state and interoperable results use an explicitly versioned sc
 File-specific proposed acceptance (NotRun): Synthetic P1 revised service window but no new confirmed record; prior accepted version remains visible.
 
 Use the [ACC104-01 acceptance case](../../../ACCOUNTING-CUTOVER-ACCEPTANCE-104.md#acc104-01) for the end-to-end boundary. Add module-level checks for this specific rule: Separate payment observation, prepaid-asset recognition and benefit consumption with independent evidence. Include at least one negative case from Errors; compare causal IDs and effects, not only totals. New contract tests are NotRun; existing test results cover the unchanged source only.
+
+## As built, 2027-01-02
+
+Built in `accruals/prepayments.rs`.

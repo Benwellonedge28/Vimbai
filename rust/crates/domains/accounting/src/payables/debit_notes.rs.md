@@ -54,3 +54,7 @@ Version the applicable `SupplierId, BillId, AllocationId, EffectiveDate, Money` 
 File-specific acceptance (NotRun): A USD 5 debit-note observation with no confirmed application leaves original payable unchanged and note visible as observed.
 
 Run [ACC105-06](../../ACCOUNTING-EVIDENCE-ACCEPTANCE-105.md#acc105-06) plus a module-specific test for the following rule: Match issued debit note to original bill and eligible remaining amount without inventing refund or payment evidence. Assert the affected records and evidence links, not just totals. New behavior remains NotRun.
+
+## As built, 2027-01-02
+
+Built in `payables/debit_notes.rs`. Tested by `an_unmatched_note_is_only_observed`.

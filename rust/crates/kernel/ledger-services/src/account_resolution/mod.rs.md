@@ -55,3 +55,7 @@ Historical named case `LS96-01` (NotRun), exact verified owner master line 12348
 File-specific proposed acceptance (NotRun): A fixture lookup returns two possible reference candidates A and B; response keeps both stable IDs and ambiguity.
 
 [LS96-01 acceptance](../../LEDGER-SERVICES-DESIGN.md) (NotRun). In this module, present a complete unique mapping, then introduce wrong account kind or another eligible candidate while preserving the legacy answer. Check the stated invariant, typed result or refusal, comparable cut and absence of unintended writes.
+
+## As built, 2027-01-01
+
+Built in `mod.rs`. Tested by `two_candidates_are_both_kept_as_an_ambiguity`. The ledger kernel's own types are reused rather than made again.

@@ -1,3 +1,11 @@
+# tests/support/snapshots.rs
+
+## As built, 2027-01-01
+
+Two balance snapshots of one Book for the integration tests: A taken after the first sale, B after the second. A does not hold the second sale; B does.
+
+## The design
+
 # Ownership
 
 This file owns synthetic snapshot cutoff and data completeness fixtures for the kernel/ledger-core/tests/support test fixture contract. The exact planned path is identified at [`rust/crates/kernel/ledger-core/LEDGER-DESIGN.md`](../../LEDGER-DESIGN.md#L1834). It establishes a documentary contract and proposed qualification criterion, not current executable behavior.

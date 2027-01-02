@@ -1,3 +1,9 @@
+## As built, 2026-12-29
+
+This section describes the current code. Everything below it is the earlier design; where it says no Rust file exists, it is out of date.
+
+Checking revisions follow one another.
+
 # Ownership
 
 This file owns the amendments module surface contract in Common Contracts `amendments`. Planned Rust target: `src/amendments/mod.rs`. See pinned [Common Contracts design](../../CONTRACTS-DESIGN.md) at source line 1071. This is not an implemented target at the pin.

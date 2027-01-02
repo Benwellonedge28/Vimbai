@@ -62,7 +62,7 @@ pub fn list_with_count<G: Graph + ?Sized>(
     category: Option<&str>,
     status: Option<&str>,
 ) -> Result<Value, StoreError> {
-    let rows = kept(graph, FIXED_ASSET).list(scope, 1000)?;
+    let rows = kept(graph, FIXED_ASSET).all_or_page(scope, 1000)?;
     let filtered: Vec<Value> = rows
         .into_iter()
         .map(|row| schedule_view(&row))

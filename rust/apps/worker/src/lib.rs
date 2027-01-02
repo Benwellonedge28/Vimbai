@@ -345,7 +345,7 @@ fn due_rules(
 ) -> Result<Vec<(f64, Value)>, StoreError> {
     let clock = on_the_clock(graph, scope, now)?;
     let mut due: Vec<(f64, Value)> = Records::new(graph, RULE)
-        .list(scope, 500)?
+        .all_or_page(scope, 500)?
         .into_iter()
         .filter(is_scheduled)
         .filter_map(|rule| due_at_of(&rule).map(|due_at| (due_at, rule)))
@@ -391,7 +391,8 @@ pub fn tick(graph: &(impl Graph + ?Sized), now: f64) -> Result<Vec<Value>, Store
     // store does not need. Pruning is here because this is the only process that wakes up on a clock.
     prune_claims(graph, now)?;
     let mut answered = Vec::new();
-    let books = store::PlatformRecords::new(graph, offline_sync::sync::BOOK).list(1000)?;
+    let books =
+        store::PlatformRecords::new(graph, offline_sync::sync::BOOK).every_newest_first()?;
     for book in books {
         let owner = text(&book, "created_by");
         let book_id = text(&book, "id");

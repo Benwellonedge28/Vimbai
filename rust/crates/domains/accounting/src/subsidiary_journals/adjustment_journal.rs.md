@@ -53,3 +53,7 @@ Version the applicable `JournalPurpose, SourceId, EffectId, BookScope, Lines` en
 File-specific proposed acceptance (NotRun): Proposed A2 refers to committed J1; J1 remains retained and A2 provisional.
 
 Run [ACC105-12](../../ACCOUNTING-EVIDENCE-ACCEPTANCE-105.md#acc105-12) plus a module-specific test for the following rule: Accept authorized accounting corrections with original effect links and explained adjustments; reject replacement of history. Assert the affected records and evidence links, not just totals. New behavior remains NotRun.
+
+## As built, 2027-01-02
+
+Built in `subsidiary_journals/adjustment_journal.rs`. Tested by `an_unauthorised_adjustment_stays_provisional`.

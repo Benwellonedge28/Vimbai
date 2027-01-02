@@ -1,3 +1,15 @@
+# dimensions/version.rs
+
+## As built, 2027-01-01
+
+Editions of one dimension schema. Editions are compared only within the same schema; an edition of another schema is not earlier or later, just unrelated. Earlier editions are kept so older lines are read by the rules they were written under.
+
+| Rule | Where it is tested |
+| --- | --- |
+| Editions of one schema are ordered and of two schemas are not | `editions_of_one_schema_are_ordered_and_of_two_schemas_are_not` in this file |
+
+## The design
+
 <!-- Ledger Core version; planned design only, no implementation claimed. -->
 
 # Ownership

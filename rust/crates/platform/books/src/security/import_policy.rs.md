@@ -52,3 +52,7 @@ Version `container_edition`, `book_id`, `manifest_revision`, `scope_ref`, `compa
 File-specific acceptance (NotRun): An import descriptor proposes office supplies for B1 but owner response remains absent; show pending descriptor and no imported records or changed Book state.
 
 Apply [B03](../../BOOKS-ACCEPTANCE-167.md#b03) plus the named invariant. Check exact amounts and scope, independent receipts and no unintended writes. Planned acceptance is **NotRun**.
+
+## As built, 2027-01-02
+
+Built in `import_policy.rs`. Tested by `a_preview_without_a_decision_does_not_land`.

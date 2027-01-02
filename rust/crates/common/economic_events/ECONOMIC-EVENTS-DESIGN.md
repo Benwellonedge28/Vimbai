@@ -3045,5 +3045,24 @@ right, under `src/`, and is not a file to create. The first file listed holds th
 ### Still open
 
 - Old records with amounts that defaulted to zero need a migration plan from Accounting.
+- Kinds of event are a fixed list in this crate. Holding them as a scheme in the Classification crate waits for a second user of the list.
+- Turning an event into a journal entry is not built: a person still posts by hand. Which events Accounting posts, and how, is its to say.
 
-No test named in this design has been run.
+### As built, 2026-12-30
+
+The crate `vimbai_economic_events` exists with `identity`, `temporal`, `measurements`, `resources`, `participants`, `effects`, `events`,
+`registry`, `foundation`, `corrections`, `historical` and `relationships`. Every page of the crate says what was built and where it is
+tested, or that its part is not built yet.
+
+| Case | Test |
+| --- | --- |
+| D141-A, one source number in two Books, and a day that is not an instant | `one_source_number_in_two_books_is_two_events_and_a_day_is_not_an_instant` in `src/tests.rs` |
+| D141-B, money and goods as separate legs, missing is not zero | `money_and_goods_stay_separate_legs_and_a_missing_amount_is_not_zero` in `src/tests.rs` |
+| D141-C, ten ordered, six delivered, corrected to five | `a_correction_recorded_later_changes_the_later_reading_and_never_the_earlier_one_and_a_replay_counts_once` in `src/tests.rs` |
+| D141-E, another Book's event or contract | `an_event_that_matches_another_books_byte_for_byte_cannot_correct_it_or_name_its_contract` in `src/tests.rs` |
+
+- The first user is a sale recorded as events before it is posted. A Book writes down an order, a delivery, an acceptance or money
+  received, under a sale paid over time when there is one (`/accounting/economic-events`, the page "What happened, before it is posted").
+  It reads the events as known on any day, with corrections in place of what they correct and the replaced events listed apart, and sees
+  how much of each order was delivered and accepted. Nothing is posted.
+- Not built: D141-D, F and G, schema updates, privacy, integrity evidence, and the other families of event.

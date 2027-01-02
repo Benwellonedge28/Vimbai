@@ -1,3 +1,15 @@
+# src/reconciliation_contracts/matching_evidence.rs
+
+## As built, 2027-01-01
+
+Matching a bank line to ledger entries. When more than one candidate has the same amount, the match is ambiguous and waits for someone to decide; the amount alone never picks one.
+
+| Rule | Where it is tested |
+| --- | --- |
+| Two equal candidates are left for someone to decide | `two_equal_candidates_are_left_for_someone_to_decide` in this file |
+
+## The design
+
 <!-- Matching Evidence owner evidence; planned design only, no implementation claimed. -->
 
 # Ownership

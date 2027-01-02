@@ -45,3 +45,7 @@ Version persisted or exchanged evidence. Bind scope, Book/organisation identity,
 # Testing
 
 **Proposed; NotRun.** Use positive and violating scoped fixtures for this rule: Resolve authoritative institution association and current membership; mutable Book description can't change boundary. Replay in the same scope using one incompatible source edition and verify the original qualified result is retained. For profile-sensitive branches test Personal, Household, Community, Hustle, Sole Trader and Company without silently relabeling ambiguous legacy profiles.
+
+## As built, 2027-01-02
+
+Built in `tenancy_provider.rs`. Tested by `archived_membership_acts_in_no_profile`.

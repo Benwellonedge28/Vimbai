@@ -1,3 +1,13 @@
+## As built, 2026-12-30
+
+This section describes the current code. Everything below it is the earlier design; where it says no Rust file exists, it is out of date.
+
+`OccurrenceTime`: on a day, or at an instant with the day it fell on there. A day is never turned into an instant (D141-A).
+
+| Rule | Where it is tested |
+| --- | --- |
+| A day is not an instant | `one_source_number_in_two_books_is_two_events_and_a_day_is_not_an_instant` in `tests.rs` |
+
 <!-- Occurrence time does not inherit observation or recording time; planned design only, no implementation claimed. -->
 
 # Ownership

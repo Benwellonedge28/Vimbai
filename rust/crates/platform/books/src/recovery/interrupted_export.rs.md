@@ -49,3 +49,7 @@ Version `snapshot_revision`, `backup_ref`, `original_operation_id`, `writer_epoc
 File-specific proposed acceptance (NotRun): Export operation E reports two of three components before interruption; recovery view retains E and missing component C, no completed export.
 
 Apply [B04](../../BOOKS-ACCEPTANCE-167.md#b04) plus the named invariant. Check exact amounts and scope, independent receipts and no unintended writes. Planned acceptance is **NotRun**.
+
+## As built, 2027-01-02
+
+Built in `interrupted_export.rs`. Tested by `an_interrupted_export_resumes_under_its_own_id`.

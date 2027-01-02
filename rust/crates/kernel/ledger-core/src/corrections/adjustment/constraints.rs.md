@@ -1,3 +1,15 @@
+# src/corrections/adjustment/constraints.rs
+
+## As built, 2027-01-01
+
+An adjustment is a new entry in the original's Book that names it, and it needs every rule that applies to it. A rule that was not checked leaves the adjustment incomplete, not passed.
+
+| Rule | Where it is tested |
+| --- | --- |
+| An adjustment is a new entry in the same book and unchecked rules leave it incomplete | `an_adjustment_is_a_new_entry_in_the_same_book_and_unchecked_rules_leave_it_incomplete` in this file |
+
+## The design
+
 # Ownership
 
 This file owns the corrections / adjustment / constraints financial integrity contract over supplied exact records and independently supplied immutable evidence.

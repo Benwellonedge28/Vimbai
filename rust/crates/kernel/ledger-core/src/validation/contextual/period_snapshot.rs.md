@@ -1,3 +1,15 @@
+# src/validation/contextual/period_snapshot.rs
+
+## As built, 2027-01-01
+
+The period a validation used: which period and at what edition, kept apart from the entry's own day. Validation reads the period; it never opens or closes one.
+
+| Rule | Where it is tested |
+| --- | --- |
+| An entry dated in a closed period is refused and nothing is reopened | `an_entry_dated_in_a_closed_period_is_refused_and_nothing_is_reopened` in this file |
+
+## The design
+
 # Ownership
 
 This file owns the validation / contextual / period snapshot financial integrity contract over supplied exact records and independently supplied immutable evidence.

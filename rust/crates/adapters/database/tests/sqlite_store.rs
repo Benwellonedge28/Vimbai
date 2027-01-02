@@ -166,7 +166,7 @@ fn a_line_that_is_not_posted_leaves_no_edge_and_no_half_entry() {
 #[test]
 fn a_platform_record_is_stored_found_changed_and_swept() {
     let store = SqliteGraph::in_memory().expect("a store");
-    let people = PlatformRecords::new(&store, RecordKind::new("Account", "OWNS_ACCOUNT"));
+    let people = PlatformRecords::new(&store, vimbai_store::PERSON);
 
     people
         .create(&json!({"id": "account-1", "username": "sam", "email": "sam@example.test"}))
@@ -434,4 +434,47 @@ fn a_page_seeks_from_a_place_rather_than_counting_from_the_top() {
         assert!(seen <= 200, "the walk is going in circles");
     }
     assert_eq!(seen, 99, "every row after the place, exactly once");
+}
+
+#[test]
+fn people_written_under_the_old_shared_label_are_moved_to_their_own() {
+    use vimbai_store::{PlatformRecords, Records, LEDGER_ACCOUNT, PERSON};
+    let dir = tempfile::tempdir().expect("a directory");
+    let path = dir.path().join("old-people.db");
+    {
+        let store = vimbai_store::sqlite::SqliteGraph::open(&path).expect("a store");
+        // written as a store before migration 7 wrote people: under `Account`, with no Book
+        PlatformRecords::new(&store, LEDGER_ACCOUNT)
+            .create(&serde_json::json!({"id": "ana", "email": "ana@example.test"}))
+            .expect("an old person");
+        Records::new(&store, LEDGER_ACCOUNT)
+            .create(
+                &vimbai_store::BookScope::new("u", "book-1"),
+                &serde_json::json!({"id": "bank", "account_number": "1010", "name": "Bank"}),
+            )
+            .expect("a ledger account");
+    }
+    let connection = rusqlite::Connection::open(&path).expect("the file");
+    connection
+        .execute("UPDATE schema_version SET version = 6", [])
+        .expect("the store is put back to before the step");
+    drop(connection);
+
+    let store =
+        vimbai_store::sqlite::SqliteGraph::open(&path).expect("the store reopens and migrates");
+    let people = PlatformRecords::new(&store, PERSON)
+        .every()
+        .expect("the people");
+    assert_eq!(people.len(), 1);
+    assert_eq!(people[0]["email"], "ana@example.test");
+    let chart = Records::new(&store, LEDGER_ACCOUNT)
+        .every(&vimbai_store::BookScope::new("u", "book-1"))
+        .expect("the chart");
+    assert_eq!(chart.len(), 1, "the ledger account stays a ledger account");
+    assert_eq!(
+        PlatformRecords::new(&store, LEDGER_ACCOUNT)
+            .count()
+            .expect("a count"),
+        1
+    );
 }

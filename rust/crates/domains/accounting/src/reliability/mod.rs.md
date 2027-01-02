@@ -54,3 +54,7 @@ For persisted own-state and interoperable results use an explicitly versioned sc
 File-specific acceptance (NotRun): Restored archive A reports USD20 with original link O2 while manifest expects O1 USD20. Recovery report remains blocked with explicit link mismatch; no new accounting record.
 
 Use the [ACC104-10 acceptance case](../../ACCOUNTING-CUTOVER-ACCEPTANCE-104.md#acc104-10) for the end-to-end boundary. Add module-level checks for this specific rule: Coordinate evidence-based retries and recovery without becoming a second authoritative journal or runtime. Include at least one negative case from Errors; compare causal IDs and effects, not only totals. New contract tests are NotRun; existing test results cover the unchanged source only.
+
+## As built, 2027-01-02
+
+Built in `reliability.rs`.

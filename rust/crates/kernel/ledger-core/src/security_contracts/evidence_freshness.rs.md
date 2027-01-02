@@ -1,3 +1,15 @@
+# src/security_contracts/evidence_freshness.rs
+
+## As built, 2027-01-01
+
+Evidence has an age. Evidence older than the owner allows for an operation is stale and does not stand, however good it once was.
+
+| Rule | Where it is tested |
+| --- | --- |
+| Old evidence does not stand and evidence from the future is refused | `old_evidence_does_not_stand_and_evidence_from_the_future_is_refused` in this file |
+
+## The design
+
 <!-- Evidence Freshness owner evidence; planned design only, no implementation claimed. -->
 
 # Ownership

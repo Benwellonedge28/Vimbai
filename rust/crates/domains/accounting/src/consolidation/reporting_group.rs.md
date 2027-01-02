@@ -45,3 +45,7 @@ Carry GroupEdition, MemberCut, CurrentControl, GroupAdjustment with schema versi
 # Testing
 
 **Proposed; NotRun.** Two Books show USD40 and EUR40 at one observed scope; keep currency values separate and mark comparability incomplete without a common basis.
+
+## As built, 2027-01-02
+
+Built in `consolidation/reporting_group.rs`. Tested by `a_group_needs_its_decision`.

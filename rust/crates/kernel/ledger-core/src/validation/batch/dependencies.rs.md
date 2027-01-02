@@ -1,3 +1,15 @@
+# src/validation/batch/dependencies.rs
+
+## As built, 2027-01-01
+
+Entries sent together may depend on each other, such as a reversal on its original. Every dependency must be in the batch or already held, and no entry may depend on itself through others. The order they run in is left to the caller.
+
+| Rule | Where it is tested |
+| --- | --- |
+| A missing original and a loop are both refused | `a_missing_original_and_a_loop_are_both_refused` in this file |
+
+## The design
+
 # Ownership
 
 This file owns the validation / batch / dependencies financial integrity contract over supplied exact records and independently supplied immutable evidence.

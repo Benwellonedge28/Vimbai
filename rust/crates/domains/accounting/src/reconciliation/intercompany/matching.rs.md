@@ -54,3 +54,7 @@ Version the applicable `SessionId, SourceCut, LedgerCut, MatchId, Money` envelop
 File-specific acceptance (NotRun): Two candidate pairs both equal USD 20 but one has incorrect member counterpart ID; reject that candidate match.
 
 Run [ACC105-09](../../../ACCOUNTING-EVIDENCE-ACCEPTANCE-105.md#acc105-09) plus a module-specific test for the following rule: Match reciprocal identities using both Book cuts, equivalent currency basis and recorded relationship, never amount alone. Assert the affected records and evidence links, not just totals. New behavior remains NotRun.
+
+## As built, 2027-01-02
+
+Built in `reconciliation/intercompany/matching.rs`. Tested by `reciprocity_needs_the_relationship`.

@@ -1,3 +1,16 @@
+# tests/concurrency_contracts.rs
+
+## As built, 2027-01-01
+
+Racing work across the public face: every order in the concurrency vectors gives the hand-worked answers, and of two reversals of one entry only the first is accepted.
+
+| Rule | Where it is tested |
+| --- | --- |
+| Every commit order gives the hand worked answer | `every_commit_order_gives_the_hand_worked_answer` in this file |
+| Two racing reversals leave one | `two_racing_reversals_leave_one` in this file |
+
+## The design
+
 # Ownership
 
 This file owns the Ledger Core `tests/concurrency_contracts` contract for implementation acceptance runner. Its implementation or test destination, `rust/crates/kernel/ledger-core/tests/concurrency_contracts.rs`, is planned in the [pinned crate design](https://github.com/Benwellonedge28/Vimbai/blob/2187ba166dcc30a77bdfd54f24547caff9a3f0cb/rust/crates/kernel/ledger-core/LEDGER-DESIGN.md) and is not implemented at this commit.

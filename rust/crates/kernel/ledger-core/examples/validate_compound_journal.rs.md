@@ -1,3 +1,11 @@
+# examples/validate_compound_journal.rs
+
+## As built, 2027-01-01
+
+An example of a compound journal: four and six debited against ten credited. Run with `cargo run -p vimbai-ledger-core --example validate_compound_journal`. All three lines are kept and the journal balances.
+
+## The design
+
 # Ownership
 
 This file owns synthetic compound journal validation example for the kernel/ledger-core/examples example contract. The exact planned path is identified at [`rust/crates/kernel/ledger-core/LEDGER-DESIGN.md`](../LEDGER-DESIGN.md#L1978). It establishes a documentary contract and proposed qualification criterion, not current executable behavior.

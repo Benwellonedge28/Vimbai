@@ -1,3 +1,15 @@
+# currency/functional_currency.rs
+
+## As built, 2027-01-01
+
+The money a Book keeps its accounts in, and from which day. A Book that changes its money keeps the earlier one for the days before the change; a day before any is set has none, and is refused rather than given a default.
+
+| Rule | Where it is tested |
+| --- | --- |
+| Each day is in the money the book kept then | `each_day_is_in_the_money_the_book_kept_then` in this file |
+
+## The design
+
 <!-- Ledger Core functional currency; planned design only, no implementation claimed. -->
 
 # Ownership

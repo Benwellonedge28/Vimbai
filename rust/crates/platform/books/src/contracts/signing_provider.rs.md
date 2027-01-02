@@ -53,3 +53,7 @@ Apply [B03](../../BOOKS-ACCEPTANCE-167.md#b03) plus the named invariant. Check e
 **File-specific proposed acceptance (NotRun):** Synthetic signing descriptor has Pending and an absent reference. Report pending, not signed or published.
 
 Original acceptance trace: `rust/crates/platform/books/BOOKS-ACCEPTANCE-167.md#b03`. This is design qualification only; execution and owner acceptance remain NotRun.
+
+## As built, 2027-01-02
+
+Built in `signing_provider.rs`. Tested by `a_pending_signature_is_not_evidence`.

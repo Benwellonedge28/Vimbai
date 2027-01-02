@@ -45,3 +45,7 @@ Version scoped history reference mapping with Book ID, policy revision, evidence
 # Testing
 
 **Proposed; NotRun.** Crossed owner refs at matching counts block activation.
+
+## As built, 2027-01-02
+
+Built in `references.rs`. Tested by `a_missing_target_is_reported_by_source`.

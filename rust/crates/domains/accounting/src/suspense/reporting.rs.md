@@ -53,3 +53,7 @@ Version the applicable `InvestigationId, EffectId, AccountId, ApprovalRevision, 
 File-specific proposed acceptance (NotRun): USD10 investigated and EUR7 unreviewed are separate subtotals with distinct statuses.
 
 Run [ACC105-13](../../ACCOUNTING-EVIDENCE-ACCEPTANCE-105.md#acc105-13) plus a module-specific test for the following rule: Expose open suspense totals with currency, age and investigation coverage, not a guessed final allocation. Assert the affected records and evidence links, not just totals. New behavior remains NotRun.
+
+## As built, 2027-01-02
+
+Built in `suspense/reporting.rs`. Tested by `currencies_and_statuses_stay_apart`.

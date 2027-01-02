@@ -49,3 +49,7 @@ Version `legacy_record_id`, `target_book_id`, `profile_mapping_revision`, `verif
 File-specific proposed acceptance (NotRun): Preview synthetic template across two distinct profiles. Import produces no Book owner record or default conversion for unresolved legacy profile.
 
 Original acceptance context: Apply [B05](../../BOOKS-ACCEPTANCE-167.md#b05) plus the named invariant. Check exact amounts and scope, independent receipts and no unintended writes. Planned acceptance is **NotRun**.
+
+## As built, 2027-01-02
+
+Built in `vtemplate.rs`. Tested by `a_preview_makes_no_book_and_converts_no_tier`.

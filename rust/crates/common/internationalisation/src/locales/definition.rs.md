@@ -1,3 +1,9 @@
+## As built, 2026-12-28
+
+This section describes the current code. Everything below it is the earlier design; where it says no Rust file exists, it is out of date.
+
+`LocaleDefinition` (tag, its name in itself, its fallback, how it writes numbers), `NumberSymbols` (decimal point, group separator, minus, group sizes such as 3 then 2, the fewest digits before grouping) and `CodePlacement`.
+
 <!-- Internationalisation definition contract; planned design only, no implementation claimed. -->
 
 # Ownership

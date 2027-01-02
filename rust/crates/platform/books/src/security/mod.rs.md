@@ -53,3 +53,7 @@ Apply [B03](../../BOOKS-ACCEPTANCE-167.md#b03) plus the named invariant. Check e
 **File-specific proposed acceptance (NotRun):** Fixture has historical key reference and unknown current policy result; fail closed without protected output.
 
 Original acceptance trace: `rust/crates/platform/books/BOOKS-ACCEPTANCE-167.md#b03`. This is design qualification only; execution and owner acceptance remain NotRun.
+
+## As built, 2027-01-02
+
+Built in `mod.rs`.

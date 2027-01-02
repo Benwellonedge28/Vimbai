@@ -54,3 +54,7 @@ Version the applicable `FrameworkEdition, ApplicabilityDecision, SourceId, Measu
 File-specific acceptance (NotRun): Mock instrument I1 shows a custody record and price observation USD50 but no qualified accounting measurement revision; view displays unresolved accounting measurement, no new record.
 
 Run [ACC105-11](../../../ACCOUNTING-EVIDENCE-ACCEPTANCE-105.md#acc105-11) plus a module-specific test for the following rule: Compose configured financial-instrument accounting without taking ownership of pricing, custody, settlement or regulatory classification. Assert the affected records and evidence links, not just totals. New behavior remains NotRun.
+
+## As built, 2027-01-02
+
+Built in `specialised/financial_instruments.rs`. Tested by `a_price_and_a_custody_record_are_not_a_measurement`.

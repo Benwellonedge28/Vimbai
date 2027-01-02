@@ -1,3 +1,15 @@
+# src/recovery_contracts/divergent_history.rs
+
+## As built, 2027-01-01
+
+After a recovery two branches of a history may both look valid. Both are kept with what supports each, and no branch is chosen as the one to write to; that is a decision for a person with authority.
+
+| Rule | Where it is tested |
+| --- | --- |
+| Two valid looking branches are both kept | `two_valid_looking_branches_are_both_kept` in this file |
+
+## The design
+
 <!-- Divergent History owner evidence; planned design only, no implementation claimed. -->
 
 # Ownership

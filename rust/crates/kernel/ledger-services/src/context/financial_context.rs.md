@@ -55,3 +55,7 @@ Historical named case `LS96-06` (NotRun), exact verified owner master line 12358
 File-specific proposed acceptance (NotRun): Two views share amount and period label but currency tags differ; comparison reports differing context instead of total merge.
 
 [LS96-06 acceptance](../../LEDGER-SERVICES-DESIGN.md) (NotRun). In this module, restart under the same historical cut after caller access changes and prove no records are disclosed under invalid scope. Check the stated invariant, typed result or refusal, comparable cut and absence of unintended writes.
+
+## As built, 2027-01-01
+
+Built in `financial_context.rs`. Tested by `two_views_in_different_currencies_report_the_difference`. The ledger kernel's own types are reused rather than made again.

@@ -45,3 +45,7 @@ Carry MemberScope, CurrencyBasis, MatchState, ExactDifference with schema versio
 # Testing
 
 **Proposed; NotRun.** ACC103-09 (NotRun). Given: Two member Books carry equal numbers in different currencies; the group view has valid authorization on only one side. Expected: Keep incomparable or limited match, do not reveal restricted entity IDs, and do not adjust either member's independent ledger. Separate synthetic fixture: Records differ by USD8; owner confirms USD3 timing and supplies no basis for the remainder. Show USD3 timing and USD5 unexplained, never reassign the remainder to FX.
+
+## As built, 2027-01-02
+
+Built in `consolidation/intercompany/differences.rs`. Tested by `what_is_left_is_unexplained`.

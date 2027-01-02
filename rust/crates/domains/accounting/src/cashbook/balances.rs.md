@@ -45,3 +45,7 @@ Carry CashSource, ReportCut, ExactPosition, MatchStatus with schema version, sco
 # Testing
 
 **Proposed; NotRun.** ACC102-07 (NotRun). Given: Two bank rows share reference, date and USD 20 amount and neither has a unique attachment. Expected: Return ambiguous, preserve exact residual and open discrepancy, and neither apply nor claim settlement. Separate synthetic fixture: For balances, compare a qualified closed snapshot to the same amounts from a later edition containing pending evidence. The earlier edition cannot acquire later evidence or label it an actual.
+
+## As built, 2027-01-02
+
+Built in `cashbook/balances.rs`. Tested by `an_unknown_opening_is_not_zero`.

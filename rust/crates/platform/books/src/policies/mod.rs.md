@@ -51,3 +51,7 @@ Version `book_id`, `book_type_id`, `profile_edition`, `legacy_tier`, `owner_ref`
 File-specific proposed acceptance (NotRun): Mock Book B1 declares backup and sharing descriptors but current sharing permission denied. Display permitted policy labels only, no shared record contents.
 
 Apply [B01](../../BOOKS-ACCEPTANCE-167.md#b01) plus the named invariant. Check exact amounts and scope, independent receipts and no unintended writes. Planned acceptance is **NotRun**.
+
+## As built, 2027-01-02
+
+Built in `mod.rs`.

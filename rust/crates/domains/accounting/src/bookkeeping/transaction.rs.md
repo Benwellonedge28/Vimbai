@@ -53,3 +53,7 @@ Version the applicable `SourceEventId, FactRevision, BookScope, EffectId, Approv
 File-specific proposed acceptance (NotRun): T has separate effect IDs A and B at USD5 each; both retained without duplicate T.
 
 Run [ACC105-02](../../ACCOUNTING-EVIDENCE-ACCEPTANCE-105.md#acc105-02) plus a module-specific test for the following rule: Keep one Book-scoped source transaction and ordered typed effects, with append-only version history and causal identity. Assert the affected records and evidence links, not just totals. New behavior remains NotRun.
+
+## As built, 2027-01-02
+
+Built in `bookkeeping/transaction.rs`. Tested by `versions_are_appended_not_rewritten`.

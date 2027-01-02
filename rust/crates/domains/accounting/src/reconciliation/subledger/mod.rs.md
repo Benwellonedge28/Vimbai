@@ -53,3 +53,7 @@ Version the applicable `SessionId, SourceCut, LedgerCut, MatchId, Money` envelop
 File-specific proposed acceptance (NotRun): Expected members S1 and S2, observed S1 only; view remains incomplete even where total agrees.
 
 Run [ACC105-09](../../../ACCOUNTING-EVIDENCE-ACCEPTANCE-105.md#acc105-09) plus a module-specific test for the following rule: Run subledger-to-control comparisons by period and currency and report uncovered populations. Assert the affected records and evidence links, not just totals. New behavior remains NotRun.
+
+## As built, 2027-01-02
+
+Built in `reconciliation/subledger.rs`. Tested by `the_difference_is_control_less_detail`.

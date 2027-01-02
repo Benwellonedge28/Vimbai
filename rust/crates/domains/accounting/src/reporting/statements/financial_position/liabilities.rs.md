@@ -45,3 +45,7 @@ Carry GroupOrBook, Cut, Basis, ExactAmount with schema version, scoped stable re
 # Testing
 
 **Proposed; NotRun.** Observed liability 40 and proposed decrease 5 yield qualified 40 plus draft, not observed 35.
+
+## As built, 2027-01-02
+
+Built in `reporting/statements/financial_position/liabilities.rs`. Tested by `contingent_obligations_stay_off_the_total`.

@@ -1,3 +1,13 @@
+## As built, 2026-12-28
+
+This section describes the current code. Everything below it is the earlier design; where it says no Rust file exists, it is out of date.
+
+`SchemeEdition`, `ClassificationRegistry` and `ClassificationReference`. Editions are kept side by side and never changed; a reference names the scheme edition, the category and its code. `qualify` refuses a bare code that more than one scheme holds.
+
+| Rule | Where it is tested |
+| --- | --- |
+| A code in two schemes is not answered by one of them silently | `a_code_in_two_schemes_is_not_answered_by_one_of_them_silently` in `registry/tests.rs` |
+
 <!-- Classification registry contract; planned design only, no implementation claimed. -->
 
 # Ownership

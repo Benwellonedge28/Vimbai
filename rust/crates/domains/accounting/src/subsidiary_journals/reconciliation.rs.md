@@ -53,3 +53,7 @@ Version the applicable `JournalPurpose, SourceId, EffectId, BookScope, Lines` en
 File-specific proposed acceptance (NotRun): Two USD10 records reference different effect IDs; reconciliation remains mismatched.
 
 Run [ACC105-12](../../ACCOUNTING-EVIDENCE-ACCEPTANCE-105.md#acc105-12) plus a module-specific test for the following rule: Reconcile subsidiary result to ledger receipt by original effect ID, amount, currency and as-of cut. Assert the affected records and evidence links, not just totals. New behavior remains NotRun.
+
+## As built, 2027-01-02
+
+Built in `subsidiary_journals/reconciliation.rs`. Tested by `every_key_must_agree`.

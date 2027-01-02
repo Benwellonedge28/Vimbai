@@ -7,6 +7,7 @@ use accounting::aged_receivables;
 use accounting::bad_debts;
 use accounting::bank_reconciliation;
 use accounting::bookkeeping as papers;
+use accounting::chart::hierarchy as account_groups;
 use accounting::depreciation;
 use accounting::doubtful_debts;
 use accounting::expenses;
@@ -15,6 +16,7 @@ use accounting::foreign_currency::functional_currency;
 use accounting::fx_revaluation;
 use accounting::fx_settlement;
 use accounting::ledger_book as book;
+use accounting::ledger_checks;
 use accounting::measures;
 use accounting::opening_balances;
 use accounting::payroll;
@@ -39,7 +41,9 @@ use common::clock::moment;
 use serde_json::{json, Value};
 use store::protected_ledger_read::LedgerResource;
 use store::read::text;
-use vimbai_books::configuration::time_zone;
+use vimbai_books::configuration::{
+    economic_events, places, reporting_standard, sale_terms, time_zone,
+};
 
 use crate::records::{answer, query_object, scope_of, GraphHandle};
 
@@ -66,6 +70,19 @@ async fn create_account(
         &scope,
         &body_of(payload),
     ))
+}
+
+/// `POST /accounts/reclassify`: move an account's balance on a day to another account of its kind, by a posted transfer.
+async fn reclassify_account(
+    State(graph): GraphState,
+    headers: HeaderMap,
+    payload: Option<Json<Value>>,
+) -> Response {
+    let scope = match scope_of(&headers) {
+        Ok(scope) => scope,
+        Err(response) => return *response,
+    };
+    answer(book::reclassify(graph.as_ref(), &scope, &body_of(payload)))
 }
 
 async fn list_accounts(
@@ -936,6 +953,313 @@ async fn remove_from_working_days(
     answer(working_days::remove(graph.as_ref(), &scope, &id, &today))
 }
 
+/// The day it is for the Book, and this moment as text, for the places the Book is in.
+fn book_today(
+    graph: &(impl store::Graph + ?Sized),
+    scope: &store::BookScope,
+) -> Result<(common::temporal::CivilDate, String), store::StoreError> {
+    let now = crate::moment_now()?;
+    Ok((time_zone::day_at(graph, scope, now)?, now.to_string()))
+}
+
+/// `GET /accounting/jurisdiction`: the places the Book is in on a day, what holds each, and the Book's own taxes that hold that day.
+async fn read_places(
+    State(graph): GraphState,
+    headers: HeaderMap,
+    RawQuery(query): RawQuery,
+) -> Response {
+    let scope = match scope_of(&headers) {
+        Ok(scope) => scope,
+        Err(response) => return *response,
+    };
+    let asked = query_object(query.as_deref());
+    let answered = book_today(graph.as_ref(), &scope).and_then(|(today, _)| {
+        let mut found = places::read(graph.as_ref(), &scope, &asked, today)?;
+        let day = found["date"].clone();
+        let taxes = taxes::list_taxes(graph.as_ref(), &scope, &json!({"date": day}))?;
+        let in_force: Vec<Value> = taxes["taxes"]
+            .as_array()
+            .into_iter()
+            .flatten()
+            .filter(|tax| tax["in_force"] == json!(true))
+            .cloned()
+            .collect();
+        found["taxes_in_force"] = json!(in_force);
+        Ok(found)
+    });
+    answer(answered)
+}
+
+/// `POST /accounting/jurisdiction`: the Book is in a place for a reason, such as where it is incorporated.
+async fn state_place(
+    State(graph): GraphState,
+    headers: HeaderMap,
+    payload: Option<Json<Value>>,
+) -> Response {
+    let scope = match scope_of(&headers) {
+        Ok(scope) => scope,
+        Err(response) => return *response,
+    };
+    let body = body_of(payload);
+    answer(
+        book_today(graph.as_ref(), &scope)
+            .and_then(|(today, now)| places::state(graph.as_ref(), &scope, &body, today, &now)),
+    )
+}
+
+/// `POST /accounting/jurisdiction/{id}/end`: the Book is no longer in the place from a day on.
+async fn end_place(
+    State(graph): GraphState,
+    Path(id): Path<String>,
+    headers: HeaderMap,
+    payload: Option<Json<Value>>,
+) -> Response {
+    let scope = match scope_of(&headers) {
+        Ok(scope) => scope,
+        Err(response) => return *response,
+    };
+    let body = body_of(payload);
+    answer(
+        crate::moment_now()
+            .and_then(|now| places::end(graph.as_ref(), &scope, &id, &body, &now.to_string())),
+    )
+}
+
+/// `DELETE /accounting/jurisdiction/{id}`: a place named by mistake.
+async fn remove_place(
+    State(graph): GraphState,
+    Path(id): Path<String>,
+    headers: HeaderMap,
+) -> Response {
+    let scope = match scope_of(&headers) {
+        Ok(scope) => scope,
+        Err(response) => return *response,
+    };
+    answer(
+        crate::moment_now()
+            .and_then(|now| places::take_away(graph.as_ref(), &scope, &id, &now.to_string())),
+    )
+}
+
+/// `GET /accounting/jurisdictions`: every country and territory on a day, with its letters and its name then.
+async fn list_places(
+    State(graph): GraphState,
+    headers: HeaderMap,
+    RawQuery(query): RawQuery,
+) -> Response {
+    let scope = match scope_of(&headers) {
+        Ok(scope) => scope,
+        Err(response) => return *response,
+    };
+    let asked = query_object(query.as_deref());
+    answer(
+        book_today(graph.as_ref(), &scope)
+            .and_then(|(today, _)| places::every_place(&asked, today)),
+    )
+}
+
+/// `GET /accounting/account-groups`: the Book's groups of accounts on a day, each with its accounts and the totals of
+/// everything in it or under it, and the accounts in no group.
+async fn read_account_groups(
+    State(graph): GraphState,
+    headers: HeaderMap,
+    RawQuery(query): RawQuery,
+) -> Response {
+    let scope = match scope_of(&headers) {
+        Ok(scope) => scope,
+        Err(response) => return *response,
+    };
+    let asked = query_object(query.as_deref());
+    answer(
+        book_today(graph.as_ref(), &scope)
+            .and_then(|(today, _)| account_groups::totals(graph.as_ref(), &scope, &asked, today)),
+    )
+}
+
+/// `POST /accounting/account-groups`: a new group from a day, under another group when one is named.
+async fn make_account_group(
+    State(graph): GraphState,
+    headers: HeaderMap,
+    payload: Option<Json<Value>>,
+) -> Response {
+    let scope = match scope_of(&headers) {
+        Ok(scope) => scope,
+        Err(response) => return *response,
+    };
+    let body = body_of(payload);
+    answer(book_today(graph.as_ref(), &scope).and_then(|(today, now)| {
+        account_groups::make_group(graph.as_ref(), &scope, &body, today, &now)
+    }))
+}
+
+/// `POST /accounting/account-groups/change`: from a day, a group has a new code, name or place above it.
+async fn change_account_group(
+    State(graph): GraphState,
+    headers: HeaderMap,
+    payload: Option<Json<Value>>,
+) -> Response {
+    let scope = match scope_of(&headers) {
+        Ok(scope) => scope,
+        Err(response) => return *response,
+    };
+    let body = body_of(payload);
+    answer(book_today(graph.as_ref(), &scope).and_then(|(today, now)| {
+        account_groups::change_group(graph.as_ref(), &scope, &body, today, &now)
+    }))
+}
+
+/// `POST /accounting/account-groups/place`: from a day, an account is in a group, or in none.
+async fn place_in_account_group(
+    State(graph): GraphState,
+    headers: HeaderMap,
+    payload: Option<Json<Value>>,
+) -> Response {
+    let scope = match scope_of(&headers) {
+        Ok(scope) => scope,
+        Err(response) => return *response,
+    };
+    let body = body_of(payload);
+    answer(book_today(graph.as_ref(), &scope).and_then(|(today, now)| {
+        account_groups::place_account(graph.as_ref(), &scope, &body, today, &now)
+    }))
+}
+
+/// `DELETE /accounting/account-groups/{key}`: a group made by mistake, once nothing is in it.
+async fn remove_account_group(
+    State(graph): GraphState,
+    Path(key): Path<String>,
+    headers: HeaderMap,
+) -> Response {
+    let scope = match scope_of(&headers) {
+        Ok(scope) => scope,
+        Err(response) => return *response,
+    };
+    answer(
+        crate::moment_now()
+            .and_then(|now| account_groups::remove(graph.as_ref(), &scope, &key, &now.to_string())),
+    )
+}
+
+/// A report with the accounting standard and edition it is prepared under on its last day, or a note that the Book named none.
+fn with_standard(
+    graph: &(impl store::Graph + ?Sized),
+    scope: &store::BookScope,
+    mut report: Value,
+    asked: &Value,
+    day_key: &str,
+) -> Result<Value, store::StoreError> {
+    let written = asked
+        .get(day_key)
+        .and_then(Value::as_str)
+        .unwrap_or_default();
+    // the app sends a day with a time, such as 2026-12-31T00:00:00.000; the report is of that day
+    let day = common::temporal::read_date(written.trim().split('T').next().unwrap_or_default())
+        .map_err(|_| store::read::refused(&format!("{day_key} reads like 2026-12-28.")))?;
+    report["prepared_under"] = reporting_standard::prepared_under(graph, scope, day)?;
+    Ok(report)
+}
+
+/// `GET /accounting/reporting-standard`: the standard a report on a day is prepared under, and the standards to choose from.
+async fn read_reporting_standard(
+    State(graph): GraphState,
+    headers: HeaderMap,
+    RawQuery(query): RawQuery,
+) -> Response {
+    let scope = match scope_of(&headers) {
+        Ok(scope) => scope,
+        Err(response) => return *response,
+    };
+    let asked = query_object(query.as_deref());
+    answer(
+        book_today(graph.as_ref(), &scope)
+            .and_then(|(today, _)| reporting_standard::read(graph.as_ref(), &scope, &asked, today)),
+    )
+}
+
+/// `POST /accounting/reporting-standard`: from a day, the Book reports under a standard, or under its own basis.
+async fn state_reporting_standard(
+    State(graph): GraphState,
+    headers: HeaderMap,
+    payload: Option<Json<Value>>,
+) -> Response {
+    let scope = match scope_of(&headers) {
+        Ok(scope) => scope,
+        Err(response) => return *response,
+    };
+    let body = body_of(payload);
+    answer(book_today(graph.as_ref(), &scope).and_then(|(today, now)| {
+        reporting_standard::state(graph.as_ref(), &scope, &body, today, &now)
+    }))
+}
+
+/// `GET /accounting/sale-terms`: every sale paid over time, or with `number` one sale's terms on `date` as known on `known_on`, and
+/// what falls due when.
+async fn read_sale_terms(
+    State(graph): GraphState,
+    headers: HeaderMap,
+    RawQuery(query): RawQuery,
+) -> Response {
+    let scope = match scope_of(&headers) {
+        Ok(scope) => scope,
+        Err(response) => return *response,
+    };
+    let asked = query_object(query.as_deref());
+    answer(
+        book_today(graph.as_ref(), &scope)
+            .and_then(|(today, _)| sale_terms::read(graph.as_ref(), &scope, &asked, today)),
+    )
+}
+
+/// `POST /accounting/sale-terms`: the terms of a sale paid over several months, or a revision of them from a day.
+async fn state_sale_terms(
+    State(graph): GraphState,
+    headers: HeaderMap,
+    payload: Option<Json<Value>>,
+) -> Response {
+    let scope = match scope_of(&headers) {
+        Ok(scope) => scope,
+        Err(response) => return *response,
+    };
+    let body = body_of(payload);
+    answer(
+        book_today(graph.as_ref(), &scope)
+            .and_then(|(today, now)| sale_terms::state(graph.as_ref(), &scope, &body, today, &now)),
+    )
+}
+
+/// `GET /accounting/economic-events`: what happened, as known on `known_on`, before anything is posted.
+async fn read_economic_events(
+    State(graph): GraphState,
+    headers: HeaderMap,
+    RawQuery(query): RawQuery,
+) -> Response {
+    let scope = match scope_of(&headers) {
+        Ok(scope) => scope,
+        Err(response) => return *response,
+    };
+    let asked = query_object(query.as_deref());
+    answer(
+        book_today(graph.as_ref(), &scope)
+            .and_then(|(today, _)| economic_events::read(graph.as_ref(), &scope, &asked, today)),
+    )
+}
+
+/// `POST /accounting/economic-events`: writes down something that happened, such as goods delivered, without posting it.
+async fn record_economic_event(
+    State(graph): GraphState,
+    headers: HeaderMap,
+    payload: Option<Json<Value>>,
+) -> Response {
+    let scope = match scope_of(&headers) {
+        Ok(scope) => scope,
+        Err(response) => return *response,
+    };
+    let body = body_of(payload);
+    answer(book_today(graph.as_ref(), &scope).and_then(|(today, now)| {
+        economic_events::record(graph.as_ref(), &scope, &body, today, &now)
+    }))
+}
+
 /// `GET /accounting/time-zone`: the clock of the Book, with the date and time on it.
 async fn read_time_zone(State(graph): GraphState, headers: HeaderMap) -> Response {
     let scope = match scope_of(&headers) {
@@ -1584,11 +1908,11 @@ async fn income_statement(
         Ok(scope) => scope,
         Err(response) => return *response,
     };
-    answer(book::income_statement(
-        graph.as_ref(),
-        &scope,
-        &query_object(query.as_deref()),
-    ))
+    let asked = query_object(query.as_deref());
+    answer(
+        book::income_statement(graph.as_ref(), &scope, &asked)
+            .and_then(|report| with_standard(graph.as_ref(), &scope, report, &asked, "end_date")),
+    )
 }
 
 async fn cash_flow(
@@ -1636,11 +1960,11 @@ async fn balance_sheet(
         Ok(scope) => scope,
         Err(response) => return *response,
     };
-    answer(book::balance_sheet(
-        graph.as_ref(),
-        &scope,
-        &query_object(query.as_deref()),
-    ))
+    let asked = query_object(query.as_deref());
+    answer(
+        book::balance_sheet(graph.as_ref(), &scope, &asked)
+            .and_then(|report| with_standard(graph.as_ref(), &scope, report, &asked, "as_of_date")),
+    )
 }
 
 async fn create_sale(
@@ -2788,6 +3112,122 @@ async fn list_estimations(State(graph): GraphState, headers: HeaderMap) -> Respo
     answer(papers::list_profit_estimations(graph.as_ref(), &scope))
 }
 
+/// The ledger services' reads are open to a Book whose journal is not protected; a protected journal is read only through its
+/// protected reports, which check who may read it, so these refuse it rather than go round that check.
+fn ledger_checks_open(
+    graph: &(impl store::Graph + ?Sized),
+    scope: &store::BookScope,
+) -> Result<(), store::StoreError> {
+    match crate::journal_trust::mode(graph, &scope.book_id)? {
+        crate::journal_trust::JournalMode::Legacy => Ok(()),
+        crate::journal_trust::JournalMode::Protected(_) => Err(store::StoreError::BadRequest(
+            "A Book with a protected journal is read through its protected reports; these ledger checks are not open to it yet."
+                .into(),
+        )),
+    }
+}
+
+/// `GET /ledger/checks`: every integrity check over the Book and the grade it earned.
+async fn ledger_integrity_checks(State(graph): GraphState, headers: HeaderMap) -> Response {
+    let scope = match scope_of(&headers) {
+        Ok(scope) => scope,
+        Err(response) => return *response,
+    };
+    answer(
+        ledger_checks_open(graph.as_ref(), &scope)
+            .and_then(|()| ledger_checks::integrity(graph.as_ref(), &scope)),
+    )
+}
+
+/// `GET /ledger/diagnostics`: what looks wrong in the Book's records.
+async fn ledger_diagnostics(State(graph): GraphState, headers: HeaderMap) -> Response {
+    let scope = match scope_of(&headers) {
+        Ok(scope) => scope,
+        Err(response) => return *response,
+    };
+    answer(
+        ledger_checks_open(graph.as_ref(), &scope)
+            .and_then(|()| ledger_checks::diagnostics(graph.as_ref(), &scope)),
+    )
+}
+
+/// `POST /ledger/query`: posted lines by filter, a page at a time, with totals.
+async fn ledger_query(
+    State(graph): GraphState,
+    headers: HeaderMap,
+    payload: Option<Json<Value>>,
+) -> Response {
+    let scope = match scope_of(&headers) {
+        Ok(scope) => scope,
+        Err(response) => return *response,
+    };
+    let asked = body_of(payload);
+    answer(
+        ledger_checks_open(graph.as_ref(), &scope)
+            .and_then(|()| ledger_checks::query(graph.as_ref(), &scope, &asked)),
+    )
+}
+
+/// `GET /ledger/accounts/{account_number}/statement`: one account's statement with its running balance.
+async fn ledger_account_statement(
+    State(graph): GraphState,
+    headers: HeaderMap,
+    Path(account_number): Path<String>,
+    RawQuery(query): RawQuery,
+) -> Response {
+    let scope = match scope_of(&headers) {
+        Ok(scope) => scope,
+        Err(response) => return *response,
+    };
+    let asked = query_object(query.as_deref());
+    answer(
+        ledger_checks_open(graph.as_ref(), &scope).and_then(|()| {
+            ledger_checks::statement(graph.as_ref(), &scope, &account_number, &asked)
+        }),
+    )
+}
+
+/// `GET /ledger/as-known`: the Book's movements in a window as they had been recorded by a moment.
+async fn ledger_as_known(
+    State(graph): GraphState,
+    headers: HeaderMap,
+    RawQuery(query): RawQuery,
+) -> Response {
+    let scope = match scope_of(&headers) {
+        Ok(scope) => scope,
+        Err(response) => return *response,
+    };
+    let asked = query_object(query.as_deref());
+    answer(
+        ledger_checks_open(graph.as_ref(), &scope)
+            .and_then(|()| ledger_checks::as_known(graph.as_ref(), &scope, &asked)),
+    )
+}
+
+/// `POST /ledger/reconcile`: two lists of rows matched, ties left for a person.
+async fn ledger_reconcile(headers: HeaderMap, payload: Option<Json<Value>>) -> Response {
+    if let Err(response) = scope_of(&headers) {
+        return *response;
+    }
+    answer(ledger_checks::reconcile(&body_of(payload)))
+}
+
+/// `GET /ledger/entries/{entry_id}/trace`: the entries linked to one.
+async fn ledger_trace(
+    State(graph): GraphState,
+    headers: HeaderMap,
+    Path(entry_id): Path<String>,
+) -> Response {
+    let scope = match scope_of(&headers) {
+        Ok(scope) => scope,
+        Err(response) => return *response,
+    };
+    answer(
+        ledger_checks_open(graph.as_ref(), &scope)
+            .and_then(|()| ledger_checks::trace(graph.as_ref(), &scope, &entry_id)),
+    )
+}
+
 /// The service's own paths, and the same routes under the record prefix.
 pub fn router(graph: GraphHandle) -> Router {
     let mut router = Router::new();
@@ -2796,6 +3236,10 @@ pub fn router(graph: GraphHandle) -> Router {
             .route(
                 &format!("{prefix}/accounts"),
                 post(create_account).get(list_accounts),
+            )
+            .route(
+                &format!("{prefix}/accounts/reclassify"),
+                post(reclassify_account),
             )
             .route(
                 &format!("{prefix}/accounts/:account_number"),
@@ -2849,6 +3293,28 @@ pub fn router(graph: GraphHandle) -> Router {
                 post(reverse_entry),
             )
             .route(&format!("{prefix}/ledger/integrity"), get(integrity))
+            .route(
+                &format!("{prefix}/ledger/checks"),
+                get(ledger_integrity_checks),
+            )
+            .route(
+                &format!("{prefix}/ledger/diagnostics"),
+                get(ledger_diagnostics),
+            )
+            .route(&format!("{prefix}/ledger/query"), post(ledger_query))
+            .route(
+                &format!("{prefix}/ledger/accounts/:account_number/statement"),
+                get(ledger_account_statement),
+            )
+            .route(&format!("{prefix}/ledger/as-known"), get(ledger_as_known))
+            .route(
+                &format!("{prefix}/ledger/reconcile"),
+                post(ledger_reconcile),
+            )
+            .route(
+                &format!("{prefix}/ledger/entries/:entry_id/trace"),
+                get(ledger_trace),
+            )
             .route(
                 &format!("{prefix}/ledger/checkpoint-candidate"),
                 get(checkpoint_candidate),
@@ -2925,6 +3391,44 @@ pub fn router(graph: GraphHandle) -> Router {
                 get(read_time_zone).post(change_time_zone),
             )
             .route(&format!("{prefix}/time-zones"), get(list_time_zones))
+            // the places a Book is in, each for a reason and with its days, and which apply on a day
+            .route(
+                &format!("{prefix}/jurisdiction"),
+                get(read_places).post(state_place),
+            )
+            .route(&format!("{prefix}/jurisdiction/:id"), delete(remove_place))
+            .route(&format!("{prefix}/jurisdiction/:id/end"), post(end_place))
+            .route(&format!("{prefix}/jurisdictions"), get(list_places))
+            // the accounting standard the Book reports under, from a day
+            .route(
+                &format!("{prefix}/reporting-standard"),
+                get(read_reporting_standard).post(state_reporting_standard),
+            )
+            .route(
+                &format!("{prefix}/sale-terms"),
+                get(read_sale_terms).post(state_sale_terms),
+            )
+            .route(
+                &format!("{prefix}/economic-events"),
+                get(read_economic_events).post(record_economic_event),
+            )
+            // the Book's own groups of accounts, each from a day, and their totals on a day
+            .route(
+                &format!("{prefix}/account-groups"),
+                get(read_account_groups).post(make_account_group),
+            )
+            .route(
+                &format!("{prefix}/account-groups/change"),
+                post(change_account_group),
+            )
+            .route(
+                &format!("{prefix}/account-groups/place"),
+                post(place_in_account_group),
+            )
+            .route(
+                &format!("{prefix}/account-groups/:key"),
+                delete(remove_account_group),
+            )
             .route(&format!("{prefix}/calendars"), get(list_calendars))
             .route(&format!("{prefix}/calendars/day"), get(day_in_calendars))
             .route(&format!("{prefix}/working-days/day"), get(read_working_day))

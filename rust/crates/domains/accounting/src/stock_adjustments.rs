@@ -179,7 +179,7 @@ pub fn list_adjustments<G: Graph + ?Sized>(
     let item = text(query, "item");
     let period = text(query, "period");
     let mut rows: Vec<Value> = Records::new(graph, STOCK_ADJUSTMENT)
-        .list(scope, 5000)?
+        .all_or_page(scope, 5000)?
         .into_iter()
         .filter(|row| {
             let item_said = item.trim().is_empty()

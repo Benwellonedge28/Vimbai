@@ -1,3 +1,9 @@
+## As built, 2026-12-28
+
+This section describes the current code. Everything below it is the earlier design; where it says no Rust file exists, it is out of date.
+
+There is no Rust file for this page: it would hold nothing of its own. It is `JurisdictionRegistry::with`, which checks an addition as a whole and leaves the register in use as it was.
+
 <!-- Jurisdiction resolution contract; planned design only, no implementation claimed. -->
 
 # Ownership

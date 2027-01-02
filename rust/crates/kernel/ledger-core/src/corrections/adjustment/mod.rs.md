@@ -1,3 +1,11 @@
+# src/corrections/adjustment/mod.rs
+
+## As built, 2027-01-01
+
+Adjustments: new entries that change an earlier one's effect by a stated amount, linked to it.
+
+## The design
+
 # Ownership
 
 This file owns the corrections / adjustment / mod financial integrity contract over supplied exact records and independently supplied immutable evidence.

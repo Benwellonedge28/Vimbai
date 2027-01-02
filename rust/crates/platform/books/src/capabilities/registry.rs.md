@@ -45,3 +45,7 @@ Version capability registry lookup with Book ID, policy revision, evidence cut a
 # Testing
 
 **Proposed; NotRun.** Same label for Company and Community never aliases separate capability IDs.
+
+## As built, 2027-01-02
+
+Built in `registry.rs`. Tested by `a_change_is_a_new_version_beside_the_old`.

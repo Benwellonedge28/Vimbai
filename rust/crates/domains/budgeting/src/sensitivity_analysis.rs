@@ -172,7 +172,7 @@ pub fn list_analyses(
     let wanted = company_id.to_string();
     Ok(Value::Array(
         Records::new(graph, SENSITIVITY_ANALYSIS)
-            .list(scope, 2000)?
+            .all_or_page(scope, 2000)?
             .into_iter()
             .filter(|row| vimbai_store::read::field(row, "company_id") == wanted)
             .collect(),

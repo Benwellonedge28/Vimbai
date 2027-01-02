@@ -1,3 +1,15 @@
+# src/accounting_constraints/evidence.rs
+
+## As built, 2027-01-01
+
+What Accounting must hand the kernel with a policy decision: the policy edition, the source record and edition it was made on, the facts it needed, and the treatment chosen. A decision missing a needed fact is incomplete and is not accepted.
+
+| Rule | Where it is tested |
+| --- | --- |
+| A decision without a fact it needed is incomplete | `a_decision_without_a_fact_it_needed_is_incomplete` in this file |
+
+## The design
+
 <!-- Ledger Core evidence; planned design only, no implementation claimed. -->
 
 # Ownership

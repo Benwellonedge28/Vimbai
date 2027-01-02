@@ -1,3 +1,15 @@
+# src/transaction/verification/outcome.rs
+
+## As built, 2027-01-01
+
+Two reports about one request are put together: if they agree, that is the outcome; if one says committed and the other not applied, they conflict and the conflict is reported. A commit is never inferred.
+
+| Rule | Where it is tested |
+| --- | --- |
+| Committed and not applied conflict and nothing is inferred | `committed_and_not_applied_conflict_and_nothing_is_inferred` in this file |
+
+## The design
+
 # Ownership
 
 This file owns the transaction / verification / outcome financial integrity contract over supplied exact records and independently supplied immutable evidence.

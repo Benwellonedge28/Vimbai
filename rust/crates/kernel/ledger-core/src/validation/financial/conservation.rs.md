@@ -1,3 +1,15 @@
+# src/validation/financial/conservation.rs
+
+## As built, 2027-01-01
+
+Each currency in an entry nets to exactly zero. Currencies are checked apart; a surplus in one never covers a shortfall in another.
+
+| Rule | Where it is tested |
+| --- | --- |
+| A dollar surplus does not cover a euro shortfall | `a_dollar_surplus_does_not_cover_a_euro_shortfall` in this file |
+
+## The design
+
 # Ownership
 
 This file owns the validation / financial / conservation financial integrity contract over supplied exact records and independently supplied immutable evidence.

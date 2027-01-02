@@ -45,3 +45,7 @@ Carry FactEdition, Decision, ExactValue, ReceiptRef with schema version, scoped 
 # Testing
 
 **Proposed; NotRun.** ACC102-02 (NotRun). Given: An invoice shows USD 100 outstanding and a verified USD 30 incoming cash observation arrives before authorized allocation. Expected: Retain separate observations; outstanding stays USD 100 until the verified allocation. After authorized application it is USD 70. Never book sale revenue a second time. Separate synthetic fixture: Provide reviewed approvals evidence for fictional revision 1 and substitute revision 2. The earlier review is historical only; issue no operative approval and make no external or financial change.
+
+## As built, 2027-01-02
+
+Built in `facts/approvals.rs`. Tested by `a_new_revision_needs_a_new_approval`.

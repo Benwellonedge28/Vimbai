@@ -45,3 +45,7 @@ Version `BookScope, BasisId, EffectiveRange, EvidenceSnapshot` with canonical ID
 # Testing
 
 **Proposed; NotRun.** **Basis and timing / NotRun.** A qualified USD 120 January service invoice is paid in February. Under the fixture accrual basis, recognition is in January; the approved cash-basis view reflects the independently verified February outflow. Neither changes the other view or leaks personal Book transactions. Separate synthetic fixture: Keep the numeric values equal but substitute the scoped consistency evidence from another Book or owner revision. The result remains unqualified; neither source record is rewritten.
+
+## As built, 2027-01-02
+
+Built in `principles/conventions/consistency.rs`. Tested by `a_change_is_stated_and_an_error_is_corrected`.

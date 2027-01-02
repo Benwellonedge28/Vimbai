@@ -1,0 +1,10 @@
+[package]
+name = "vimbai_classification"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+authors.workspace = true
+description = "Schemes of categories, their codes and hierarchies, what is assigned to them and when"
+
+[dependencies]
+vimbai_common = { path = ".." }

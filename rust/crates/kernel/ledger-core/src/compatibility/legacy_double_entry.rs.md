@@ -1,3 +1,15 @@
+# src/compatibility/legacy_double_entry.rs
+
+## As built, 2027-01-01
+
+The old double-entry report, kept as it was published. Its totals are shown but never taken as the ledger's qualified answer; only the current checks give that.
+
+| Rule | Where it is tested |
+| --- | --- |
+| The old report is kept and never authoritative | `the_old_report_is_kept_and_never_authoritative` in this file |
+
+## The design
+
 <!-- Ledger Core legacy double entry; planned design only, no implementation claimed. -->
 
 # Ownership

@@ -51,3 +51,7 @@ Version `container_edition`, `book_id`, `manifest_revision`, `scope_ref`, `compa
 File-specific proposed acceptance (NotRun): Mock package P records signer ref S1 but validation outcome absent. Report S1 reference in allowed metadata and signature qualification unknown.
 
 Apply [B03](../../../BOOKS-ACCEPTANCE-167.md#b03) plus the named invariant. Check exact amounts and scope, independent receipts and no unintended writes. Planned acceptance is **NotRun**.
+
+## As built, 2027-01-02
+
+Built in `signer_reference.rs`. Tested by `a_signer_is_a_reference_and_an_edition`.

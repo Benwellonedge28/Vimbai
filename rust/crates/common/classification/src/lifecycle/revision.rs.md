@@ -1,3 +1,9 @@
+## As built, 2026-12-28
+
+This section describes the current code. Everything below it is the earlier design; where it says no Rust file exists, it is out of date.
+
+There is no Rust file for this page. Not built as files: a change makes a new edition, and editions are kept side by side in `registry/registry.rs`; a Book's groups change from a day in `rust/crates/domains/accounting/src/chart/hierarchy/tree.rs`.
+
 <!-- Classification revision contract; planned design only, no implementation claimed. -->
 
 # Ownership

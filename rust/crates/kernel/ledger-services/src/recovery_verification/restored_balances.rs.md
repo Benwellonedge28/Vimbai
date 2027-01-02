@@ -45,3 +45,7 @@ Carry the schema version, scoped IDs and actual grade with RecoveryId, SourceCut
 # Testing
 
 **Proposed; NotRun.** Given: A staging restore has the same counts and USD 500 total but an obligation links to a different supplier ID. The reply for an earlier write was also lost. Expected: Block activation for endpoint divergence. Resolve uncertainty of the earlier write independently with its original operation ID, never repost. At this module, retain separate scoped records from before and after an unavailable required observation; preserve the previously qualified value and make local coverage visibly incomplete.
+
+## As built, 2027-01-01
+
+Built in `restored_balances.rs`. The ledger kernel's own types are reused rather than made again.

@@ -1,3 +1,9 @@
+## As built, 2026-12-28
+
+This section describes the current code. Everything below it is the earlier design; where it says no Rust file exists, it is out of date.
+
+There is no Rust file for this page. Not built as files: a Book's own scheme is an edition in the `book` namespace; its first user is the groups of accounts.
+
 <!-- Src Custom interface composition; planned design only, no implementation claimed. -->
 
 # Ownership

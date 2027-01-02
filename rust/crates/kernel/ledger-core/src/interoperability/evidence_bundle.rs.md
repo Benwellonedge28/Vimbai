@@ -1,3 +1,15 @@
+# src/interoperability/evidence_bundle.rs
+
+## As built, 2027-01-01
+
+A bundle of evidence sent between systems. Each item says what kind it is, who issued it, for which Book and edition. An item of a kind the reader does not support is set aside, never read as if it were a supported kind.
+
+| Rule | Where it is tested |
+| --- | --- |
+| An unsupported kind or another books evidence is set aside | `an_unsupported_kind_or_another_books_evidence_is_set_aside` in this file |
+
+## The design
+
 <!-- Evidence Bundle owner evidence; planned design only, no implementation claimed. -->
 
 # Ownership

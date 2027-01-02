@@ -45,3 +45,7 @@ Encode scope, version, typed status and cut independently from projected labels.
 # Testing
 
 **Proposed; NotRun.** Synthetic: Foreign owner IDs never match by names or totals. No external or owner state changes.
+
+## As built, 2027-01-02
+
+Built in `mapping.rs`. Tested by `a_name_alike_is_not_a_match`.

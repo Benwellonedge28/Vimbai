@@ -1,3 +1,15 @@
+# src/concurrency_contracts/expected_state.rs
+
+## As built, 2027-01-01
+
+What a proposal expects of every record it depends on: each by identity and edition. The store applies the proposal only if every record is still at that edition; equal values at another edition do not count.
+
+| Rule | Where it is tested |
+| --- | --- |
+| One record moved on refuses the whole proposal | `one_record_moved_on_refuses_the_whole_proposal` in this file |
+
+## The design
+
 # Ownership
 
 This file owns the Ledger Core `concurrency_contracts/expected_state` contract for atomic posting or reversal executor. Its source destination, `rust/crates/kernel/ledger-core/src/concurrency_contracts/expected_state.rs`, is planned in the [pinned crate design](https://github.com/Benwellonedge28/Vimbai/blob/2187ba166dcc30a77bdfd54f24547caff9a3f0cb/rust/crates/kernel/ledger-core/LEDGER-DESIGN.md) and is not implemented at this commit.

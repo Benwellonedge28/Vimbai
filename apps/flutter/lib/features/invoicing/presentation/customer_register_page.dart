@@ -11,6 +11,7 @@ import 'package:vimbai_mobile_client/features/invoicing/data/customer_register.d
 import 'package:vimbai_mobile_client/features/invoicing/data/invoicing_service.dart';
 import 'package:vimbai_mobile_client/features/invoicing/presentation/customer_statement_page.dart';
 import 'package:vimbai_mobile_client/core/widgets/whole_amount.dart';
+import 'package:vimbai_mobile_client/core/locale/language.dart';
 
 class CustomerRegisterPage extends StatefulWidget {
   const CustomerRegisterPage({super.key, this.service});
@@ -70,7 +71,13 @@ class _CustomerRegisterPageState extends State<CustomerRegisterPage> {
       await _load();
       if (!mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text('${details.name} is on the books.')),
+        SnackBar(
+          content: Text(
+            context.sayWith('{name} is on the books.', {
+              'name': '${details.name}',
+            }),
+          ),
+        ),
       );
     } catch (failure) {
       if (!mounted) return;
@@ -97,9 +104,13 @@ class _CustomerRegisterPageState extends State<CustomerRegisterPage> {
       );
       await _load();
       if (!mounted) return;
-      ScaffoldMessenger.of(
-        context,
-      ).showSnackBar(SnackBar(content: Text('${details.name} is updated.')));
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text(
+            context.sayWith('{name} is updated.', {'name': '${details.name}'}),
+          ),
+        ),
+      );
     } catch (failure) {
       if (!mounted) return;
       ScaffoldMessenger.of(
@@ -111,25 +122,29 @@ class _CustomerRegisterPageState extends State<CustomerRegisterPage> {
   Future<void> _remove(CustomerOnTheBooks row) async {
     final refusal = row.removalRefusal;
     if (refusal != null) {
-      await _say('Cannot remove ${row.name}', refusal);
+      await _say(
+        context.sayWith('Cannot remove {name}', {'name': '${row.name}'}),
+        refusal,
+      );
       return;
     }
     final sure = await showDialog<bool>(
       context: context,
       builder: (context) => AlertDialog(
-        title: Text('Remove ${row.name}?'),
-        content: const Text(
-          'They have never been billed, so nothing is lost. Any invoice raised '
-          'against them later would name a new customer.',
+        title: Text(context.sayWith('Remove {name}?', {'name': '${row.name}'})),
+        content: Text(
+          context.say(
+            'They have never been billed, so nothing is lost. Any invoice raised against them later would name a new customer.',
+          ),
         ),
         actions: [
           TextButton(
             onPressed: () => Navigator.of(context).pop(false),
-            child: const Text('Keep them'),
+            child: Text(context.say('Keep them')),
           ),
           FilledButton(
             onPressed: () => Navigator.of(context).pop(true),
-            child: const Text('Remove'),
+            child: Text(context.say('Remove')),
           ),
         ],
       ),
@@ -139,9 +154,15 @@ class _CustomerRegisterPageState extends State<CustomerRegisterPage> {
       await _invoices.removeCustomer(row.customer.customerId);
       await _load();
       if (!mounted) return;
-      ScaffoldMessenger.of(
-        context,
-      ).showSnackBar(SnackBar(content: Text('${row.name} is off the books.')));
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text(
+            context.sayWith('{name} is off the books.', {
+              'name': '${row.name}',
+            }),
+          ),
+        ),
+      );
     } catch (failure) {
       if (!mounted) return;
       ScaffoldMessenger.of(
@@ -158,7 +179,7 @@ class _CustomerRegisterPageState extends State<CustomerRegisterPage> {
       actions: [
         TextButton(
           onPressed: () => Navigator.of(context).pop(),
-          child: const Text('Close'),
+          child: Text(context.say('Close')),
         ),
       ],
     ),
@@ -168,10 +189,10 @@ class _CustomerRegisterPageState extends State<CustomerRegisterPage> {
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(
-        title: const Text('Everyone you bill'),
+        title: Text(context.say('Everyone you bill')),
         actions: [
           IconButton(
-            tooltip: 'Add a customer',
+            tooltip: context.say('Add a customer'),
             onPressed: _loading ? null : _add,
             icon: const Icon(Icons.person_add_alt),
           ),
@@ -185,7 +206,7 @@ class _CustomerRegisterPageState extends State<CustomerRegisterPage> {
     if (_loading) return const Center(child: CircularProgressIndicator());
     if (_error != null) {
       return CouldNotRead(
-        what: 'Your customers',
+        what: context.say('Your customers'),
         error: _error,
         onRetry: _load,
       );
@@ -200,20 +221,21 @@ class _CustomerRegisterPageState extends State<CustomerRegisterPage> {
             children: [
               const Icon(Icons.people_outline, size: 48),
               const SizedBox(height: 12),
-              const Text(
-                'Nobody is on the books yet.',
+              Text(
+                context.say('Nobody is on the books yet.'),
                 style: TextStyle(fontWeight: FontWeight.bold),
               ),
               const SizedBox(height: 6),
-              const Text(
-                'A customer is added here, or by naming one while raising an '
-                'invoice.',
+              Text(
+                context.say(
+                  'A customer is added here, or by naming one while raising an invoice.',
+                ),
                 textAlign: TextAlign.center,
               ),
               const SizedBox(height: 12),
               FilledButton(
                 onPressed: _add,
-                child: const Text('Add a customer'),
+                child: Text(context.say('Add a customer')),
               ),
             ],
           ),
@@ -250,17 +272,22 @@ class _CustomerRegisterPageState extends State<CustomerRegisterPage> {
                   ),
                 ),
                 PopupMenuButton<String>(
-                  tooltip: 'More for ${row.name}',
+                  tooltip: context.sayWith('More for {name}', {
+                    'name': '${row.name}',
+                  }),
                   onSelected: (choice) {
                     if (choice == 'change') _change(row);
                     if (choice == 'remove') _remove(row);
                   },
-                  itemBuilder: (context) => const [
+                  itemBuilder: (context) => [
                     PopupMenuItem(
                       value: 'change',
-                      child: Text('Change details'),
+                      child: Text(context.say('Change details')),
                     ),
-                    PopupMenuItem(value: 'remove', child: Text('Remove')),
+                    PopupMenuItem(
+                      value: 'remove',
+                      child: Text(context.say('Remove')),
+                    ),
                   ],
                 ),
               ],
@@ -313,8 +340,9 @@ class _CustomerRegisterPageState extends State<CustomerRegisterPage> {
           ),
           const SizedBox(height: 4),
           Text(
-            'Tap a customer for their account. A name can be corrected here; a '
-            'customer with invoices stays, because their invoices point at them.',
+            context.say(
+              'Tap a customer for their account. A name can be corrected here; a customer with invoices stays, because their invoices point at them.',
+            ),
             style: theme.textTheme.bodySmall,
           ),
         ],
@@ -377,7 +405,7 @@ class _CustomerSheetState extends State<_CustomerSheet> {
   void _submit() {
     final wanted = _name.text.trim();
     if (wanted.isEmpty) {
-      setState(() => _complaint = 'A customer needs a name.');
+      setState(() => _complaint = context.say('A customer needs a name.'));
       return;
     }
     final taken = nameAlreadyTaken(
@@ -406,30 +434,36 @@ class _CustomerSheetState extends State<_CustomerSheet> {
   Widget build(BuildContext context) {
     final editing = widget.editing != null;
     return AlertDialog(
-      title: Text(editing ? 'Change details' : 'Add a customer'),
+      title: Text(
+        editing ? context.say('Change details') : context.say('Add a customer'),
+      ),
       content: SingleChildScrollView(
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
             TextField(
               controller: _name,
-              decoration: const InputDecoration(labelText: 'Name'),
+              decoration: InputDecoration(labelText: context.say('Name')),
               textCapitalization: TextCapitalization.words,
             ),
             TextField(
               controller: _email,
-              decoration: const InputDecoration(labelText: 'Email (optional)'),
+              decoration: InputDecoration(
+                labelText: context.say('Email (optional)'),
+              ),
               keyboardType: TextInputType.emailAddress,
             ),
             TextField(
               controller: _phone,
-              decoration: const InputDecoration(labelText: 'Phone (optional)'),
+              decoration: InputDecoration(
+                labelText: context.say('Phone (optional)'),
+              ),
               keyboardType: TextInputType.phone,
             ),
             TextField(
               controller: _address,
-              decoration: const InputDecoration(
-                labelText: 'Address (optional)',
+              decoration: InputDecoration(
+                labelText: context.say('Address (optional)'),
               ),
               maxLines: 2,
             ),
@@ -446,9 +480,12 @@ class _CustomerSheetState extends State<_CustomerSheet> {
       actions: [
         TextButton(
           onPressed: () => Navigator.of(context).pop(),
-          child: const Text('Cancel'),
+          child: Text(context.say('Cancel')),
         ),
-        FilledButton(onPressed: _submit, child: Text(editing ? 'Save' : 'Add')),
+        FilledButton(
+          onPressed: _submit,
+          child: Text(editing ? context.say('Save') : context.say('Add')),
+        ),
       ],
     );
   }

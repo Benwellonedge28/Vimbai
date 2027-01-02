@@ -1,3 +1,15 @@
+# src/offline_contracts/authority_model.rs
+
+## As built, 2027-01-01
+
+Three things about work done offline are kept apart: the device was allowed to record it, the server agrees now, and the server committed it. Only the last makes it part of the ledger.
+
+| Rule | Where it is tested |
+| --- | --- |
+| Permission to record offline is not a commit | `permission_to_record_offline_is_not_a_commit` in this file |
+
+## The design
+
 # Ownership
 
 This file owns the Ledger Core `offline_contracts/authority_model` contract for offline reconciliation adapter. Its implementation or test destination, `rust/crates/kernel/ledger-core/src/offline_contracts/authority_model.rs`, is planned in the [pinned crate design](https://github.com/Benwellonedge28/Vimbai/blob/2187ba166dcc30a77bdfd54f24547caff9a3f0cb/rust/crates/kernel/ledger-core/LEDGER-DESIGN.md) and is not implemented at this commit.

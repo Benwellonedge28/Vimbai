@@ -356,7 +356,7 @@ pub fn delete_document(
 /// The listing a document question builds on: deleted documents left out, newest first.
 fn live(graph: &(impl Graph + ?Sized), scope: &BookScope) -> Result<Vec<Value>, StoreError> {
     let mut held: Vec<Value> = Records::new(graph, DOCUMENT)
-        .list(scope, 1000)?
+        .all_or_page(scope, 1000)?
         .into_iter()
         .filter(|document| !is_deleted(document))
         .collect();

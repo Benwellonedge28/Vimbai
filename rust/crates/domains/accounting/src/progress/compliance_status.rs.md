@@ -53,3 +53,7 @@ Version the applicable `BookScope, WorkItemId, EvidenceCut, Stage, BlockerCode` 
 File-specific proposed acceptance (NotRun): Checks A passed and B unknown produce two distinct findings, no regulator approval.
 
 Run [ACC105-07](../../ACCOUNTING-EVIDENCE-ACCEPTANCE-105.md#acc105-07) plus a module-specific test for the following rule: Report policy checks with edition, evidence cut and unresolved findings without claiming regulatory approval. Assert the affected records and evidence links, not just totals. New behavior remains NotRun.
+
+## As built, 2027-01-02
+
+Built in `progress/compliance_status.rs`. Tested by `unknown_is_its_own_finding`.

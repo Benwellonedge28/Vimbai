@@ -45,3 +45,7 @@ Retain the schema and semantic profile revision, exact typed values, scoped inpu
 # Testing
 
 **Proposed; NotRun.** USD6+USD4 debit and USD10 credit reconcile only same scoped cutoff. Capture the exact expected and observed record set, version and error status independently. Compare repeated execution under the same fixture/profile and record Pass, Fail, Blocked or NotRun. No functional acceptance or benchmark execution is claimed.
+
+## As built, 2027-01-01
+
+Built in `read_trial_balance.rs`. The ledger kernel's own types are reused rather than made again.

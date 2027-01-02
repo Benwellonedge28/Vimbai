@@ -1,3 +1,11 @@
+# benches/reversal_matching.rs
+
+## As built, 2027-01-01
+
+What matching reversals to their originals costs. Run with `cargo bench -p vimbai-ledger-core --bench reversal_matching`. Of two equal originals, a reversal naming the first matches only the first.
+
+## The design
+
 # Ownership
 
 This file owns original and reversal reference comparison for the kernel/ledger-core/benches benchmark design. The exact planned path is identified at [`rust/crates/kernel/ledger-core/LEDGER-DESIGN.md`](../LEDGER-DESIGN.md#L1957). It establishes a documentary contract and proposed qualification criterion, not current executable behavior.

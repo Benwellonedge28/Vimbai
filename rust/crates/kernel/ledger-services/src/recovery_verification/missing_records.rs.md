@@ -55,3 +55,7 @@ Historical named case `LS97-02` (NotRun), exact verified Candidate 100 owner mas
 File-specific proposed acceptance (NotRun): Fixture expects IDs A,B,C with B missing and C unavailable; report two distinct reasons.
 
 [LS97-02 acceptance](../../LEDGER-SERVICES-DESIGN.md) (NotRun). In this module, restore equal counts with a changed endpoint, then retry an interrupted operation under the original ID. Check the stated invariant, typed result or refusal, comparable cut and absence of unintended writes.
+
+## As built, 2027-01-01
+
+Built in `missing_records.rs`. The ledger kernel's own types are reused rather than made again.

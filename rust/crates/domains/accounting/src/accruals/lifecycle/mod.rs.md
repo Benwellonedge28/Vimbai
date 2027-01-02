@@ -53,3 +53,7 @@ For persisted own-state and interoperable results use an explicitly versioned sc
 File-specific proposed acceptance (NotRun): Version V2 draft is created with V1 already accepted; list V1 accepted and V2 draft distinctly.
 
 Use the [ACC104-01 acceptance case](../../../ACCOUNTING-CUTOVER-ACCEPTANCE-104.md#acc104-01) for the end-to-end boundary. Add module-level checks for this specific rule: Coordinate legal transitions by expected schedule revision; reject concurrent transitions without silently overwriting evidence. Include at least one negative case from Errors; compare causal IDs and effects, not only totals. New contract tests are NotRun; existing test results cover the unchanged source only.
+
+## As built, 2027-01-02
+
+Built in `accruals/lifecycle.rs`. Tested by `a_concurrent_transition_is_refused`.

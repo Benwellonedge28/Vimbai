@@ -132,7 +132,7 @@ pub fn list_engagements(
 ) -> Result<Value, StoreError> {
     let status = text(query, "status");
     let audit_type = text(query, "audit_type");
-    let held = Records::new(graph, AUDIT_ENGAGEMENT).list(scope, 500)?;
+    let held = Records::new(graph, AUDIT_ENGAGEMENT).all_or_page(scope, 500)?;
     let mut mine: Vec<Value> = held.iter().map(engagement_of).collect();
     mine.retain(|row| field(row, "company_id") == company_id);
     if !status.is_empty() {
@@ -240,7 +240,7 @@ pub fn remediate_finding(
     scope: &BookScope,
     finding_id: &str,
 ) -> Result<Value, StoreError> {
-    let held = Records::new(graph, AUDIT_ENGAGEMENT).list(scope, 500)?;
+    let held = Records::new(graph, AUDIT_ENGAGEMENT).all_or_page(scope, 500)?;
     for engagement in &held {
         let mut findings = findings_of(engagement);
         let mut found = false;

@@ -45,3 +45,7 @@ Carry BatchCut, MemberEffectPair, ExactDelta, Coverage with schema version, scop
 # Testing
 
 **Proposed; NotRun.** ACC103-09 (NotRun). Given: Two member Books carry equal numbers in different currencies; the group view has valid authorization on only one side. Expected: Keep incomparable or limited match, do not reveal restricted entity IDs, and do not adjust either member's independent ledger. Separate synthetic fixture: A USD100 receivable matches amount and currency on two member payable records; a missing reciprocal source ID blocks elimination.
+
+## As built, 2027-01-02
+
+Built in `consolidation/eliminations/receivables_payables.rs`. Tested by `equal_amounts_alone_do_not_match`.

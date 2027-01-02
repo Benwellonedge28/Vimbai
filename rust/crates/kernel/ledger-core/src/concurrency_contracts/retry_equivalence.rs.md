@@ -1,3 +1,15 @@
+# src/concurrency_contracts/retry_equivalence.rs
+
+## As built, 2027-01-01
+
+A retry is the same operation, in the same Book, with the same content. A new attempt id on it changes nothing: it is still one effect. Other content under the same operation is not a retry.
+
+| Rule | Where it is tested |
+| --- | --- |
+| A new attempt id on the same request is still a retry | `a_new_attempt_id_on_the_same_request_is_still_a_retry` in this file |
+
+## The design
+
 <!-- Retry Equivalence owner evidence; planned design only, no implementation claimed. -->
 
 # Ownership

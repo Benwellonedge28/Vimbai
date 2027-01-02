@@ -97,7 +97,7 @@ pub fn backups(
 ) -> Result<Value, StoreError> {
     let wanted_service = text(payload, "service_name");
     let wanted_status = text(payload, "status");
-    let rows = Records::new(graph, BACKUP).list(scope, 500)?;
+    let rows = Records::new(graph, BACKUP).all_or_page(scope, 500)?;
     Ok(Value::Array(
         rows.into_iter()
             .filter(|row| wanted_service.is_empty() || text(row, "service_name") == wanted_service)

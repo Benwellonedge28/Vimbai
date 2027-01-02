@@ -45,3 +45,7 @@ Version `container_edition`, `book_id`, `manifest_revision`, `scope_ref`, `compa
 # Testing
 
 **Proposed; NotRun.** At src/container/integrity/manifest_integrity.rs, use an isolated fixture for this contract: For manifest integrity, consume the approved library/owner interface. Feed a contrasting observation with identical presentation but conflicting provenance; verify the original scope and no protected effect.
+
+## As built, 2027-01-02
+
+Built in `manifest_integrity.rs`. Tested by `a_changed_manifest_is_caught`.

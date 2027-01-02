@@ -45,3 +45,7 @@ Version book descriptor identity with Book ID, policy revision, evidence cut and
 # Testing
 
 **Proposed; NotRun.** Same owner can hold separate Hustle and Sole Trader Books.
+
+## As built, 2027-01-02
+
+Built in `descriptor.rs`. Tested by `two_books_with_one_name_are_two_books_and_a_renamed_book_is_the_same_one`.

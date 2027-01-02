@@ -395,7 +395,7 @@ fn interrupted(
         return Ok(None);
     };
     let recorded = Records::new(graph, PAYROLL_RUN)
-        .list(scope, 5000)?
+        .all_or_page(scope, 5000)?
         .iter()
         .any(|run| field(run, "journal_entry_id") == field(&entry, "id"));
     if recorded || field(&entry, "entry_date") != entry_date {
@@ -450,7 +450,7 @@ pub fn recorded_runs<G: Graph + ?Sized>(
 ) -> Result<Vec<Value>, StoreError> {
     let period = text(query, "period");
     let mut rows: Vec<Value> = Records::new(graph, PAYROLL_RUN)
-        .list(scope, 5000)?
+        .all_or_page(scope, 5000)?
         .into_iter()
         .filter(|row| period.trim().is_empty() || field(row, "period") == period.trim())
         .collect();

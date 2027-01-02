@@ -55,3 +55,7 @@ LS95-05 (NotRun), in the owning [Ledger Services design](../../LEDGER-SERVICES-D
 **File-specific proposed acceptance (NotRun):** Two fictional bundles share member count but one lacks qualified owner-result pointer. Reader reports distinct coverage statuses and no authority or journal.
 
 Original acceptance trace: `LS95-05`. This is design qualification only; execution and owner acceptance remain NotRun.
+
+## As built, 2027-01-01
+
+Built in `mod.rs`. The ledger kernel's own types are reused rather than made again.

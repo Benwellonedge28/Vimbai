@@ -1,3 +1,15 @@
+# currency/transaction_currency.rs
+
+## As built, 2027-01-01
+
+The money an amount was entered in stays with it. Converting it gives a second amount beside the first, never a replacement.
+
+| Rule | Where it is tested |
+| --- | --- |
+| Converting keeps the entered amount and refuses a rate from another money | `converting_keeps_the_entered_amount_and_refuses_a_rate_from_another_money` in this file |
+
+## The design
+
 <!-- Ledger Core transaction currency; planned design only, no implementation claimed. -->
 
 # Ownership

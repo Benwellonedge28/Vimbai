@@ -1,3 +1,9 @@
+## As built, 2026-12-28
+
+This section describes the current code. Everything below it is the earlier design; where it says no Rust file exists, it is out of date.
+
+There is no Rust file for this page: it would hold nothing of its own. It is `AuthorityKind::CentralBank`.
+
 # Ownership
 
 This file owns **monetary authority** for `jurisdiction/authorities/monetary`. Planned target `src/authorities/monetary/monetary_authority.rs` appears in the [pinned design](../../../JURISDICTION-DESIGN.md) at source line 588; no existing source is replaced.

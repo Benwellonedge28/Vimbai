@@ -55,3 +55,7 @@ LS95-01 (NotRun), in the owning [Ledger Services design](../../LEDGER-SERVICES-D
 **File-specific proposed acceptance (NotRun):** Two mock control views report zero difference, one missing expected member reference. Reader distinguishes membership-incomplete from supplied coverage and no closure or posting.
 
 Original acceptance trace: `LS95-01`. This is design qualification only; execution and owner acceptance remain NotRun.
+
+## As built, 2027-01-01
+
+Built in `mod.rs`. The ledger kernel's own types are reused rather than made again.

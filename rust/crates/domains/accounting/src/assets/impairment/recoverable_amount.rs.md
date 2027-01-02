@@ -45,3 +45,7 @@ For persisted own-state and interoperable results use an explicitly versioned sc
 # Testing
 
 **Proposed; NotRun.** **Assets / NotRun.** Cost USD 120, residual USD 20 and 10 eligible equal periods yield USD 10 each. At USD 20 carrying amount a further charge is zero; remain in the register unless separately approved for derecognition. Separate synthetic fixture: Replay the same authorised recoverable amount input after an interrupted response and retain the original result if complete. A reused operation ID tied to a changed scope/revision must not overwrite the preceding result.
+
+## As built, 2027-01-02
+
+Built in `assets/impairment/recoverable_amount.rs`. Tested by `a_missing_valuation_is_not_zero`.

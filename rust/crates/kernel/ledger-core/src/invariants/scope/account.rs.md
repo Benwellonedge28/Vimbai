@@ -1,3 +1,15 @@
+# src/invariants/scope/account.rs
+
+## As built, 2027-01-01
+
+Every account a line names is in the chart of the Book it posts to, at the chart edition given. An account is never found by its name.
+
+| Rule | Where it is tested |
+| --- | --- |
+| A line on an account outside the books chart is refused | `a_line_on_an_account_outside_the_books_chart_is_refused` in this file |
+
+## The design
+
 # Ownership
 
 This file owns the invariants / scope / account financial integrity contract over supplied exact records and independently supplied immutable evidence.

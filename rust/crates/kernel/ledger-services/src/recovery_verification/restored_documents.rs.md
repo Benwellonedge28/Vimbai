@@ -55,3 +55,7 @@ Historical named case `LS97-02` (NotRun), exact verified owner master line 12328
 File-specific proposed acceptance (NotRun): Source D revision V2 and staged D revision V1 share title; report revision mismatch and attachment coverage separately.
 
 [LS97-02 acceptance](../../LEDGER-SERVICES-DESIGN.md) (NotRun). In this module, restore equal counts with a changed endpoint, then retry an interrupted operation under the original ID. Check the stated invariant, typed result or refusal, comparable cut and absence of unintended writes.
+
+## As built, 2027-01-01
+
+Built in `restored_documents.rs`. The ledger kernel's own types are reused rather than made again.

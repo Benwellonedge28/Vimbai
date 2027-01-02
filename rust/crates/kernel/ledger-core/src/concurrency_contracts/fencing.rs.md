@@ -1,3 +1,15 @@
+# src/concurrency_contracts/fencing.rs
+
+## As built, 2027-01-01
+
+A fence is the owner's token that a writer still holds the right to write. It is checked when the effect commits; a fence that was current when the work was prepared but has since been replaced does not count.
+
+| Rule | Where it is tested |
+| --- | --- |
+| A fence replaced since preparation stops the commit | `a_fence_replaced_since_preparation_stops_the_commit` in this file |
+
+## The design
+
 <!-- Fencing owner evidence; planned design only, no implementation claimed. -->
 
 # Ownership

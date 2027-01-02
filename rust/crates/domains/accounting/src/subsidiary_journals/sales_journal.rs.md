@@ -53,3 +53,7 @@ Version the applicable `JournalPurpose, SourceId, EffectId, BookScope, Lines` en
 File-specific proposed acceptance (NotRun): Invoice issued, acceptance observed, cash receipt missing; preserve each state and no posted label.
 
 Run [ACC105-12](../../ACCOUNTING-EVIDENCE-ACCEPTANCE-105.md#acc105-12) plus a module-specific test for the following rule: Recognize accepted sales effects without treating issue, acceptance, cash or postings as interchangeable. Assert the affected records and evidence links, not just totals. New behavior remains NotRun.
+
+## As built, 2027-01-02
+
+Built in `subsidiary_journals/sales_journal.rs`. Tested by `states_are_not_interchangeable`.

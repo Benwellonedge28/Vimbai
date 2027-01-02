@@ -1,3 +1,15 @@
+# src/persistence_contracts/corruption_evidence.rs
+
+## As built, 2027-01-01
+
+When stored history does not verify, what is recorded is where and how: the Book, the place, what was expected and what was found. The history is never repaired by the check; repair is a separate, approved act.
+
+| Rule | Where it is tested |
+| --- | --- |
+| A mismatch is recorded with both values | `a_mismatch_is_recorded_with_both_values` in this file |
+
+## The design
+
 <!-- Corruption Evidence owner evidence; planned design only, no implementation claimed. -->
 
 # Ownership

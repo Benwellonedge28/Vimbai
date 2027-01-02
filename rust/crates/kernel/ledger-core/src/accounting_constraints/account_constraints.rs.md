@@ -1,3 +1,15 @@
+# src/accounting_constraints/account_constraints.rs
+
+## As built, 2027-01-01
+
+A line may post only to an account that is in the Book's chart, open, and one that takes postings rather than a heading. The chart is Accounting's; the kernel checks a line against the chart it is given.
+
+| Rule | Where it is tested |
+| --- | --- |
+| Only an open posting account in the chart takes a line | `only_an_open_posting_account_in_the_chart_takes_a_line` in this file |
+
+## The design
+
 <!-- Ledger Core account constraints; planned design only, no implementation claimed. -->
 
 # Ownership

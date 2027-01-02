@@ -45,3 +45,7 @@ Version persisted or exchanged evidence. Bind scope, Book/organisation identity,
 # Testing
 
 **Proposed; NotRun.** BK73-09 (NotRun): Open an archived Book with eligible read access but a revoked former member or writer is named in the package. Expected: History may stage read-only; current authoritative membership and writer fence are never inherited. Assert the generation conflicts evidence has the exact owner revision and cut; unrelated owner state remains unchanged.
+
+## As built, 2027-01-02
+
+Built in `generation_conflicts.rs`. Tested by `the_live_generation_is_never_rewound`.

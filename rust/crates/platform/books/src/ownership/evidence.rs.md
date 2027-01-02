@@ -45,3 +45,7 @@ Serialize scope, immutable revision, evidence cut and status separately from dis
 # Testing
 
 **Proposed; NotRun.** Synthetic: Retain original owners and reject crossed matches on equal counts. Verify no new execution or external publication.
+
+## As built, 2027-01-02
+
+Built in `evidence.rs`. Tested by `crossed_owners_with_equal_counts_are_refused`.

@@ -51,7 +51,7 @@ use tenancy::organisation;
 
 use crate::records::GraphHandle;
 
-const ACCOUNT: RecordKind = RecordKind::new("Account", "OWNS_ACCOUNT");
+const ACCOUNT: RecordKind = store::PERSON;
 const ROLE: RecordKind = RecordKind::new("RoleDef", "OWNS_ROLE");
 const AUDIT: RecordKind = RecordKind::new("AuditEntry", "OWNS_AUDIT_ENTRY");
 /// The public half of each person's key pair, kept so a Book key can be wrapped for them before they are a member.
@@ -333,9 +333,17 @@ fn roles_of(graph: &GraphHandle) -> PlatformRecords<'_, dyn store::Graph + Send 
 /// that is already there is never written twice.
 fn known_roles(graph: &GraphHandle) -> Vec<Role> {
     let records = roles_of(graph);
-    let mut stored = records.list(500).unwrap_or_default();
-    // the store lists newest first, and the roles read from the administrator down as they were written
-    stored.reverse();
+    let mut stored = records.every().unwrap_or_default();
+    // the roles read from the administrator down, in the order they were written
+    stored.sort_by(|left, right| {
+        let written = |row: &Value| {
+            row.get("created_at")
+                .and_then(Value::as_str)
+                .unwrap_or_default()
+                .to_owned()
+        };
+        written(left).cmp(&written(right))
+    });
     if stored.is_empty() {
         for role in default_roles() {
             let _ = records.create(&json!({
@@ -1070,8 +1078,7 @@ pub fn router(graph: GraphHandle) -> Router {
 
 async fn health(State(graph): State<GraphHandle>) -> Response {
     let total = PlatformRecords::new(graph.as_ref(), ACCOUNT)
-        .list(5000)
-        .map(|users| users.len())
+        .count()
         .unwrap_or(0);
     Json(json!({
         "service": "identity-service",
@@ -1123,12 +1130,16 @@ async fn register(
         password: text("password"),
     };
 
-    let existing: Vec<User> = PlatformRecords::new(graph.as_ref(), ACCOUNT)
-        .list(100_000)
-        .unwrap_or_default()
-        .iter()
-        .filter_map(user_from)
-        .collect();
+    // every person, however many: a name checked against only the newest could be given to a second person
+    let existing: Vec<User> = match PlatformRecords::new(graph.as_ref(), ACCOUNT).every() {
+        Ok(people) => people.iter().filter_map(user_from).collect(),
+        Err(_) => {
+            return error(
+                503,
+                "The people already registered could not be read, so nobody was added.",
+            )
+        }
+    };
 
     // derived against the accounts already here, so the name saved is the name the refusal checks were run against
     let mut wanted = wanted;
@@ -1213,12 +1224,16 @@ async fn login(
         return too_many(seconds);
     }
 
-    let users: Vec<User> = PlatformRecords::new(graph.as_ref(), ACCOUNT)
-        .list(100_000)
-        .unwrap_or_default()
-        .iter()
-        .filter_map(user_from)
-        .collect();
+    // every person, however many: an older person must still be found
+    let users: Vec<User> = match PlatformRecords::new(graph.as_ref(), ACCOUNT).every() {
+        Ok(people) => people.iter().filter_map(user_from).collect(),
+        Err(_) => {
+            return error(
+                503,
+                "Signing in is not available just now. Try again shortly.",
+            )
+        }
+    };
 
     match sign_in(&users, &identifier, &password) {
         Ok(SignIn::Allowed(user)) => {
@@ -2609,9 +2624,10 @@ async fn list_audit_logs(
         .unwrap_or(0);
     let wanted = |key: &str| sent.get(key).filter(|one| !one.is_empty()).cloned();
 
-    let mut logs: Vec<Value> = PlatformRecords::new(graph.as_ref(), AUDIT)
-        .list(10_000)
-        .unwrap_or_default();
+    let mut logs: Vec<Value> = match PlatformRecords::new(graph.as_ref(), AUDIT).every() {
+        Ok(logs) => logs,
+        Err(_) => return error(503, "The audit log could not be read just now."),
+    };
     logs.retain(|entry| {
         let matches = |value: &Option<String>, field: &str| match value {
             Some(wanted) => entry.get(field).and_then(Value::as_str) == Some(wanted.as_str()),

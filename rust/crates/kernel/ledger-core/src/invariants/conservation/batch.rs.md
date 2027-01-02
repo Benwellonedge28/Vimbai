@@ -1,3 +1,15 @@
+# src/invariants/conservation/batch.rs
+
+## As built, 2027-01-01
+
+A batch of entries conserves money when each entry does, in each money, within one Book. A deficit in one entry is never covered by a surplus in another.
+
+| Rule | Where it is tested |
+| --- | --- |
+| Two unbalanced entries that offset each other are still refused | `two_unbalanced_entries_that_offset_each_other_are_still_refused` in this file |
+
+## The design
+
 # Ownership
 
 This file owns the invariants / conservation / batch financial integrity contract over supplied exact records and independently supplied immutable evidence.

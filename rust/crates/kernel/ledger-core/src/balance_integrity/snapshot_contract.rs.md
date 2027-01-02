@@ -1,3 +1,14 @@
+## As built, 2027-01-01
+
+This section describes the current code. Everything below it is the earlier design; where it says no Rust file exists, it is out of date.
+
+`BalanceSnapshot`: the Book, the commitment of the last entry covered, the entries covered and the balances. `snapshot` makes one from linked entries; `advance` moves it forward by the entries after its last one alone, and refuses entries that do not start there.
+
+| Rule | Where it is tested |
+| --- | --- |
+| A snapshot moved forward equals one made from the whole history | `kept_balances_move_forward_with_only_the_new_entries_and_are_checked_against_the_entries` in `src/tests.rs` |
+| Twenty thousand entries, kept after 19,990 and moved by ten | `balances_kept_near_the_end_move_forward_with_only_the_last_entries` in `rust/tests/scale/tests/long_chain.rs` |
+
 <!-- Ledger Core snapshot contract; planned design only, no implementation claimed. -->
 
 # Ownership

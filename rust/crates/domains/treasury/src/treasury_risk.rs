@@ -68,7 +68,7 @@ pub fn list_exposures(
 ) -> Result<Value, StoreError> {
     let wanted = query_text(query, "exposure_type");
     let mut all: Vec<Value> = Records::new(graph, RISK_EXPOSURE)
-        .list(scope, 2000)?
+        .all_or_page(scope, 2000)?
         .into_iter()
         .filter(|row| {
             wanted
@@ -144,7 +144,7 @@ pub fn list_var_results(
     query: &Value,
 ) -> Result<Value, StoreError> {
     let limit = query_page(query, 50, 2000);
-    let mut all = Records::new(graph, VAR_RESULT).list(scope, 2000)?;
+    let mut all = Records::new(graph, VAR_RESULT).all_or_page(scope, 2000)?;
     all.sort_by(|one, two| field(one, "calculated_at").cmp(field(two, "calculated_at")));
     let start = all.len().saturating_sub(limit);
     Ok(Value::Array(all[start..].to_vec()))
@@ -262,7 +262,7 @@ pub fn list_stress_results(
     let wanted = query_text(query, "scenario_id");
     let limit = query_page(query, 50, 2000);
     let mut all: Vec<Value> = Records::new(graph, STRESS_RESULT)
-        .list(scope, 2000)?
+        .all_or_page(scope, 2000)?
         .into_iter()
         .filter(|row| {
             wanted

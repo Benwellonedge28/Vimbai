@@ -1,0 +1,11 @@
+{
+  "schema": "vimbai-stream-positions",
+  "version": 1,
+  "note": "Pairs of positions and whether they can be ordered. Worked out by hand: only positions in the same stream compare.",
+  "vectors": [
+    { "id": "d-001", "a": ["S1", 4], "b": ["S2", 4], "order": "incomparable" },
+    { "id": "d-002", "a": ["S1", 3], "b": ["S1", 4], "order": "before" },
+    { "id": "d-003", "a": ["S1", 5], "b": ["S1", 4], "order": "after" },
+    { "id": "d-004", "a": ["S1", 4], "b": ["S1", 4], "order": "same" }
+  ]
+}

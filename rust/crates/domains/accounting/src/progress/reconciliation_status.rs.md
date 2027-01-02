@@ -53,3 +53,7 @@ Version the applicable `BookScope, WorkItemId, EvidenceCut, Stage, BlockerCode` 
 File-specific proposed acceptance (NotRun): Two totals equal with different item IDs remain mismatch at cut C1.
 
 Run [ACC105-07](../../ACCOUNTING-EVIDENCE-ACCEPTANCE-105.md#acc105-07) plus a module-specific test for the following rule: Indicate open, matched, exception or approved completion at the exact cut; stale evidence needs a new revision. Assert the affected records and evidence links, not just totals. New behavior remains NotRun.
+
+## As built, 2027-01-02
+
+Built in `progress/reconciliation_status.rs`. Tested by `stale_evidence_needs_a_new_revision`.

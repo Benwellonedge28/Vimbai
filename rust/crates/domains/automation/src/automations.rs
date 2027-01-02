@@ -105,7 +105,7 @@ pub fn automations(
     payload: &Value,
 ) -> Result<Value, StoreError> {
     let wanted = text(payload, "company_id");
-    let rows = Records::new(graph, RULE).list(scope, 500)?;
+    let rows = Records::new(graph, RULE).all_or_page(scope, 500)?;
     Ok(Value::Array(
         rows.into_iter()
             .filter(|row| wanted.is_empty() || text(row, "company_id") == wanted)
@@ -288,7 +288,7 @@ pub fn executions(
 ) -> Result<Value, StoreError> {
     let wanted_company = text(payload, "company_id");
     let wanted_status = text(payload, "status");
-    let rows = Records::new(graph, EXECUTION).list(scope, 500)?;
+    let rows = Records::new(graph, EXECUTION).all_or_page(scope, 500)?;
     Ok(Value::Array(
         rows.into_iter()
             .filter(|row| wanted_company.is_empty() || text(row, "company_id") == wanted_company)

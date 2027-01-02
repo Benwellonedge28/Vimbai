@@ -1,3 +1,13 @@
+## As built, 2026-12-28
+
+This section describes the current code. Everything below it is the earlier design; where it says no Rust file exists, it is out of date.
+
+`TemporalQuery`: the day asked about, and the day whose knowledge is used when one is given.
+
+| Rule | Where it is tested |
+| --- | --- |
+| J3: a change recorded on 1 March and in effect from 1 April is neither known on 28 February nor in effect on 20 March | `a_change_is_neither_known_before_it_is_recorded_nor_in_effect_before_its_day` in `temporal/temporal_query.rs` |
+
 <!-- Jurisdiction temporal query contract; planned design only, no implementation claimed. -->
 
 # Ownership

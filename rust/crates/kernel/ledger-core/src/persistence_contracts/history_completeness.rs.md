@@ -1,3 +1,15 @@
+# src/persistence_contracts/history_completeness.rs
+
+## As built, 2027-01-01
+
+Whether a store holds all of a Book's history up to a point: every place either holds an entry or is reserved on record. Any other empty place is missing, and the history is not complete.
+
+| Rule | Where it is tested |
+| --- | --- |
+| A reserved place is not missing and an empty one is | `a_reserved_place_is_not_missing_and_an_empty_one_is` in this file |
+
+## The design
+
 <!-- History Completeness owner evidence; planned design only, no implementation claimed. -->
 
 # Ownership

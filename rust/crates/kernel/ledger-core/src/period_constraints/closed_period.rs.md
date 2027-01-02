@@ -1,3 +1,15 @@
+# src/period_constraints/closed_period.rs
+
+## As built, 2027-01-01
+
+A closed period takes no ordinary entry. The refusal says what would be needed, an adjustment or a reopening, and the entry's date is never moved to the next open period to get it through.
+
+| Rule | Where it is tested |
+| --- | --- |
+| An entry into a closed month keeps its date and is told what it needs | `an_entry_into_a_closed_month_keeps_its_date_and_is_told_what_it_needs` in this file |
+
+## The design
+
 <!-- Closed Period owner evidence; planned design only, no implementation claimed. -->
 
 # Ownership

@@ -1,3 +1,17 @@
+# tests/foundation.rs
+
+## As built, 2027-01-01
+
+The foundation across the crate's public face: one operation id in two Books is two operations, results of two Books never mix, and an unknown version is refused.
+
+| Rule | Where it is tested |
+| --- | --- |
+| The same operation id in two books posts in each and neither sees the other | `the_same_operation_id_in_two_books_posts_in_each_and_neither_sees_the_other` in this file |
+| An entry sent to another books door is refused | `an_entry_sent_to_another_books_door_is_refused` in this file |
+| Unknown versions are refused at the public face | `unknown_versions_are_refused_at_the_public_face` in this file |
+
+## The design
+
 # Ownership
 
 This file owns the Ledger Core `tests/foundation` contract for implementation acceptance runner. Its implementation or test destination, `rust/crates/kernel/ledger-core/tests/foundation.rs`, is planned in the [pinned crate design](https://github.com/Benwellonedge28/Vimbai/blob/2187ba166dcc30a77bdfd54f24547caff9a3f0cb/rust/crates/kernel/ledger-core/LEDGER-DESIGN.md) and is not implemented at this commit.

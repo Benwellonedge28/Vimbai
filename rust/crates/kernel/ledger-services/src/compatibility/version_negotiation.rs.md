@@ -45,3 +45,7 @@ Carry the schema version, scoped IDs and actual grade with LegacyVersion, RawMea
 # Testing
 
 **Proposed; NotRun.** LS97-07 acceptance (NotRun). In this module, compare golden legacy shape with a stronger request where required owner evidence is absent. Check the stated invariant, typed result or refusal, comparable cut and absence of unintended writes. Named owner fixture LS97-07: Given: A legacy document has a posted state and embedded history, but the same operation has no verified Core receipt in the qualified read. Expected: Preserve legacy representation; independent ledger status stays Unknown, without a second posting or inferred reversal.
+
+## As built, 2027-01-01
+
+Built in `version_negotiation.rs`. The ledger kernel's own types are reused rather than made again.

@@ -45,3 +45,7 @@ Serialize scope, immutable revision, evidence cut and status separately from dis
 # Testing
 
 **Proposed; NotRun.** Synthetic: Legacy response shape survives unresolved Business without relabelling Company. Verify no new execution or external publication.
+
+## As built, 2027-01-02
+
+Built in `api_compatibility.rs`. Tested by `an_unresolved_business_is_still_business`.

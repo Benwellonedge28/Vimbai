@@ -105,3 +105,7 @@ Carry FundId, RestrictionEdition, ExactPosition, DurableEffect with schema versi
 ## Testing
 
 **Proposed; NotRun.** Equal-valued pledged and observed receipt records have different identities and cannot be counted twice.
+
+## As built, 2027-01-02
+
+Built in `public_sector/non_exchange_revenue.rs`. Tested by `a_receipt_does_not_settle_a_condition`.

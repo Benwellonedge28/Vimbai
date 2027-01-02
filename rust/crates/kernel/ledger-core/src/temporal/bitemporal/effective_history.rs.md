@@ -1,3 +1,15 @@
+# src/temporal/bitemporal/effective_history.rs
+
+## As built, 2027-01-01
+
+Two questions, answered apart: on which day a fact took effect, and when the ledger came to know it. A view names both cuts.
+
+| Rule | Where it is tested |
+| --- | --- |
+| A fact backdated later is in effect but was not known earlier | `a_fact_backdated_later_is_in_effect_but_was_not_known_earlier` in this file |
+
+## The design
+
 # Ownership
 
 This file owns the temporal / bitemporal / effective history financial integrity contract over supplied exact records and independently supplied immutable evidence.

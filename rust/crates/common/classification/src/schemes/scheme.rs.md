@@ -1,3 +1,13 @@
+## As built, 2026-12-28
+
+This section describes the current code. Everything below it is the earlier design; where it says no Rust file exists, it is out of date.
+
+`ClassificationScheme`: edition, name, source and `Structure` (flat, tree or graph). A scheme is unchecked until `verified` is said of it, and an unchecked scheme's categories are not relied on.
+
+| Rule | Where it is tested |
+| --- | --- |
+| A category of an unchecked scheme is not relied on | `a_category_of_an_unchecked_scheme_is_not_relied_on` in `registry/tests.rs` |
+
 <!-- Classification scheme contract; planned design only, no implementation claimed. -->
 
 # Ownership

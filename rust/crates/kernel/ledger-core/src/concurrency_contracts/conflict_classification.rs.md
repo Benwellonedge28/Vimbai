@@ -1,3 +1,15 @@
+# src/concurrency_contracts/conflict_classification.rs
+
+## As built, 2027-01-01
+
+Two requests under one operation: the same content is a safe repeat; the same content built on another revision was prepared out of order; other content is a competing request. None of these is by itself a committed result.
+
+| Rule | Where it is tested |
+| --- | --- |
+| The same request on another revision is named as such | `the_same_request_on_another_revision_is_named_as_such` in this file |
+
+## The design
+
 # Ownership
 
 This file owns the Ledger Core `concurrency_contracts/conflict_classification` contract for atomic posting or reversal executor. Its source destination, `rust/crates/kernel/ledger-core/src/concurrency_contracts/conflict_classification.rs`, is planned in the [pinned crate design](https://github.com/Benwellonedge28/Vimbai/blob/2187ba166dcc30a77bdfd54f24547caff9a3f0cb/rust/crates/kernel/ledger-core/LEDGER-DESIGN.md) and is not implemented at this commit.

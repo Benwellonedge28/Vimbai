@@ -1,3 +1,13 @@
+## As built, 2026-12-29
+
+This section describes the current code. Everything below it is the earlier design; where it says no Rust file exists, it is out of date.
+
+`ContractId`: the owner and the owner's own number together. Two owners with one number are two contracts (D145-A).
+
+| Rule | Where it is tested |
+| --- | --- |
+| Two owners with one contract number are two contracts | `two_owners_with_one_contract_number_are_two_contracts_and_two_revisions_with_one_number_conflict` in `amendments/amendment_validation.rs` |
+
 <!-- Contracts contract id contract; planned design only, no implementation claimed. -->
 
 # Ownership

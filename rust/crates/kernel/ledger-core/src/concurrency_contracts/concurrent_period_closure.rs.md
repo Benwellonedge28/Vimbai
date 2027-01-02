@@ -1,3 +1,15 @@
+# src/concurrency_contracts/concurrent_period_closure.rs
+
+## As built, 2027-01-01
+
+Postings and a close against one period, in the order they committed. A close moves the period to a new edition; a posting that read the earlier edition and commits after the close is refused.
+
+| Rule | Where it is tested |
+| --- | --- |
+| Whichever commits first decides | `whichever_commits_first_decides` in this file |
+
+## The design
+
 <!-- Concurrent Period Closure owner evidence; planned design only, no implementation claimed. -->
 
 # Ownership

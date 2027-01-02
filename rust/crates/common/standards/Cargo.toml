@@ -1,0 +1,11 @@
+[package]
+name = "vimbai_standards"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+authors.workspace = true
+description = "Standards by reference: who issued them, their editions, when each was published, adopted and applies, and what may be shown of them"
+
+[dependencies]
+vimbai_common = { path = ".." }
+vimbai_jurisdiction = { path = "../jurisdiction" }

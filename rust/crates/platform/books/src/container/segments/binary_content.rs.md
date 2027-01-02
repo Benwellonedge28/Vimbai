@@ -49,3 +49,7 @@ Version `container_edition`, `book_id`, `manifest_revision`, `scope_ref`, `compa
 File-specific proposed acceptance (NotRun): Two attachment descriptors share filename receipt.pdf and have different record IDs; inventory retains two and exposes unavailable content as unavailable.
 
 Apply [B03](../../../BOOKS-ACCEPTANCE-167.md#b03) plus the named invariant. Check exact amounts and scope, independent receipts and no unintended writes. Planned acceptance is **NotRun**.
+
+## As built, 2027-01-02
+
+Built in `binary_content.rs`. Tested by `an_attachment_keeps_its_own_digest`.

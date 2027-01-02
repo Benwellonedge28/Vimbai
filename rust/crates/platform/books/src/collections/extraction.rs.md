@@ -45,3 +45,7 @@ Version `book_id`, `organisation_ref`, `member_ref`, `relation_revision`, `autho
 # Testing
 
 **Proposed; NotRun.** On isolated Book fixtures verify a collection does not change ownership, inherit a grant, or merge history. Same-owner profile change preserves Book identity; changing legal owner cannot silently attach old debts, stock or grants. For extraction, bind the collections record to a stable scoped reference and effective edition; separate the planned, applied and independently verified states. A violating edition or mismatched scoped identity cannot change an existing authoritative owner record. Retain history only for the same authoritative Book/owner; creating a separate legal entity never transfers existing history, rights or finances.
+
+## As built, 2027-01-02
+
+Built in `extraction.rs`. Tested by `only_named_records_come_out`.

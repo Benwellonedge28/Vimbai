@@ -1,3 +1,15 @@
+# src/transaction/transition_constraints.rs
+
+## As built, 2027-01-01
+
+How an outcome may change. An unknown outcome becomes failed only when the store confirms nothing was applied; it is never marked failed just because no receipt came, and it is never sent again under a new identity.
+
+| Rule | Where it is tested |
+| --- | --- |
+| A missing receipt alone never settles an unknown outcome | `a_missing_receipt_alone_never_settles_an_unknown_outcome` in this file |
+
+## The design
+
 # Ownership
 
 This file owns the Ledger Core `transaction/transition_constraints` contract for durable outcome resolver. Its source destination, `rust/crates/kernel/ledger-core/src/transaction/transition_constraints.rs`, is planned in the [pinned crate design](https://github.com/Benwellonedge28/Vimbai/blob/2187ba166dcc30a77bdfd54f24547caff9a3f0cb/rust/crates/kernel/ledger-core/LEDGER-DESIGN.md) and is not implemented at this commit.

@@ -1,3 +1,15 @@
+# src/balance_integrity/closing_balance.rs
+
+## As built, 2027-01-01
+
+A closing balance is the opening plus every movement in between, exactly, for one account, currency and period. A closing that was read for another period, or over movements that are not all there, is not checked.
+
+| Rule | Where it is tested |
+| --- | --- |
+| Opening plus movements must equal the closing exactly | `opening_plus_movements_must_equal_the_closing_exactly` in this file |
+
+## The design
+
 <!-- Ledger Core closing balance; planned design only, no implementation claimed. -->
 
 # Ownership

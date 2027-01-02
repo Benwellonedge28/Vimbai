@@ -53,3 +53,7 @@ New local acceptance (NotRun): Three journals share date and arrive reversed; re
 
 
 Historical reference LS94-01 (NotRun) is unresolved at the exact pinned master; no named original case was found. The local case above is newly specified, not a claim the historical case was recovered. Verify the module outcome and prove a refused operation does not advance the cut or mutate the source.
+
+## As built, 2027-01-01
+
+Built in `ordering.rs`. Tested by `entries_of_one_day_are_ordered_by_recording_then_id`. The ledger kernel's own types are reused rather than made again.

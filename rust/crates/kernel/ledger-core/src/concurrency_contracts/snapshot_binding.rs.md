@@ -1,3 +1,15 @@
+# src/concurrency_contracts/snapshot_binding.rs
+
+## As built, 2027-01-01
+
+Everything a proposal read must come from one cut of one Book. Reads from two cuts describe no single state and are refused.
+
+| Rule | Where it is tested |
+| --- | --- |
+| Reads from two cuts are refused | `reads_from_two_cuts_are_refused` in this file |
+
+## The design
+
 <!-- Snapshot Binding owner evidence; planned design only, no implementation claimed. -->
 
 # Ownership

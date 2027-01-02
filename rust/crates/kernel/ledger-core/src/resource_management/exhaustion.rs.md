@@ -1,3 +1,15 @@
+# resource_management/exhaustion.rs
+
+## As built, 2027-01-01
+
+What a check that ran out says: which stage it was in and the last record it finished. Running out is not a finding that the input is wrong.
+
+| Rule | Where it is tested |
+| --- | --- |
+| Running out after two of four names the stage and record two and is incomplete | `running_out_after_two_of_four_names_the_stage_and_record_two_and_is_incomplete` in this file |
+
+## The design
+
 # Ownership
 
 This file owns the Ledger Core `resource_management/exhaustion` contract for financial validation executor. Its implementation or test destination, `rust/crates/kernel/ledger-core/src/resource_management/exhaustion.rs`, is planned in the [pinned crate design](https://github.com/Benwellonedge28/Vimbai/blob/2187ba166dcc30a77bdfd54f24547caff9a3f0cb/rust/crates/kernel/ledger-core/LEDGER-DESIGN.md) and is not implemented at this commit.

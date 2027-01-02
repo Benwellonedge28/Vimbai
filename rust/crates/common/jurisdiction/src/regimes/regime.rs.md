@@ -1,3 +1,9 @@
+## As built, 2026-12-28
+
+This section describes the current code. Everything below it is the earlier design; where it says no Rust file exists, it is out of date.
+
+There is no Rust file for this page. Not built: a regulatory regime is first needed by Compliance and Taxation in P23.
+
 # Ownership
 
 This file owns **regime** for `jurisdiction/regimes`. Planned target `src/regimes/regime.rs` appears in the [pinned design](../../JURISDICTION-DESIGN.md) at source line 742; no existing source is replaced.

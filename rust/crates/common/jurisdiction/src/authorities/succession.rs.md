@@ -1,3 +1,13 @@
+## As built, 2026-12-28
+
+This section describes the current code. Everything below it is the earlier design; where it says no Rust file exists, it is out of date.
+
+`AuthoritySuccession`: a later authority took over from an earlier one from a day. A renamed body is the same authority. Nobody takes over from itself through others.
+
+| Rule | Where it is tested |
+| --- | --- |
+| None takes over from itself | `authorities_work_for_places_of_the_register_on_their_days_and_none_takes_over_from_itself` in `registry/registry_builder.rs` |
+
 # Ownership
 
 This file owns **succession** for `jurisdiction/authorities`. Planned target `src/authorities/succession.rs` appears in the [pinned design](../../JURISDICTION-DESIGN.md) at source line 557; no existing source is replaced.

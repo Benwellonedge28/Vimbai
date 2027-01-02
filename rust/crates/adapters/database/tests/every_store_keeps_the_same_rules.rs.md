@@ -1,5 +1,16 @@
 # every_store_keeps_the_same_rules.rs design contract
 
+## As built, 2027-01-01
+
+| Test | What it shows |
+| --- | --- |
+| `a_full_copy_is_taken_restored_and_compared` | Three records of every kind and two edges, each written twice, are taken from memory into SQLite and from SQLite into a file store, written out as text, read back, restored and compared by count, digest, record and edge |
+| `a_full_copy_is_taken_restored_and_compared_between_sqlite_and_postgres` | The same from SQLite into PostgreSQL, from PostgreSQL into SQLite, and between two PostgreSQL schemas; needs `VIMBAI_TEST_POSTGRES` |
+| `every_store_reads_every_record_and_keeps_people_apart`, `postgres_reads_every_record_and_keeps_people_apart` | Every record is read past the first page, and a person is never a ledger account |
+
+The records carry amounts of 23 significant digits, quotes, a tab, letters outside ASCII and nested values, so a store that rounds, escapes
+or reorders is caught.
+
 **Contract:** TRUST7-023 · **Owner lane:** Database adapter · **Status:** Proposed · **Acceptance:** NotRun
 
 **Source:** [Pinned Rust file](https://github.com/Benwellonedge28/Vimbai/blob/ddae2b599eecf9032955ce2d6fa2698e358ccd1d/rust/crates/adapters/database/tests/every_store_keeps_the_same_rules.rs). Pinned path verified. Not a full source, call-site, profile, or runtime review.

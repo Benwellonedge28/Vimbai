@@ -45,3 +45,7 @@ Version lifecycle transition provenance with Book ID, policy revision, evidence 
 # Testing
 
 **Proposed; NotRun.** A new Company view cannot claim original Sole Trader membership.
+
+## As built, 2027-01-02
+
+Built in `evidence.rs`. Tested by `a_later_decision_keeps_the_earlier_one`.

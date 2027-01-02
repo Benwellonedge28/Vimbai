@@ -1,3 +1,16 @@
+## As built, 2026-12-28
+
+This section describes the current code. Everything below it is the earlier design; where it says no Rust file exists, it is out of date.
+
+`read_number`: strict, every character read, separators only in their places. `read_in_any` answers only when every language held reads the text as one number, so `1,234` is refused with both readings.
+
+| Rule | Where it is tested |
+| --- | --- |
+| One comma two three four needs a language | `one_comma_two_three_four_needs_a_language` in `tests/financial_presentation/ambiguous_amounts.rs` |
+| A misplaced separator or anything left over is refused | `a_misplaced_separator_or_anything_left_over_is_refused` in `tests/financial_presentation/ambiguous_amounts.rs` |
+| The same amount written in English and in Portuguese reads as one amount | `the_same_amount_written_in_english_and_in_portuguese_reads_as_one_amount` in `tests/financial_presentation/monetary_roundtrip.rs` |
+| A minus reads back as the same negative amount | `a_minus_sign_reads_back_as_the_same_negative_amount_and_minus_nothing_is_nothing` in `tests/financial_presentation/negative_amounts.rs` |
+
 <!-- Internationalisation decimals contract; planned design only, no implementation claimed. -->
 
 # Ownership

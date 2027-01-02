@@ -117,7 +117,7 @@ fn company_calculations<G: Graph + ?Sized>(
     scope: &BookScope,
     company_id: &str,
 ) -> Result<Vec<Value>, StoreError> {
-    let rows = Records::new(graph, COST_CALCULATION).list(scope, 500)?;
+    let rows = Records::new(graph, COST_CALCULATION).all_or_page(scope, 500)?;
     Ok(rows
         .into_iter()
         .filter(|row| row.get("company_id").and_then(Value::as_str) == Some(company_id))

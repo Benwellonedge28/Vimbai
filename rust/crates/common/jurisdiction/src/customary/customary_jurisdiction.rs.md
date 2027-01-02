@@ -1,3 +1,9 @@
+## As built, 2026-12-28
+
+This section describes the current code. Everything below it is the earlier design; where it says no Rust file exists, it is out of date.
+
+There is no Rust file for this page. No customary or indigenous place is listed: no source is chosen, and such places are recorded only from a source the communities themselves recognise.
+
 # Ownership
 
 This file owns **customary jurisdiction** for `jurisdiction/customary`. Planned target `src/customary/customary_jurisdiction.rs` appears in the [pinned design](../../JURISDICTION-DESIGN.md) at source line 651; no existing source is replaced.

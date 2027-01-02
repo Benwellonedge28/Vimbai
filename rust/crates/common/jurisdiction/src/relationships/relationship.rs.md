@@ -1,3 +1,9 @@
+## As built, 2026-12-28
+
+This section describes the current code. Everything below it is the earlier design; where it says no Rust file exists, it is out of date.
+
+`Relationship`: from, kind, to, its days, when it was known and its source. A place cannot stand in a relationship to itself.
+
 <!-- Jurisdiction relationship contract; planned design only, no implementation claimed. -->
 
 # Ownership

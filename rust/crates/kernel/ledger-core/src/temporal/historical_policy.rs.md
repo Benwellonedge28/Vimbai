@@ -1,3 +1,15 @@
+# src/temporal/historical_policy.rs
+
+## As built, 2027-01-01
+
+The policy for a past event: the edition in effect on the event's day, among the editions known at the time being looked back from. An edition recorded later does not apply backwards.
+
+| Rule | Where it is tested |
+| --- | --- |
+| An edition recorded later does not reach back | `an_edition_recorded_later_does_not_reach_back` in this file |
+
+## The design
+
 <!-- Ledger Core historical policy; planned design only, no implementation claimed. -->
 
 # Ownership

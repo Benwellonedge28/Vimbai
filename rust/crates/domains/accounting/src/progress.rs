@@ -21,6 +21,12 @@
 //! tax ledger's closing figure. A Book that calls its accounts something else still reads correctly, because the words
 //! are the Book's and never this file's.
 
+pub mod accounting_completion;
+pub mod compliance_status;
+pub mod pending_items;
+pub mod reconciliation_status;
+pub mod reporting_readiness;
+
 use serde_json::{json, Value};
 use vimbai_common::Money;
 use vimbai_store::amounts::{amount, wire};

@@ -53,3 +53,7 @@ Version the applicable `MeasureKind, LedgerCut, PolicyRevision, CoverageState, M
 File-specific proposed acceptance (NotRun): Income USD100 and verified expense USD60 with provisional adjustment USD3 yield qualified subtotal USD40 and separate proposed adjustment.
 
 Run [ACC105-04](../../ACCOUNTING-EVIDENCE-ACCEPTANCE-105.md#acc105-04) plus a module-specific test for the following rule: Reconcile signed recognized income, expenses and approved adjustments with the applicable reporting cut. Assert the affected records and evidence links, not just totals. New behavior remains NotRun.
+
+## As built, 2027-01-02
+
+Built in `measures/net_profit.rs`. Tested by `proposals_stay_outside_the_subtotal`.

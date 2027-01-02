@@ -1,5 +1,11 @@
 # integrity/merkle: tree commitments
 
+## As built, 2027-01-01
+
+Merkle trees over a Book's commitments, under RFC 6962 with SHA-256. A tree adds to the hash chain and never replaces it.
+
+## The design
+
 Design only and **conditional**: build this only after a Merkle profile is approved. Nothing in ordinary posting needs it. Every
 test is **NotRun**. Parent: [integrity](../mod.rs.md).
 

@@ -1,3 +1,9 @@
+## As built, 2026-12-28
+
+This section describes the current code. Everything below it is the earlier design; where it says no Rust file exists, it is out of date.
+
+There is no Rust file for this page. The group above a group is the `parent` of each group row in `tree.rs`, checked by Classification's `EditionBuilder`.
+
 <!-- Accounting parentage contract; planned design only, no implementation claimed. -->
 
 # Ownership

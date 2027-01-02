@@ -1,3 +1,13 @@
+## As built, 2026-12-29
+
+This section describes the current code. Everything below it is the earlier design; where it says no Rust file exists, it is out of date.
+
+`Party` and `PartyRole`: a role and a reference the owner keeps. Names are not held, and a shared name never makes two parties one.
+
+| Rule | Where it is tested |
+| --- | --- |
+| A sale has one seller and one buyer who are not the same | `a_sale_has_one_seller_and_one_buyer_who_are_not_the_same` in `amendments/amendment_validation.rs` |
+
 <!-- Contracts party assignment contract; planned design only, no implementation claimed. -->
 
 # Ownership

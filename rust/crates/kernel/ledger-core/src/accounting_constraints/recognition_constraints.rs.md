@@ -1,3 +1,15 @@
+# src/accounting_constraints/recognition_constraints.rs
+
+## As built, 2027-01-01
+
+Revenue or a cost is recognised when the evidenced fact its rule names has happened, such as goods delivered, and on that fact's day. A status word such as "complete" is not that fact.
+
+| Rule | Where it is tested |
+| --- | --- |
+| Recognition waits for the named fact and ignores a status word | `recognition_waits_for_the_named_fact_and_ignores_a_status_word` in this file |
+
+## The design
+
 <!-- Ledger Core recognition constraints; planned design only, no implementation claimed. -->
 
 # Ownership

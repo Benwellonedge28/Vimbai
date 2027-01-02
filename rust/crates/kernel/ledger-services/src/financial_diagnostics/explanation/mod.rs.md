@@ -55,3 +55,7 @@ Historical named case `LS96-07` (NotRun), exact verified owner master line 12360
 File-specific proposed acceptance (NotRun): Two explanations share caption but only one has qualified evidence; retain distinct cause grades.
 
 [LS96-07 acceptance](../../../LEDGER-SERVICES-DESIGN.md) (NotRun). In this module, contrast independent exact evidence with a missing or withheld input, ensuring no remediation is executed. Check the stated invariant, typed result or refusal, comparable cut and absence of unintended writes.
+
+## As built, 2027-01-01
+
+Built in `mod.rs`. The ledger kernel's own types are reused rather than made again.

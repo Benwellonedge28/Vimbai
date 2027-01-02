@@ -55,3 +55,7 @@ Historical named case `ACC103-06` (NotRun), exact verified owner master line 211
 File-specific proposed acceptance (NotRun): Two recorded deferred figures equal 20 but refer distinct schedules S1 and S2; retain both refs separately.
 
 [ACC103-06 acceptance](../../../ACCOUNTING-DESIGN.md) (NotRun). Cover this file’s exact invariant with qualifying and failing fixtures, checking typed result, scope/edition, and any actual owner outcome rather than a display status.
+
+## As built, 2027-01-02
+
+Built in `tax_accounting/income_tax/deferred_tax.rs`. Tested by `an_unrecoverable_asset_is_not_recognised`.

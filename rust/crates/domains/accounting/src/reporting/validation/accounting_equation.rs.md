@@ -45,3 +45,7 @@ Carry RuleEdition, ReferenceCut, ActualCoverage, Result with schema version, sco
 # Testing
 
 **Proposed; NotRun.** Assets 100, liabilities 40, equity 60 may balance even when a required source is incomplete; distinguish the checks.
+
+## As built, 2027-01-02
+
+Built in `reporting/validation/accounting_equation.rs`. Tested by `the_difference_is_exact_and_only_on_one_cut`.

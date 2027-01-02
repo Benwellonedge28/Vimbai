@@ -45,3 +45,7 @@ Version persisted or exchanged evidence. Bind scope, Book/organisation identity,
 # Testing
 
 **Proposed; NotRun.** On isolated Book fixtures verify confirm profile, scope, membership and expected revision before transition. No financial effects by Book lifecycle alone. A violating edition or mismatched scoped identity cannot change an existing authoritative owner record. Retain history only for the same authoritative Book/owner; creating a separate legal entity never transfers existing history, rights or finances.
+
+## As built, 2027-01-02
+
+Built in `transitions.rs`. Tested by `a_book_cannot_skip_to_disposed_or_be_revived_from_it`.

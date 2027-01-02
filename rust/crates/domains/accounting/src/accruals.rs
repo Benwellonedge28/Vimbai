@@ -29,6 +29,15 @@
 //! The accounts are found by what the Book's own chart calls them and by their type, never by a number, and a caller may
 //! name them when a Book numbers its chart its own way.
 
+pub mod accrued_expenses;
+pub mod accrued_income;
+pub mod deferred_income;
+pub mod lifecycle;
+pub mod measurement;
+pub mod prepayments;
+pub mod recognition;
+pub mod schedules;
+
 use serde_json::{json, Value};
 use vimbai_books::configuration::figures::RECORDED_IN;
 use vimbai_common::Money;
@@ -500,7 +509,7 @@ pub fn list_accruals<G: Graph + ?Sized>(
 ) -> Result<Value, StoreError> {
     let period = text(query, "period");
     let mut rows: Vec<Value> = Records::new(graph, ACCRUAL)
-        .list(scope, 5000)?
+        .all_or_page(scope, 5000)?
         .into_iter()
         .filter(|row| period.trim().is_empty() || field(row, "period") == period.trim())
         .collect();
@@ -1641,7 +1650,7 @@ pub fn list_prepayments<G: Graph + ?Sized>(
     }
     let account = text(query, "expense_account");
     let rows = Records::new(graph, PREPAYMENT)
-        .list(scope, 5000)?
+        .all_or_page(scope, 5000)?
         .into_iter()
         .filter(|row| account.trim().is_empty() || field(row, "expense_account") == account.trim())
         .map(|mut row| {
@@ -1862,17 +1871,20 @@ mod tests {
     }
 
     #[test]
-    fn a_book_without_an_accrual_account_says_which_one_is_missing() {
+    fn a_book_without_an_accrual_account_opens_one_marked_provisional() {
         let graph = MemoryGraph::new();
         let scope = scope();
         crate::chart::seed_opening_chart(&graph, &scope, "personal").expect("a chart");
-        let refused = record_accrual(
+        let accrued = record_accrual(
             &graph,
             &scope,
             &json!({"period": "2026-11", "amount": "10.00", "expense_account": "6400"}),
         )
-        .expect_err("no accrued account");
-        assert!(format!("{refused}").contains("no account set aside for accrued"));
+        .expect("the accrued account is opened, not asked for (ADR-015)");
+        assert_eq!(accrued["accrued_account"], json!("2200"));
+        let opened = crate::ledger_book::get_account(&graph, &scope, "2200").expect("opened");
+        assert_eq!(opened["provisional"], json!(true));
+        assert_eq!(opened["account_type"], json!("liability"));
     }
 
     // ---- prepayments ----

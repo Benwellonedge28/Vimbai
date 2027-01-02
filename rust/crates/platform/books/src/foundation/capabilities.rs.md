@@ -45,3 +45,7 @@ Version core capability descriptor with Book ID, policy revision, evidence cut a
 # Testing
 
 **Proposed; NotRun.** Register six profiles against shared compatibility types without implicit grants.
+
+## As built, 2027-01-02
+
+Built in `capabilities.rs`. Tested by `a_new_declaration_is_neutral_across_the_launch_books`.

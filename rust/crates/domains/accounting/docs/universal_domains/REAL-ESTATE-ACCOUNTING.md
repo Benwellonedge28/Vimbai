@@ -14,4 +14,8 @@ Missing or conflicting evidence, unsupported policy or unavailable calculation y
 ## Acceptance
 Verify that classification follows use and applicable policy. Exercise the same neutral contract with two unrelated producers; check equivalent authorized facts produce equivalent decisions, duplicate delivery does not duplicate postings, and historical replay uses pinned inputs. Test missing evidence and denied access. No industry-specific engine branch or duplicate upstream algorithm is permitted.
 
-Status: proposed profile; repository contract mapping and executable tests pending.
+Status: conformance profile, tested.
+
+## As built, 2027-01-02
+
+Run as a test fixture through the one neutral engine in `src/universal/conformance_tests.rs`; this profile's acceptance line is checked there, with the checks every profile shares. There is no engine branch for it.

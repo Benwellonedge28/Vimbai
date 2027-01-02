@@ -1,3 +1,15 @@
+# currency/rate_reference.rs
+
+## As built, 2027-01-01
+
+A published exchange rate with where it came from and the day it applies to. With no rate there is no conversion: one unit is never assumed to be worth one unit of another money.
+
+| Rule | Where it is tested |
+| --- | --- |
+| A rate needs a source and a value above zero and no rate is no conversion | `a_rate_needs_a_source_and_a_value_above_zero_and_no_rate_is_no_conversion` in this file |
+
+## The design
+
 <!-- Ledger Core rate reference; planned design only, no implementation claimed. -->
 
 # Ownership

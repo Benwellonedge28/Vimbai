@@ -1,3 +1,15 @@
+# src/invariants/scope/book.rs
+
+## As built, 2027-01-01
+
+Every line of an ordinary entry is in the entry's Book.
+
+| Rule | Where it is tested |
+| --- | --- |
+| An entry of another book is refused | `an_entry_of_another_book_is_refused` in this file |
+
+## The design
+
 # Ownership
 
 This file owns the invariants / scope / book financial integrity contract over supplied exact records and independently supplied immutable evidence.

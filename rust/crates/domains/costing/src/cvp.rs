@@ -393,7 +393,7 @@ pub fn analyses<G: Graph + ?Sized>(
 ) -> Result<Value, StoreError> {
     let wanted = entity_id.unwrap_or_default();
     let mut rows = Vec::new();
-    for row in Records::new(graph, CVP_ANALYSIS).list(scope, 500)? {
+    for row in Records::new(graph, CVP_ANALYSIS).all_or_page(scope, 500)? {
         if !wanted.is_empty() && stored_text(&row, "entity_id") != wanted {
             continue;
         }
@@ -409,7 +409,7 @@ pub fn analysis<G: Graph + ?Sized>(
     analysis_id: &str,
 ) -> Result<Value, StoreError> {
     let row = Records::new(graph, CVP_ANALYSIS)
-        .list(scope, 500)?
+        .all_or_page(scope, 500)?
         .into_iter()
         .find(|row| row.get("id").and_then(Value::as_str) == Some(analysis_id))
         .ok_or(StoreError::NotFound)?;

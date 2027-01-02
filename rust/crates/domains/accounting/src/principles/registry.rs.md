@@ -45,3 +45,7 @@ Version `DecisionScope, PrincipleId, PrincipleRevision, Cutoff, EvidenceRef` wit
 # Testing
 
 **Proposed; NotRun.** **Conflicting applicability / NotRun.** Two admitted rules overlap on the same Book, purpose, priority and cutoff. Reversing file load order must produce the same Conflict with both rule IDs. No automatic financial action. Separate synthetic fixture: Reuse the display label of registry on a different exact identifier in a second owner namespace. The qualified first identifier stays distinct and the second cannot inherit its classification, relationship or authority.
+
+## As built, 2027-01-02
+
+Built in `principles/registry.rs`. Tested by `versions_are_immutable_and_coverage_unique`.

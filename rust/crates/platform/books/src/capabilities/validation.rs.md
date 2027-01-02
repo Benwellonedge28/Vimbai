@@ -45,3 +45,7 @@ Version capability evidence consistency with Book ID, policy revision, evidence 
 # Testing
 
 **Proposed; NotRun.** Receipt from Community A cannot qualify Community B.
+
+## As built, 2027-01-02
+
+Built in `validation.rs`. Tested by `two_books_or_two_revisions_are_not_combined`.

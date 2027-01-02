@@ -1,3 +1,11 @@
+# tests/support/amounts.rs
+
+## As built, 2027-01-01
+
+Amounts for the integration tests, parsed once so a mistyped figure fails loudly rather than becoming zero.
+
+## The design
+
 # Ownership
 
 This file owns exact synthetic monetary fixture definitions for the kernel/ledger-core/tests/support test fixture contract. The exact planned path is identified at [`rust/crates/kernel/ledger-core/LEDGER-DESIGN.md`](../../LEDGER-DESIGN.md#L1832). It establishes a documentary contract and proposed qualification criterion, not current executable behavior.

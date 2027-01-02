@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:vimbai_mobile_client/core/locale/language.dart';
 
 /// What a screen says when the engine could not answer.
 ///
@@ -32,7 +33,9 @@ class CouldNotRead extends StatelessWidget {
             const Icon(Icons.cloud_off, size: 48),
             const SizedBox(height: 12),
             Text(
-              '$what could not be read just now.',
+              context.sayWith('{what} could not be read just now.', {
+                'what': what,
+              }),
               style: const TextStyle(fontWeight: FontWeight.bold),
               textAlign: TextAlign.center,
             ),
@@ -42,7 +45,7 @@ class CouldNotRead extends StatelessWidget {
               const SizedBox(height: 16),
               OutlinedButton(
                 onPressed: onRetry,
-                child: const Text('Try again'),
+                child: Text(context.say('Try again')),
               ),
             ],
           ],

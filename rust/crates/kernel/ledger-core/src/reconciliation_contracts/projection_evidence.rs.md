@@ -1,3 +1,15 @@
+# src/reconciliation_contracts/projection_evidence.rs
+
+## As built, 2027-01-01
+
+A figure worked out from the ledger is compared with another only when both came from the same cut by the same edition of the same working-out. Two reports of ten dollars made two different ways are not the same ten dollars.
+
+| Rule | Where it is tested |
+| --- | --- |
+| Two tens from different editions are not compared | `two_tens_from_different_editions_are_not_compared` in this file |
+
+## The design
+
 # Ownership
 
 This file owns the Ledger Core `reconciliation_contracts/projection_evidence` contract for Ledger Services reconciliation. Its implementation or test destination, `rust/crates/kernel/ledger-core/src/reconciliation_contracts/projection_evidence.rs`, is planned in the [pinned crate design](https://github.com/Benwellonedge28/Vimbai/blob/2187ba166dcc30a77bdfd54f24547caff9a3f0cb/rust/crates/kernel/ledger-core/LEDGER-DESIGN.md) and is not implemented at this commit.

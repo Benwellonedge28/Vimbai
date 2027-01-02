@@ -1,0 +1,55 @@
+{
+  "schema": "vimbai-test-vector-manifest",
+  "version": 1,
+  "note": "Every vector set the ledger kernel's tests read, with the SHA-256 of its file. A set changed without updating this list fails the manifest test; a listed set that is missing fails too.",
+  "sets": [
+    {
+      "path": "adversarial/vectors.json",
+      "schema": "vimbai-adversarial-amounts",
+      "version": 1,
+      "sha256": "b85312d533599c7c43ae619696376d4f51e78b540841ad281bd79d3afca394f4"
+    },
+    {
+      "path": "canonicalisation/format-one-journal.json",
+      "schema": "vimbai-canonicalisation-golden",
+      "version": 1,
+      "sha256": "bb76fb0a2e8a4035a155da1d2a6932b9af7ac9fb8af7d04cf6c8c204a8caa000"
+    },
+    {
+      "path": "canonicalisation/vectors.json",
+      "schema": "vimbai-canonicalisation-relations",
+      "version": 1,
+      "sha256": "2817f87c4598c38e5e8b4c0064bcc0c4591cfae398f2aab78fbcc1c3e9ed6690"
+    },
+    {
+      "path": "concurrency/vectors.json",
+      "schema": "vimbai-concurrency-orders",
+      "version": 1,
+      "sha256": "0ddffc4294c4b7138165dfcc848e0a601410b3a63a99e57709afe82f8dd378d9"
+    },
+    {
+      "path": "distributed/vectors.json",
+      "schema": "vimbai-stream-positions",
+      "version": 1,
+      "sha256": "dee692a283862e56313940772fffb945be0ed676d20ec9cab6716c2ad971a1aa"
+    },
+    {
+      "path": "historical/vectors.json",
+      "schema": "vimbai-historical-stamps",
+      "version": 1,
+      "sha256": "67b12fca64c76feeebe804494e68e15c6ed328f4977d4afbbc230b677f8a614b"
+    },
+    {
+      "path": "monetary/vectors.json",
+      "schema": "vimbai-monetary-vectors",
+      "version": 1,
+      "sha256": "bed153fbdf52ffc6c28091d5933722f59668098414a6c28e8b5d03d5ba4df5e3"
+    },
+    {
+      "path": "recovery/vectors.json",
+      "schema": "vimbai-recovery-cuts",
+      "version": 1,
+      "sha256": "a3b2ce815d922c99faf325af0b1f52d3ee72996bd0f057e5b62cf58205fe5e2a"
+    }
+  ]
+}

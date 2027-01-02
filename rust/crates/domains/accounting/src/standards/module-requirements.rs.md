@@ -55,3 +55,7 @@ File-specific proposed acceptance (NotRun): Synthetic policy rule R1 has an expl
 Case trace: [acc106-07](../../ACCOUNTING-QUALIFICATION-ACCEPTANCE-106.md#acc106-07).
 
 Run [ACC106-07](../../ACCOUNTING-QUALIFICATION-ACCEPTANCE-106.md#acc106-07) and a focused positive/negative fixture for the file rule: Represent rule ID, kind, effective interval and evidence obligations explicitly. Never accept a mandatory rule payload with unspecified qualification criteria. Assert which approved revision and evidence produced the decision and that no unqualified journal or filing occurred. These are proposed tests, not baseline behavior.
+
+## As built, 2027-01-02
+
+Built in `standards/module-requirements.rs`. Tested by `a_mandatory_rule_needs_its_criteria`.

@@ -45,3 +45,7 @@ Carry ReportEdition, ComponentRefs, CurrentCut, ObservedCoverage with schema ver
 # Testing
 
 **Proposed; NotRun.** Revenue 85 and observed expense 10 with missing stock cost leave profit coverage incomplete, not qualified 75.
+
+## As built, 2027-01-02
+
+Built in `reporting/completeness.rs`. Tested by `a_missing_required_entry_is_named`.

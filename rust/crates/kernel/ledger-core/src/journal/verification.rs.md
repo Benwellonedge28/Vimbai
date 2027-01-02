@@ -1,3 +1,15 @@
+# src/journal/verification.rs
+
+## As built, 2027-01-01
+
+Checking a journal at one point in its record: every entry is in its Book, balances, is whole, and the history holding them is continuous. The answer names the point it was checked at.
+
+| Rule | Where it is tested |
+| --- | --- |
+| A journal is checked through its last place or refused | `a_journal_is_checked_through_its_last_place_or_refused` in this file |
+
+## The design
+
 <!-- Ledger Core verification; planned design only, no implementation claimed. -->
 
 # Ownership

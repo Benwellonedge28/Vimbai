@@ -45,3 +45,7 @@ Version `snapshot_revision`, `backup_ref`, `original_operation_id`, `writer_epoc
 # Testing
 
 **Proposed; NotRun.** At src/recovery/interrupted_import.rs, use an isolated fixture for this contract: For interrupted import, bind the recovery record to a stable scoped reference and effective edition; separate the planned, applied and independently verified states. Feed a contrasting observation with identical presentation but conflicting provenance; verify the original scope and no protected effect.
+
+## As built, 2027-01-02
+
+Built in `interrupted_import.rs`. Tested by `an_interrupted_import_resumes_under_its_own_id`.

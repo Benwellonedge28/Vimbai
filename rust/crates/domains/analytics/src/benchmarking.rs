@@ -134,7 +134,7 @@ pub fn benchmark_metrics(
     payload: &Value,
 ) -> Result<Value, StoreError> {
     let wanted = text(payload, "category");
-    let rows = Records::new(graph, METRIC).list(scope, 500)?;
+    let rows = Records::new(graph, METRIC).all_or_page(scope, 500)?;
     Ok(Value::Array(
         rows.into_iter()
             .filter(|row| wanted.is_empty() || text(row, "category") == wanted)
@@ -187,7 +187,7 @@ pub fn benchmark_results(
         Some(_) => whole(payload, "limit") as usize,
         None => 50,
     };
-    let rows = Records::new(graph, RESULT).list(scope, 500)?;
+    let rows = Records::new(graph, RESULT).all_or_page(scope, 500)?;
     // the store lists newest first: the newest are kept, and answered oldest first
     let mut matching: Vec<Value> = rows
         .into_iter()
@@ -225,7 +225,7 @@ pub fn peer_comparisons(
     payload: &Value,
 ) -> Result<Value, StoreError> {
     let wanted_period = text(payload, "period");
-    let rows = Records::new(graph, PEER).list(scope, 500)?;
+    let rows = Records::new(graph, PEER).all_or_page(scope, 500)?;
     Ok(Value::Array(
         rows.into_iter()
             .filter(|row| text(row, "metric_id") == metric_id)

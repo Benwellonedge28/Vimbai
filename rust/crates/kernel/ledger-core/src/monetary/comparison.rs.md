@@ -1,3 +1,15 @@
+# src/monetary/comparison.rs
+
+## As built, 2027-01-01
+
+Comparing two amounts: only in the same money. Across monies there is no difference to speak of, so none is given.
+
+| Rule | Where it is tested |
+| --- | --- |
+| Amounts in two monies have no order and no difference | `amounts_in_two_monies_have_no_order_and_no_difference` in this file |
+
+## The design
+
 <!-- Ledger Core comparison; planned design only, no implementation claimed. -->
 
 # Ownership

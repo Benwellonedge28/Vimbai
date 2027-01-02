@@ -1,3 +1,15 @@
+# src/concurrency_contracts/concurrent_reversal.rs
+
+## As built, 2027-01-01
+
+Two reversals of one entry sent at once: the store accepts the first it commits and refuses the other. The kernel names the rule; only the store can decide which came first.
+
+| Rule | Where it is tested |
+| --- | --- |
+| The second of two racing reversals is refused and a repeat of the first is the same | `the_second_of_two_racing_reversals_is_refused_and_a_repeat_of_the_first_is_the_same` in this file |
+
+## The design
+
 # Ownership
 
 This file owns the Ledger Core `concurrency_contracts/concurrent_reversal` contract for atomic posting or reversal executor. Its source destination, `rust/crates/kernel/ledger-core/src/concurrency_contracts/concurrent_reversal.rs`, is planned in the [pinned crate design](https://github.com/Benwellonedge28/Vimbai/blob/2187ba166dcc30a77bdfd54f24547caff9a3f0cb/rust/crates/kernel/ledger-core/LEDGER-DESIGN.md) and is not implemented at this commit.

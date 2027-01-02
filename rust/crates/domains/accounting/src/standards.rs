@@ -17,16 +17,32 @@
 //!   not have changes nothing either; both answer as if they had;
 //! * a standard's requirements are answered as an empty list for a standard the catalogue does not
 //!   describe, while asking for the standard itself refuses;
-//! * a compliance check writes one check per requirement of the standard, passing unless the caller's
-//!   validation results say otherwise for that requirement code, and replaces the organization's
-//!   earlier history rather than appending to it;
-//! * the counts in a compliance answer are taken from the checks just written, so a status of anything
-//!   other than pass, fail or warning is counted in none of them.
+//! * a compliance check writes one check per requirement of the standard. A requirement the caller gave
+//!   no evidence for is not assessed; one it did is the person's attestation, with the status they
+//!   stated. Every run is kept under its own id beside the earlier ones (changed 2027-01-02: the check
+//!   used to pass whatever was not stated and delete the history);
+//! * the counts in a compliance answer are taken from the checks just written: pass, fail, warning, not
+//!   applicable and not assessed, each counted apart.
 
+pub mod applicability;
+pub mod compliance;
+pub mod effective_dates;
+pub mod framework;
+pub mod frameworks;
+pub mod interpretation;
+pub mod jurisdiction;
+#[path = "standards/module-requirements.rs"]
+pub mod module_requirements;
+pub mod registry;
+pub mod transitions;
+pub mod validation;
+pub mod versioning;
+
+use std::collections::BTreeMap;
 use std::sync::OnceLock;
 
 use serde_json::{json, Value};
-use vimbai_store::read::{field, optional, or_default, text};
+use vimbai_store::read::{field, optional, or_default, refused, text};
 use vimbai_store::{
     created_record, BookScope, Graph, Records, StoreError, ACCOUNTING_POLICY, ACCOUNT_MAPPING,
     COMPLIANCE_CHECK, STANDARDS_CONFIG,
@@ -294,7 +310,7 @@ fn configuration_of<G: Graph + ?Sized>(
     organization_id: &str,
 ) -> Result<Option<Value>, StoreError> {
     Ok(Records::new(graph, STANDARDS_CONFIG)
-        .list(scope, 1000)?
+        .all_or_page(scope, 1000)?
         .into_iter()
         .find(|row| field(row, "organization_id") == organization_id))
 }
@@ -451,7 +467,7 @@ pub fn account_mappings<G: Graph + ?Sized>(
     standard_type: &str,
 ) -> Result<Value, StoreError> {
     let rows: Vec<Value> = Records::new(graph, ACCOUNT_MAPPING)
-        .list(scope, 1000)?
+        .all_or_page(scope, 1000)?
         .into_iter()
         .filter(|row| field(row, "standard_type") == standard_type)
         .collect();
@@ -483,7 +499,20 @@ pub fn add_account_mapping<G: Graph + ?Sized>(
 
 // --- policies ---
 
-/// `POST /organizations/{id}/policies`: replaced per organization, standard and area.
+/// The edition number of a stored policy; rows kept from before editions were numbered are the first edition.
+fn edition_of(row: &Value) -> u64 {
+    row.get("version").and_then(Value::as_u64).unwrap_or(1)
+}
+
+fn same_policy(row: &Value, organization_id: &str, standard_type: &str, policy_area: &str) -> bool {
+    field(row, "organization_id") == organization_id
+        && field(row, "standard_type") == standard_type
+        && field(row, "policy_area") == policy_area
+}
+
+/// `POST /organizations/{id}/policies`: a new edition of the policy for one organization, standard and area.
+///
+/// Earlier editions are kept as they were, so a report approved under one can still be read the way it was approved.
 pub fn create_policy<G: Graph + ?Sized>(
     graph: &G,
     scope: &BookScope,
@@ -492,7 +521,14 @@ pub fn create_policy<G: Graph + ?Sized>(
 ) -> Result<Value, StoreError> {
     let standard_type = or_default(payload, "standard_type", "ifrs");
     let policy_area = text(payload, "policy_area");
-    let body = json!({
+    let records = Records::new(graph, ACCOUNTING_POLICY);
+    let previous = records
+        .all_or_page(scope, 1000)?
+        .iter()
+        .filter(|row| same_policy(row, organization_id, &standard_type, &policy_area))
+        .map(edition_of)
+        .max();
+    let mut body = json!({
         "organization_id": organization_id,
         "standard_type": standard_type,
         "policy_area": policy_area,
@@ -504,21 +540,33 @@ pub fn create_policy<G: Graph + ?Sized>(
         "approved_by": text(payload, "approved_by"),
         "effective_date": text(payload, "effective_date"),
         "created_at": text(payload, "created_at"),
+        "version": previous.map_or(1, |edition| edition + 1),
     });
-
-    let records = Records::new(graph, ACCOUNTING_POLICY);
-    for row in records.list(scope, 1000)? {
-        let same = field(&row, "organization_id") == organization_id
-            && field(&row, "standard_type") == standard_type
-            && field(&row, "policy_area") == policy_area;
-        if same {
-            records.delete(scope, field(&row, "id"))?;
-        }
+    if let Some(edition) = previous {
+        body["supersedes_version"] = json!(edition);
     }
     Ok(written(body.clone(), &records.create(scope, &body)?))
 }
 
-/// `/organizations/{id}/policies` listing.
+/// The newest edition of each policy, one per standard and area.
+fn newest(rows: Vec<Value>) -> Vec<Value> {
+    let mut kept: BTreeMap<(String, String), Value> = BTreeMap::new();
+    for row in rows {
+        let key = (
+            field(&row, "standard_type").to_owned(),
+            field(&row, "policy_area").to_owned(),
+        );
+        let newer = kept
+            .get(&key)
+            .is_none_or(|held| edition_of(&row) > edition_of(held));
+        if newer {
+            kept.insert(key, row);
+        }
+    }
+    kept.into_values().collect()
+}
+
+/// `/organizations/{id}/policies` listing: the newest edition of each policy, as before editions were kept.
 pub fn list_policies<G: Graph + ?Sized>(
     graph: &G,
     scope: &BookScope,
@@ -527,7 +575,7 @@ pub fn list_policies<G: Graph + ?Sized>(
 ) -> Result<Value, StoreError> {
     let standard = optional(query, "standard_type");
     let rows: Vec<Value> = Records::new(graph, ACCOUNTING_POLICY)
-        .list(scope, 1000)?
+        .all_or_page(scope, 1000)?
         .into_iter()
         .filter(|row| {
             field(row, "organization_id") == organization_id
@@ -537,10 +585,16 @@ pub fn list_policies<G: Graph + ?Sized>(
                     .unwrap_or(true)
         })
         .collect();
-    Ok(Value::Array(rows))
+    Ok(Value::Array(newest(rows)))
 }
 
-/// `/organizations/{id}/policies/{area}`: one area for one standard.
+/// Whether an edition was in force on a date: one with no effective date applies from the start.
+fn in_force_on(row: &Value, as_of: &str) -> bool {
+    let from = field(row, "effective_date");
+    from.is_empty() || from <= as_of
+}
+
+/// `/organizations/{id}/policies/{area}`: one area for one standard, the newest edition, or the one in force on `as_of`.
 pub fn policy_for_area<G: Graph + ?Sized>(
     graph: &G,
     scope: &BookScope,
@@ -549,15 +603,51 @@ pub fn policy_for_area<G: Graph + ?Sized>(
     query: &Value,
 ) -> Result<Value, StoreError> {
     let standard = text(query, "standard_type");
+    let as_of = optional(query, "as_of");
     Records::new(graph, ACCOUNTING_POLICY)
-        .list(scope, 1000)?
+        .all_or_page(scope, 1000)?
         .into_iter()
-        .find(|row| {
-            field(row, "organization_id") == organization_id
-                && field(row, "policy_area") == policy_area
-                && field(row, "standard_type") == standard
-        })
+        .filter(|row| same_policy(row, organization_id, &standard, policy_area))
+        .filter(|row| as_of.as_deref().is_none_or(|date| in_force_on(row, date)))
+        .max_by_key(edition_of)
         .ok_or_else(missing)
+}
+
+/// Every edition of one policy, oldest first.
+pub fn policy_editions<G: Graph + ?Sized>(
+    graph: &G,
+    scope: &BookScope,
+    organization_id: &str,
+    policy_area: &str,
+    standard_type: &str,
+) -> Result<Value, StoreError> {
+    let mut rows: Vec<Value> = Records::new(graph, ACCOUNTING_POLICY)
+        .all_or_page(scope, 1000)?
+        .into_iter()
+        .filter(|row| same_policy(row, organization_id, standard_type, policy_area))
+        .collect();
+    rows.sort_by_key(edition_of);
+    Ok(Value::Array(rows))
+}
+
+/// The edition of every policy area in force on a date, for a report to pin.
+pub(crate) fn policies_in_force<G: Graph + ?Sized>(
+    graph: &G,
+    scope: &BookScope,
+    organization_id: &str,
+    standard_type: &str,
+    as_of: &str,
+) -> Result<Vec<Value>, StoreError> {
+    let rows: Vec<Value> = Records::new(graph, ACCOUNTING_POLICY)
+        .all_or_page(scope, 1000)?
+        .into_iter()
+        .filter(|row| {
+            field(row, "organization_id") == organization_id
+                && field(row, "standard_type") == standard_type
+        })
+        .filter(|row| in_force_on(row, as_of))
+        .collect();
+    Ok(newest(rows))
 }
 
 // --- compliance ---
@@ -576,6 +666,8 @@ pub fn run_compliance_check<G: Graph + ?Sized>(
         .cloned()
         .unwrap_or_default();
     let check_date = text(payload, "check_date");
+    // every run is kept: it is evidence of what was known on that day, and a later run does not rewrite it
+    let run_id = vimbai_common::ids::service_id();
 
     let mut checks = Vec::new();
     for requirement in requirement_rows(&standard_type) {
@@ -584,7 +676,10 @@ pub fn run_compliance_check<G: Graph + ?Sized>(
             "organization_id": organization_id,
             "standard_type": standard_type,
             "check_date": check_date,
-            "status": "pass",
+            "run_id": run_id,
+            // a requirement nobody gave evidence for has not been assessed; it has not passed
+            "status": NOT_ASSESSED,
+            "evidence": "none",
             "area": field(&requirement, "category"),
             "requirement": code,
             "finding": Value::Null,
@@ -595,24 +690,29 @@ pub fn run_compliance_check<G: Graph + ?Sized>(
             .iter()
             .find(|result| field(result, "code") == code)
         {
-            check["status"] = json!(or_default(result, "status", "pass"));
+            check["status"] = json!(stated_status(result)?);
+            // what a person states is their attestation, named as theirs; the engine has not verified it
+            check["evidence"] = json!("attested");
+            check["attested_by"] = json!(scope.user_id);
             check["finding"] = result.get("finding").cloned().unwrap_or(Value::Null);
             check["severity"] = result.get("severity").cloned().unwrap_or(Value::Null);
             check["recommendation"] = result.get("recommendation").cloned().unwrap_or(Value::Null);
         }
         checks.push(check);
     }
+    let evidence_digest = vimbai_common::hash::sha256_hex(
+        serde_json::to_string(&checks)
+            .map_err(|error| StoreError::Graph(error.to_string()))?
+            .as_bytes(),
+    );
 
     let records = Records::new(graph, COMPLIANCE_CHECK);
-    for row in records.list(scope, 1000)? {
-        if field(&row, "organization_id") == organization_id {
-            records.delete(scope, field(&row, "id"))?;
-        }
-    }
     let mut stored = Vec::new();
     for check in &checks {
-        records.create(scope, check)?;
-        stored.push(check.clone());
+        let mut kept = check.clone();
+        kept["evidence_digest"] = json!(evidence_digest);
+        records.create(scope, &kept)?;
+        stored.push(kept);
     }
 
     let count = |status: &str| {
@@ -629,8 +729,39 @@ pub fn run_compliance_check<G: Graph + ?Sized>(
         "passed": count("pass"),
         "failed": count("fail"),
         "warnings": count("warning"),
+        "not_assessed": count(NOT_ASSESSED),
+        "not_applicable": count("not_applicable"),
+        "run_id": run_id,
+        "evidence_digest": evidence_digest,
         "checks": stored,
     }))
+}
+
+/// A requirement with no evidence behind it.
+const NOT_ASSESSED: &str = "not_assessed";
+
+/// The states a supplied result may state, each its own: passing is not the absence of failing.
+const STATUSES: [&str; 5] = ["pass", "fail", "warning", "not_applicable", NOT_ASSESSED];
+
+/// The status a supplied result states, by its `status` or an older client's `passed`, or not assessed when it says
+/// neither.
+fn stated_status(result: &Value) -> Result<String, StoreError> {
+    let said = text(result, "status");
+    if !said.trim().is_empty() {
+        let said = said.trim().to_string();
+        if !STATUSES.contains(&said.as_str()) {
+            return Err(refused(&format!(
+                "A requirement's status is one of {}; {said} is not.",
+                STATUSES.join(", ")
+            )));
+        }
+        return Ok(said);
+    }
+    Ok(match result.get("passed").and_then(Value::as_bool) {
+        Some(true) => "pass".into(),
+        Some(false) => "fail".into(),
+        None => NOT_ASSESSED.into(),
+    })
 }
 
 /// `/organizations/{id}/compliance/history`.
@@ -640,7 +771,7 @@ pub fn compliance_history<G: Graph + ?Sized>(
     organization_id: &str,
 ) -> Result<Value, StoreError> {
     let rows: Vec<Value> = Records::new(graph, COMPLIANCE_CHECK)
-        .list(scope, 1000)?
+        .all_or_page(scope, 1000)?
         .into_iter()
         .filter(|row| field(row, "organization_id") == organization_id)
         .collect();
@@ -784,14 +915,8 @@ mod tests {
     }
 
     #[test]
-    fn a_compliance_check_passes_every_requirement_until_told_otherwise() {
-        let graph = FakeGraph::queue(vec![
-            vec![],
-            vec![json!({"id": "k-1"})],
-            vec![json!({"id": "k-2"})],
-            vec![json!({"id": "k-3"})],
-            vec![json!({"id": "k-4"})],
-        ]);
+    fn a_requirement_nobody_gave_evidence_for_is_not_assessed() {
+        let graph = vimbai_store::fake::MemoryGraph::new();
         let answer = run_compliance_check(
             &graph,
             &scope(),
@@ -804,9 +929,10 @@ mod tests {
         )
         .expect("checked");
         assert_eq!(answer["total_checks"], json!(4));
-        assert_eq!(answer["passed"], json!(2));
+        assert_eq!(answer["passed"], json!(0));
         assert_eq!(answer["failed"], json!(1));
         assert_eq!(answer["warnings"], json!(1));
+        assert_eq!(answer["not_assessed"], json!(2));
         let failed = answer["checks"]
             .as_array()
             .expect("checks")
@@ -816,31 +942,23 @@ mod tests {
             .expect("ifrs 16");
         assert_eq!(failed["status"], json!("fail"));
         assert_eq!(failed["area"], json!("Leases"));
+        assert_eq!(failed["evidence"], json!("attested"));
     }
 
     #[test]
-    fn a_second_check_replaces_the_first_history() {
-        let graph = FakeGraph::queue(vec![
-            vec![json!({"id": "k-9", "organization_id": "org-1"})],
-            vec![json!({"id": "k-9"})],
-            vec![json!({"id": "k-1"})],
-            vec![json!({"id": "k-2"})],
-            vec![json!({"id": "k-3"})],
-            vec![json!({"id": "k-4"})],
-        ]);
+    fn a_second_check_keeps_the_first_in_the_history() {
+        let graph = vimbai_store::fake::MemoryGraph::new();
         run_compliance_check(&graph, &scope(), "org-1", &json!({"standard_type": "ifrs"}))
-            .expect("checked");
-        let (cypher, _) = graph.statement(1);
-        assert!(cypher.contains("DETACH DELETE"), "{cypher}");
+            .expect("first");
+        run_compliance_check(&graph, &scope(), "org-1", &json!({"standard_type": "ifrs"}))
+            .expect("second");
+        let history = compliance_history(&graph, &scope(), "org-1").expect("history");
+        assert_eq!(history.as_array().map(Vec::len), Some(8), "{history}");
     }
 
     #[test]
     fn a_standard_with_no_requirements_records_no_checks() {
-        let graph = FakeGraph::queue(vec![
-            vec![],
-            vec![json!({"id": "k-1"})],
-            vec![json!({"id": "k-2"})],
-        ]);
+        let graph = vimbai_store::fake::MemoryGraph::new();
         let answer = run_compliance_check(
             &graph,
             &scope(),
@@ -849,35 +967,45 @@ mod tests {
         )
         .expect("checked");
         assert_eq!(answer["total_checks"], json!(2));
-        assert_eq!(answer["passed"], json!(2));
+        assert_eq!(answer["passed"], json!(0));
+        assert_eq!(answer["not_assessed"], json!(2));
     }
 
     #[test]
-    fn a_policy_is_replaced_per_area_and_standard() {
-        let graph = FakeGraph::queue(vec![
-            vec![
-                json!({"id": "p-9", "organization_id": "org-1", "standard_type": "ifrs",
-                       "policy_area": "revenue"}),
-                json!({"id": "p-8", "organization_id": "org-1", "standard_type": "ifrs",
-                       "policy_area": "leases"}),
-            ],
-            vec![json!({"id": "p-9"})],
-            vec![json!({"id": "p-1"})],
-        ]);
-        let answer = create_policy(
+    fn a_new_policy_is_a_new_edition_and_the_old_one_stays() {
+        let graph = vimbai_store::fake::MemoryGraph::new();
+        let write = |title: &str, from: &str| {
+            create_policy(
+                &graph,
+                &scope(),
+                "org-1",
+                &json!({"standard_type": "ifrs", "policy_area": "revenue", "policy_title": title, "effective_date": from}),
+            )
+            .expect("policy")
+        };
+        assert_eq!(write("Five step model", "2026-01-01")["version"], json!(1));
+        let second = write("Five step model, revised", "2027-01-01");
+        assert_eq!(
+            (
+                second["version"].clone(),
+                second["supersedes_version"].clone()
+            ),
+            (json!(2), json!(1))
+        );
+        let editions =
+            policy_editions(&graph, &scope(), "org-1", "revenue", "ifrs").expect("editions");
+        assert_eq!(editions.as_array().map(Vec::len), Some(2));
+        let listed = list_policies(&graph, &scope(), "org-1", &json!({})).expect("listed");
+        assert_eq!(listed[0]["version"], json!(2));
+        let then = policy_for_area(
             &graph,
             &scope(),
             "org-1",
-            &json!({"standard_type": "ifrs", "policy_area": "revenue",
-                    "policy_title": "Five step model"}),
+            "revenue",
+            &json!({"standard_type": "ifrs", "as_of": "2026-06-30"}),
         )
-        .expect("policy");
-        assert_eq!(answer["policy_area"], json!("revenue"));
-        // only the revenue policy was removed; the leases one stands
-        let (cypher, body) = graph.statement(1);
-        assert!(cypher.contains("DETACH DELETE"), "{cypher}");
-        let id = body.get("id").and_then(Value::as_str).unwrap_or_default();
-        assert_eq!(id, "p-9");
+        .expect("in force then");
+        assert_eq!(then["version"], json!(1));
     }
 
     #[test]

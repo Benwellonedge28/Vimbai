@@ -55,3 +55,7 @@ File-specific proposed acceptance (NotRun): Two review descriptors share named t
 Case trace: [ACCOUNTING-DESIGN.md](../../ACCOUNTING-DESIGN.md) / ACC102-09.
 
 [ACC102-09 acceptance](../../ACCOUNTING-DESIGN.md) (NotRun). Cover this file’s exact invariant with qualifying and failing fixtures, checking typed result, scope/edition, and any actual owner outcome rather than a display status.
+
+## As built, 2027-01-02
+
+Built in `governance/materiality_controls.rs`. Tested by `an_unsupported_threshold_reviews_everything`.

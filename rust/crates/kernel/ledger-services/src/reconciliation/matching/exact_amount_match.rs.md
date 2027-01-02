@@ -45,3 +45,7 @@ Carry schema version and scoped stable IDs with SessionId, MatchPolicy, SourcePa
 # Testing
 
 **Proposed; NotRun.** Given: Two same-day eligible statement rows share reference R7 and each has exact USD 20.00. The reconciliation process stops after fetching them and retries with the original session and policy. Expected: Return Ambiguous with both stable row IDs, no automatic clearing. Resume the committed checkpoint without double-counting or advancing over an uncommitted disposition. Test the original outcome at this module boundary; retain prior source state when local qualification refuses.
+
+## As built, 2027-01-01
+
+Built in `exact_amount_match.rs`. The ledger kernel's own types are reused rather than made again.

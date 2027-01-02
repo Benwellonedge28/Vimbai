@@ -1,3 +1,15 @@
+# interoperability/contract_version.rs
+
+## As built, 2027-01-01
+
+The version of the contract another system speaks to the ledger in. Only an exact match is accepted; the nearest version is never picked for them.
+
+| Rule | Where it is tested |
+| --- | --- |
+| A shared version is agreed and none in common is refused | `a_shared_version_is_agreed_and_none_in_common_is_refused` in this file |
+
+## The design
+
 # Ownership
 
 This file owns the Ledger Core `interoperability/contract_version` contract for staged migration verifier. Its implementation or test destination, `rust/crates/kernel/ledger-core/src/interoperability/contract_version.rs`, is planned in the [pinned crate design](https://github.com/Benwellonedge28/Vimbai/blob/2187ba166dcc30a77bdfd54f24547caff9a3f0cb/rust/crates/kernel/ledger-core/LEDGER-DESIGN.md) and is not implemented at this commit.

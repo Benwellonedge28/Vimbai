@@ -1,3 +1,15 @@
+# src/journal/compound.rs
+
+## As built, 2027-01-01
+
+An entry with many lines on each side. It is accepted when every currency balances on its own; the number of lines on each side does not matter.
+
+| Rule | Where it is tested |
+| --- | --- |
+| Three debits against two credits balance when the sums agree | `three_debits_against_two_credits_balance_when_the_sums_agree` in this file |
+
+## The design
+
 <!-- Ledger Core compound; planned design only, no implementation claimed. -->
 
 # Ownership

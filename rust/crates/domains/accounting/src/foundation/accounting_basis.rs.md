@@ -45,3 +45,7 @@ Carry Scope, FactId, PolicyEdition, OriginalOperation, ActualOutcome with schema
 # Testing
 
 **Proposed; NotRun.** ACC102-01 (NotRun). Given: Two domains send the same reference and numeric amount for two different scoped owner facts. Expected: Keep independent identities, policies and effect references. Match only actual scoped original IDs and equivalent content. Separate synthetic fixture: Compare an explicit exact zero accounting basis from the pinned fixture with absent evidence for the same field. Preserve zero without coercing the absent field into a comparable numeric result.
+
+## As built, 2027-01-02
+
+Built in `foundation/accounting_basis.rs`. Tested by `bases_are_not_mixed`.

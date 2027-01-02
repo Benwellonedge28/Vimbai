@@ -1,3 +1,15 @@
+# src/offline_contracts/reconciliation_evidence.rs
+
+## As built, 2027-01-01
+
+Reconciling a device with the server needs both sides' records and how each was matched. A queue of records that reached the server is not a reconciliation.
+
+| Rule | Where it is tested |
+| --- | --- |
+| A local record with no server match is unreconciled | `a_local_record_with_no_server_match_is_unreconciled` in this file |
+
+## The design
+
 <!-- Reconciliation Evidence owner evidence; planned design only, no implementation claimed. -->
 
 # Ownership

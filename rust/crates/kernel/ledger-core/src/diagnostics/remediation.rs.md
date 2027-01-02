@@ -1,3 +1,15 @@
+# diagnostics/remediation.rs
+
+## As built, 2027-01-01
+
+A plain next step for each kind of refusal. It is advice for the person; the kernel never carries it out.
+
+| Rule | Where it is tested |
+| --- | --- |
+| Each kind has its own step and the two without a conclusion say so | `each_kind_has_its_own_step_and_the_two_without_a_conclusion_say_so` in this file |
+
+## The design
+
 <!-- Remediation owner evidence; planned design only, no implementation claimed. -->
 
 # Ownership

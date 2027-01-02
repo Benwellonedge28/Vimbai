@@ -52,3 +52,7 @@ Version `container_edition`, `book_id`, `manifest_revision`, `scope_ref`, `compa
 File-specific acceptance (NotRun): Request catalogue and personal notes, owner permits catalogue only. Return a metadata-only proposed export for catalogue, with no private note details or finished export claim.
 
 Apply [B03](../../BOOKS-ACCEPTANCE-167.md#b03) plus the named invariant. Check exact amounts and scope, independent receipts and no unintended writes. Planned acceptance is **NotRun**.
+
+## As built, 2027-01-02
+
+Built in `export_policy.rs`. Tested by `only_approved_categories_leave`.

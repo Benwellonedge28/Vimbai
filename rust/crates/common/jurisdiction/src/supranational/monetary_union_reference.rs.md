@@ -1,3 +1,9 @@
+## As built, 2026-12-28
+
+This section describes the current code. Everything below it is the earlier design; where it says no Rust file exists, it is out of date.
+
+There is no Rust file for this page. No union is listed: no source of membership dates is chosen. A union is a place of the kind `Supranational` and its members are `MemberOf` it.
+
 <!-- Jurisdiction monetary union reference contract; planned design only, no implementation claimed. -->
 
 # Ownership

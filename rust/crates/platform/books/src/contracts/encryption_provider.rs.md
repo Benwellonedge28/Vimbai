@@ -53,3 +53,7 @@ Apply [B03](../../BOOKS-ACCEPTANCE-167.md#b03) plus the named invariant. Check e
 **File-specific proposed acceptance (NotRun):** A stub provider reports unavailable for synthetic package P, and no receipt; expected ProviderUnavailable with draft record unchanged and no access or publication.
 
 Original acceptance trace: `rust/crates/platform/books/BOOKS-ACCEPTANCE-167.md#b03`. This is design qualification only; execution and owner acceptance remain NotRun.
+
+## As built, 2027-01-02
+
+Built in `encryption_provider.rs`. Tested by `no_provider_is_said_and_never_read_as_protected`.

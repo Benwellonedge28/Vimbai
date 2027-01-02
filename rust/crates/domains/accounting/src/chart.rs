@@ -16,6 +16,15 @@
 //! * **Ordinary accounts only.** These are the accounts a bookkeeper would name themselves on day one. Nothing here
 //!   depends on a jurisdiction, a tax regime or a reporting standard; those arrive as extra accounts, not as defaults.
 
+pub mod account;
+pub mod classification;
+pub mod hierarchy;
+pub mod lifecycle;
+pub mod mappings;
+pub mod normal_balance;
+pub mod templates;
+pub mod validation;
+
 use serde_json::{json, Value};
 use vimbai_store::read::text;
 use vimbai_store::{BookScope, Graph, Records, StoreError, LEDGER_ACCOUNT};
@@ -322,67 +331,80 @@ pub fn seed_opening_chart<G: Graph + ?Sized>(
     Ok(added)
 }
 
-/// The purposes a posting may open an account for. Both come from the chart a business opens with, so nothing here is
-/// invented; a control account such as receivables is never on this list (ADR-015).
-const OPENED_WHEN_NEEDED: [&str; 2] = ["depreciation_expense", "accumulated_depreciation"];
-
-/// Open the account a Book's chart lacks for a purpose, as a business Book would have had it, and answer its number.
+/// The account a Book keeps for a purpose, opened when the Book has none and the purpose is one a posting may open.
 ///
-/// A household that owns a car is as entitled to depreciation as a business, and its chart opened without the accounts
-/// for it. The account takes its standard number, or the next free one in the same band when the Book uses that number
-/// for something else, and is marked `provisional` so a person can find it and rename it.
-pub(crate) fn open_for_purpose<G: Graph + ?Sized>(
+/// This is the one function every posting path asks (ADR-015, item 6). It finds the account the caller named, or the one
+/// carrying the role, through the ledger's own lookup. When the Book has none it opens one - with the number, name and
+/// type the standard charts give that purpose, or the next free number in the band the Book numbers that kind in - and
+/// marks it provisional, so a person can find it and rename it. A control account, a money account or an owners' account
+/// is never opened: the posting is refused and the setting that is missing is named. An account the caller named is never
+/// replaced by another.
+pub(crate) fn account_for<G: Graph + ?Sized>(
+    graph: &G,
+    scope: &BookScope,
+    named: &str,
+    purpose: &str,
+    kind: &str,
+) -> Result<String, StoreError> {
+    match vimbai_ledger_services::accounts::account_for_purpose(graph, scope, named, purpose, kind)
+    {
+        Err(StoreError::Invalid(reason))
+            if named.trim().is_empty() && !purpose.trim().is_empty() =>
+        {
+            match plan_for_purpose(graph, scope, purpose, kind)? {
+                Some((opening, normal)) => {
+                    vimbai_ledger_services::accounts::open(graph, scope, &opening, Some(&normal))
+                }
+                None => Err(StoreError::Invalid(reason)),
+            }
+        }
+        found => found,
+    }
+}
+
+/// [`account_for`], reading the named account from a payload field.
+pub(crate) fn account_named<G: Graph + ?Sized>(
+    graph: &G,
+    scope: &BookScope,
+    payload: &Value,
+    key: &str,
+    purpose: &str,
+    kind: &str,
+) -> Result<String, StoreError> {
+    account_for(graph, scope, &text(payload, key), purpose, kind)
+}
+
+/// The account a posting would open for a purpose the Book lacks, and the side it carries, without writing anything; none
+/// when no standard chart keeps that purpose in that kind, or when it is a purpose only a person may set.
+pub(crate) fn plan_for_purpose<G: Graph + ?Sized>(
     graph: &G,
     scope: &BookScope,
     purpose: &str,
-) -> Result<Option<String>, StoreError> {
-    if !OPENED_WHEN_NEEDED.contains(&purpose) {
-        return Ok(None);
-    }
-    let Some(standard) = BUSINESS.iter().find(|one| one.role == purpose) else {
-        return Ok(None);
-    };
-    let records = Records::new(graph, LEDGER_ACCOUNT);
-    let taken: Vec<String> = records
-        .list(scope, 2000)?
+    kind: &str,
+) -> Result<Option<(vimbai_ledger_services::accounts::Opening, String)>, StoreError> {
+    let wanted = purpose.trim().to_lowercase();
+    let Some(standard) = CORE
         .iter()
-        .map(|row| text(row, "account_number"))
-        .collect();
-    let first: u32 = standard.number.parse().unwrap_or(0);
-    let band_end = first - first % 1000 + 1000;
-    let Some(number) = (first..band_end)
-        .map(|number| number.to_string())
-        .find(|number| !taken.contains(number))
+        .chain(BUSINESS.iter())
+        .chain(PERSONAL.iter())
+        .chain(HOUSEHOLD.iter())
+        .chain(GROUP.iter())
+        .chain(NONPROFIT.iter())
+        .find(|one| one.role == wanted && (kind.is_empty() || one.account_type == kind))
     else {
         return Ok(None);
     };
-    let opened = records.create(
-        scope,
-        &json!({
-            // one id for one purpose in one Book, so two postings that need it together cannot open it twice
-            "id": format!("{}-{purpose}", scope.book_id),
-            "account_number": number,
-            "name": standard.name,
-            "account_type": standard.account_type,
-            "normal_balance": standard.normal_balance,
-            "role": standard.role,
-            "description": "opened by the first posting that needed it",
-            "provisional": true,
-            "parent_account_number": Value::Null,
-            "created_at": "",
-            "updated_at": "",
-        }),
-    );
-    match opened {
-        Ok(_) => Ok(Some(number)),
-        Err(error) => {
-            let held = records.list(scope, 2000)?;
-            match held.iter().find(|row| text(row, "role") == purpose) {
-                Some(row) => Ok(Some(text(row, "account_number"))),
-                None => Err(error),
-            }
-        }
-    }
+    let chart = Records::new(graph, LEDGER_ACCOUNT).all_or_page(scope, 2000)?;
+    let opening = vimbai_ledger_services::accounts::plan_opening(
+        &chart,
+        &scope.book_id,
+        standard.name,
+        standard.account_type,
+        standard.role,
+        Some(standard.number),
+    )?;
+    // a contra account keeps its own side: accumulated depreciation is an asset that carries a credit
+    Ok(Some((opening, standard.normal_balance.to_string())))
 }
 
 #[cfg(test)]

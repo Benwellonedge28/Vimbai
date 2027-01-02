@@ -1,3 +1,15 @@
+# diagnostics/severity.rs
+
+## As built, 2027-01-01
+
+How much a finding matters, kept apart from how well it is known. A high finding that is only inferred stays inferred; an unknown is never reported as an observed failure.
+
+| Rule | Where it is tested |
+| --- | --- |
+| Two findings of the same severity keep their own grades | `two_findings_of_the_same_severity_keep_their_own_grades` in this file |
+
+## The design
+
 # Ownership
 
 This file owns the Ledger Core `diagnostics/severity` contract for authorized operator or reviewer. Its implementation or test destination, `rust/crates/kernel/ledger-core/src/diagnostics/severity.rs`, is planned in the [pinned crate design](https://github.com/Benwellonedge28/Vimbai/blob/2187ba166dcc30a77bdfd54f24547caff9a3f0cb/rust/crates/kernel/ledger-core/LEDGER-DESIGN.md) and is not implemented at this commit.

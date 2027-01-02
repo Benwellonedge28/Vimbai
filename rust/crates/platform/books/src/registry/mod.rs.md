@@ -45,3 +45,7 @@ Version `book_id`, `book_type_id`, `profile_edition`, `legacy_tier`, `owner_ref`
 # Testing
 
 **Proposed; NotRun.** NotRun. Create fixtures for all six launch profiles. Keep Hustle separate from Sole Trader; legacy Business with ambiguous intent stays unresolved, and legacy Nonprofit is preserved instead of relabelled. In a synthetic composition fixture, import each previously qualified child (`activation.rs`, `compatibility.rs`, `definitions.rs`, `dependencies.rs`, `deprecation.rs`, `discovery.rs`, `migration.rs`, `namespaces.rs`, `registration.rs`, `resolution.rs`, `validation.rs`, `versioning.rs`) from the owner module and compare its typed scope with the declared evidence. A child missing or from an incompatible scope must not silently reappear via a sibling export. Observe no service calls or owner writes when importing this module.
+
+## As built, 2027-01-02
+
+Built in `mod.rs`.

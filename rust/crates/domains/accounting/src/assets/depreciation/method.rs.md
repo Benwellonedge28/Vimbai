@@ -45,3 +45,7 @@ For persisted own-state and interoperable results use an explicitly versioned sc
 # Testing
 
 **Proposed; NotRun.** **Assets / NotRun.** Cost USD 120, residual USD 20 and 10 eligible equal periods yield USD 10 each. At USD 20 carrying amount a further charge is zero; remain in the register unless separately approved for derecognition. Separate synthetic fixture: Keep the numeric values equal but substitute the scoped method evidence from another Book or owner revision. The result remains unqualified; neither source record is rewritten.
+
+## As built, 2027-01-02
+
+Built in `assets/depreciation/method.rs`. Tested by `a_change_applies_from_its_period_on`.

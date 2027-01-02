@@ -45,3 +45,7 @@ Carry ReportEdition, ComponentRefs, CurrentCut, ObservedCoverage with schema ver
 # Testing
 
 **Proposed; NotRun.** A scoped report for S at cutoff A cannot inherit source results from an apparent retry under another scope.
+
+## As built, 2027-01-02
+
+Built in `reporting/request.rs`. Tested by `a_request_declares_everything`.

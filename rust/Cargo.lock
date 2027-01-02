@@ -3427,10 +3427,16 @@ name = "vimbai_books"
 version = "0.1.0"
 dependencies = [
  "serde_json",
+ "sha2 0.10.9",
  "vimbai_calendar",
  "vimbai_common",
+ "vimbai_contracts",
  "vimbai_currency",
+ "vimbai_economic_events",
+ "vimbai_jurisdiction",
+ "vimbai_standards",
  "vimbai_store",
+ "vimbai_units",
 ]
 
 [[package]]
@@ -3503,6 +3509,13 @@ dependencies = [
 ]
 
 [[package]]
+name = "vimbai_classification"
+version = "0.1.0"
+dependencies = [
+ "vimbai_common",
+]
+
+[[package]]
 name = "vimbai_common"
 version = "0.1.0"
 dependencies = [
@@ -3511,6 +3524,15 @@ dependencies = [
  "serde",
  "serde_json",
  "sha2 0.10.9",
+]
+
+[[package]]
+name = "vimbai_contracts"
+version = "0.1.0"
+dependencies = [
+ "vimbai_calendar",
+ "vimbai_common",
+ "vimbai_jurisdiction",
 ]
 
 [[package]]
@@ -3542,6 +3564,15 @@ dependencies = [
 ]
 
 [[package]]
+name = "vimbai_economic_events"
+version = "0.1.0"
+dependencies = [
+ "vimbai_common",
+ "vimbai_contracts",
+ "vimbai_units",
+]
+
+[[package]]
 name = "vimbai_equity_payroll"
 version = "0.1.0"
 dependencies = [
@@ -3558,6 +3589,7 @@ dependencies = [
  "tempfile",
  "vimbai-ledger-core",
  "vimbai_common",
+ "vimbai_ledger_services",
  "vimbai_service_accounting",
  "vimbai_service_costing",
  "vimbai_service_treasury",
@@ -3572,8 +3604,11 @@ dependencies = [
  "axum",
  "chrono",
  "serde_json",
+ "tokio",
  "tower",
+ "vimbai_api",
  "vimbai_sso",
+ "vimbai_store",
 ]
 
 [[package]]
@@ -3598,6 +3633,10 @@ dependencies = [
 ]
 
 [[package]]
+name = "vimbai_internationalisation"
+version = "0.1.0"
+
+[[package]]
 name = "vimbai_inventory"
 version = "0.1.0"
 dependencies = [
@@ -3605,6 +3644,13 @@ dependencies = [
  "vimbai_common",
  "vimbai_store",
  "vimbai_units",
+]
+
+[[package]]
+name = "vimbai_jurisdiction"
+version = "0.1.0"
+dependencies = [
+ "vimbai_common",
 ]
 
 [[package]]
@@ -3709,6 +3755,7 @@ dependencies = [
  "vimbai-ledger-core",
  "vimbai_books",
  "vimbai_calendar",
+ "vimbai_classification",
  "vimbai_common",
  "vimbai_currency",
  "vimbai_ledger_services",
@@ -3881,6 +3928,8 @@ name = "vimbai_service_offline_sync"
 version = "0.1.0"
 dependencies = [
  "serde_json",
+ "vimbai-ledger-core",
+ "vimbai_books",
  "vimbai_common",
  "vimbai_store",
 ]
@@ -4013,6 +4062,14 @@ dependencies = [
 ]
 
 [[package]]
+name = "vimbai_standards"
+version = "0.1.0"
+dependencies = [
+ "vimbai_common",
+ "vimbai_jurisdiction",
+]
+
+[[package]]
 name = "vimbai_store"
 version = "0.1.0"
 dependencies = [
@@ -4032,6 +4089,7 @@ name = "vimbai_store_move"
 version = "0.1.0"
 dependencies = [
  "serde_json",
+ "vimbai_common",
  "vimbai_service_accounting",
  "vimbai_service_payroll",
  "vimbai_store",

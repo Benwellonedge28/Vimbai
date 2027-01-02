@@ -45,3 +45,7 @@ Version `MeasurementBasisId, Money, UnitId, ValuationCut, AssumptionRevision` wi
 # Testing
 
 **Proposed; NotRun.** **Zero versus missing / NotRun.** One admitted value is USD 0. Another is absent. The first remains a measured zero; the second stays unresolved. Reject combining USD and EUR measurements without a qualified conversion cut. Separate synthetic fixture: Keep the numeric values equal but substitute the scoped fair value evidence from another Book or owner revision. The result remains unqualified; neither source record is rewritten.
+
+## As built, 2027-01-02
+
+Built in `principles/measurement/fair_value.rs`. Tested by `fair_value_needs_dated_evidence_for_the_same_asset`.

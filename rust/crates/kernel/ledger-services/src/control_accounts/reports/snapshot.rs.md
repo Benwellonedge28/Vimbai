@@ -45,3 +45,7 @@ Carry schema version and scoped stable IDs with ScopedRelationship, ControlCut, 
 # Testing
 
 **Proposed; NotRun.** Given: At an authorized cut, control and subsidiary both total USD 100.00, but one expected customer was replaced by another equal-valued customer. Later an operator marks the discrepancy resolved without correcting or evidencing it. Expected: Keep signed variance zero, report membership mismatch and unresolved financial effect; never return qualified Reconciled. The earlier report remains unchanged. Test the original outcome at this module boundary; retain prior source state when local qualification refuses.
+
+## As built, 2027-01-01
+
+Built in `snapshot.rs`. The ledger kernel's own types are reused rather than made again.

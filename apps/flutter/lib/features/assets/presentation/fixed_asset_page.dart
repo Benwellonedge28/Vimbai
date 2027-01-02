@@ -11,6 +11,7 @@ import 'package:vimbai_mobile_client/core/widgets/could_not_read.dart';
 import 'package:vimbai_mobile_client/features/assets/data/fixed_asset_register.dart';
 import 'package:vimbai_mobile_client/features/assets/data/fixed_assets_service.dart';
 import 'package:vimbai_mobile_client/core/widgets/whole_amount.dart';
+import 'package:vimbai_mobile_client/core/locale/language.dart';
 
 class FixedAssetPage extends StatefulWidget {
   const FixedAssetPage({
@@ -86,20 +87,23 @@ class _FixedAssetPageState extends State<FixedAssetPage> {
     final confirmed = await showDialog<bool>(
       context: context,
       builder: (context) => AlertDialog(
-        title: Text('Charge $_month?'),
+        title: Text(context.sayWith('Charge {month}?', {'month': '${_month}'})),
         content: Text(
-          '${asset.chargeFor(_month).toDecimalString()} comes off what it is '
-          'worth, leaving '
-          '${(asset.netBookValue - asset.chargeFor(_month)).toDecimalString()}.',
+          context
+              .sayWith('{amount} comes off what it is worth, leaving {left}.', {
+                'amount': asset.chargeFor(_month).toDecimalString(),
+                'left': (asset.netBookValue - asset.chargeFor(_month))
+                    .toDecimalString(),
+              }),
         ),
         actions: [
           TextButton(
             onPressed: () => Navigator.of(context).pop(false),
-            child: const Text('Not now'),
+            child: Text(context.say('Not now')),
           ),
           FilledButton(
             onPressed: () => Navigator.of(context).pop(true),
-            child: const Text('Charge it'),
+            child: Text(context.say('Charge it')),
           ),
         ],
       ),
@@ -110,9 +114,15 @@ class _FixedAssetPageState extends State<FixedAssetPage> {
       _changed = true;
       await _load();
       if (!mounted) return;
-      ScaffoldMessenger.of(
-        context,
-      ).showSnackBar(SnackBar(content: Text('$_month charged and recorded.')));
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text(
+            context.sayWith('{month} charged and recorded.', {
+              'month': '${_month}',
+            }),
+          ),
+        ),
+      );
     } catch (failure) {
       if (!mounted) return;
       ScaffoldMessenger.of(
@@ -153,18 +163,24 @@ class _FixedAssetPageState extends State<FixedAssetPage> {
 
   String _title() {
     final asset = _asset;
-    if (asset == null) return 'One thing you own';
+    if (asset == null) return context.say('One thing you own');
     return asset.name.isEmpty ? asset.code : asset.name;
   }
 
   Widget _body(BuildContext context) {
     if (_loading) return const Center(child: CircularProgressIndicator());
     if (_error != null) {
-      return CouldNotRead(what: 'this asset', error: _error, onRetry: _load);
+      return CouldNotRead(
+        what: context.say('this asset'),
+        error: _error,
+        onRetry: _load,
+      );
     }
     final asset = _asset;
     if (asset == null) {
-      return const Center(child: Text('This asset is not on the register.'));
+      return Center(
+        child: Text(context.say('This asset is not on the register.')),
+      );
     }
     final theme = Theme.of(context);
     final alreadyCharged = _history.any((charge) => charge.period == _month);
@@ -178,26 +194,29 @@ class _FixedAssetPageState extends State<FixedAssetPage> {
           if (!asset.isHeld)
             _note(
               context,
-              'This one has been sold or scrapped, so nothing more is written '
-              'off it.',
+              context.say(
+                'This one has been sold or scrapped, so nothing more is written off it.',
+              ),
             )
           else if (asset.chargesNothing)
             _note(
               context,
-              'No useful life was recorded, so the register writes nothing off '
-              'this. It will sit at what it cost for ever.',
+              context.say(
+                'No useful life was recorded, so the register writes nothing off this. It will sit at what it cost for ever.',
+              ),
             )
           else if (asset.fullyWrittenDown)
             _note(
               context,
-              'It is down to what it was expected to be worth at the end, so '
-              'there is nothing left to write off.',
+              context.say(
+                'It is down to what it was expected to be worth at the end, so there is nothing left to write off.',
+              ),
             )
           else
             _chargeCard(context, asset, alreadyCharged),
           const SizedBox(height: 20),
           Text(
-            'What it cost, and what is left',
+            context.say('What it cost, and what is left'),
             style: theme.textTheme.titleMedium,
           ),
           const SizedBox(height: 8),
@@ -220,11 +239,14 @@ class _FixedAssetPageState extends State<FixedAssetPage> {
               asset.salvageValue.toDecimalString(),
             ),
           const SizedBox(height: 20),
-          Text('The months charged', style: theme.textTheme.titleMedium),
+          Text(
+            context.say('The months charged'),
+            style: theme.textTheme.titleMedium,
+          ),
           const SizedBox(height: 8),
           if (_history.isEmpty)
             Text(
-              'Nothing has been charged yet.',
+              context.say('Nothing has been charged yet.'),
               style: theme.textTheme.bodyMedium,
             )
           else
@@ -234,13 +256,13 @@ class _FixedAssetPageState extends State<FixedAssetPage> {
             OutlinedButton.icon(
               onPressed: _dispose,
               icon: const Icon(Icons.sell_outlined),
-              label: const Text('Record that it is gone'),
+              label: Text(context.say('Record that it is gone')),
             ),
           const SizedBox(height: 12),
           Text(
-            'Writing an asset off is not the same as paying for it. The '
-            'depreciation entry belongs in Accounting, where the month is '
-            'closed.',
+            context.say(
+              'Writing an asset off is not the same as paying for it. The depreciation entry belongs in Accounting, where the month is closed.',
+            ),
             style: theme.textTheme.bodySmall,
           ),
         ],
@@ -256,7 +278,7 @@ class _FixedAssetPageState extends State<FixedAssetPage> {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Text('Worth now', style: theme.textTheme.labelLarge),
+            Text(context.say('Worth now'), style: theme.textTheme.labelLarge),
             const SizedBox(height: 4),
             Text(
               asset.netBookValue.toDecimalString(),
@@ -310,16 +332,23 @@ class _FixedAssetPageState extends State<FixedAssetPage> {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Text('This month', style: theme.textTheme.titleMedium),
+            Text(context.say('This month'), style: theme.textTheme.titleMedium),
             const SizedBox(height: 6),
             Text(
               alreadyCharged
-                  ? '$_month has already been charged. The next month to charge '
-                        'is ${FixedAsset.nextPeriod(_month)}.'
-                  : refusal ??
-                        '$_month would take '
-                            '${asset.chargeFor(_month).toDecimalString()} off '
-                            'what it is worth.',
+                  ? context.sayWith(
+                      '{month} has already been charged. The next month to charge is {next}.',
+                      {'month': _month, 'next': FixedAsset.nextPeriod(_month)},
+                    )
+                  : refusal != null
+                  ? context.say(refusal)
+                  : context.sayWith(
+                      '{month} would take {amount} off what it is worth.',
+                      {
+                        'month': _month,
+                        'amount': asset.chargeFor(_month).toDecimalString(),
+                      },
+                    ),
               style: theme.textTheme.bodyMedium,
             ),
             const SizedBox(height: 12),
@@ -328,9 +357,11 @@ class _FixedAssetPageState extends State<FixedAssetPage> {
               icon: const Icon(Icons.event_available_outlined),
               label: Text(
                 alreadyCharged
-                    ? '$_month is charged'
-                    : 'Charge ${asset.chargeFor(_month).toDecimalString()} for '
-                          '$_month',
+                    ? context.sayWith('{month} is charged', {'month': _month})
+                    : context.sayWith('Charge {amount} for {month}', {
+                        'amount': asset.chargeFor(_month).toDecimalString(),
+                        'month': _month,
+                      }),
               ),
             ),
           ],
@@ -352,7 +383,7 @@ class _FixedAssetPageState extends State<FixedAssetPage> {
         children: [
           Expanded(
             child: Text(
-              label,
+              context.say(label),
               style: strong
                   ? theme.textTheme.bodyLarge?.copyWith(
                       fontWeight: FontWeight.w600,
@@ -387,7 +418,9 @@ class _FixedAssetPageState extends State<FixedAssetPage> {
               children: [
                 Text(charge.period, style: theme.textTheme.bodyMedium),
                 Text(
-                  'left ${charge.netBookValue.toDecimalString()}',
+                  context.sayWith('left {amount}', {
+                    'amount': charge.netBookValue.toDecimalString(),
+                  }),
                   style: theme.textTheme.bodySmall,
                 ),
               ],
@@ -410,7 +443,7 @@ class _FixedAssetPageState extends State<FixedAssetPage> {
       color: theme.colorScheme.surfaceContainerHighest,
       child: Padding(
         padding: const EdgeInsets.all(12),
-        child: Text(words, style: theme.textTheme.bodyMedium),
+        child: Text(context.say(words), style: theme.textTheme.bodyMedium),
       ),
     );
   }
@@ -468,7 +501,9 @@ class _DisposeAssetSheetState extends State<DisposeAssetSheet> {
   Future<void> _save() async {
     final proceeds = ExactAmount.tryParse(_proceeds.text);
     if (proceeds == null) {
-      setState(() => _problem = 'Type what it fetched as a figure, or 0.');
+      setState(
+        () => _problem = context.say('Type what it fetched as a figure, or 0.'),
+      );
       return;
     }
     setState(() {
@@ -512,11 +547,15 @@ class _DisposeAssetSheetState extends State<DisposeAssetSheet> {
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Text('Record that it is gone', style: theme.textTheme.titleLarge),
+            Text(
+              context.say('Record that it is gone'),
+              style: theme.textTheme.titleLarge,
+            ),
             const SizedBox(height: 4),
             Text(
-              'It is worth ${widget.asset.netBookValue.toDecimalString()} in the '
-              'books today.',
+              context.sayWith('It is worth {amount} in the books today.', {
+                'amount': widget.asset.netBookValue.toDecimalString(),
+              }),
               style: theme.textTheme.bodySmall,
             ),
             const SizedBox(height: 16),
@@ -528,8 +567,8 @@ class _DisposeAssetSheetState extends State<DisposeAssetSheet> {
                     keyboardType: const TextInputType.numberWithOptions(
                       decimal: true,
                     ),
-                    decoration: const InputDecoration(
-                      labelText: 'What it fetched',
+                    decoration: InputDecoration(
+                      labelText: context.say('What it fetched'),
                       hintText: '0',
                     ),
                     onChanged: (_) => setState(() {}),
@@ -539,7 +578,7 @@ class _DisposeAssetSheetState extends State<DisposeAssetSheet> {
                 Expanded(
                   child: TextField(
                     controller: _date,
-                    decoration: const InputDecoration(labelText: 'On'),
+                    decoration: InputDecoration(labelText: context.say('On')),
                   ),
                 ),
               ],
@@ -547,11 +586,22 @@ class _DisposeAssetSheetState extends State<DisposeAssetSheet> {
             const SizedBox(height: 12),
             DropdownButtonFormField<String>(
               initialValue: _method,
-              decoration: const InputDecoration(labelText: 'How it went'),
-              items: const [
-                DropdownMenuItem(value: 'sale', child: Text('Sold')),
-                DropdownMenuItem(value: 'scrap', child: Text('Scrapped')),
-                DropdownMenuItem(value: 'donation', child: Text('Given away')),
+              decoration: InputDecoration(
+                labelText: context.say('How it went'),
+              ),
+              items: [
+                DropdownMenuItem(
+                  value: 'sale',
+                  child: Text(context.say('Sold')),
+                ),
+                DropdownMenuItem(
+                  value: 'scrap',
+                  child: Text(context.say('Scrapped')),
+                ),
+                DropdownMenuItem(
+                  value: 'donation',
+                  child: Text(context.say('Given away')),
+                ),
               ],
               onChanged: (picked) {
                 if (picked != null) setState(() => _method = picked);
@@ -560,19 +610,25 @@ class _DisposeAssetSheetState extends State<DisposeAssetSheet> {
             const SizedBox(height: 12),
             TextField(
               controller: _notes,
-              decoration: const InputDecoration(
-                labelText: 'Anything to note (optional)',
+              decoration: InputDecoration(
+                labelText: context.say('Anything to note (optional)'),
               ),
             ),
             const SizedBox(height: 12),
             Text(
               !gainOrLoss.isReadable
-                  ? 'Type what it fetched as a figure, to see the gain or the loss.'
+                  ? context.say(
+                      'Type what it fetched as a figure, to see the gain or the loss.',
+                    )
                   : gainOrLoss.isNegative
-                  ? 'That is ${gainOrLoss.negated().toDecimalString()} less than '
-                        'it is worth, so the books will show a loss.'
-                  : 'That is ${gainOrLoss.toDecimalString()} more than it is '
-                        'worth, so the books will show a gain.',
+                  ? context.sayWith(
+                      'That is {amount} less than it is worth, so the books will show a loss.',
+                      {'amount': gainOrLoss.negated().toDecimalString()},
+                    )
+                  : context.sayWith(
+                      'That is {amount} more than it is worth, so the books will show a gain.',
+                      {'amount': gainOrLoss.toDecimalString()},
+                    ),
               style: theme.textTheme.bodyMedium,
             ),
             if (_problem != null) ...[
@@ -590,12 +646,16 @@ class _DisposeAssetSheetState extends State<DisposeAssetSheet> {
               children: [
                 TextButton(
                   onPressed: _saving ? null : () => Navigator.of(context).pop(),
-                  child: const Text('Cancel'),
+                  child: Text(context.say('Cancel')),
                 ),
                 const SizedBox(width: 8),
                 FilledButton(
                   onPressed: _saving ? null : _save,
-                  child: Text(_saving ? 'Recording…' : 'Record it'),
+                  child: Text(
+                    _saving
+                        ? context.say('Recording…')
+                        : context.say('Record it'),
+                  ),
                 ),
               ],
             ),

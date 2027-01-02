@@ -1,3 +1,13 @@
+## As built, 2026-12-28
+
+This section describes the current code. Everything below it is the earlier design; where it says no Rust file exists, it is out of date.
+
+`JurisdictionId`, written `namespace/key` such as `vimbai/zw`. The key is chosen once and does not follow a later name or code.
+
+| Rule | Where it is tested |
+| --- | --- |
+| An identity reads back as it was written, and anything else is refused | `an_identity_reads_back_as_it_was_written` in `identity/jurisdiction_id.rs` |
+
 <!-- Jurisdiction jurisdiction id contract; planned design only, no implementation claimed. -->
 
 # Ownership

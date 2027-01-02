@@ -45,3 +45,7 @@ Version `legacy_record_id`, `target_book_id`, `profile_mapping_revision`, `verif
 # Testing
 
 **Proposed; NotRun.** Use positive and violating scoped fixtures for this rule: For trust status, bind the verification record to a stable scoped reference and effective edition; separate the planned, applied and independently verified states. Replay in the same scope using one incompatible source edition and verify the original qualified result is retained. For profile-sensitive branches test Personal, Household, Community, Hustle, Sole Trader and Company without silently relabeling ambiguous legacy profiles.
+
+## As built, 2027-01-02
+
+Built in `trust_status.rs`. Tested by `one_failed_check_withholds_verification`.

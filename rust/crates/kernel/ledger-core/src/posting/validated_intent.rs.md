@@ -1,3 +1,15 @@
+## As built, 2027-01-01
+
+This section describes the current code. Everything below it is the earlier design; where it says no Rust file exists, it is out of date.
+
+`validate_posting` refuses a history that holds another Book's entry, rather than treating that Book's operations as this Book's repeats or originals (`the_same_operation_id_in_two_books_posts_in_each_and_neither_sees_the_other` in `tests/foundation.rs`).
+
+`validate_posting` checks scope, repeats, double entry and any reversal, in that order, and gives either `AlreadyPosted` or a `ValidatedIntent` carrying the format 1 commitment at the next place in the Book's history. A validated intent is not a receipt. Accounting does not call it yet; its posting path keeps the legacy chain until it moves.
+
+| Rule | Where it is tested |
+| --- | --- |
+| From outside the kernel: unbalanced, changed and repeated entries | `an_unbalanced_entry_is_refused_and_nothing_is_written` in `rust/tests/financial-integrity/tests/posting_door.rs` |
+
 # Ownership
 
 This file owns the Ledger Core `posting/validated_intent` contract for Ledger Services and durable adapter. Its source destination, `rust/crates/kernel/ledger-core/src/posting/validated_intent.rs`, is planned in the [pinned crate design](https://github.com/Benwellonedge28/Vimbai/blob/2187ba166dcc30a77bdfd54f24547caff9a3f0cb/rust/crates/kernel/ledger-core/LEDGER-DESIGN.md) and is not implemented at this commit.

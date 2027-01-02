@@ -1,3 +1,9 @@
+## As built, 2026-12-28
+
+This section describes the current code. Everything below it is the earlier design; where it says no Rust file exists, it is out of date.
+
+There is no Rust file for this page. Not built yet: a business cannot add its own language yet; `LocaleRegistry::build` takes any list when it can.
+
 # Ownership
 
 This file owns **manifest** for `internationalisation/extensions`. Planned target `src/extensions/manifest.rs` appears in the [pinned design](../../INTERNATIONALISATION-DESIGN.md) at source line 1890; no existing source is replaced.

@@ -1,3 +1,15 @@
+# temporal/effective_date.rs
+
+## As built, 2027-01-01
+
+The day an entry takes effect: a civil date, read strictly as YYYY-MM-DD, with no time and no zone. The time an entry was recorded is a different fact and decides nothing financial.
+
+| Rule | Where it is tested |
+| --- | --- |
+| A day is read only as year month day | `a_day_is_read_only_as_year_month_day` in this file |
+
+## The design
+
 <!-- Ledger Core effective date; planned design only, no implementation claimed. -->
 
 # Ownership

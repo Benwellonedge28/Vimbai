@@ -45,3 +45,7 @@ Carry EffectiveDate, KnowledgeCut, RecognitionDate, RecordingCut with schema ver
 # Testing
 
 **Proposed; NotRun.** ACC102-08 (NotRun). Given: An adjustment is recorded March 5 for February 28 economic effect. Expected: February as-known before March remains unchanged; a qualifying later effective view includes the correction with lineage. Separate synthetic fixture: Start a pinned reporting time read, then revoke the synthetic Book grant before the next page. Subsequent output contains no protected values and is not labelled complete.
+
+## As built, 2027-01-02
+
+Built in `temporal/reporting_time.rs`. Tested by `a_new_chart_revision_is_a_different_basis`.

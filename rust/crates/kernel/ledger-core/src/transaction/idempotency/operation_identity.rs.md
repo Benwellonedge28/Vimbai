@@ -1,3 +1,15 @@
+# src/transaction/idempotency/operation_identity.rs
+
+## As built, 2027-01-01
+
+An operation is identified by the Book and the id the caller gave it, and keeps that identity however often it is seen. Its title is never its key.
+
+| Rule | Where it is tested |
+| --- | --- |
+| One operation id in two books is two operations | `one_operation_id_in_two_books_is_two_operations` in this file |
+
+## The design
+
 # Ownership
 
 This file owns the transaction / idempotency / operation identity financial integrity contract over supplied exact records and independently supplied immutable evidence.

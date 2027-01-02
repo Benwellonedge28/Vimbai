@@ -53,3 +53,7 @@ New local acceptance (NotRun): Provide a qualified zero movement view and a view
 
 
 Historical reference LS94-03 (NotRun) is unresolved at the exact pinned master; no named original case was found. The local case above is newly specified, not a claim the historical case was recovered. Verify the module outcome and prove a refused operation does not advance the cut or mutate the source.
+
+## As built, 2027-01-01
+
+Built in `balance_result.rs`. Tested by `a_checked_zero_has_an_amount_and_a_partial_read_has_none`. The ledger kernel's own types are reused rather than made again.

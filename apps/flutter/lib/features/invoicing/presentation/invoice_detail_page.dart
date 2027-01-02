@@ -21,6 +21,7 @@ import 'package:vimbai_mobile_client/features/tax/data/sale_tax.dart';
 import 'package:vimbai_mobile_client/features/tax/data/tax_table.dart';
 import 'package:vimbai_mobile_client/features/invoicing/presentation/take_payment_in_sheet.dart';
 import 'package:vimbai_mobile_client/core/widgets/whole_amount.dart';
+import 'package:vimbai_mobile_client/core/locale/language.dart';
 
 class InvoiceDetailPage extends StatefulWidget {
   const InvoiceDetailPage({
@@ -109,10 +110,17 @@ class _InvoiceDetailPageState extends State<InvoiceDetailPage> {
       });
       _say(
         result.settled
-            ? '${_invoice.invoiceNumber} is settled. '
-                  'The sale itself posts in Journal entries.'
-            : '${result.amount.toDecimalString()} recorded. '
-                  '${result.outstanding.toDecimalString()} still to come in.',
+            ? context.sayWith(
+                '{invoicenumber} is settled. The sale itself posts in Journal entries.',
+                {'invoicenumber': _invoice.invoiceNumber},
+              )
+            : context.sayWith(
+                '{amount} recorded. {outstanding} still to come in.',
+                {
+                  'amount': result.amount.toDecimalString(),
+                  'outstanding': result.outstanding.toDecimalString(),
+                },
+              ),
       );
     } catch (failure) {
       if (!mounted) return;
@@ -145,8 +153,13 @@ class _InvoiceDetailPageState extends State<InvoiceDetailPage> {
     });
     if (entry != null) {
       _say(
-        '${entry.amount.toDecimalString()} is in ${entry.description}. '
-        'Its ledger entry is one tap on that receipt.',
+        context.sayWith(
+          '{value} is in {description}. Its ledger entry is one tap on that receipt.',
+          {
+            'value': (entry.amount.toDecimalString()).toString(),
+            'description': '${entry.description}',
+          },
+        ),
       );
     }
   }
@@ -178,8 +191,13 @@ class _InvoiceDetailPageState extends State<InvoiceDetailPage> {
       );
       if (owed == null || earned == null) {
         throw Exception(
-          'This Book\'s chart has no ${owed == null ? 'Accounts Receivable' : 'Sales'} account, '
-          'so the sale cannot be posted from here. Add one in Chart of accounts.',
+          owed == null
+              ? context.say(
+                  'This Book\'s chart has no Accounts Receivable account, so the sale cannot be posted from here. Add one in Chart of accounts.',
+                )
+              : context.say(
+                  'This Book\'s chart has no Sales account, so the sale cannot be posted from here. Add one in Chart of accounts.',
+                ),
         );
       }
       // the sale carries what the customer actually owes: a discount given before the invoice was raised is not revenue
@@ -222,29 +240,43 @@ class _InvoiceDetailPageState extends State<InvoiceDetailPage> {
             }
 
             return AlertDialog(
-              title: const Text('Post the sale'),
+              title: Text(context.say('Post the sale')),
               content: Column(
                 mainAxisSize: MainAxisSize.min,
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   Text(
-                    'Dr ${owed.accountNumber} ${owed.accountName}  ${total.toDecimalString()}',
+                    context
+                        .sayWith('Dr {accountnumber} {accountname}  {value}', {
+                          'accountnumber': '${owed.accountNumber}',
+                          'accountname': '${owed.accountName}',
+                          'value': (total.toDecimalString()).toString(),
+                        }),
                   ),
                   Text(
-                    'Cr ${earned.accountNumber} ${earned.accountName}  '
-                    '${(carried?.net ?? total).toDecimalString()}',
+                    context
+                        .sayWith('Cr {accountnumber} {accountname}  {value}', {
+                          'accountnumber': '${earned.accountNumber}',
+                          'accountname': '${earned.accountName}',
+                          'value': ((carried?.net ?? total).toDecimalString())
+                              .toString(),
+                        }),
                   ),
                   const SizedBox(height: 12),
                   Text(
-                    '${total.toDecimalString()} is what the customer pays. Any tax '
-                    'is taken out of it and each tax goes to its own account.',
+                    context.sayWith(
+                      '{value} is what the customer pays. Any tax is taken out of it and each tax goes to its own account.',
+                      {'value': (total.toDecimalString()).toString()},
+                    ),
                     style: Theme.of(ctx).textTheme.bodySmall,
                   ),
                   if (taxTrouble != null) ...[
                     const SizedBox(height: 8),
                     Text(
-                      'The taxes this Book charges could not be read, so this '
-                      'sale will be posted without tax. $taxTrouble',
+                      context.sayWith(
+                        'The taxes this Book charges could not be read, so this sale will be posted without tax. {taxtrouble}',
+                        {'taxtrouble': '${taxTrouble}'},
+                      ),
                       style: Theme.of(ctx).textTheme.bodySmall,
                     ),
                   ],
@@ -271,8 +303,10 @@ class _InvoiceDetailPageState extends State<InvoiceDetailPage> {
                   ],
                   const SizedBox(height: 12),
                   Text(
-                    'Reference ${_invoice.invoiceNumber}. Posted entries are corrected by reversing '
-                    'them, never edited.',
+                    context.sayWith(
+                      'Reference {invoicenumber}. Posted entries are corrected by reversing them, never edited.',
+                      {'invoicenumber': '${_invoice.invoiceNumber}'},
+                    ),
                     style: Theme.of(ctx).textTheme.bodySmall,
                   ),
                 ],
@@ -280,11 +314,11 @@ class _InvoiceDetailPageState extends State<InvoiceDetailPage> {
               actions: [
                 TextButton(
                   onPressed: () => Navigator.of(ctx).pop(false),
-                  child: const Text('Not now'),
+                  child: Text(context.say('Not now')),
                 ),
                 ElevatedButton(
                   onPressed: () => Navigator.of(ctx).pop(true),
-                  child: const Text('Post it'),
+                  child: Text(context.say('Post it')),
                 ),
               ],
             );
@@ -316,8 +350,13 @@ class _InvoiceDetailPageState extends State<InvoiceDetailPage> {
             _posted = true;
           });
           _say(
-            '${_invoice.invoiceNumber} is in the ledger, carried at '
-            '${posted.totalAmount} in this Book\'s money.',
+            context.sayWith(
+              '{invoicenumber} is in the ledger, carried at {totalamount} in this Book\'s money.',
+              {
+                'invoicenumber': '${_invoice.invoiceNumber}',
+                'totalamount': '${posted.totalAmount}',
+              },
+            ),
           );
         } catch (failure) {
           if (!mounted) return;
@@ -365,7 +404,11 @@ class _InvoiceDetailPageState extends State<InvoiceDetailPage> {
         _posting = false;
         _posted = true;
       });
-      _say('${_invoice.invoiceNumber} is in the ledger.');
+      _say(
+        context.sayWith('{invoicenumber} is in the ledger.', {
+          'invoicenumber': '${_invoice.invoiceNumber}',
+        }),
+      );
     } catch (failure) {
       if (!mounted) return;
       setState(() => _posting = false);
@@ -395,35 +438,57 @@ class _InvoiceDetailPageState extends State<InvoiceDetailPage> {
           : FloatingActionButton.extended(
               onPressed: _recording ? null : _recordPayment,
               icon: const Icon(Icons.payments_outlined),
-              label: const Text('Record a payment'),
+              label: Text(context.say('Record a payment')),
             ),
       body: ListView(
         padding: const EdgeInsets.all(16),
         children: [
           Text(
             _invoice.status == 'paid'
-                ? 'Settled'
-                : '${owing.toDecimalString()} still to come in',
+                ? context.say('Settled')
+                : context.sayWith('{value} still to come in', {
+                    'value': owing.toDecimalString(),
+                  }),
             style: Theme.of(context).textTheme.titleLarge,
           ),
           const SizedBox(height: 4),
-          Text('Raised ${_invoice.invoiceDate} · due ${_invoice.dueDate}'),
+          Text(
+            context.sayWith('Raised {invoicedate} · due {duedate}', {
+              'invoicedate': '${_invoice.invoiceDate}',
+              'duedate': '${_invoice.dueDate}',
+            }),
+          ),
           const SizedBox(height: 16),
-          _row('Total', _invoice.total.toDecimalString(), bold: true),
-          if (_invoice.billedAbroad) _row('Money', _invoice.currency),
+          _row(
+            context.say('Total'),
+            _invoice.total.toDecimalString(),
+            bold: true,
+          ),
+          if (_invoice.billedAbroad)
+            _row(context.say('Money'), _invoice.currency),
           if (_invoice.moneyWord.isNotEmpty)
             Text(
               _invoice.moneyWord,
               style: Theme.of(context).textTheme.bodySmall,
             ),
           if (!_invoice.discount.isZero)
-            _row('Less discount', '-${_invoice.discount.toDecimalString()}'),
+            _row(
+              context.say('Less discount'),
+              '-${_invoice.discount.toDecimalString()}',
+            ),
           if (!_invoice.discount.isZero)
-            _row('Owed', _invoice.due.toDecimalString(), bold: true),
-          _row('Paid', _invoice.paid.toDecimalString()),
-          _row('Still owing', owing.toDecimalString(), bold: true),
+            _row(
+              context.say('Owed'),
+              _invoice.due.toDecimalString(),
+              bold: true,
+            ),
+          _row(context.say('Paid'), _invoice.paid.toDecimalString()),
+          _row(context.say('Still owing'), owing.toDecimalString(), bold: true),
           const Divider(height: 32),
-          const Text('Lines', style: TextStyle(fontWeight: FontWeight.bold)),
+          Text(
+            context.say('Lines'),
+            style: TextStyle(fontWeight: FontWeight.bold),
+          ),
           const SizedBox(height: 8),
           for (final line in _invoice.lines)
             Padding(
@@ -432,8 +497,11 @@ class _InvoiceDetailPageState extends State<InvoiceDetailPage> {
                 children: [
                   Expanded(
                     child: Text(
-                      '${line.description} · ${line.quantity.toDecimalString()} at '
-                      '${line.unitPrice.toDecimalString()}',
+                      context.sayWith('{description} · {value} at {valuex}', {
+                        'description': '${line.description}',
+                        'value': (line.quantity.toDecimalString()).toString(),
+                        'valuex': (line.unitPrice.toDecimalString()).toString(),
+                      }),
                     ),
                   ),
                   WholeAmount(child: Text(line.amount.toDecimalString())),
@@ -444,12 +512,17 @@ class _InvoiceDetailPageState extends State<InvoiceDetailPage> {
           ListTile(
             contentPadding: EdgeInsets.zero,
             leading: const Icon(Icons.menu_book_outlined),
-            title: const Text('Post the sale to the ledger'),
+            title: Text(context.say('Post the sale to the ledger')),
             subtitle: Text(
               _posted
-                  ? 'This sale is in the ledger under reference ${_invoice.invoiceNumber}.'
-                  : 'Dr Accounts Receivable, Cr Sales, for ${_invoice.due.toDecimalString()}. '
-                        'You will see the entry before it is posted.',
+                  ? context.sayWith(
+                      'This sale is in the ledger under reference {invoicenumber}.',
+                      {'invoicenumber': _invoice.invoiceNumber},
+                    )
+                  : context.sayWith(
+                      'Dr Accounts Receivable, Cr Sales, for {value}. You will see the entry before it is posted.',
+                      {'value': _invoice.due.toDecimalString()},
+                    ),
             ),
             trailing: _posted
                 ? const Icon(Icons.check_circle_outline)
@@ -460,10 +533,12 @@ class _InvoiceDetailPageState extends State<InvoiceDetailPage> {
           ListTile(
             contentPadding: EdgeInsets.zero,
             leading: const Icon(Icons.undo),
-            title: const Text('Take this sale back'),
+            title: Text(context.say('Take this sale back')),
             subtitle: Text(
-              'Goods come back: the customer is credited ${_invoice.due.toDecimalString()} in '
-              'full, and the tax the sale carried leaves its own expense and what you owe.',
+              context.sayWith(
+                'Goods come back: the customer is credited {value} in full, and the tax the sale carried leaves its own expense and what you owe.',
+                {'value': (_invoice.due.toDecimalString()).toString()},
+              ),
             ),
             trailing: const Icon(Icons.chevron_right),
             onTap: () async {
@@ -478,9 +553,9 @@ class _InvoiceDetailPageState extends State<InvoiceDetailPage> {
           ),
           const SizedBox(height: 8),
           Text(
-            'Recording a payment here is bookkeeping against the invoice. The money reaching the '
-            'ledger is a journal entry, and this screen writes one through the same route as '
-            'Accounting does.',
+            context.say(
+              'Recording a payment here is bookkeeping against the invoice. The money reaching the ledger is a journal entry, and this screen writes one through the same route as Accounting does.',
+            ),
             style: Theme.of(context).textTheme.bodySmall,
           ),
           if (_toTakeIn != null) ...[
@@ -490,11 +565,14 @@ class _InvoiceDetailPageState extends State<InvoiceDetailPage> {
               child: ListTile(
                 leading: const Icon(Icons.savings_outlined),
                 title: Text(
-                  '${_toTakeIn!.toDecimalString()} is not in the cash book yet',
+                  context.sayWith('{value} is not in the cash book yet', {
+                    'value': (_toTakeIn!.toDecimalString()).toString(),
+                  }),
                 ),
-                subtitle: const Text(
-                  'The invoice knows it was paid. Record where the money went so the cash book '
-                  'knows it too.',
+                subtitle: Text(
+                  context.say(
+                    'The invoice knows it was paid. Record where the money went so the cash book knows it too.',
+                  ),
                 ),
                 trailing: _taking
                     ? const SizedBox(
@@ -557,17 +635,22 @@ class _PaymentDialogState extends State<_PaymentDialog> {
   void _give() {
     final typed = ExactAmount.tryParse(_amount.text.trim());
     if (typed == null) {
-      setState(() => _complaint = 'That is not a figure.');
+      setState(() => _complaint = context.say('That is not a figure.'));
       return;
     }
     if (typed.isZero) {
-      setState(() => _complaint = 'A payment has to be more than nothing.');
+      setState(
+        () =>
+            _complaint = context.say('A payment has to be more than nothing.'),
+      );
       return;
     }
     if (typed > widget.outstanding) {
       setState(
-        () => _complaint =
-            'That is more than the ${widget.outstanding.toDecimalString()} still owing.',
+        () => _complaint = context.sayWith(
+          'That is more than the {value} still owing.',
+          {'value': widget.outstanding.toDecimalString()},
+        ),
       );
       return;
     }
@@ -577,7 +660,7 @@ class _PaymentDialogState extends State<_PaymentDialog> {
   @override
   Widget build(BuildContext context) {
     return AlertDialog(
-      title: const Text('Record a payment'),
+      title: Text(context.say('Record a payment')),
       content: Column(
         mainAxisSize: MainAxisSize.min,
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -586,9 +669,11 @@ class _PaymentDialogState extends State<_PaymentDialog> {
             controller: _amount,
             keyboardType: const TextInputType.numberWithOptions(decimal: true),
             decoration: InputDecoration(
-              labelText: 'Amount received',
-              helperText:
-                  '${widget.outstanding.toDecimalString()} is still owing on this invoice',
+              labelText: context.say('Amount received'),
+              helperText: context.sayWith(
+                '{value} is still owing on this invoice',
+                {'value': (widget.outstanding.toDecimalString()).toString()},
+              ),
             ),
           ),
           if (_complaint != null) ...[
@@ -603,9 +688,9 @@ class _PaymentDialogState extends State<_PaymentDialog> {
       actions: [
         TextButton(
           onPressed: () => Navigator.of(context).pop(),
-          child: const Text('Not now'),
+          child: Text(context.say('Not now')),
         ),
-        ElevatedButton(onPressed: _give, child: const Text('Record it')),
+        ElevatedButton(onPressed: _give, child: Text(context.say('Record it'))),
       ],
     );
   }

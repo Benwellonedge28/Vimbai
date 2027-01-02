@@ -51,3 +51,7 @@ Historical named case `LS94-07` (NotRun), exact verified owner master line 12377
 File-specific proposed acceptance (NotRun): Expected E1,E2,E3 but observed E1,E3; return missing E2 and no inferred financial result.
 
 LS94-07 (NotRun), in the [owning master](../../../LEDGER-SERVICES-DESIGN.md). Verify the module outcome and prove a refused operation does not advance the cut or mutate the source.
+
+## As built, 2027-01-01
+
+Built in `verification.rs`. The ledger kernel's own types are reused rather than made again.

@@ -669,6 +669,37 @@ async fn an_entry_cannot_claim_money_the_book_never_kept() {
 }
 
 #[tokio::test]
+async fn an_entry_in_money_the_book_used_to_keep_is_taken_back_in_that_money() {
+    let book = Book::with_a_chart().await;
+    let entry = |status: &str| {
+        json!({"entry_date": "2026-03-01", "description": "Traded", "status": status, "recorded_in": "USD",
+               "lines": [{"account_number": "1000", "debit": "2", "credit": "0"},
+                         {"account_number": "4000", "debit": "0", "credit": "2"}]})
+    };
+    book.post("/accounting/journal-entries", entry("posted"))
+        .await;
+    book.changes_money(to_zwg()).await;
+    let before = book.balance("1000", "debit").await;
+    let later = book
+        .post("/accounting/journal-entries", entry("posted"))
+        .await;
+    assert_eq!(later["recorded_in"], json!("USD"), "{later}");
+    assert_ne!(book.balance("1000", "debit").await, before);
+    let id = later["id"].as_str().expect("an id");
+    let back = book
+        .post(
+            &format!("/accounting/journal-entries/{id}/reverse"),
+            json!({}),
+        )
+        .await;
+    // the ledger's door checks the reversal is the whole mirror, in the same money, before it is stamped
+    assert_eq!(back["recorded_in"], json!("USD"), "{back}");
+    assert_eq!(book.balance("1000", "debit").await, before);
+    let chain = book.get("/accounting/ledger/integrity").await;
+    assert!(!chain.to_string().contains("\"valid\":false"), "{chain}");
+}
+
+#[tokio::test]
 async fn cash_that_was_rounded_clears_the_whole_debt_and_the_cent_is_kept_apart() {
     let book = Book::open("CAD").await;
     let receipt = |number: &str, amount: &str, cash: &str| {

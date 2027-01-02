@@ -368,18 +368,35 @@ impl<'a, G: Graph + ?Sized> EngineActions<'a, G> {
                 ));
             }
         }
-        let asked = json!({"period": period, "closes_on": closes_on, "closed_by": "automation"});
-        match accounting::periods::close_period(self.graph, self.scope, &asked) {
-            Ok(closed) => Ok(json!({
+        use accounting::periods::AutomaticClose;
+        match accounting::periods::close_automatically(self.graph, self.scope, &period, &closes_on)
+        {
+            Ok(AutomaticClose::Closed(closed)) => Ok(json!({
                 "period": period,
                 "closed": true,
+                "outcome": "closed",
                 "closed_on": closes_on,
                 "record": closed,
             })),
-            Err(StoreError::Invalid(reason)) if reason.contains("already closed") => Ok(json!({
+            Ok(AutomaticClose::AlreadyClosed { closes_on }) => Ok(json!({
                 "period": period,
                 "closed": true,
+                "outcome": "already_closed",
                 "already closed": true,
+                "closed_on": closes_on,
+            })),
+            // a person reopened this month; the clock says so and leaves it open
+            Ok(AutomaticClose::HeldOpen {
+                reopened_on,
+                reason,
+                record_id,
+            }) => Ok(json!({
+                "period": period,
+                "closed": false,
+                "outcome": "held_open",
+                "reopened_on": reopened_on,
+                "reopen_reason": reason,
+                "reopening": record_id,
             })),
             Err(other) => Err(format!("{period} could not be closed: {other}")),
         }

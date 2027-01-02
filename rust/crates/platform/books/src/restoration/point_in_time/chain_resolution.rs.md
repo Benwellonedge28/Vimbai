@@ -45,3 +45,7 @@ Version `snapshot_revision`, `backup_ref`, `original_operation_id`, `writer_epoc
 # Testing
 
 **Proposed; NotRun.** Exercise a qualifying fixture and one counterexample at this boundary: For chain resolution, distinguish duplicate from divergent revision and keep all competing evidenced variants until approved resolution. The latter must retain prior qualified state and cannot grant authority.
+
+## As built, 2027-01-02
+
+Built in `chain_resolution.rs`. Tested by `a_gap_before_the_target_is_named`.

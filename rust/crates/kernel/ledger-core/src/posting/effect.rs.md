@@ -1,3 +1,15 @@
+# src/posting/effect.rs
+
+## As built, 2027-01-01
+
+An effect: one committed entry, by its identity in its Book, with the movements it makes. Validated is not committed; an effect is made only from an entry a store has confirmed.
+
+| Rule | Where it is tested |
+| --- | --- |
+| An effect exists only for an entry a store confirmed | `an_effect_exists_only_for_an_entry_a_store_confirmed` in this file |
+
+## The design
+
 # Ownership
 
 This file owns the Ledger Core `posting/effect` contract for Ledger Services and durable adapter. Its source destination, `rust/crates/kernel/ledger-core/src/posting/effect.rs`, is planned in the [pinned crate design](https://github.com/Benwellonedge28/Vimbai/blob/2187ba166dcc30a77bdfd54f24547caff9a3f0cb/rust/crates/kernel/ledger-core/LEDGER-DESIGN.md) and is not implemented at this commit.

@@ -2817,6 +2817,27 @@ right, under `src/`, and is not a file to create. The first file listed holds th
 
 ### Still open
 
-- The Unicode and CLDR version and library are not chosen.
+- The Unicode and CLDR version and library are not chosen. Until then the crate holds Vimbai's own table of four languages and four regions,
+  with the separators and group sizes their speakers use, and no CLDR file.
 
-No test named in this design has been run.
+### As built, 2026-12-28
+
+The crate `vimbai_internationalisation` exists with `foundation`, `locales`, `negotiation`, `formatting/numbers`, `formatting/monetary`,
+`parsing/numbers`, `messages` and `providers`. Every page of the crate says what was built and where it is tested, where its subject lives, or why
+it was not built. `tests/suite.rs` runs the test files, as this design decided.
+
+| Case | Test |
+| --- | --- |
+| I0, showing an amount never changes it | `a_number_rounded_for_show_is_marked_shortened_and_left_as_it_was` in `tests/financial_presentation/display_precision.rs`; the crate takes and gives only exact text |
+| I1, a supported language asked for wins; a fallback is traced; with none named nothing is chosen | `tests/conformance/locale_resolution.rs`; a fallback loop is refused in `src/locales/registry.rs` |
+| I3, 123456789012345678901.550001 in two languages; `1,234` without a language; anything left over | `tests/financial_presentation/large_amounts.rs` and `ambiguous_amounts.rs` |
+| I4, a missing amount stops a message; a translation must keep every place | `tests/interoperability/message_catalogues.rs` |
+
+- The first user is the app in French, Portuguese and Spanish. A person chooses the language on the page "Language"; until they do, the phone's own
+  language is used when it is held, and English otherwise. The home page and every service a Book offers are in each language, and a word a language
+  does not have is shown in English, never blank. Amounts are written from exact text with every digit, the way the chosen language writes them.
+- The app's table of languages, `apps/flutter/lib/core/locale/held_locales.g.dart`, and the amounts it is tested against,
+  `apps/flutter/test/core/locale/expected_amounts.json`, are written by this crate (`providers/snapshot.rs`), so the app and the engine write an
+  amount the same way.
+- Not built: I2 (text normalisation) and I5 (older editions held side by side) wait for the Unicode choice and a second edition. Dates, plurals,
+  names, addresses, scripts other than Latin, right-to-left text, sorting and look-alike letters wait for a first user or for that choice.

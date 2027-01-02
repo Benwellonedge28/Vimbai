@@ -267,7 +267,7 @@ pub fn list_reserves<G: Graph + ?Sized>(
     scope: &BookScope,
     company_id: Option<&str>,
 ) -> Result<Value, StoreError> {
-    let rows = Records::new(graph, GENERAL_RESERVE).list(scope, 1000)?;
+    let rows = Records::new(graph, GENERAL_RESERVE).all_or_page(scope, 1000)?;
     Ok(Value::Array(match company_id {
         Some(company) => rows
             .into_iter()

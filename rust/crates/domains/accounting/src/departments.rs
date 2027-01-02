@@ -840,7 +840,7 @@ pub fn department_financials<G: Graph + ?Sized>(
             .collect::<String>()
     );
     let cache = Records::new(graph, DEPARTMENT_FINANCIALS);
-    for row in cache.list(scope, 1000)? {
+    for row in cache.all_or_page(scope, 1000)? {
         if field(&row, "cache_key") == cache_key {
             cache.delete(scope, field(&row, "id"))?;
         }

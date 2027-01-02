@@ -55,3 +55,7 @@ Carry the schema version, scoped IDs and actual grade with CallerContext, Scope,
 **File-specific proposed acceptance (NotRun):** Two mock context records same label but distinct request IDs and supplied context editions; reader keeps both and does not decide access.
 
 Original acceptance trace: `LS96-06`. This is design qualification only; execution and owner acceptance remain NotRun.
+
+## As built, 2027-01-01
+
+Built in `caller_context.rs`. Tested by `two_records_with_one_actor_keep_their_requests_and_a_resume_by_another_is_refused`. The ledger kernel's own types are reused rather than made again.

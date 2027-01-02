@@ -1,3 +1,13 @@
+## As built, 2026-12-30
+
+This section describes the current code. Everything below it is the earlier design; where it says no Rust file exists, it is out of date.
+
+`as_known`: the events written down by a day, without those a correction written down by then replaced. A later correction leaves an earlier reading as it was (D141-C).
+
+| Rule | Where it is tested |
+| --- | --- |
+| A correction recorded later never changes the earlier reading | `a_correction_recorded_later_changes_the_later_reading_and_never_the_earlier_one_and_a_replay_counts_once` in `tests.rs` |
+
 <!-- Economic_Events historical reconstruction contract; planned design only, no implementation claimed. -->
 
 # Ownership

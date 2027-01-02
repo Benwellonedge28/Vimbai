@@ -1,3 +1,11 @@
+# tests/support/policies.rs
+
+## As built, 2027-01-01
+
+Policy editions for the integration tests. Edition A and a changed edition B are different records with different expected results; nothing here evaluates a real policy.
+
+## The design
+
 # Ownership
 
 This file owns synthetic declarative fixture policy edition and expected outcome records for the kernel/ledger-core/tests/support test fixture contract. The exact planned path is identified at [`rust/crates/kernel/ledger-core/LEDGER-DESIGN.md`](../../LEDGER-DESIGN.md#L1833). It establishes a documentary contract and proposed qualification criterion, not current executable behavior.

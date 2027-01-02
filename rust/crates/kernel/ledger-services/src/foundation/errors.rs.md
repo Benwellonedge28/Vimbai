@@ -55,3 +55,7 @@ Historical named case `LS97-09` (NotRun), exact verified Candidate 100 owner mas
 File-specific proposed acceptance (NotRun): Two synthetic reads yield unavailable and refused results; mapped error categories remain distinct without fallback zero.
 
 [LS97-09 acceptance](../../LEDGER-SERVICES-DESIGN.md) (NotRun). In this module, contrast same-looking values with different namespaces, editions, or evidence grade. Check the stated invariant, typed result or refusal, comparable cut and absence of unintended writes.
+
+## As built, 2027-01-01
+
+Built in `errors.rs`. Tested by `unavailable_and_refused_stay_distinct_without_a_fallback_zero`. The ledger kernel's own types are reused rather than made again.

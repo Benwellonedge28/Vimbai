@@ -45,3 +45,7 @@ Carry the schema version, scoped IDs and actual grade with ScopedAccountId, Char
 # Testing
 
 **Proposed; NotRun.** LS96-02 acceptance (NotRun). In this module, resolve the same account before and after a chart revision, then introduce a different namespace or invalid hierarchy and verify the applicable result. Check the stated invariant, typed result or refusal, comparable cut and absence of unintended writes. Named owner fixture LS96-02: Given: The revenue account is renamed and reparented. A prior report used an older chart edition and recorded that edition. Expected: Read old descriptors and hierarchy under their original IDs and edition; a request using a cross-chart parent is refused, not resolved by label.
+
+## As built, 2027-01-01
+
+Built in `effective_assignment.rs`. Tested by `overlapping_assignments_are_refused_on_the_day_they_overlap`. The ledger kernel's own types are reused rather than made again.

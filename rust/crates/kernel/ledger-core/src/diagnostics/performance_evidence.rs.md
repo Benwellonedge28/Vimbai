@@ -1,3 +1,15 @@
+# diagnostics/performance_evidence.rs
+
+## As built, 2027-01-01
+
+How much work a check took, read from its budget before and after. Reported as evidence; it never changes a result.
+
+| Rule | Where it is tested |
+| --- | --- |
+| The work a check spent is reported and its result is unchanged | `the_work_a_check_spent_is_reported_and_its_result_is_unchanged` in this file |
+
+## The design
+
 # Ownership
 
 This file owns the Ledger Core `diagnostics/performance_evidence` contract for authorized operator or reviewer. Its implementation or test destination, `rust/crates/kernel/ledger-core/src/diagnostics/performance_evidence.rs`, is planned in the [pinned crate design](https://github.com/Benwellonedge28/Vimbai/blob/2187ba166dcc30a77bdfd54f24547caff9a3f0cb/rust/crates/kernel/ledger-core/LEDGER-DESIGN.md) and is not implemented at this commit.

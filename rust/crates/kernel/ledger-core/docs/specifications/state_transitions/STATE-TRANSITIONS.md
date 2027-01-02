@@ -1,5 +1,53 @@
 # Vimbai Ledger Core — State Transitions
 
+## As built, 2027-01-01
+
+This section states what the code and tests show today. The design below it is kept as written.
+
+### Purpose
+
+The states a posting request passes through and which moves between them are allowed. Requirements: sections 11 to 13, 53 and 58 of
+[RECONCILED-REQUIREMENTS.md](../../../RECONCILED-REQUIREMENTS.md).
+
+### States
+
+| State | Meaning | Durable? |
+| --- | --- | --- |
+| Draft | An entry being written; may be edited or discarded | Yes, in Accounting's drafts, outside the journal |
+| Validated | The kernel's door accepted it: scope, lines, balance, reversal, repeat | No: a value in memory (`posting::ValidatedIntent`) |
+| Committed | Stored with its commitment linked to the one before it | Yes, in the store |
+| Rejected | The door refused it, with a typed reason | No journal record |
+| Already posted | The same operation with the same content was committed earlier | No new record; the earlier one is answered |
+| Uncertain | The store was asked to commit and no answer came back | Resolved by reading, never by guessing |
+| Reversed | A committed entry that a later committed reversal takes back | The entry itself is unchanged |
+
+### Allowed transitions
+
+| From | To | Precondition |
+| --- | --- | --- |
+| Draft | Validated | The door's checks pass (`validate_posting`, `admit_stored`) |
+| Draft | Rejected | Any check fails |
+| Validated | Committed | The store writes the entry, its lines and its commitment in one transaction, and the predecessor is still the tip |
+| Validated | Uncertain | The write's outcome is unknown |
+| Uncertain | Committed or Rejected | A read finds the entry by its operation, or finds it absent and the request is made again |
+| Committed | Reversed | A reversal of it is committed; at most once |
+| Any request | Already posted | Its operation was committed with the same content |
+
+### Forbidden transitions
+
+- Committed → Draft, Committed → changed, Committed → removed (LC-012, LC-013).
+- Reversed → Reversed again (`AlreadyReversed`).
+- Validated → Committed when the tip moved since validation: the commitment names the old predecessor and would fork the history; the
+  request is validated again against the new tip.
+- Uncertain → Committed by assumption (LC-023, LC-024).
+
+### Durable execution
+
+Validation is pure and repeatable; commitment is the only step with an effect, and it is the store's (Database, P18). The kernel never
+reports Committed: it returns a validated intent, and only a store receipt says an entry was committed.
+
+## The design
+
 **Status:** proposed normative design; implementation and independent qualification pending.
 
 **Authority:** `LEDGER-DESIGN.md`, sections 11–13, 53, 58; latest alias dispositions control physical paths.

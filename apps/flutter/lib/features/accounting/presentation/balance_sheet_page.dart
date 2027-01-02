@@ -4,6 +4,7 @@
 // section lists only the accounts carrying a balance, because a starter chart's zeros are not information. A Book with
 // nothing in it says so instead of claiming a check passed, and a failed read is never shown as an empty sheet.
 import 'package:flutter/material.dart';
+import 'package:vimbai_mobile_client/features/reporting_standard/presentation/reporting_standard_page.dart';
 import 'package:intl/intl.dart';
 
 import 'package:vimbai_mobile_client/core/widgets/could_not_read.dart';
@@ -118,6 +119,7 @@ class _BalanceSheetPageState extends State<BalanceSheetPage> {
           _section(position.equity),
           const SizedBox(height: 12),
           _identity(position),
+          PreparedUnderLine(day: _asOf.toIso8601String().substring(0, 10)),
         ],
       ),
     );

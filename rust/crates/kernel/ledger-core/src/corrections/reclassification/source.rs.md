@@ -1,3 +1,15 @@
+# src/corrections/reclassification/source.rs
+
+## As built, 2027-01-01
+
+Where a reclassification moves an amount from: the account, currency and classification edition, and how much may be moved.
+
+| Rule | Where it is tested |
+| --- | --- |
+| No more than the eligible amount is moved | `no_more_than_the_eligible_amount_is_moved` in this file |
+
+## The design
+
 # Ownership
 
 This file owns the corrections / reclassification / source financial integrity contract over supplied exact records and independently supplied immutable evidence.

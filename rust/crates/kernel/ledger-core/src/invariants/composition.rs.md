@@ -1,3 +1,15 @@
+# src/invariants/composition.rs
+
+## As built, 2027-01-01
+
+Every mandatory check is run and judged on its own. One that passes never stands in for another, and the entry passes only when all of them pass.
+
+| Rule | Where it is tested |
+| --- | --- |
+| A balanced entry in the wrong book still fails | `a_balanced_entry_in_the_wrong_book_still_fails` in this file |
+
+## The design
+
 <!-- Ledger Core composition; planned design only, no implementation claimed. -->
 
 # Ownership

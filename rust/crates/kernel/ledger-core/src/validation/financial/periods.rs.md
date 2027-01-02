@@ -1,3 +1,15 @@
+# src/validation/financial/periods.rs
+
+## As built, 2027-01-01
+
+The entry's day must fall in the period snapshot it was checked against. A snapshot of another period says nothing about this entry, and the check never opens or closes a period.
+
+| Rule | Where it is tested |
+| --- | --- |
+| A february day checked against january is refused | `a_february_day_checked_against_january_is_refused` in this file |
+
+## The design
+
 # Ownership
 
 This file owns the validation / financial / periods financial integrity contract over supplied exact records and independently supplied immutable evidence.

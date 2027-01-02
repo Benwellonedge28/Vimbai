@@ -1,5 +1,11 @@
 # integrity/proofs: portable proofs about a history
 
+## As built, 2027-01-01
+
+Inclusion and consistency proofs. Only their versioning is built: with no proof format approved, every proof is refused.
+
+## The design
+
 Design only. Every test is **NotRun**. Parent: [integrity](../mod.rs.md). Inclusion and consistency proofs are conditional on an
 approved [Merkle profile](../merkle/mod.rs.md). Segment and completeness proofs need only the chain and a checkpoint.
 

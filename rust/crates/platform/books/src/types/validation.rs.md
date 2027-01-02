@@ -45,3 +45,7 @@ Version profile input validation with Book ID, policy revision, evidence cut and
 # Testing
 
 **Proposed; NotRun.** Two configurations claiming Household alias require correction.
+
+## As built, 2027-01-02
+
+Built in `validation.rs`. Tested by `an_alias_for_two_profiles_or_an_unknown_profile_is_refused`.

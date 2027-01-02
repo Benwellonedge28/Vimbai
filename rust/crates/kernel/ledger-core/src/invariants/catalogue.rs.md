@@ -1,3 +1,15 @@
+# src/invariants/catalogue.rs
+
+## As built, 2027-01-01
+
+Which checks each kind of effect must pass, by name, so a kind cannot quietly skip one. A reversal passes every check an entry does, and the mirror check besides.
+
+| Rule | Where it is tested |
+| --- | --- |
+| A reversal is held to every check an entry is and more | `a_reversal_is_held_to_every_check_an_entry_is_and_more` in this file |
+
+## The design
+
 <!-- Ledger Core catalogue; planned design only, no implementation claimed. -->
 
 # Ownership

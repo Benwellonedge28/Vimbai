@@ -105,3 +105,7 @@ Carry FundId, RestrictionEdition, ExactPosition, DurableEffect with schema versi
 ## Testing
 
 **Proposed; NotRun.** Plan ceiling 80 and observed eligible usage 45 are separate. Proposed additional 10 leaves original usage and plan unchanged.
+
+## As built, 2027-01-02
+
+Built in `public_sector/budgetary_accounting.rs`. Tested by `the_four_measures_stay_apart`.

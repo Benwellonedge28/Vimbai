@@ -45,3 +45,7 @@ Carry OwnerScope, Declaration, EquityComponent, DurableEffect with schema versio
 # Testing
 
 **Proposed; NotRun.** ACC103-08 (NotRun). Given: A USD 100 dividend is declared and local history shows a posted liability, but there is no verified payment receipt. Expected: Retain declaration and qualified payable effect; payment remains unknown and must not modify legal share records. Separate synthetic fixture: A 50% share record with no paid capital evidence does not qualify as any contributed amount, even when assumed capital would numerically match another owner's confirmed entry.
+
+## As built, 2027-01-02
+
+Built in `equity/ownership_contributions.rs`. Tested by `a_percentage_is_not_capital`.

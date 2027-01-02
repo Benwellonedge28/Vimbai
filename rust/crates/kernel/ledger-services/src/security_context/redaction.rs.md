@@ -55,3 +55,7 @@ Carry the schema version, scoped IDs and actual grade with ActorRef, ScopedResou
 **File-specific proposed acceptance (NotRun):** Mock response metadata includes explicit redacted, absent and zero markers for unrelated dummy fields; assert those statuses remain distinct and no raw hidden field is serialized.
 
 Original acceptance trace: `LS97-06`. This is design qualification only; execution and owner acceptance remain NotRun.
+
+## As built, 2027-01-01
+
+Built in `redaction.rs`. The ledger kernel's own types are reused rather than made again.

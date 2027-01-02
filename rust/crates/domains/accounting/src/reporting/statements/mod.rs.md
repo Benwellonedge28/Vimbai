@@ -45,3 +45,7 @@ Version the applicable `StatementKind, CoverageState, LedgerCut, PolicyRevision,
 # Testing
 
 **Proposed; NotRun.** **Reporting / NotRun.** Two trial balances sum to USD 100 debit and USD 100 credit. One omits a balanced USD 20 entry required by the coverage manifest; only the complete view may be marked complete. Separate synthetic fixture: A correctly rendered statement is missing one required report cut. Keep the artifact separate from a qualified statement and suppress publication claims.
+
+## As built, 2027-01-02
+
+Built in `reporting/statements.rs`. Tested by `statements_share_one_cut`.

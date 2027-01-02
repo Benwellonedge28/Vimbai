@@ -171,7 +171,7 @@ pub fn scenarios_for_company(
     let wanted = company_id.to_string();
     Ok(Value::Array(
         kept(graph, SCENARIO)
-            .list(scope, 2000)?
+            .all_or_page(scope, 2000)?
             .into_iter()
             .filter(|row| field(row, "company_id") == wanted)
             .collect(),
@@ -185,7 +185,7 @@ pub fn compare_assumptions(
     company_id: &str,
 ) -> Result<Value, StoreError> {
     let scenarios: Vec<Value> = kept(graph, SCENARIO)
-        .list(scope, 2000)?
+        .all_or_page(scope, 2000)?
         .into_iter()
         .filter(|row| field(row, "company_id") == company_id)
         .collect();

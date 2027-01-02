@@ -45,3 +45,7 @@ Serialize scope, immutable revision, evidence cut and status separately from dis
 # Testing
 
 **Proposed; NotRun.** Synthetic: Equal Book counts with crossed membership owners block migration. Verify no new execution or external publication.
+
+## As built, 2027-01-02
+
+Built in `legacy_membership.rs`. Tested by `equal_counts_with_owners_crossed_are_caught`.

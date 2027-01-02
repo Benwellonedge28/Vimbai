@@ -14,6 +14,7 @@ import 'package:vimbai_mobile_client/features/invoicing/presentation/invoice_det
 import 'package:vimbai_mobile_client/features/invoicing/presentation/who_owes_what_page.dart';
 import 'package:vimbai_mobile_client/core/widgets/whole_amount.dart';
 import 'package:vimbai_mobile_client/features/working_days/data/working_days.dart';
+import 'package:vimbai_mobile_client/core/locale/language.dart';
 import 'package:vimbai_mobile_client/features/year_end/data/financial_year.dart'
     show yearDayWords;
 
@@ -93,7 +94,10 @@ class _InvoicesPageState extends State<InvoicesPage> {
     );
     if (raised == null || !mounted) return;
     _say(
-      '${raised.invoiceNumber} raised for ${raised.total.toDecimalString()}',
+      context.sayWith('{invoicenumber} raised for {total}', {
+        'invoicenumber': '${raised.invoiceNumber}',
+        'total': raised.total.toDecimalString(),
+      }),
     );
     await _load();
   }
@@ -113,10 +117,10 @@ class _InvoicesPageState extends State<InvoicesPage> {
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(
-        title: const Text('Sales invoices'),
+        title: Text(context.say('Sales invoices')),
         actions: [
           IconButton(
-            tooltip: 'Who owes what',
+            tooltip: context.say('Who owes what'),
             onPressed: () => Navigator.of(context).push(
               MaterialPageRoute(
                 builder: (_) => WhoOwesWhatPage(service: _invoices),
@@ -129,7 +133,7 @@ class _InvoicesPageState extends State<InvoicesPage> {
       floatingActionButton: FloatingActionButton.extended(
         onPressed: _customers.isEmpty && _held != null ? null : _raise,
         icon: const Icon(Icons.receipt_long),
-        label: const Text('Raise an invoice'),
+        label: Text(context.say('Raise an invoice')),
       ),
       body: _body(),
     );
@@ -138,7 +142,11 @@ class _InvoicesPageState extends State<InvoicesPage> {
   Widget _body() {
     if (_loading) return const Center(child: CircularProgressIndicator());
     if (_error != null) {
-      return CouldNotRead(what: 'The invoices', error: _error, onRetry: _load);
+      return CouldNotRead(
+        what: context.say('The invoices'),
+        error: _error,
+        onRetry: _load,
+      );
     }
     final held = _held ?? const <Invoice>[];
     if (held.isEmpty) {
@@ -150,14 +158,15 @@ class _InvoicesPageState extends State<InvoicesPage> {
             children: [
               const Icon(Icons.receipt_long, size: 48),
               const SizedBox(height: 12),
-              const Text(
-                'No invoices raised yet',
+              Text(
+                context.say('No invoices raised yet'),
                 style: TextStyle(fontWeight: FontWeight.bold),
               ),
               const SizedBox(height: 6),
-              const Text(
-                'An invoice bills a customer for what you sold them. Raising one here does not post to the ledger: '
-                'the entry that records the sale is still yours to make in Journal entries.',
+              Text(
+                context.say(
+                  'An invoice bills a customer for what you sold them. Raising one here does not post to the ledger: the entry that records the sale is still yours to make in Journal entries.',
+                ),
                 textAlign: TextAlign.center,
               ),
             ],
@@ -173,9 +182,18 @@ class _InvoicesPageState extends State<InvoicesPage> {
           padding: const EdgeInsets.fromLTRB(16, 12, 16, 4),
           child: Text(
             owing.isZero
-                ? 'Nothing is owing on this Book\'s invoices.'
-                : '${owing.toDecimalString()} still to come in across ${held.length} '
-                      '${held.length == 1 ? 'invoice' : 'invoices'}.',
+                ? context.say('Nothing is owing on this Book\'s invoices.')
+                : held.length == 1
+                ? context.sayWith('{owing} still to come in on 1 invoice.', {
+                    'owing': owing.toDecimalString(),
+                  })
+                : context.sayWith(
+                    '{owing} still to come in across {count} invoices.',
+                    {
+                      'owing': owing.toDecimalString(),
+                      'count': '${held.length}',
+                    },
+                  ),
             style: Theme.of(context).textTheme.titleSmall,
           ),
         ),
@@ -392,14 +410,17 @@ class _RaiseInvoiceSheetState extends State<_RaiseInvoiceSheet> {
         .toList();
     if (held.isEmpty) {
       setState(
-        () => _complaint =
-            'Give at least one line a description, a quantity and a price.',
+        () => _complaint = context.say(
+          'Give at least one line a description, a quantity and a price.',
+        ),
       );
       return;
     }
     if (_due.isBefore(_raised)) {
       setState(
-        () => _complaint = 'The due date cannot be before the invoice date.',
+        () => _complaint = context.say(
+          'The due date cannot be before the invoice date.',
+        ),
       );
       return;
     }
@@ -409,7 +430,7 @@ class _RaiseInvoiceSheetState extends State<_RaiseInvoiceSheet> {
       if (customer == null) {
         final name = _newCustomer.text.trim();
         if (name.isEmpty) {
-          throw Exception('Choose a customer, or name a new one.');
+          throw Exception(context.say('Choose a customer, or name a new one.'));
         }
         customer = await widget.service.createCustomer(name);
       }
@@ -449,12 +470,18 @@ class _RaiseInvoiceSheetState extends State<_RaiseInvoiceSheet> {
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         const SizedBox(height: 4),
-        const Text('Discount', style: TextStyle(fontWeight: FontWeight.bold)),
+        Text(
+          context.say('Discount'),
+          style: TextStyle(fontWeight: FontWeight.bold),
+        ),
         for (final one in automatic)
           Padding(
             padding: const EdgeInsets.only(top: 6),
             child: Text(
-              '${one.reading} The engine gives this without being asked.',
+              context.sayWith(
+                '{reading} The engine gives this without being asked.',
+                {'reading': '${one.reading}'},
+              ),
               style: theme.textTheme.bodySmall,
             ),
           ),
@@ -479,9 +506,11 @@ class _RaiseInvoiceSheetState extends State<_RaiseInvoiceSheet> {
         TextField(
           controller: _oneOff,
           keyboardType: const TextInputType.numberWithOptions(decimal: true),
-          decoration: const InputDecoration(
-            labelText: 'A one-off discount',
-            helperText: 'Off the total, before tax. Leave empty for none.',
+          decoration: InputDecoration(
+            labelText: context.say('A one-off discount'),
+            helperText: context.say(
+              'Off the total, before tax. Leave empty for none.',
+            ),
           ),
           onChanged: (_) => _refreshQuote(),
         ),
@@ -493,21 +522,21 @@ class _RaiseInvoiceSheetState extends State<_RaiseInvoiceSheet> {
         TextField(
           controller: _money,
           textCapitalization: TextCapitalization.characters,
-          decoration: const InputDecoration(
-            labelText: 'Billed in another money',
-            helperText:
-                'A code such as USD. Leave empty when the customer pays in '
-                'the money this Book keeps.',
+          decoration: InputDecoration(
+            labelText: context.say('Billed in another money'),
+            helperText: context.say(
+              'A code such as USD. Leave empty when the customer pays in the money this Book keeps.',
+            ),
           ),
         ),
         TextField(
           controller: _rate,
           keyboardType: const TextInputType.numberWithOptions(decimal: true),
-          decoration: const InputDecoration(
-            labelText: 'The rate',
-            helperText:
-                'What one unit of that money is worth in the Book\'s money. '
-                'Needed whenever a money is named.',
+          decoration: InputDecoration(
+            labelText: context.say('The rate'),
+            helperText: context.say(
+              'What one unit of that money is worth in the Book\'s money. Needed whenever a money is named.',
+            ),
           ),
         ),
       ],
@@ -528,23 +557,23 @@ class _RaiseInvoiceSheetState extends State<_RaiseInvoiceSheet> {
           crossAxisAlignment: CrossAxisAlignment.start,
           mainAxisSize: MainAxisSize.min,
           children: [
-            const Text(
-              'Raise an invoice',
+            Text(
+              context.say('Raise an invoice'),
               style: TextStyle(fontSize: 20, fontWeight: FontWeight.bold),
             ),
             const SizedBox(height: 12),
             TextField(
               controller: _number,
-              decoration: const InputDecoration(
-                labelText: 'Invoice number',
-                helperText: 'How the Book will name this invoice',
+              decoration: InputDecoration(
+                labelText: context.say('Invoice number'),
+                helperText: context.say('How the Book will name this invoice'),
               ),
             ),
             const SizedBox(height: 12),
             if (widget.customers.isNotEmpty)
               DropdownButtonFormField<InvoiceCustomer>(
                 initialValue: _customer,
-                decoration: const InputDecoration(labelText: 'Customer'),
+                decoration: InputDecoration(labelText: context.say('Customer')),
                 items: [
                   for (final customer in widget.customers)
                     DropdownMenuItem(
@@ -558,12 +587,16 @@ class _RaiseInvoiceSheetState extends State<_RaiseInvoiceSheet> {
                 },
               ),
             if (widget.customers.isEmpty) ...[
-              const Text(
-                'This Book has no customers yet, so name the first one here.',
+              Text(
+                context.say(
+                  'This Book has no customers yet, so name the first one here.',
+                ),
               ),
               TextField(
                 controller: _newCustomer,
-                decoration: const InputDecoration(labelText: 'Customer name'),
+                decoration: InputDecoration(
+                  labelText: context.say('Customer name'),
+                ),
               ),
             ],
             const SizedBox(height: 12),
@@ -572,14 +605,20 @@ class _RaiseInvoiceSheetState extends State<_RaiseInvoiceSheet> {
                 Expanded(
                   child: OutlinedButton(
                     onPressed: () => _pickDate(raised: true),
-                    child: Text('Raised ${_short(_raised)}'),
+                    child: Text(
+                      context.sayWith('Raised {day}', {'day': _short(_raised)}),
+                    ),
                   ),
                 ),
                 const SizedBox(width: 8),
                 Expanded(
                   child: OutlinedButton(
                     onPressed: () => _pickDate(raised: false),
-                    child: Text('Due ${_short(_due)}'),
+                    child: Text(
+                      context.sayWith('Payment due {day}', {
+                        'day': _short(_due),
+                      }),
+                    ),
                   ),
                 ),
               ],
@@ -588,19 +627,30 @@ class _RaiseInvoiceSheetState extends State<_RaiseInvoiceSheet> {
               Wrap(
                 crossAxisAlignment: WrapCrossAlignment.center,
                 children: [
-                  Text('Due on a day you do not work: $why.'),
+                  Text(
+                    context.sayWith('Due on a day you do not work: {why}.', {
+                      'why': '${why}',
+                    }),
+                  ),
                   if (next != null)
                     TextButton(
                       onPressed: () {
                         setState(() => _due = next);
                         _askAboutDue();
                       },
-                      child: Text('Make it ${yearDayWords(next)}'),
+                      child: Text(
+                        context.sayWith('Make it {day}', {
+                          'day': yearDayWords(next),
+                        }),
+                      ),
                     ),
                 ],
               ),
             const SizedBox(height: 16),
-            const Text('Lines', style: TextStyle(fontWeight: FontWeight.bold)),
+            Text(
+              context.say('Lines'),
+              style: TextStyle(fontWeight: FontWeight.bold),
+            ),
             for (var index = 0; index < _lines.length; index++)
               Padding(
                 padding: const EdgeInsets.only(top: 8),
@@ -612,14 +662,14 @@ class _RaiseInvoiceSheetState extends State<_RaiseInvoiceSheet> {
                         Expanded(
                           child: TextField(
                             controller: _lines[index].description,
-                            decoration: const InputDecoration(
-                              labelText: 'What was sold',
+                            decoration: InputDecoration(
+                              labelText: context.say('What was sold'),
                             ),
                           ),
                         ),
                         if (_lines.length > 1)
                           IconButton(
-                            tooltip: 'Remove this line',
+                            tooltip: context.say('Remove this line'),
                             onPressed: () => setState(() {
                               _lines.removeAt(index).dispose();
                             }),
@@ -635,8 +685,8 @@ class _RaiseInvoiceSheetState extends State<_RaiseInvoiceSheet> {
                             keyboardType: const TextInputType.numberWithOptions(
                               decimal: true,
                             ),
-                            decoration: const InputDecoration(
-                              labelText: 'Quantity',
+                            decoration: InputDecoration(
+                              labelText: context.say('Quantity'),
                             ),
                             onChanged: (_) {
                               setState(() {});
@@ -651,8 +701,8 @@ class _RaiseInvoiceSheetState extends State<_RaiseInvoiceSheet> {
                             keyboardType: const TextInputType.numberWithOptions(
                               decimal: true,
                             ),
-                            decoration: const InputDecoration(
-                              labelText: 'Unit price',
+                            decoration: InputDecoration(
+                              labelText: context.say('Unit price'),
                             ),
                             onChanged: (_) {
                               setState(() {});
@@ -676,14 +726,14 @@ class _RaiseInvoiceSheetState extends State<_RaiseInvoiceSheet> {
             TextButton.icon(
               onPressed: () => setState(() => _lines.add(_LineEntry())),
               icon: const Icon(Icons.add),
-              label: const Text('Add a line'),
+              label: Text(context.say('Add a line')),
             ),
             const Divider(),
             Row(
               mainAxisAlignment: MainAxisAlignment.spaceBetween,
               children: [
-                const Text(
-                  'Total',
+                Text(
+                  context.say('Total'),
                   style: TextStyle(fontWeight: FontWeight.bold),
                 ),
                 WholeAmount(
@@ -710,12 +760,16 @@ class _RaiseInvoiceSheetState extends State<_RaiseInvoiceSheet> {
                   onPressed: _working
                       ? null
                       : () => Navigator.of(context).pop(),
-                  child: const Text('Not now'),
+                  child: Text(context.say('Not now')),
                 ),
                 const SizedBox(width: 8),
                 ElevatedButton(
                   onPressed: _working ? null : _raise,
-                  child: Text(_working ? 'Raising…' : 'Raise it'),
+                  child: Text(
+                    _working
+                        ? context.say('Raising…')
+                        : context.say('Raise it'),
+                  ),
                 ),
               ],
             ),

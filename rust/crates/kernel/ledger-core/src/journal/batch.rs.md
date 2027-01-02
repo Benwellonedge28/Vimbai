@@ -1,3 +1,15 @@
+# src/journal/batch.rs
+
+## As built, 2027-01-01
+
+Entries sent as one group are posted all together or not at all. If any member fails, none is posted, and the report names every member with its outcome.
+
+| Rule | Where it is tested |
+| --- | --- |
+| One bad member stops the whole group | `one_bad_member_stops_the_whole_group` in this file |
+
+## The design
+
 <!-- Ledger Core batch; planned design only, no implementation claimed. -->
 
 # Ownership

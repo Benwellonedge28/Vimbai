@@ -1,3 +1,15 @@
+# resource_management/budget.rs
+
+## As built, 2027-01-01
+
+The work a caller allows a check, as Common's budget: work units and bytes, never a record count. Running out lowers how much was covered; it never changes a value already worked out.
+
+| Rule | Where it is tested |
+| --- | --- |
+| Two budgets cover differently and agree on every value both worked out | `two_budgets_cover_differently_and_agree_on_every_value_both_worked_out` in this file |
+
+## The design
+
 # Ownership
 
 This file owns the Ledger Core `resource_management/budget` contract for financial validation executor. Its implementation or test destination, `rust/crates/kernel/ledger-core/src/resource_management/budget.rs`, is planned in the [pinned crate design](https://github.com/Benwellonedge28/Vimbai/blob/2187ba166dcc30a77bdfd54f24547caff9a3f0cb/rust/crates/kernel/ledger-core/LEDGER-DESIGN.md) and is not implemented at this commit.

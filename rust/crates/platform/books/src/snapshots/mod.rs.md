@@ -45,3 +45,7 @@ Version `snapshot_revision`, `backup_ref`, `original_operation_id`, `writer_epoc
 # Testing
 
 **Proposed; NotRun.** NotRun. Restore yesterday's Book to a new device after access was revoked. The restore grants no write authority and the archive does not reactivate sync or posting. In a synthetic composition fixture, import each previously qualified child (`checkpoints.rs`, `component_inventory.rs`, `consistency.rs`, `creation.rs`, `descriptor.rs`, `historical.rs`, `history.rs`, `immutable_view.rs`, `incremental.rs`, `verification.rs`) from the owner module and compare its typed scope with the declared evidence. A child missing or from an incompatible scope must not silently reappear via a sibling export. Observe no service calls or owner writes when importing this module.
+
+## As built, 2027-01-02
+
+Built in `mod.rs`.

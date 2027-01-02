@@ -51,3 +51,7 @@ Historical named case `LS94-01` (NotRun), exact verified owner master line 12371
 File-specific proposed acceptance (NotRun): Two qualified journal references display label J but have distinct IDs; each lookup returns its own reference.
 
 LS94-01 (NotRun), in the [owning master](../../../LEDGER-SERVICES-DESIGN.md). Verify the module outcome and prove a refused operation does not advance the cut or mutate the source.
+
+## As built, 2027-01-01
+
+Built in `by_identifier.rs`. Tested by `two_entries_described_alike_are_found_by_their_own_ids`. The ledger kernel's own types are reused rather than made again.

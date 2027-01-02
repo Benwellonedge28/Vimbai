@@ -1,5 +1,30 @@
 # Vimbai Ledger Core — Proof Obligations
 
+## As built, 2027-01-01
+
+This section states what the code and tests show today. The design below it is kept as written.
+
+### Purpose
+
+The claims the ledger's safety rests on, with what would prove each and what evidence exists. No row claims a proof that has not been
+carried out. Requirements: sections 54 and 66 to 70 of [RECONCILED-REQUIREMENTS.md](../../../RECONCILED-REQUIREMENTS.md).
+
+| Id | Obligation | Assumptions | Status | Evidence | Counterexample sought |
+| --- | --- | --- | --- | --- | --- |
+| PO-01 | post keeps S1 to S5 of the [formal model](../formal/FORMAL-MODEL.md) | Money is exact; the store appends atomically | Argued by construction; tested | `src/tests.rs`, `rust/tests/financial-integrity/tests/posting_door.rs` | An accepted unbalanced or half-reversed entry |
+| PO-02 | Equal canonical bytes iff equal facts | Field numbers and framing as specified | Tested | `the_same_facts_give_the_same_bytes_and_different_facts_different_bytes` | Two fact sets giving one byte string |
+| PO-03 | A changed entry breaks verification at that entry | SHA-256 collision resistance | Tested | `a_changed_entry_breaks_the_chain_where_it_changed` | A change that still verifies |
+| PO-04 | Format 1 bytes are produced identically by an independent encoder | The independent encoder follows the protocol text | Tested | `every_format_one_golden_vector_is_reproduced_exactly` | A vector the crate does not reproduce |
+| PO-05 | A kept balance moved forward equals a full recount | Exact addition | Tested over 20,000 entries | `rust/tests/scale/tests/long_chain.rs` | A drift between the two |
+| PO-06 | A checkpoint catches truncation and rebuilding, and trust cannot be forged by the rebuilder | The checkpoint is kept where the rebuilder cannot write | Tested | CHK-01 to CHK-07 in `src/integrity/checkpoints/tests.rs` | A rebuilt history reported trusted |
+| PO-07 | The stored journal's door refines the kernel's door | Accounting's receipts make operations unique | Argued, partly tested | [FORMAL-MODEL.md](../formal/FORMAL-MODEL.md), "Refinement" | A repeat posted twice through Accounting |
+| PO-08 | Allocation conserves the whole | — | Open | `monetary/allocation` not built | — |
+| PO-09 | Offline and distributed finality never report a partial commit as final | — | Open | not built | — |
+
+No obligation has a machine-checked proof. Tests show the claims on the cases run; they do not rule out a case not run.
+
+## The design
+
 **Status:** proposed normative design; implementation and independent qualification pending.
 
 **Authority:** `LEDGER-DESIGN.md`, sections 54, 66–70; latest alias dispositions control physical paths.

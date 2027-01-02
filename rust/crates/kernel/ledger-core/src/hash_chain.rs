@@ -140,7 +140,14 @@ pub fn chain_state_from_digests(digests: &[EntryDigest]) -> ChainReport {
             });
         }
         let payload = serde_json::Value::Object(d.payload.clone());
-        let computed = match compute_entry_hash(&d.prev_hash, &payload) {
+        // an entry written under format 1 is stamped over its own stored facts, the others over the legacy payload
+        let computed = if crate::integrity::hash_chains::stored_journal::is_format_one(&payload) {
+            crate::integrity::hash_chains::stored_journal::stamp_stored(&d.prev_hash, &payload)
+                .map_err(|error| error.to_string())
+        } else {
+            compute_entry_hash(&d.prev_hash, &payload)
+        };
+        let computed = match computed {
             Ok(h) => h,
             Err(reason) => {
                 errors.push(ChainError::InvalidPayload {

@@ -8,6 +8,7 @@ description = "Accounting services: the chart of accounts and journal, the cash 
 
 [dependencies]
 vimbai_calendar = { path = "../../common/calendar" }
+vimbai_classification = { path = "../../common/classification" }
 vimbai_currency = { path = "../../common/currency" }
 vimbai_books = { path = "../../platform/books" }
 vimbai_common = { path = "../../common" }

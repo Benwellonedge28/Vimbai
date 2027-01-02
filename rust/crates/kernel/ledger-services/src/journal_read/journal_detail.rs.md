@@ -51,3 +51,7 @@ Historical named case `LS94-01` (NotRun), exact verified owner master line 12371
 File-specific proposed acceptance (NotRun): Synthetic header H exists and three lines expected but only two observed; show header and partial line coverage without complete total.
 
 LS94-01 (NotRun), in the [owning master](../../LEDGER-SERVICES-DESIGN.md). Verify the module outcome and prove a refused operation does not advance the cut or mutate the source.
+
+## As built, 2027-01-01
+
+Built in `journal_detail.rs`. Tested by `a_header_with_two_of_three_lines_has_no_total`. The ledger kernel's own types are reused rather than made again.

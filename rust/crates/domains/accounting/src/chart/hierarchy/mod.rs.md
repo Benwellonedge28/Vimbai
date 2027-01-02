@@ -1,3 +1,9 @@
+## As built, 2026-12-28
+
+This section describes the current code. Everything below it is the earlier design; where it says no Rust file exists, it is out of date.
+
+The groups of a Book's chart of accounts, such as Current assets under Assets. They are the Book's own scheme, `book/account-groups`, kept by Classification: each day's groups are an edition checked whole. A group says where an account is shown; it never changes what the account is or how it is posted. Over HTTP at `/accounting/account-groups`. The accounts themselves have no parent account: grouping is by groups, which a bookkeeper names, so no account's number or posting changes when the groups do.
+
 # Ownership
 
 This file owns the proposed Accounting contract for `src/chart/hierarchy/mod.rs`, listed in the [pinned design](../../../ACCOUNTING-DESIGN.md). Compose a checked account tree read view from versioned parentage; a view is not posting eligibility.

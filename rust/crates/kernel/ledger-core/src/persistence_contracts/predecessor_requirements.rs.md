@@ -1,3 +1,15 @@
+# src/persistence_contracts/predecessor_requirements.rs
+
+## As built, 2027-01-01
+
+Each stored entry names its predecessor, and the store keeps that name. Being at the next position does not prove an entry follows the one before; only the named predecessor does.
+
+| Rule | Where it is tested |
+| --- | --- |
+| The next position naming another predecessor is a mismatch | `the_next_position_naming_another_predecessor_is_a_mismatch` in this file |
+
+## The design
+
 # Ownership
 
 This file owns the Ledger Core `persistence_contracts/predecessor_requirements` contract for history, recovery and receipt verifier. Its source destination, `rust/crates/kernel/ledger-core/src/persistence_contracts/predecessor_requirements.rs`, is planned in the [pinned crate design](https://github.com/Benwellonedge28/Vimbai/blob/2187ba166dcc30a77bdfd54f24547caff9a3f0cb/rust/crates/kernel/ledger-core/LEDGER-DESIGN.md) and is not implemented at this commit.

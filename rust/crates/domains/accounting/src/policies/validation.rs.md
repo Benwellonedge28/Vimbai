@@ -45,3 +45,7 @@ Carry PolicyEdition, ApplicabilityWindow, Scope, Decision with schema version, s
 # Testing
 
 **Proposed; NotRun.** ACC102-06 (NotRun). Given: Two active policies give different treatment to the same fact at the effective date, with no declared precedence. Expected: Return ambiguity and send no protected intent. Historic edition remains readable and no reporting basis is silently substituted. Separate synthetic fixture: Keep the numeric values equal but substitute the scoped validation evidence from another Book or owner revision. The result remains unqualified; neither source record is rewritten.
+
+## As built, 2027-01-02
+
+Built in `policies/validation.rs`. Tested by `every_problem_is_named`.

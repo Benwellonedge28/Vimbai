@@ -45,3 +45,7 @@ Version persisted or exchanged evidence. Bind scope, Book/organisation identity,
 # Testing
 
 **Proposed; NotRun.** On isolated Book fixtures verify pin versioned descriptor and metadata, with expected revision to amend; preserve old revision for rollback/read-only inspection. A violating edition or mismatched scoped identity cannot change an existing authoritative owner record. For shared profile rules test each selected descriptor: Personal, Household, Community, Hustle, Sole Trader and Company; unknown legacy descriptors remain unresolved.
+
+## As built, 2027-01-02
+
+Built in `revision.rs`. Tested by `an_amendment_needs_the_current_revision_and_the_old_one_stays_readable`.

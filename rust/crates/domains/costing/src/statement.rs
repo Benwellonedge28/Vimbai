@@ -49,7 +49,7 @@ fn find(
     id: &str,
 ) -> Result<Value, StoreError> {
     Records::new(graph, kind)
-        .list(scope, 2000)?
+        .all_or_page(scope, 2000)?
         .into_iter()
         .find(|row| field(row, "id") == id)
         .ok_or(StoreError::NotFound)
@@ -266,7 +266,7 @@ pub fn list_trading_statements(
 ) -> Result<Value, StoreError> {
     let company = optional(query, "company_id").unwrap_or_default();
     let statements: Vec<Value> = Records::new(graph, TRADING_ACCOUNT_STATEMENT)
-        .list(scope, 2000)?
+        .all_or_page(scope, 2000)?
         .into_iter()
         .filter(|row| company.is_empty() || field(row, "company_id") == company)
         .collect();
@@ -282,7 +282,7 @@ pub fn list_production_statements(
     let product = optional(query, "product_id").unwrap_or_default();
     let period = optional(query, "period").unwrap_or_default();
     let statements: Vec<Value> = Records::new(graph, PRODUCTION_COST_STATEMENT)
-        .list(scope, 2000)?
+        .all_or_page(scope, 2000)?
         .into_iter()
         .filter(|row| product.is_empty() || field(row, "product_id") == product)
         .filter(|row| period.is_empty() || field(row, "period") == period)

@@ -53,3 +53,7 @@ Apply [B03](../../BOOKS-ACCEPTANCE-167.md#b03) plus the named invariant. Check e
 **File-specific proposed acceptance (NotRun):** Toy protected package has a key-reference descriptor but no qualified owner decision. Expected refusal and no returned protected content or secret diagnostic.
 
 Original acceptance trace: `rust/crates/platform/books/BOOKS-ACCEPTANCE-167.md#b03`. This is design qualification only; execution and owner acceptance remain NotRun.
+
+## As built, 2027-01-02
+
+Built in `key_access.rs`. Tested by `a_label_is_not_evidence`.

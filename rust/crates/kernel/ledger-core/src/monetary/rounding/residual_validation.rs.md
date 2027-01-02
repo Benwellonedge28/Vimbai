@@ -1,3 +1,15 @@
+# src/monetary/rounding/residual_validation.rs
+
+## As built, 2027-01-01
+
+A stated rounding residual must be the exact difference and point the stated way: rounding down leaves a residual of zero or more, rounding up one of zero or less.
+
+| Rule | Where it is tested |
+| --- | --- |
+| A residual must be exact and point the stated way | `a_residual_must_be_exact_and_point_the_stated_way` in this file |
+
+## The design
+
 # Ownership
 
 This file owns the monetary / rounding / residual validation financial integrity contract over supplied exact records and independently supplied immutable evidence.

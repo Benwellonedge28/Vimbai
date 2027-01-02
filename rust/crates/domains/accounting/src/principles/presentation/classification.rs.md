@@ -45,3 +45,7 @@ Version `ReportCut, PresentationRuleId, MeasurementBasisId, EvidenceRef` with ca
 # Testing
 
 **Proposed; NotRun.** **Gross versus net / NotRun.** Two eligible-looking gross positions of USD 100 and USD 80 without explicit offsetting evidence stay presented gross on the qualified cut. Preserve both references when later approved policy permits a USD 20 net display. Separate synthetic fixture: Reuse the display label of classification on a different exact identifier in a second owner namespace. The qualified first identifier stays distinct and the second cannot inherit its classification, relationship or authority.
+
+## As built, 2027-01-02
+
+Built in `principles/presentation/classification.rs`. Tested by `an_unmapped_element_is_not_other`.

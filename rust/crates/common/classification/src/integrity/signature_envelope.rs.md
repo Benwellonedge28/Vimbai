@@ -1,3 +1,9 @@
+## As built, 2026-12-28
+
+This section describes the current code. Everything below it is the earlier design; where it says no Rust file exists, it is out of date.
+
+There is no Rust file for this page. Not built yet: no published scheme is bundled, so nothing is signed or checked against a digest.
+
 # Ownership
 
 This file owns the signature envelope contract for Classification `integrity`. The planned target `src/integrity/signature_envelope.rs` appears in the [pinned master](../../CLASSIFICATION-DESIGN.md) at source line 828.

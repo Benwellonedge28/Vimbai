@@ -1,5 +1,14 @@
 # accounts.rs design contract
 
+## As built, 2027-01-01
+
+`account_for_purpose` refuses a control, money or owners' purpose it cannot answer by naming the setting a person makes
+(`NEVER_OPENED`). `plan_opening` works out, without writing, the account a posting would open: the preferred number if it is
+free and in the band, else the first free one, where the band is the thousands most of the Book's accounts of that kind sit
+in. `open` writes it marked provisional under one id per purpose or name, so two postings that open it together open it once.
+Tested in `rust/tests/financial-integrity/tests/account_resolution.rs`.
+
+
 **Contract:** TRUST6-112 · **Owner lane:** Ledger Services · **Status:** Proposed · **Acceptance:** NotRun
 
 **Source:** [Pinned Rust file](https://github.com/Benwellonedge28/Vimbai/blob/ddae2b599eecf9032955ce2d6fa2698e358ccd1d/rust/crates/kernel/ledger-services/src/accounts.rs). Pinned path verified. Not a full source, call-site, profile, or runtime review.

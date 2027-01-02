@@ -54,3 +54,7 @@ Version the applicable `SessionId, SourceCut, LedgerCut, MatchId, Money` envelop
 File-specific acceptance (NotRun): Synthetic join uses bank B1 and ledger L1; replacing either identity while keeping values equal produces distinct join evidence.
 
 Run [ACC105-09](../../ACCOUNTING-EVIDENCE-ACCEPTANCE-105.md#acc105-09) plus a module-specific test for the following rule: Persist join evidence with source identity, effective date and comparison reasoning without duplicating private payloads. Assert the affected records and evidence links, not just totals. New behavior remains NotRun.
+
+## As built, 2027-01-02
+
+Built in `reconciliation/evidence.rs`. Tested by `a_match_keeps_its_reason`.

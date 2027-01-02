@@ -1,3 +1,15 @@
+# src/posting/rejection.rs
+
+## As built, 2027-01-01
+
+A refusal before anything was written is certain: the store says no and nothing changed. It is never confused with a lost answer after something may have been written, which stays unknown.
+
+| Rule | Where it is tested |
+| --- | --- |
+| A refusal with nothing written is rejected and a lost reply is unknown | `a_refusal_with_nothing_written_is_rejected_and_a_lost_reply_is_unknown` in this file |
+
+## The design
+
 # Ownership
 
 This file owns the Ledger Core `posting/rejection` contract for Ledger Services and durable adapter. Its source destination, `rust/crates/kernel/ledger-core/src/posting/rejection.rs`, is planned in the [pinned crate design](https://github.com/Benwellonedge28/Vimbai/blob/2187ba166dcc30a77bdfd54f24547caff9a3f0cb/rust/crates/kernel/ledger-core/LEDGER-DESIGN.md) and is not implemented at this commit.

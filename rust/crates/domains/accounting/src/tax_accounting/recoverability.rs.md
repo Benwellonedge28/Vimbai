@@ -55,3 +55,7 @@ Historical named case `ACC103-06` (NotRun), exact verified owner master line 211
 File-specific proposed acceptance (NotRun): A source amount 10 names recoverability review edition V1; a later V2 unresolved review cannot replace V1 history.
 
 [ACC103-06 acceptance](../../ACCOUNTING-DESIGN.md) (NotRun). Cover this file’s exact invariant with qualifying and failing fixtures, checking typed result, scope/edition, and any actual owner outcome rather than a display status.
+
+## As built, 2027-01-02
+
+Built in `tax_accounting/recoverability.rs`. Tested by `an_unresolved_review_keeps_the_last_resolved_one`.

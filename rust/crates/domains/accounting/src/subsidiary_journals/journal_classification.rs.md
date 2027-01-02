@@ -53,3 +53,7 @@ Version the applicable `JournalPurpose, SourceId, EffectId, BookScope, Lines` en
 File-specific proposed acceptance (NotRun): Label Sale maps differently under editions E1 and E2; retain observed classification version, not overwrite.
 
 Run [ACC105-12](../../ACCOUNTING-EVIDENCE-ACCEPTANCE-105.md#acc105-12) plus a module-specific test for the following rule: Choose posting purpose by approved rule version while preserving legacy observable source labels. Assert the affected records and evidence links, not just totals. New behavior remains NotRun.
+
+## As built, 2027-01-02
+
+Built in `subsidiary_journals/journal_classification.rs`. Tested by `each_edition_keeps_its_own_classification`.

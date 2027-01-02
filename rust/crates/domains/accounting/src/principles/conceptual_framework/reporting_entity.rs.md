@@ -45,3 +45,7 @@ Version `FactId, EntityScope, FactRevision, EconomicClass, TreatmentRule` with c
 # Testing
 
 **Proposed; NotRun.** **Same amount, different meaning / NotRun.** Provide a USD 500 owner contribution and USD 500 qualified earned fee with distinct origins. Classify only the fee as income. Repeat with missing owner evidence; return pending for that line, not revenue. Separate synthetic fixture: Start a pinned reporting entity read, then revoke the synthetic Book grant before the next page. Subsequent output contains no protected values and is not labelled complete.
+
+## As built, 2027-01-02
+
+Built in `principles/conceptual_framework/reporting_entity.rs`. Tested by `members_keep_their_own_ledgers`.

@@ -53,3 +53,7 @@ Apply [B02](../../BOOKS-ACCEPTANCE-167.md#b02) plus the named invariant. Check e
 **File-specific proposed acceptance (NotRun):** Synthetic collection C contains an incomplete index and a nonqualified envelope. Facade exposes coverage status only, and does not report qualified readability.
 
 Original acceptance trace: `rust/crates/platform/books/BOOKS-ACCEPTANCE-167.md#b02`. This is design qualification only; execution and owner acceptance remain NotRun.
+
+## As built, 2027-01-02
+
+Built in `mod.rs`.

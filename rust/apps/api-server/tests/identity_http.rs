@@ -796,13 +796,10 @@ async fn a_second_factor_is_enrolled_from_an_authenticator_app_and_then_asked_fo
             .count(),
         1
     );
-    let account = store::PlatformRecords::new(
-        graph.as_ref(),
-        store::RecordKind::new("Account", "OWNS_ACCOUNT"),
-    )
-    .get(&id)
-    .unwrap()
-    .unwrap();
+    let account = store::PlatformRecords::new(graph.as_ref(), store::PERSON)
+        .get(&id)
+        .unwrap()
+        .unwrap();
     assert_eq!(
         account["mfa_last_step"],
         json!(later / mfa::totp::STEP_SECONDS)

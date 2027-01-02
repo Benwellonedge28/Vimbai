@@ -1,3 +1,13 @@
+## As built, 2027-01-01
+
+This section describes the current code. Everything below it is the earlier design; where it says no Rust file exists, it is out of date.
+
+`check_full_reversal`: the original is held, in the same Book, and has no other reversal; every line mirrored with the same account, currency and dimensions as many times as the original has it. A smaller mirror is a partial reversal and is refused as such. It takes the place of `check_exact_reversal`, which did not compare currency, dimensions or the original's identity.
+
+| Rule | Where it is tested |
+| --- | --- |
+| A reversal is the whole mirror, once, and never a part | `a_reversal_is_the_whole_mirror_once_and_never_a_part` in `src/tests.rs` |
+
 # Ownership
 
 This file owns the corrections / reversal / full reversal financial integrity contract over supplied exact records and independently supplied immutable evidence.

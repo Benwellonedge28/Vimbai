@@ -1,3 +1,13 @@
+## As built, 2026-12-28
+
+This section describes the current code. Everything below it is the earlier design; where it says no Rust file exists, it is out of date.
+
+`Figure`: an exact number as text, such as `-1234.500`, with every digit kept. It is the only kind of number the crate takes or gives.
+
+| Rule | Where it is tested |
+| --- | --- |
+| A twenty-one digit amount keeps every digit | `a_twenty_one_digit_amount_keeps_every_digit_in_two_languages_and_reads_back_the_same` in `tests/financial_presentation/large_amounts.rs` |
+
 <!-- Internationalisation types contract; planned design only, no implementation claimed. -->
 
 # Ownership

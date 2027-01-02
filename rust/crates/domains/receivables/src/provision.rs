@@ -107,7 +107,7 @@ pub fn list_provision_policies(
     graph: &(impl Graph + ?Sized),
     scope: &BookScope,
 ) -> Result<Value, StoreError> {
-    let policies = Records::new(graph, PROVISION_POLICY).list(scope, 2000)?;
+    let policies = Records::new(graph, PROVISION_POLICY).all_or_page(scope, 2000)?;
     Ok(json!({"policies": policies, "count": policies.len()}))
 }
 
@@ -301,7 +301,7 @@ pub fn provision_history(
     graph: &(impl Graph + ?Sized),
     scope: &BookScope,
 ) -> Result<Value, StoreError> {
-    let journals = Records::new(graph, PROVISION_JOURNAL).list(scope, 2000)?;
+    let journals = Records::new(graph, PROVISION_JOURNAL).all_or_page(scope, 2000)?;
     Ok(json!({"provisions": journals, "count": journals.len()}))
 }
 

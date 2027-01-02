@@ -24,8 +24,43 @@
 //! entry. The kernel compares the two sides for equality: there is no money tolerance anywhere in this crate or
 //! in the kernel, and a cent out of balance is refused.
 
+pub mod account_reference;
+pub mod account_resolution;
 pub mod accounts;
+pub mod balances;
+pub mod compatibility;
+pub mod context;
 pub mod control_account;
+pub mod control_accounts;
+pub mod corrections;
+pub mod diagnostics;
+pub mod distributed_verification;
 pub mod double_entry;
+pub mod financial_diagnostics;
+pub mod financial_evidence;
+pub mod financial_integrity;
+pub mod foundation;
+pub mod history;
 pub mod integrity;
+pub mod journal_read;
+pub mod ledger_read;
+pub mod ledger_views;
+pub mod lifecycle;
+pub mod offline_verification;
+pub mod performance;
+pub mod portability;
+pub mod principles;
+pub mod projections;
+pub mod queries;
+pub mod reconciliation;
+pub mod recovery_verification;
+pub mod resource_management;
+pub mod security_context;
+pub mod snapshots;
 pub mod state_machine;
+pub mod statements;
+pub mod subsidiary_ledgers;
+pub mod temporal;
+pub mod transaction_trace;
+pub mod trial_balance;
+pub mod verification;

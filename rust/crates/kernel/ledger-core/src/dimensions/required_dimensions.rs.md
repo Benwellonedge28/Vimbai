@@ -1,3 +1,15 @@
+# dimensions/required_dimensions.rs
+
+## As built, 2027-01-01
+
+A posting must carry every dimension its schema requires. A draft may be missing some; it says which are still unresolved and stays a draft until they are given.
+
+| Rule | Where it is tested |
+| --- | --- |
+| A posting without a required dimension is refused and a draft lists it | `a_posting_without_a_required_dimension_is_refused_and_a_draft_lists_it` in this file |
+
+## The design
+
 <!-- Ledger Core required dimensions; planned design only, no implementation claimed. -->
 
 # Ownership

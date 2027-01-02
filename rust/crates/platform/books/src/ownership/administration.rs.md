@@ -45,3 +45,7 @@ Encode scope, version, typed status and cut independently from projected labels.
 # Testing
 
 **Proposed; NotRun.** Synthetic: Current inventory shows unresolved ownership without importing another owner. No external or owner state changes.
+
+## As built, 2027-01-02
+
+Built in `administration.rs`. Tested by `an_unknown_owner_is_shown_as_unknown`.

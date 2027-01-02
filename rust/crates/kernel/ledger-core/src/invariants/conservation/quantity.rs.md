@@ -1,3 +1,15 @@
+# src/invariants/conservation/quantity.rs
+
+## As built, 2027-01-01
+
+Quantities are conserved per item and unit: what goes out of one place comes into another in the same item and unit. Units are never converted to make it so.
+
+| Rule | Where it is tested |
+| --- | --- |
+| A kilogram out is not matched by a gram in | `a_kilogram_out_is_not_matched_by_a_gram_in` in this file |
+
+## The design
+
 # Ownership
 
 This file owns the invariants / conservation / quantity financial integrity contract over supplied exact records and independently supplied immutable evidence.

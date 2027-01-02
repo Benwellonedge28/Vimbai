@@ -1,3 +1,9 @@
+## As built, 2026-12-29
+
+This section describes the current code. Everything below it is the earlier design; where it says no Rust file exists, it is out of date.
+
+There is no Rust file for this page. What is built of this part is in `conditions/condition_status.rs`; the rest waits for a user that needs it.
+
 # Ownership
 
 This file owns the condition expression contract in Common Contracts `conditions`. Planned Rust target: `src/conditions/condition_expression.rs`. See pinned [Common Contracts design](../../CONTRACTS-DESIGN.md) at source line 659. This is not an implemented target at the pin.

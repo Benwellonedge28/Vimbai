@@ -1,3 +1,13 @@
+## As built, 2026-12-28
+
+This section describes the current code. Everything below it is the earlier design; where it says no Rust file exists, it is out of date.
+
+`ClassificationCode`: the exact text, with leading zeros and separators kept, and its segments.
+
+| Rule | Where it is tested |
+| --- | --- |
+| A code keeps its zeros and its separators | `a_code_keeps_its_zeros_and_its_separators` in `codes/code.rs` |
+
 <!-- Classification code contract; planned design only, no implementation claimed. -->
 
 # Ownership

@@ -55,3 +55,7 @@ Historical named case `ACC103-02` (NotRun), exact verified owner master line 210
 File-specific proposed acceptance (NotRun): Synthetic provider observation 3 names written-off reference A but application missing; show observation and no qualified recovery application.
 
 [ACC103-02 acceptance](../../../ACCOUNTING-DESIGN.md) (NotRun). Cover this file’s exact invariant with qualifying and failing fixtures, checking typed result, scope/edition, and any actual owner outcome rather than a display status.
+
+## As built, 2027-01-02
+
+Built in `receivables/impairment/recoveries.rs`. Tested by `a_recovery_links_back_without_reopening`.

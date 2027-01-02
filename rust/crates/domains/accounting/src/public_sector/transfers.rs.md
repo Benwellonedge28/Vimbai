@@ -54,3 +54,7 @@ Version the applicable `FundId, AuthorityRevision, FiscalPeriod, CommitmentId, M
 File-specific acceptance (NotRun): A synthetic authorization T exists without settlement or ledger receipt; return authorization only and no applied amount.
 
 Run [ACC105-08](../../ACCOUNTING-EVIDENCE-ACCEPTANCE-105.md#acc105-08) plus a module-specific test for the following rule: Keep authorization, conditions, posting, release and independently observed settlement as separate evidence. Assert the affected records and evidence links, not just totals. New behavior remains NotRun.
+
+## As built, 2027-01-02
+
+Built in `public_sector/transfers.rs`. Tested by `an_authorisation_applies_nothing_alone`.

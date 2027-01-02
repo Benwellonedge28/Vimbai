@@ -49,3 +49,7 @@ Version `legacy_record_id`, `target_book_id`, `profile_mapping_revision`, `verif
 File-specific proposed acceptance (NotRun): Restore R2 references item I in revision 2 while current item I is revision 4; comparison reports conflict without replacing current revision.
 
 Apply [B05](../../BOOKS-ACCEPTANCE-167.md#b05) plus the named invariant. Check exact amounts and scope, independent receipts and no unintended writes. Planned acceptance is **NotRun**.
+
+## As built, 2027-01-02
+
+Built in `restoration_conflicts.rs`. Tested by `an_older_revision_does_not_replace_the_current_one`.

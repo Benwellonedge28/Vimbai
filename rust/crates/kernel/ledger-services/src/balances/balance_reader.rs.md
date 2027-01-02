@@ -45,3 +45,7 @@ Use versioned fields for scope, Money/currency, snapshot, sign convention and qu
 # Testing
 
 **Proposed; NotRun.** Given A missing opening balance is followed by exact USD 30 of movement, while another account has an observed zero opening. Expected: First closing remains unknown; second is USD 30 on compatible basis. Cross-currency movements remain separate. Test the original outcome at this module boundary; retain prior source state when local qualification refuses.
+
+## As built, 2027-01-01
+
+Built in `balance_reader.rs`. Tested by `opening_movement_and_closing_of_one_window_add_up`. The ledger kernel's own types are reused rather than made again.

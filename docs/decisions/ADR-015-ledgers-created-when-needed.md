@@ -48,6 +48,20 @@ provisional account is visible where a person will look for it. `docs/ROADMAP.md
 number, type and name the business chart gives them, or the next free number in the band, marked provisional. Accumulated depreciation stands beside a
 control account but is not one: the asset register states its figure, and the engine writes it nowhere else. Every other purpose is still refused.
 
+**Built, 2027-01-01.** Every posting path asks one function, `chart::account_for` in Accounting, which finds the account
+through `vimbai_ledger_services::accounts::account_for_purpose` and, when the Book has none, opens it with the number, name
+and type the standard charts give the purpose, in the band the Book numbers that kind in, marked provisional. The purposes
+no posting opens are listed once, in `NEVER_OPENED`: the control accounts, the money accounts and the owners' accounts.
+Each is refused with the setting to make, for example "Set the receivables control account for this Book before recording
+this." A fact whose words name nothing in the chart opens a cost or a kind of trade named by those words; its rehearsal
+says so and opens nothing. A balance moves from one account to another by `ledger_book::reclassify` (`POST
+/accounting/accounts/reclassify`), a posted transfer whose reference names both accounts and the day. Bands are read from
+the Book's own chart, the thousands most of its accounts of that kind sit in, and fall back to the usual ones only for a
+kind it holds none of. Tested in `rust/tests/financial-integrity/tests/account_resolution.rs`, on SQLite and PostgreSQL.
+
+Still to come: committing a new account and its posting in one store transaction. Today a fact refused after its account
+was opened takes the account back, and a posting that meets another in the journal is tried again.
+
 ## What this forbids
 
 - A person being asked for an account number in order to record a fact.

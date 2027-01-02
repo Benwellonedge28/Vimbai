@@ -45,3 +45,7 @@ Version `CostObjectId`, `SourceRef`, `Currency`, `MethodEdition`, `AccountingBas
 # Testing
 
 **Proposed; NotRun.** NotRun. A USD 100 pool has USD 80 evidenced allocations and USD 20 unassigned. Preserve all amounts and do not recognize a fabricated USD 20 allocation. For this module, compare closure over `absorption.rs`, `allocation_bases.rs`, `pools.rs` at one compatible edition versus an unavailable required child. The second case remains explicitly incomplete; a present sibling cannot fill the missing owner result and no external effect is observed.
+
+## As built, 2027-01-02
+
+Built in `expenses/overheads.rs`. Tested by `the_unassigned_twenty_is_kept`.

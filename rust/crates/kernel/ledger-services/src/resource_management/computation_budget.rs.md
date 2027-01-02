@@ -57,3 +57,7 @@ New local acceptance (NotRun): A synthetic exact input 1.2345678 is processed un
 Historical reference LS96-08 below is unresolved in the exact pinned master or missing linked suite; it is retained as historical context, not recovered execution or case evidence.
 
 LS96-08 acceptance (historical unresolved reference) (NotRun). In this module, force exhaustion or cancellation at a durable boundary and compare subsequent remaining work with an uninterrupted run. Check the stated invariant, typed result or refusal, comparable cut and absence of unintended writes.
+
+## As built, 2027-01-01
+
+Built in `computation_budget.rs`. Tested by `running_out_says_how_far_it_got_and_gives_no_total`. The ledger kernel's own types are reused rather than made again.

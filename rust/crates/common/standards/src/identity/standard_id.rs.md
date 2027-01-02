@@ -1,3 +1,9 @@
+## As built, 2026-12-29
+
+This section describes the current code. Everything below it is the earlier design; where it says no Rust file exists, it is out of date.
+
+`StandardId`, such as `ifrs/ifrs-for-smes`. A Book's own basis is in the namespace `book`.
+
 <!-- Standards standard id contract; planned design only, no implementation claimed. -->
 
 # Ownership

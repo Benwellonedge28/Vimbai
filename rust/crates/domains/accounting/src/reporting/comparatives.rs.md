@@ -45,3 +45,7 @@ Carry ReportEdition, ComponentRefs, CurrentCut, ObservedCoverage with schema ver
 # Testing
 
 **Proposed; NotRun.** Two reports show revenue 85 at different cutoffs; preserve source editions and label the earlier cost basis incomplete.
+
+## As built, 2027-01-02
+
+Built in `reporting/comparatives.rs`. Tested by `a_restatement_sits_beside_the_original`.

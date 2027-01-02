@@ -45,3 +45,7 @@ Encode scope, version, typed status and cut independently from projected labels.
 # Testing
 
 **Proposed; NotRun.** Synthetic: Record block outcome without deleting prior qualified records. No external or owner state changes.
+
+## As built, 2027-01-02
+
+Built in `rollback.rs`. Tested by `a_rollback_keeps_what_was_verified`.

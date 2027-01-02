@@ -49,3 +49,7 @@ Version `legacy_record_id`, `target_book_id`, `profile_mapping_revision`, `verif
 File-specific proposed acceptance (NotRun): Import ambiguous Business and legacy Nonprofit labels with all six current fixtures. Preserve both historical values and disallow mapping them to current IDs by name or count.
 
 Original acceptance context: Apply [B05](../../BOOKS-ACCEPTANCE-167.md#b05) plus the named invariant. Check exact amounts and scope, independent receipts and no unintended writes. Planned acceptance is **NotRun**.
+
+## As built, 2027-01-02
+
+Built in `legacy_types.rs`. Tested by `older_types_are_kept_and_never_guessed`.

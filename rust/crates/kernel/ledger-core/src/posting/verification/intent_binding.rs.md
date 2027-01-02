@@ -1,3 +1,15 @@
+# src/posting/verification/intent_binding.rs
+
+## As built, 2027-01-01
+
+A validation result belongs to one intent: the same Book, the same content and the same source edition. A result for an older edition of the source does not validate the intent as it stands.
+
+| Rule | Where it is tested |
+| --- | --- |
+| A result for an older source edition does not validate | `a_result_for_an_older_source_edition_does_not_validate` in this file |
+
+## The design
+
 # Ownership
 
 This file owns the posting / verification / intent binding financial integrity contract over supplied exact records and independently supplied immutable evidence.

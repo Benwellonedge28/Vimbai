@@ -55,3 +55,7 @@ Historical named case `LS96-01` (NotRun), exact verified owner master line 12348
 File-specific proposed acceptance (NotRun): Two fixture members match same label with different stable identities; read result remains ambiguous without automatic selection.
 
 [LS96-01 acceptance](../../../LEDGER-SERVICES-DESIGN.md) (NotRun). In this module, present a complete unique mapping, then introduce wrong account kind or another eligible candidate while preserving the legacy answer. Check the stated invariant, typed result or refusal, comparable cut and absence of unintended writes.
+
+## As built, 2027-01-01
+
+Built in `mod.rs`. The ledger kernel's own types are reused rather than made again.

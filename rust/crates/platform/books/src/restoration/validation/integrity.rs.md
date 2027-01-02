@@ -51,3 +51,7 @@ Version `snapshot_revision`, `backup_ref`, `original_operation_id`, `writer_epoc
 File-specific proposed acceptance (NotRun): Mock package P has observed valid check but no restore result or permission. Report validation observation only, no restored Book or writer grant.
 
 Apply [B04](../../../BOOKS-ACCEPTANCE-167.md#b04) plus the named invariant. Check exact amounts and scope, independent receipts and no unintended writes. Planned acceptance is **NotRun**.
+
+## As built, 2027-01-02
+
+Built in `integrity.rs`. Tested by `verification_and_restoration_are_separate`.

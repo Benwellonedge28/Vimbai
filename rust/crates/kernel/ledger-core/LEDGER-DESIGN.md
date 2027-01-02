@@ -2666,13 +2666,55 @@ Every Rust file above has a specification. Sixty-six had none. Seven pages now c
 [merkle](src/integrity/merkle/mod.rs.md), [checkpoints](src/integrity/checkpoints/mod.rs.md), [proofs](src/integrity/proofs/mod.rs.md),
 [privacy_proofs](src/integrity/privacy_proofs/mod.rs.md) and [commitment_plan.rs](src/posting/commitment_plan.rs.md).
 
+### Decided by the owner, 2027-01-01
+
+- **Format 1 of the commitment bytes** is approved for new entries. The legacy formats stay readable and verifiable.
+- **Six decimal places** stay the journal's limit. A nonzero digit past them is refused, never rounded.
+- **Partial reversals** stay unsupported. An entry is reversed whole, once, and a new entry is posted.
+
 ### Still open
 
-1. **Format 1 of the commitment bytes** is proposed in [canonicalisation](src/canonicalisation/mod.rs.md) and needs approval before any
-   writer uses it. The legacy format carries on until then.
+1. **Accounting's posting path** stamps under format 1 through `admit_stored`, the door for stored entries, which checks the Book, the
+   line and balance rules and a whole reversal before it stamps. What it does not share with `validate_posting` yet: repeats are caught
+   by Accounting's own receipts and references rather than the kernel's operation identities, and a stored entry commits at sequence 0,
+   ordered by its links. Line identities, per-line currencies and dimensions wait for Accounting to store them.
 2. **Merkle and privacy proofs** wait for an approved profile and provider. Nothing else depends on them.
-3. **Partial reversals and more than six decimal places** each need their own approved change.
-4. The 300 OVL findings still need closing with evidence from code.
+3. The 300 OVL findings still need closing with evidence from code.
 
-None of these stops the first three waves (W00 to W02), apart from the privacy proof file in W02, or the legacy half of `integrity`. No test named in any
-of these pages has been run.
+### As built, 2027-01-01
+
+The first package of P17 is in the crate beside the legacy files: `foundation` (errors, identifiers, scope), `monetary/precision`
+(the six-place limit), `model` (entry, line), `invariants/double_entry`, `corrections/reversal` (whole reversals only),
+`canonicalisation` (format 1), `integrity` (digest, genesis, format 1 chain and its walk), `transaction/idempotency` and `posting`
+(`validate_posting`, the one door). Every file's page says what it does and where it is tested. An unbalanced, changed or repeated entry
+is refused or caught, in `src/tests.rs`, `rust/tests/financial-integrity/tests/posting_door.rs` and `rust/tests/scale/tests/long_chain.rs`.
+
+Checkpoints are built too (`integrity/checkpoints`): a shortened history, a rebuilt one, another Book's checkpoint and a signature over
+other bytes are each caught, a checkpoint the rebuilder made is never trusted, and the entries after a checkpoint are reported as not
+covered (CHK-01 to CHK-07). Taking, signing and keeping checkpoints apart is still to come.
+
+The owner chose on 2027-01-01 to build the whole design before the database step. The files went in the waves of section 88.58 of
+[RECONCILED-REQUIREMENTS.md](RECONCILED-REQUIREMENTS.md), W00 to W20, and all 617 are built as of 2027-01-01: the foundation and its
+references, exact money, the currency and dimension rules, the invariants, validation in stages and the validation engine, journals and
+corrections, format 1 encoding, the hash chain, Merkle trees with inclusion and consistency proofs (RFC 6962, checked with the RFC 9162
+algorithms), checkpoints and finality, the commitment plan that storage will run, and the contracts for concurrency, offline work,
+distributed commits, reconciliation, persistence, recovery and data exchange. Each file's page has an As built section naming its test.
+The crate holds 535 tests in 37 test binaries, 11 benchmarks, 7 examples and 8 vector sets listed with their SHA-256 in
+`test_vectors/manifest.json`. No proof format is approved, so `proof_version::supported` refuses every version until the owner approves one.
+
+Writing `tests/foundation.rs` found that the door would answer "already posted" when handed another Book's entry with the same operation
+id; it now refuses another Book's history and looks for repeats only within the entry's own Book. Writing the adversarial vectors found that
+an amount written as `1e3` or with spaces was read as a number; the ledger now takes plain decimals only. A module root is built with its
+first child, not before.
+
+Accounting's writer moved to format 1 the same day: a new journal entry is stamped by `integrity/hash_chains/stored_journal.rs`, which
+commits its Book, and an older history that moves to format 1 part-way verifies as one. Three golden vectors in
+`test_vectors/canonicalisation/`, worked out by an encoder written separately from the specification, are reproduced exactly by
+`tests/golden_vectors.rs`.
+
+Balances kept up to date are in `balance_integrity`: a snapshot of every account's balance at a commitment, moved forward by only the
+entries after it and checked against the entries on demand. Where a Book keeps its snapshots is the database's part (P18).
+
+What the ledger does not do yet is run against a store. The commitment plan, the read-back rule and the recovery checks are written and
+tested, but nothing routes Accounting or the database through them; that is P18 (the database) and P19 (ledger services). Until then the
+repository rule that counts unreached modules sets the ledger's modules apart.

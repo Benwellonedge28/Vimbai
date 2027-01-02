@@ -45,3 +45,7 @@ Retain the schema and semantic profile revision, exact typed values, scoped inpu
 # Testing
 
 **Proposed; NotRun.** 1001 represented USD0.01 entries total exact USD10.01. Capture the exact expected and observed record set, version and error status independently. Compare repeated execution under the same fixture/profile and record Pass, Fail, Blocked or NotRun. No functional acceptance or benchmark execution is claimed.
+
+## As built, 2027-01-01
+
+Built in `balance_aggregation.rs`. The ledger kernel's own types are reused rather than made again.

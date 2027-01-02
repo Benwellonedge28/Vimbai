@@ -51,3 +51,7 @@ Historical named case `LS94-01` (NotRun), exact verified owner master line 12371
 File-specific proposed acceptance (NotRun): Synthetic journal header is present but one declared line missing; return header observed and structure incomplete.
 
 LS94-01 (NotRun), in the [owning master](../../../LEDGER-SERVICES-DESIGN.md). Verify the module outcome and prove a refused operation does not advance the cut or mutate the source.
+
+## As built, 2027-01-01
+
+Built in `structure.rs`. Tested by `a_header_with_a_line_missing_is_reported_incomplete`. The ledger kernel's own types are reused rather than made again.

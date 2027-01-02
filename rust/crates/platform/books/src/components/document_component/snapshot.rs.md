@@ -45,3 +45,7 @@ Serialize scope, immutable revision, evidence cut and status separately from dis
 # Testing
 
 **Proposed; NotRun.** Synthetic: Missing bytes block verified historical document view. Verify no new execution or external publication.
+
+## As built, 2027-01-02
+
+Built in `snapshot.rs`. Tested by `missing_bytes_block_a_verified_view`.

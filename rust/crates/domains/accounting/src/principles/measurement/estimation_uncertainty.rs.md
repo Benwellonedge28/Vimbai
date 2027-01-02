@@ -45,3 +45,7 @@ Version `MeasurementBasisId, Money, UnitId, ValuationCut, AssumptionRevision` wi
 # Testing
 
 **Proposed; NotRun.** **Zero versus missing / NotRun.** One admitted value is USD 0. Another is absent. The first remains a measured zero; the second stays unresolved. Reject combining USD and EUR measurements without a qualified conversion cut. Separate synthetic fixture: Keep the numeric values equal but substitute the scoped estimation uncertainty evidence from another Book or owner revision. The result remains unqualified; neither source record is rewritten.
+
+## As built, 2027-01-02
+
+Built in `principles/measurement/estimation_uncertainty.rs`. Tested by `a_declared_zero_is_not_an_absent_estimate`.

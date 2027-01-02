@@ -1,3 +1,11 @@
+# src/temporal/bitemporal/mod.rs
+
+## As built, 2027-01-01
+
+Two times for every fact: when it took effect and when the ledger knew it.
+
+## The design
+
 # Ownership
 
 This file owns the temporal / bitemporal / mod financial integrity contract over supplied exact records and independently supplied immutable evidence.

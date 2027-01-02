@@ -302,3 +302,188 @@ pub fn edges_are_data_or_refused(
     );
     Ok(())
 }
+
+/// A kind of this run's own, so a shared database's leftovers from another run cannot change the count.
+fn a_kind_of_its_own(name: &str) -> vimbai_store::RecordKind {
+    let label: &'static str = Box::leak(format!("Conformance{name}").into_boxed_str());
+    let edge: &'static str =
+        Box::leak(format!("OWNS_CONFORMANCE_{}", name.to_uppercase()).into_boxed_str());
+    vimbai_store::RecordKind::new(label, edge)
+}
+
+/// Every record of a kind is read, however many there are: a listing capped at a fixed number once left the oldest
+/// people out of signing in and the oldest records out of a move. `how_many` is more than one page, so the read has to
+/// go past the first page to pass, and the ids are written out of order so the store, not the writer, puts them in it.
+pub fn every_record_is_read_past_any_page(
+    graph: &(impl Graph + Sync + ?Sized),
+    name: &str,
+    how_many: usize,
+) {
+    use vimbai_store::PlatformRecords;
+    let kind = a_kind_of_its_own(name);
+    let records = PlatformRecords::new(graph, kind);
+    // a fixed stride through the numbers visits each once, in an order nothing like the sorted one
+    let stride = 7919;
+    for n in 0..how_many {
+        let id = format!("r-{:06}", (n * stride) % how_many);
+        records
+            .create(&json!({"id": id, "n": (n * stride) % how_many}))
+            .expect("a record");
+    }
+    assert_eq!(
+        records.count().expect("a count"),
+        how_many,
+        "the store counts every one"
+    );
+    let first = records.page(None, 1000).expect("a page");
+    assert_eq!(
+        first.len(),
+        1000.min(how_many),
+        "a page is as long as asked"
+    );
+    assert_eq!(
+        field(&first[0], "id"),
+        "r-000000",
+        "pages start at the lowest id"
+    );
+    let after = field(first.last().expect("a last"), "id").to_string();
+    let second = records.page(Some(&after), 1000).expect("the next page");
+    assert!(
+        second.iter().all(|row| field(row, "id") > after.as_str()),
+        "the next page starts after the last id of the one before"
+    );
+    let every = records.every().expect("every record");
+    assert_eq!(
+        every.len(),
+        how_many,
+        "nothing is left out past the first page"
+    );
+    let ids: Vec<&str> = every.iter().map(|row| field(row, "id")).collect();
+    let mut sorted = ids.clone();
+    sorted.sort();
+    sorted.dedup();
+    assert_eq!(ids, sorted, "in the order of the ids, each once");
+}
+
+/// A person and a ledger account are kept apart: reading the people reads no ledger account, whatever either holds.
+pub fn a_person_is_not_a_ledger_account(graph: &(impl Graph + Sync + ?Sized), book: &str) {
+    use vimbai_store::{PlatformRecords, PERSON};
+    let scope = book_scope(book);
+    let person = format!("{book}-person");
+    PlatformRecords::new(graph, PERSON)
+        .create(&json!({"id": person, "email": format!("{book}@example.test"), "status": "active"}))
+        .expect("a person");
+    graph
+        .store_create(
+            LEDGER_ACCOUNT,
+            &scope,
+            an_account(book, &format!("{book}-ledger"), "1010", "Bank"),
+        )
+        .expect("a ledger account");
+    let people = PlatformRecords::new(graph, PERSON)
+        .every()
+        .expect("the people");
+    assert!(
+        people.iter().any(|row| field(row, "id") == person),
+        "the person is found"
+    );
+    assert!(
+        people
+            .iter()
+            .all(|row| field(row, "account_number").is_empty()),
+        "no ledger account is read as a person"
+    );
+    let ledger = vimbai_store::Records::new(graph, LEDGER_ACCOUNT)
+        .every(&scope)
+        .expect("the chart");
+    assert!(
+        ledger.iter().all(|row| field(row, "id") != person),
+        "no person is read as a ledger account"
+    );
+}
+
+/// A whole store is taken, written out as text, read back, restored into another store and compared: every kind by count
+/// and digest, every record, and every edge. `from` and `to` are two different stores, and `to` starts empty; `from` may
+/// already hold records, and they are carried too.
+///
+/// This is the proof the roadmap asks of the database: a copy that arrives changed, short, or doubled is caught here, on
+/// whichever pair of stores runs it.
+pub fn a_full_copy_is_taken_restored_and_compared(
+    from: &(impl Graph + Sync + ?Sized),
+    to: &(impl Graph + Sync + ?Sized),
+    book: &str,
+) {
+    use vimbai_store::dump::{Dump, KINDS, KINDS_OF_OTHER_CRATES};
+    use vimbai_store::PlatformRecords;
+
+    assert!(
+        to.kinds_held().expect("the destination").is_empty(),
+        "the destination starts empty"
+    );
+    let before = Dump::everything(from).expect("what the source held");
+    let mut written = before.records.len();
+    for kind in KINDS.iter().chain(KINDS_OF_OTHER_CRATES.iter()) {
+        let records = PlatformRecords::new(from, *kind);
+        for n in 0..3 {
+            let mut record = json!({
+                "id": format!("{}-{book}-{n}", kind.label),
+                "amount": format!("{n}12345678901234567.00000{}", n + 1),
+                "note": format!("written {n}, with \"quotes\", a tab\tand ümlauts"),
+                "nested": {"b": [n, "two"], "a": null},
+            });
+            // a person belongs to no Book; everything else here belongs to this one
+            if kind.label != vimbai_store::PERSON.label {
+                record["book_id"] = json!(book);
+                record["user_id"] = json!("user-1");
+            }
+            // evidence that is only ever appended is written here as a restore writes it
+            record["restored"] = json!(true);
+            records
+                .reinstate(&record)
+                .unwrap_or_else(|error| panic!("a {}: {error}", kind.label));
+            written += 1;
+        }
+    }
+    let pairs = [
+        (vimbai_store::PERSON.label, LEDGER_ACCOUNT.label),
+        (LEDGER_ACCOUNT.label, JOURNAL_ENTRY.label),
+    ];
+    for (left, right) in pairs {
+        let (one, other) = (format!("{left}-{book}-0"), format!("{right}-{book}-1"));
+        from.create_edge(&one, "CONFORMS_TO", &other)
+            .expect("an edge");
+        // the same edge again is still one edge
+        from.create_edge(&one, "CONFORMS_TO", &other)
+            .expect("an edge again");
+    }
+
+    let taken = Dump::everything(from).expect("the whole store");
+    assert_eq!(taken.records.len(), written, "every record was taken");
+    assert_eq!(
+        taken.edges.len(),
+        before.edges.len() + pairs.len(),
+        "each edge once"
+    );
+    let manifest = taken.manifest();
+    assert_eq!(manifest.records(), written);
+
+    let read = Dump::from_text(&taken.to_text()).expect("the dump read back");
+    assert_eq!(read.manifest(), manifest, "writing it out changes nothing");
+    read.restore(to).expect("restored");
+
+    let arrived = Dump::everything(to).expect("what arrived");
+    assert_eq!(arrived.differences(&taken), Vec::<String>::new());
+    assert_eq!(
+        manifest.differences(&arrived.manifest()),
+        Vec::<String>::new()
+    );
+    assert_eq!(arrived.manifest().digest(), manifest.digest());
+    for kind in KINDS.iter().chain(KINDS_OF_OTHER_CRATES.iter()) {
+        assert_eq!(
+            PlatformRecords::new(to, *kind).count().expect("a count"),
+            PlatformRecords::new(from, *kind).count().expect("a count"),
+            "{}",
+            kind.label
+        );
+    }
+}

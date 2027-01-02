@@ -45,3 +45,7 @@ Carry schema version and scoped stable IDs with EvidenceRef, Scope, Edition, Typ
 # Testing
 
 **Proposed; NotRun.** Given: An imported evidence edition contains two valid record IDs, but its required scoped manifest references another pair. One approval references a previous input edition. Expected: Format validation and counts can pass; binding and coverage must fail and the older approval cannot qualify the current edition. Test the original outcome at this module boundary; retain prior source state when local qualification refuses.
+
+## As built, 2027-01-01
+
+Built in `evidence_manifest.rs`. The ledger kernel's own types are reused rather than made again.

@@ -54,3 +54,7 @@ Version the applicable `SessionId, SourceCut, LedgerCut, MatchId, Money` envelop
 File-specific acceptance (NotRun): Session S has two exceptions, one unresolved; read status remains incomplete even with equal totals.
 
 Run [ACC105-09](../../ACCOUNTING-EVIDENCE-ACCEPTANCE-105.md#acc105-09) plus a module-specific test for the following rule: Require resolved or explicitly accepted exceptions and recorded approval of the exact cut before finalizing. Assert the affected records and evidence links, not just totals. New behavior remains NotRun.
+
+## As built, 2027-01-02
+
+Built in `reconciliation/completion.rs`. Tested by `open_exceptions_block_completion`.

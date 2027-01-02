@@ -1,3 +1,13 @@
+## As built, 2026-12-30
+
+This section describes the current code. Everything below it is the earlier design; where it says no Rust file exists, it is out of date.
+
+`EconomicEvent` and `check`: the legs its kind needs are there and those it never carries are not, it is not written down before it happens, and a contract or event it points at is the same Book's (D141-E).
+
+| Rule | Where it is tested |
+| --- | --- |
+| An event cannot correct another Book's or name its contract | `an_event_that_matches_another_books_byte_for_byte_cannot_correct_it_or_name_its_contract` in `tests.rs` |
+
 <!-- Economic_Events economic event contract; planned design only, no implementation claimed. -->
 
 # Ownership

@@ -1,3 +1,15 @@
+# tests/reconciliation_contracts.rs
+
+## As built, 2027-01-01
+
+Reconciliation across the public face: two sets that both total ten but hold different records disagree, and the difference is shown without touching either side.
+
+| Rule | Where it is tested |
+| --- | --- |
+| Equal totals over different records disagree | `equal_totals_over_different_records_disagree` in this file |
+
+## The design
+
 # Ownership
 
 This file owns the Ledger Core `tests/reconciliation_contracts` contract for implementation acceptance runner. Its implementation or test destination, `rust/crates/kernel/ledger-core/tests/reconciliation_contracts.rs`, is planned in the [pinned crate design](https://github.com/Benwellonedge28/Vimbai/blob/2187ba166dcc30a77bdfd54f24547caff9a3f0cb/rust/crates/kernel/ledger-core/LEDGER-DESIGN.md) and is not implemented at this commit.

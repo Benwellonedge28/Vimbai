@@ -51,3 +51,7 @@ Historical named case `LS94-02` (NotRun), exact verified owner master line 12372
 File-specific proposed acceptance (NotRun): A read descriptor includes account A and interval P; returned observation describes narrower interval; show requested and observed selections distinctly.
 
 LS94-02 (NotRun), in the [owning master](../../LEDGER-SERVICES-DESIGN.md). Verify the module outcome and prove a refused operation does not advance the cut or mutate the source.
+
+## As built, 2027-01-01
+
+Built in `filters.rs`. Tested by `a_narrower_read_keeps_what_was_asked_beside_what_was_covered`. The ledger kernel's own types are reused rather than made again.

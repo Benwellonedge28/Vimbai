@@ -1,3 +1,9 @@
+## As built, 2026-12-29
+
+This section describes the current code. Everything below it is the earlier design; where it says no Rust file exists, it is out of date.
+
+The crate root. Standards are held by reference only: who issued each, its editions, and when each applies. Published, adopted and applicable are three facts, and none follows from another. Whether a set of books complies is not decided here.
+
 # Ownership
 
 This file owns the lib contract for Standards `src`. The planned target `src/lib.rs` appears in the [pinned master](../STANDARDS-DESIGN.md) at source line 368.

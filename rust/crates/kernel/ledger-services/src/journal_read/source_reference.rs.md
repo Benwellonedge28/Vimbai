@@ -53,3 +53,7 @@ New local acceptance (NotRun): A synthetic journal candidate cites invoice D but
 
 
 Historical reference LS94-01 (NotRun) is unresolved at the exact pinned master; no named original case was found. The local case above is newly specified, not a claim the historical case was recovered. Verify the module outcome and prove a refused operation does not advance the cut or mutate the source.
+
+## As built, 2027-01-01
+
+Built in `source_reference.rs`. The ledger kernel's own types are reused rather than made again.

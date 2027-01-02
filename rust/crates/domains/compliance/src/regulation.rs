@@ -108,7 +108,7 @@ fn mine(
     scope: &BookScope,
     company_id: &str,
 ) -> Result<Vec<Value>, StoreError> {
-    let held = Records::new(graph, REGULATION).list(scope, 500)?;
+    let held = Records::new(graph, REGULATION).all_or_page(scope, 500)?;
     Ok(held
         .into_iter()
         .filter(|regulation| field(regulation, "company_id") == company_id)

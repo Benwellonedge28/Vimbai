@@ -55,3 +55,7 @@ Carry the schema version, scoped IDs and actual grade with PlanEdition, ScopedCu
 **File-specific proposed acceptance (NotRun):** Two mock integrity results have same output count but one source edition differs from plan; return mismatched coverage without exposing source records.
 
 Original acceptance trace: `LS97-01`. This is design qualification only; execution and owner acceptance remain NotRun.
+
+## As built, 2027-01-01
+
+Built in `scope_integrity.rs`. The ledger kernel's own types are reused rather than made again.

@@ -55,3 +55,7 @@ LS95-02 (NotRun), in the owning [Ledger Services design](../../LEDGER-SERVICES-D
 **File-specific proposed acceptance (NotRun):** Two synthetic reconciliation contexts cite equal totals but different cut IDs, one lacks supplied current-review pointer. Reader preserves separate metadata and no settlement.
 
 Original acceptance trace: `LS95-02`. This is design qualification only; execution and owner acceptance remain NotRun.
+
+## As built, 2027-01-01
+
+Built in `context.rs`. The ledger kernel's own types are reused rather than made again.

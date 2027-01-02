@@ -55,3 +55,7 @@ Historical named case `LS96-05` (NotRun), exact verified Candidate 100 owner mas
 File-specific proposed acceptance (NotRun): A fixture requests IDs 1–3 but observes only 1–2; output missing 3 and limited view.
 
 [LS96-05 acceptance](../../LEDGER-SERVICES-DESIGN.md) (NotRun). In this module, compare an authoritative whole-Book view with a filtered or later-restated view and assert separate labels and proof. Check the stated invariant, typed result or refusal, comparable cut and absence of unintended writes.
+
+## As built, 2027-01-01
+
+Built in `completeness.rs`. The ledger kernel's own types are reused rather than made again.

@@ -1,3 +1,15 @@
+# src/offline_contracts/rejection_evidence.rs
+
+## As built, 2027-01-01
+
+The server's refusal of offline work is tied to that work's exact intent. A refusal never undoes something the server already committed; if both are reported, the commit stands and the conflict is named.
+
+| Rule | Where it is tested |
+| --- | --- |
+| A refusal does not undo a commit | `a_refusal_does_not_undo_a_commit` in this file |
+
+## The design
+
 <!-- Rejection Evidence owner evidence; planned design only, no implementation claimed. -->
 
 # Ownership

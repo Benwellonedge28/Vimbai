@@ -45,3 +45,7 @@ Carry PeriodCut, CashScope, Category, ExactComponent with schema version, scoped
 # Testing
 
 **Proposed; NotRun.** Later equal-valued receipt does not replace earlier receipt or enter its historical cutoff.
+
+## As built, 2027-01-02
+
+Built in `reporting/statements/cash_flow/operating.rs`. Tested by `the_policy_decides_not_the_bank_label`.

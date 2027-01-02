@@ -55,3 +55,7 @@ Historical named case `LS96-03` (NotRun), exact verified owner master line 12352
 File-specific proposed acceptance (NotRun): Fixture delivery observation ends at position 2, selection expects 4; return observed 2 and unexamined remainder 3–4.
 
 [LS96-03 acceptance](../../../LEDGER-SERVICES-DESIGN.md) (NotRun). In this module, read the same selection in one pass and resumed after a failure, including equal timestamp rows and a changed snapshot. Check the stated invariant, typed result or refusal, comparable cut and absence of unintended writes.
+
+## As built, 2027-01-01
+
+Built in `continuation.rs`. The ledger kernel's own types are reused rather than made again.

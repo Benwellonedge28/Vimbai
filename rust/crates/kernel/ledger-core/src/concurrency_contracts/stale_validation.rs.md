@@ -1,3 +1,15 @@
+# src/concurrency_contracts/stale_validation.rs
+
+## As built, 2027-01-01
+
+A validation is tied to the editions it read. When any of them has moved, the old result stays on record as it was, but it no longer says whether the entry may be posted now.
+
+| Rule | Where it is tested |
+| --- | --- |
+| A validation against period edition one is stale at edition two | `a_validation_against_period_edition_one_is_stale_at_edition_two` in this file |
+
+## The design
+
 # Ownership
 
 This file owns the Ledger Core `concurrency_contracts/stale_validation` contract for atomic posting or reversal executor. Its source destination, `rust/crates/kernel/ledger-core/src/concurrency_contracts/stale_validation.rs`, is planned in the [pinned crate design](https://github.com/Benwellonedge28/Vimbai/blob/2187ba166dcc30a77bdfd54f24547caff9a3f0cb/rust/crates/kernel/ledger-core/LEDGER-DESIGN.md) and is not implemented at this commit.

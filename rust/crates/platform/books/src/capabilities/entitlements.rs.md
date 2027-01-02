@@ -45,3 +45,7 @@ Version entitlement evidence binding with Book ID, policy revision, evidence cut
 # Testing
 
 **Proposed; NotRun.** Paid entitlement with missing Book permission remains denied.
+
+## As built, 2027-01-02
+
+Built in `entitlements.rs`. Tested by `a_paid_plan_is_not_an_access_grant`.

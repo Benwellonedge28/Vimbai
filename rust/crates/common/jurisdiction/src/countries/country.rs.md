@@ -1,3 +1,13 @@
+## As built, 2026-12-28
+
+This section describes the current code. Everything below it is the earlier design; where it says no Rust file exists, it is out of date.
+
+Vimbai's own table of 244 places, with their two letters and English names today, taken from the list Currency held. It is not a copy of ISO 3166: no source of official data is chosen.
+
+| Rule | Where it is tested |
+| --- | --- |
+| The table is in order and every code is two capital letters | `the_table_is_in_order_and_every_code_is_two_capital_letters` in `countries/country.rs` |
+
 <!-- Country scoped evidence; planned design only, no implementation claimed. -->
 
 # Ownership

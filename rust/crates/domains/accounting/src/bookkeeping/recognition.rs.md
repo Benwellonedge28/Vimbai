@@ -53,3 +53,7 @@ Version the applicable `SourceEventId, FactRevision, BookScope, EffectId, Approv
 File-specific proposed acceptance (NotRun): Captured D+5, supplied effective D; report both dates and qualifier, no posted state inferred.
 
 Run [ACC105-02](../../ACCOUNTING-EVIDENCE-ACCEPTANCE-105.md#acc105-02) plus a module-specific test for the following rule: Determine the authorized effective date and accounting treatment from qualified facts, not the import timestamp. Assert the affected records and evidence links, not just totals. New behavior remains NotRun.
+
+## As built, 2027-01-02
+
+Built in `bookkeeping/recognition.rs`. Tested by `the_capture_date_is_not_the_effective_date`.

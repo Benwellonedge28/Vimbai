@@ -45,3 +45,7 @@ Carry RecognitionCut, ExactRevenue, ExactCost, Coverage with schema version, sco
 # Testing
 
 **Proposed; NotRun.** A posted revenue 85 and planned order 85 match but only posted source qualifies.
+
+## As built, 2027-01-02
+
+Built in `reporting/statements/profit_or_loss/revenue.rs`. Tested by `deferred_revenue_is_kept_out`.

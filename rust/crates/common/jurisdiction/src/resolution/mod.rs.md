@@ -1,3 +1,9 @@
+## As built, 2026-12-28
+
+This section describes the current code. Everything below it is the earlier design; where it says no Rust file exists, it is out of date.
+
+Which place is meant, and which places apply on a day. None is chosen when two could be meant.
+
 <!-- Src Resolution interface composition; planned design only, no implementation claimed. -->
 
 # Ownership

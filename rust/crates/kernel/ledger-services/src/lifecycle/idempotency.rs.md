@@ -51,3 +51,7 @@ LS94-07 (NotRun), in the [owning master](../../LEDGER-SERVICES-DESIGN.md). Verif
 **File-specific proposed acceptance (NotRun):** Mock repeated original operation O/E1 and changed edition E2 retain distinct descriptors; view shows supplied original result and conflicting revision metadata without retry.
 
 Original acceptance trace: `LS94-07`. This is design qualification only; execution and owner acceptance remain NotRun.
+
+## As built, 2027-01-01
+
+Built in `idempotency.rs`. The ledger kernel's own types are reused rather than made again.

@@ -1,3 +1,15 @@
+# src/transaction/verification/atomic_group.rs
+
+## As built, 2027-01-01
+
+A group's outcome is known only when the outcome of every member is. Seeing some members committed says nothing about the group.
+
+| Rule | Where it is tested |
+| --- | --- |
+| One committed member of two says nothing until the other is seen | `one_committed_member_of_two_says_nothing_until_the_other_is_seen` in this file |
+
+## The design
+
 # Ownership
 
 This file owns the transaction / verification / atomic group financial integrity contract over supplied exact records and independently supplied immutable evidence.

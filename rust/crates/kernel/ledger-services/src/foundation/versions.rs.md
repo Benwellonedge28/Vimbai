@@ -55,3 +55,7 @@ Historical named case `LS97-09` (NotRun), exact verified Candidate 100 owner mas
 File-specific proposed acceptance (NotRun): Source schema 2 and result revision 2 remain separate tags; one cannot substitute for the other.
 
 [LS97-09 acceptance](../../LEDGER-SERVICES-DESIGN.md) (NotRun). In this module, contrast same-looking values with different namespaces, editions, or evidence grade. Check the stated invariant, typed result or refusal, comparable cut and absence of unintended writes.
+
+## As built, 2027-01-01
+
+Built in `versions.rs`. Tested by `schema_two_and_revision_two_are_separate_and_never_substitute`. The ledger kernel's own types are reused rather than made again.

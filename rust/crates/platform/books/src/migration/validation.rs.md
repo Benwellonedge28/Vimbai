@@ -45,3 +45,7 @@ Encode scope, version, typed status and cut independently from projected labels.
 # Testing
 
 **Proposed; NotRun.** Synthetic: Matching totals with inconsistent owner map stays invalid. No external or owner state changes.
+
+## As built, 2027-01-02
+
+Built in `validation.rs`. Tested by `matching_totals_with_a_bad_owner_map_are_invalid`.

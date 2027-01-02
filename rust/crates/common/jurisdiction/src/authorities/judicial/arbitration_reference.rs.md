@@ -1,3 +1,9 @@
+## As built, 2026-12-28
+
+This section describes the current code. Everything below it is the earlier design; where it says no Rust file exists, it is out of date.
+
+There is no Rust file for this page. An arbitration body is not a public authority; a business that names one as its venue names a place with the reason `legal_venue`.
+
 <!-- Jurisdiction arbitration reference contract; planned design only, no implementation claimed. -->
 
 # Ownership

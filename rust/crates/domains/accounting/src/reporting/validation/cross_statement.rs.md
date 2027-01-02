@@ -45,3 +45,7 @@ Carry RuleEdition, ReferenceCut, ActualCoverage, Result with schema version, sco
 # Testing
 
 **Proposed; NotRun.** Totals match numerically under different cutoffs; mark incompatible until both exact evidence scopes line up.
+
+## As built, 2027-01-02
+
+Built in `reporting/validation/cross_statement.rs`. Tested by `equal_totals_from_different_facts_do_not_link`.

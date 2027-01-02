@@ -1,3 +1,15 @@
+# src/balance_integrity/trial_balance_constraints.rs
+
+## As built, 2027-01-01
+
+A trial balance: over all accounts, debits equal credits in each currency. A list filtered to some accounts will not balance, and that says nothing about the ledger; only a complete list is judged.
+
+| Rule | Where it is tested |
+| --- | --- |
+| A complete ledger balances and a filtered one is not judged | `a_complete_ledger_balances_and_a_filtered_one_is_not_judged` in this file |
+
+## The design
+
 <!-- Ledger Core trial balance constraints; planned design only, no implementation claimed. -->
 
 # Ownership

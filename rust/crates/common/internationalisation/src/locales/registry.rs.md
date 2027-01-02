@@ -1,3 +1,14 @@
+## As built, 2026-12-28
+
+This section describes the current code. Everything below it is the earlier design; where it says no Rust file exists, it is out of date.
+
+`LocaleRegistry`, checked as a whole: one first language, every fallback held, no loop, and every language able to write a number. `bundled` holds English, French, Portuguese and Spanish, with India's English, Canada's French, Portugal's Portuguese and Mexico's Spanish, whose numbers are written differently. A language not held is an error; falling back is a choice the caller makes.
+
+| Rule | Where it is tested |
+| --- | --- |
+| A language that falls back to itself through others is refused | `a_language_that_falls_back_to_itself_through_others_is_refused` in `locales/registry.rs` |
+| A language not held is an error, and a region writes numbers its own way or its parent's | `a_language_not_held_is_an_error_and_a_region_writes_numbers_its_own_way_or_its_parents` in `locales/registry.rs` |
+
 <!-- Internationalisation registry contract; planned design only, no implementation claimed. -->
 
 # Ownership

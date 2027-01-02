@@ -1,3 +1,13 @@
+## As built, 2026-12-28
+
+This section describes the current code. Everything below it is the earlier design; where it says no Rust file exists, it is out of date.
+
+`applicable`: for each reason asked, every place named for it on the day, with what holds it and what overlaps it. A reason asked and not given is an error. This holds FC-193.
+
+| Rule | Where it is tested |
+| --- | --- |
+| A business in Rhodesia and then Zimbabwe is shown each on its own days; a reason not given is an error | `a_business_in_rhodesia_and_then_zimbabwe_is_shown_each_on_its_own_days` in `resolution/resolver.rs` |
+
 <!-- Jurisdiction resolver contract; planned design only, no implementation claimed. -->
 
 # Ownership

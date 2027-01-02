@@ -1,3 +1,15 @@
+# src/distributed_contracts/causal_evidence.rs
+
+## As built, 2027-01-01
+
+What a record says came before it. Where every named predecessor is held, its place is known; where one is missing, how complete the view is cannot be said, and it is reported that way.
+
+| Rule | Where it is tested |
+| --- | --- |
+| A missing predecessor leaves coverage undetermined | `a_missing_predecessor_leaves_coverage_undetermined` in this file |
+
+## The design
+
 <!-- Causal Evidence owner evidence; planned design only, no implementation claimed. -->
 
 # Ownership

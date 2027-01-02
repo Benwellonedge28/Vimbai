@@ -1,3 +1,15 @@
+# accounting_constraints/policy_reference.rs
+
+## As built, 2027-01-01
+
+A reference to the accounting policy an entry was decided under: its name and edition. A reference says which policy was claimed; it is not evidence the policy allowed the entry, and the kernel never treats it as such.
+
+| Rule | Where it is tested |
+| --- | --- |
+| Naming a policy does not make it verified | `naming_a_policy_does_not_make_it_verified` in this file |
+
+## The design
+
 <!-- Ledger Core policy reference; planned design only, no implementation claimed. -->
 
 # Ownership

@@ -45,3 +45,7 @@ Carry PortVersion, Scope, OriginalOperation, ObservedOutcome with schema version
 # Testing
 
 **Proposed; NotRun.** ACC102-11 (NotRun). Given: An owner endpoint accepts the Accounting request but cannot yet supply scoped durable outcome evidence. Expected: Report pending/unknown; do not treat transport success as completed posting, and resolve with the original operation. Separate synthetic fixture: Compare an explicit exact zero currency from the pinned fixture with absent evidence for the same field. Preserve zero without coercing the absent field into a comparable numeric result.
+
+## As built, 2027-01-02
+
+Built in `ports/currency.rs`. Tested by `a_missing_rate_is_refused`.

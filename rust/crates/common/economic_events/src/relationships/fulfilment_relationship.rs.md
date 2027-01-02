@@ -1,3 +1,13 @@
+## As built, 2026-12-30
+
+This section describes the current code. Everything below it is the earlier design; where it says no Rust file exists, it is out of date.
+
+`fulfilment`: how much of an order's resource was done by events in the same Book and the same unit; another unit is refused rather than converted (D141-C).
+
+| Rule | Where it is tested |
+| --- | --- |
+| Ten ordered, six delivered, corrected to five | `a_correction_recorded_later_changes_the_later_reading_and_never_the_earlier_one_and_a_replay_counts_once` in `tests.rs` |
+
 <!-- Original commitment fulfillment edge; planned design only, no implementation claimed. -->
 
 # Ownership

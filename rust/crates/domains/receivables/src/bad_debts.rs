@@ -76,7 +76,7 @@ pub fn list_bad_debts(
     graph: &(impl Graph + ?Sized),
     scope: &BookScope,
 ) -> Result<Value, StoreError> {
-    let debts = Records::new(graph, BAD_DEBT_RECORD).list(scope, 2000)?;
+    let debts = Records::new(graph, BAD_DEBT_RECORD).all_or_page(scope, 2000)?;
     Ok(json!({"bad_debts": debts, "count": debts.len()}))
 }
 

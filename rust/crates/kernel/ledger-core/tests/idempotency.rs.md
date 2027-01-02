@@ -1,3 +1,15 @@
+# tests/idempotency.rs
+
+## As built, 2027-01-01
+
+Repeats across the public face: an operation sent twice after its answer was lost leaves one entry, and the same operation with other content is refused.
+
+| Rule | Where it is tested |
+| --- | --- |
+| A lost answer sent again is one entry and changed content is refused | `a_lost_answer_sent_again_is_one_entry_and_changed_content_is_refused` in this file |
+
+## The design
+
 # Ownership
 
 This file owns the Ledger Core `tests/idempotency` contract for implementation acceptance runner. Its implementation or test destination, `rust/crates/kernel/ledger-core/tests/idempotency.rs`, is planned in the [pinned crate design](https://github.com/Benwellonedge28/Vimbai/blob/2187ba166dcc30a77bdfd54f24547caff9a3f0cb/rust/crates/kernel/ledger-core/LEDGER-DESIGN.md) and is not implemented at this commit.

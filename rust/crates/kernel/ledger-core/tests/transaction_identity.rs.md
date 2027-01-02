@@ -1,3 +1,15 @@
+# tests/transaction_identity.rs
+
+## As built, 2027-01-01
+
+Identities across the public face: an attempt id is not an operation id even when the two read the same, and reusing an operation id with changed content is refused.
+
+| Rule | Where it is tested |
+| --- | --- |
+| An attempt id never stands for an operation | `an_attempt_id_never_stands_for_an_operation` in this file |
+
+## The design
+
 # Ownership
 
 This file owns the Ledger Core `tests/transaction_identity` contract for implementation acceptance runner. Its implementation or test destination, `rust/crates/kernel/ledger-core/tests/transaction_identity.rs`, is planned in the [pinned crate design](https://github.com/Benwellonedge28/Vimbai/blob/2187ba166dcc30a77bdfd54f24547caff9a3f0cb/rust/crates/kernel/ledger-core/LEDGER-DESIGN.md) and is not implemented at this commit.

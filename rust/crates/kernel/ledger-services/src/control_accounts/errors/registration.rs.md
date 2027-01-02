@@ -55,3 +55,7 @@ LS95-01 (NotRun), in the owning [Ledger Services design](../../../LEDGER-SERVICE
 **File-specific proposed acceptance (NotRun):** Two synthetic registrations share label but distinct original references and categories; catalogue keeps both, no new registration or accounting mutation.
 
 Original acceptance trace: `LS95-01`. This is design qualification only; execution and owner acceptance remain NotRun.
+
+## As built, 2027-01-01
+
+Built in `registration.rs`. Tested by `the_same_sources_in_another_order_are_the_same_break`. The ledger kernel's own types are reused rather than made again.

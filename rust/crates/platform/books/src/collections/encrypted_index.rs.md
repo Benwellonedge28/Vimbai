@@ -53,3 +53,7 @@ Apply [B02](../../BOOKS-ACCEPTANCE-167.md#b02) plus the named invariant. Check e
 **File-specific proposed acceptance (NotRun):** Fixture collection C@1 has three opaque record references and index evidence for two. Return incomplete index status and no missing-record content.
 
 Original acceptance trace: `rust/crates/platform/books/BOOKS-ACCEPTANCE-167.md#b02`. This is design qualification only; execution and owner acceptance remain NotRun.
+
+## As built, 2027-01-02
+
+Built in `encrypted_index.rs`. Tested by `a_stale_index_or_unqualified_entry_shows_nothing`.

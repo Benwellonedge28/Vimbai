@@ -1,3 +1,9 @@
+## As built, 2026-12-28
+
+This section describes the current code. Everything below it is the earlier design; where it says no Rust file exists, it is out of date.
+
+`ClassificationError`, each with a fixed code. A scheme edition the register does not hold is `EditionUnavailable`, never an empty answer; a category of a scheme nobody checked is `Unverified` when it is relied on.
+
 # Ownership
 
 This file owns the error contract for Classification `src`. The planned target `src/error.rs` appears in the [pinned master](../CLASSIFICATION-DESIGN.md) at source line 384.

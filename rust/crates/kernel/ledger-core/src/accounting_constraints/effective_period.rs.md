@@ -1,3 +1,15 @@
+# src/accounting_constraints/effective_period.rs
+
+## As built, 2027-01-01
+
+Whether a policy applies is decided by the day an event takes effect, not the day it was recorded.
+
+| Rule | Where it is tested |
+| --- | --- |
+| A december sale recorded in january is under decembers policy | `a_december_sale_recorded_in_january_is_under_decembers_policy` in this file |
+
+## The design
+
 <!-- Ledger Core effective period; planned design only, no implementation claimed. -->
 
 # Ownership

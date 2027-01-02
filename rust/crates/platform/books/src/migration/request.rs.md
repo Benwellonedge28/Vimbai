@@ -45,3 +45,7 @@ Encode scope, version, typed status and cut independently from projected labels.
 # Testing
 
 **Proposed; NotRun.** Synthetic: Ambiguous Business remains unresolved even if requested target is Company. No external or owner state changes.
+
+## As built, 2027-01-02
+
+Built in `request.rs`. Tested by `business_is_not_company_by_request_alone`.

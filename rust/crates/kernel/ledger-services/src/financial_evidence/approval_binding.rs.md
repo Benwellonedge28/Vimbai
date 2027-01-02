@@ -55,3 +55,7 @@ LS95-05 (NotRun), in the owning [Ledger Services design](../../LEDGER-SERVICES-D
 **File-specific proposed acceptance (NotRun):** Two mock actions share amount but different editions; supplied approval reference links earlier edition only. Reader preserves both and no approval or financial action occurs.
 
 Original acceptance trace: `LS95-05`. This is design qualification only; execution and owner acceptance remain NotRun.
+
+## As built, 2027-01-01
+
+Built in `approval_binding.rs`. The ledger kernel's own types are reused rather than made again.

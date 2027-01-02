@@ -9,6 +9,8 @@
 //! for the deployment store, or `neo4j` for the older server store (configured by `NEO4J_URI`, `NEO4J_USER`,
 //! `NEO4J_PASSWORD`, `NEO4J_DATABASE`, the same variables the engine reads).
 
+pub mod verified;
+
 use vimbai_store::dump::{Dump, Restored};
 use vimbai_store::file::FileGraph;
 use vimbai_store::neo4j_client::Neo4jGraph;
@@ -46,6 +48,16 @@ impl Store {
                     "{other} is not a store: use file:<path>, sqlite:<path>, postgres:<dsn> or neo4j"
                 ))),
             },
+        }
+    }
+
+    /// The store's schema version, where it keeps one: SQLite and PostgreSQL number their migrations; a file store and Neo4j
+    /// do not.
+    pub fn schema_version(&self) -> Result<Option<i64>, StoreError> {
+        match self {
+            Self::Sqlite(graph) => graph.version().map(Some),
+            Self::Postgres(graph) => graph.version().map(Some),
+            Self::File(_) | Self::Neo4j(_) => Ok(None),
         }
     }
 
@@ -124,7 +136,7 @@ impl Cutover {
 ///
 /// Neo4j is not a deployment store any more (ADR-007). It stays a source, so a business that still runs one can lift its
 /// books out, but pointing a move at it would put a Book somewhere the engine will not open.
-fn refuse_a_frozen_destination(to: &str) -> Result<(), StoreError> {
+pub(crate) fn refuse_a_frozen_destination(to: &str) -> Result<(), StoreError> {
     if to == "neo4j" {
         return Err(StoreError::Invalid(
             "neo4j is not a destination: it is read from, not written to, so a Book can be lifted out of one but not \
@@ -135,7 +147,10 @@ fn refuse_a_frozen_destination(to: &str) -> Result<(), StoreError> {
     Ok(())
 }
 
-fn refuse_a_destination_that_cannot_hold_it(from: &Store, to: &Store) -> Result<(), StoreError> {
+pub(crate) fn refuse_a_destination_that_cannot_hold_it(
+    from: &Store,
+    to: &Store,
+) -> Result<(), StoreError> {
     let carried = from.graph().capabilities();
     let offered = to.graph().capabilities();
     match offered.lacking(&carried) {
@@ -242,8 +257,8 @@ pub fn move_guarded(
     }
     let (restored, differences) = move_all(from, to, limit_per_kind, text_written_to)?;
     Ok(Receipt {
-        from: from.to_string(),
-        to: to.to_string(),
+        from: verified::alias(from),
+        to: verified::alias(to),
         records: restored.records,
         edges: restored.edges,
         differences,
@@ -253,7 +268,7 @@ pub fn move_guarded(
 }
 
 /// The moment the receipt was written, to the second, so two moves on one day can be told apart.
-fn now() -> String {
+pub(crate) fn now() -> String {
     let seconds = std::time::SystemTime::now()
         .duration_since(std::time::UNIX_EPOCH)
         .map(|since| since.as_secs())

@@ -1,5 +1,10 @@
 # lib.rs design contract
 
+## As built, 2027-01-01
+
+A move that can be taken up again, with a receipt of counts, digests and trial balances, is in [`verified.rs`](verified.rs.md). Both receipts
+now name the stores with any password taken out.
+
 ## As built, 2026-12-26
 
 | Rule | Where tested |

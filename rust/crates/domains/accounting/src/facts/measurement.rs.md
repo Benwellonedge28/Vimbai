@@ -45,3 +45,7 @@ Carry FactEdition, Decision, ExactValue, ReceiptRef with schema version, scoped 
 # Testing
 
 **Proposed; NotRun.** ACC102-02 (NotRun). Given: An invoice shows USD 100 outstanding and a verified USD 30 incoming cash observation arrives before authorized allocation. Expected: Retain separate observations; outstanding stays USD 100 until the verified allocation. After authorized application it is USD 70. Never book sale revenue a second time. Separate synthetic fixture: Compare an explicit exact zero measurement from the pinned fixture with absent evidence for the same field. Preserve zero without coercing the absent field into a comparable numeric result.
+
+## As built, 2027-01-02
+
+Built in `facts/measurement.rs`. Tested by `a_missing_rate_is_not_zero`.

@@ -45,3 +45,7 @@ Carry schema version and scoped stable IDs with Generation, StreamPosition, Requ
 # Testing
 
 **Proposed; NotRun.** Given: Projection generation 3 has accepted applied positions 40, 41 and 43; 42 is missing. A rebuild crashes before the activation pointer swap. Expected: Report highest contiguous position 41, not 43; do not qualify cut 43. Retain the previous active generation until a qualified rebuild swaps the pointer. Test the original outcome at this module boundary; retain prior source state when local qualification refuses.
+
+## As built, 2027-01-01
+
+Built in `completeness.rs`. The ledger kernel's own types are reused rather than made again.

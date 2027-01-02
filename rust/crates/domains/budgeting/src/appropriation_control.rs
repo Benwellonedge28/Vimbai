@@ -100,7 +100,7 @@ pub fn list<G: Graph + ?Sized>(
     department: &str,
 ) -> Result<Value, StoreError> {
     let mut rows: Vec<Value> = kept(graph, APPROPRIATION)
-        .list(scope, 500)?
+        .all_or_page(scope, 500)?
         .into_iter()
         .filter(|row| row.get("company_id").and_then(Value::as_str) == Some(company_id))
         .filter(|row| {

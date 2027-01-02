@@ -169,7 +169,7 @@ pub fn dispatch_event(
     let body_payload = payload.get("payload").cloned().unwrap_or_else(|| json!({}));
     // the body is the payload as text, so the signature covers exactly what was sent
     let body = body_payload.to_string();
-    let held = Records::new(graph, ENDPOINT).list(scope, 1000)?;
+    let held = Records::new(graph, ENDPOINT).all_or_page(scope, 1000)?;
     let subscribed: Vec<Value> = held
         .iter()
         .filter(|endpoint| field(endpoint, "company_id") == company_id)

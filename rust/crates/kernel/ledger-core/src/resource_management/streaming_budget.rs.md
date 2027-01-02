@@ -1,3 +1,15 @@
+# src/resource_management/streaming_budget.rs
+
+## As built, 2027-01-01
+
+Reading a long run in pages under a budget. When the budget runs out the stream stops at a page boundary and says where; the pages not read are reported as not run, and no total is made from what was read.
+
+| Rule | Where it is tested |
+| --- | --- |
+| A budget for two pages reads two and marks the third not run | `a_budget_for_two_pages_reads_two_and_marks_the_third_not_run` in this file |
+
+## The design
+
 # Ownership
 
 This file owns the Ledger Core `resource_management/streaming_budget` contract for financial validation executor. Its implementation or test destination, `rust/crates/kernel/ledger-core/src/resource_management/streaming_budget.rs`, is planned in the [pinned crate design](https://github.com/Benwellonedge28/Vimbai/blob/2187ba166dcc30a77bdfd54f24547caff9a3f0cb/rust/crates/kernel/ledger-core/LEDGER-DESIGN.md) and is not implemented at this commit.

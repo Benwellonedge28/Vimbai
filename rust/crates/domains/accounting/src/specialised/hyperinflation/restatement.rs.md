@@ -45,3 +45,7 @@ Version the applicable `FrameworkEdition, ApplicabilityDecision, SourceId, Measu
 # Testing
 
 **Proposed; NotRun.** **Specialised / NotRun.** A signed lease with unverified commencement must not produce a commencement posting; a later qualified commencement with USD 500 approved basis produces one intent without asserting settlement. Separate synthetic fixture: For restatement, compare a qualified closed snapshot to the same amounts from a later edition containing pending evidence. The earlier edition cannot acquire later evidence or label it an actual.
+
+## As built, 2027-01-02
+
+Built in `specialised/hyperinflation/restatement.rs`. Tested by `a_new_index_edition_keeps_the_original_and_the_old_view`.

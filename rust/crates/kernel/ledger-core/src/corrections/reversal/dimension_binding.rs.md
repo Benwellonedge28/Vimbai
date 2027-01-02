@@ -1,3 +1,15 @@
+# src/corrections/reversal/dimension_binding.rs
+
+## As built, 2027-01-01
+
+Each mirror line carries exactly its original line's dimensions. A dimension left off is missing, not an empty value.
+
+| Rule | Where it is tested |
+| --- | --- |
+| A mirror that drops a dimension does not bind | `a_mirror_that_drops_a_dimension_does_not_bind` in this file |
+
+## The design
+
 # Ownership
 
 This file owns the corrections / reversal / dimension binding financial integrity contract over supplied exact records and independently supplied immutable evidence.

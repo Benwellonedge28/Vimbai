@@ -45,3 +45,7 @@ Version administrative lifecycle state display with Book ID, policy revision, ev
 # Testing
 
 **Proposed; NotRun.** Historical archive loads read-only after revocation without reactivation.
+
+## As built, 2027-01-02
+
+Built in `states.rs`. Tested by `only_an_active_book_writes_syncs_or_posts`.

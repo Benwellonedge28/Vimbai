@@ -45,3 +45,7 @@ Version the applicable `ProviderId, ProviderRevision, Purpose, CapabilitySet, De
 # Testing
 
 **Proposed; NotRun.** **Extensions / NotRun.** A provider missing the required disclosure capability is not activated for that purpose even if its schema can be decoded. Prior qualified providers remain unaffected. Separate synthetic fixture: Reuse the display label of registry on a different exact identifier in a second owner namespace. The qualified first identifier stays distinct and the second cannot inherit its classification, relationship or authority.
+
+## As built, 2027-01-02
+
+Built in `extensions/registry.rs`. Tested by `two_owners_of_one_purpose_need_a_choice`.

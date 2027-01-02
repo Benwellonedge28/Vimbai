@@ -55,3 +55,7 @@ Historical named case `LS96-08` (NotRun), exact verified owner master line 12362
 File-specific proposed acceptance (NotRun): Synthetic read reaches row 3 before declared row-work limit; report row budget and last observed 3, remainder incomplete.
 
 [LS96-08 acceptance](../../LEDGER-SERVICES-DESIGN.md) (NotRun). In this module, force exhaustion or cancellation at a durable boundary and compare subsequent remaining work with an uninterrupted run. Check the stated invariant, typed result or refusal, comparable cut and absence of unintended writes.
+
+## As built, 2027-01-01
+
+Built in `exhaustion.rs`. The ledger kernel's own types are reused rather than made again.

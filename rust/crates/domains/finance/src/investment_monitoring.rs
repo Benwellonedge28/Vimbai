@@ -49,7 +49,7 @@ fn portfolio_of(
     portfolio_id: &str,
 ) -> Result<Value, StoreError> {
     Records::new(graph, INVESTMENT_PORTFOLIO)
-        .list(scope, 2000)?
+        .all_or_page(scope, 2000)?
         .into_iter()
         .find(|row| field(row, "id") == portfolio_id)
         .ok_or(StoreError::NotFound)
@@ -61,7 +61,7 @@ fn holdings_of(
     portfolio_id: &str,
 ) -> Result<Vec<Value>, StoreError> {
     Ok(Records::new(graph, INVESTMENT_HOLDING)
-        .list(scope, 2000)?
+        .all_or_page(scope, 2000)?
         .into_iter()
         .filter(|row| field(row, "portfolio_id") == portfolio_id)
         .collect())
@@ -208,7 +208,7 @@ pub fn list_performance(
 ) -> Result<Value, StoreError> {
     let limit = query_page(query, 30, 2000);
     let mut rows: Vec<Value> = Records::new(graph, PERFORMANCE_METRIC)
-        .list(scope, 2000)?
+        .all_or_page(scope, 2000)?
         .into_iter()
         .filter(|row| field(row, "portfolio_id") == portfolio_id)
         .collect();
@@ -226,7 +226,7 @@ pub fn update_price(
 ) -> Result<Value, StoreError> {
     let holdings = Records::new(graph, INVESTMENT_HOLDING);
     let found = holdings
-        .list(scope, 2000)?
+        .all_or_page(scope, 2000)?
         .into_iter()
         .find(|row| field(row, "id") == holding_id)
         .ok_or(StoreError::NotFound)?;

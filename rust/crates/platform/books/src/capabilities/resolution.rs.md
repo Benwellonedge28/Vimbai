@@ -45,3 +45,7 @@ Version effective capability decision with Book ID, policy revision, evidence cu
 # Testing
 
 **Proposed; NotRun.** Hustle or Sole Trader title alone grants no new feature.
+
+## As built, 2027-01-02
+
+Built in `resolution.rs`. Tested by `each_yes_is_needed_and_each_no_is_named`.
