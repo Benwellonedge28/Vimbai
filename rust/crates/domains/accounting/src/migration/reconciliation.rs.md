@@ -54,3 +54,7 @@ Version the applicable `SourceId, TargetId, MappingRevision, ManifestRef, Ledger
 File-specific acceptance (NotRun): Two sets sum to USD 20 but one source row has different ID; return lineage discrepancy.
 
 Run [ACC105-05](../../ACCOUNTING-EVIDENCE-ACCEPTANCE-105.md#acc105-05) plus a module-specific test for the following rule: Compare old and candidate balances plus independent source-to-target joins; quarantine collisions and orphan references. Assert the affected records and evidence links, not just totals. New behavior remains NotRun.
+
+## As built, 2027-01-02
+
+Built in `migration/reconciliation.rs`. Tested by `matching_totals_can_hide_lineage_differences`.

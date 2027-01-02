@@ -54,3 +54,7 @@ Version the applicable `SourceId, TargetId, MappingRevision, ManifestRef, Ledger
 File-specific acceptance (NotRun): A synthetic migration reports all but one reconciliation gate satisfied; return blocked and old writer status unchanged.
 
 Run [ACC105-05](../../ACCOUNTING-EVIDENCE-ACCEPTANCE-105.md#acc105-05) plus a module-specific test for the following rule: Publish only a reconciled staged revision with approval for the same source manifest and target evidence cut. Assert the affected records and evidence links, not just totals. New behavior remains NotRun.
+
+## As built, 2027-01-02
+
+Built in `migration/cutover.rs`. Tested by `one_unmet_gate_keeps_the_old_writer`.

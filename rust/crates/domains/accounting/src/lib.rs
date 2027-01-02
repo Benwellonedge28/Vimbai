@@ -67,6 +67,7 @@ pub mod inventory_accounting;
 pub mod ledger_book;
 pub mod ledger_checks;
 pub mod measures;
+pub mod migration;
 pub mod opening_balances;
 pub mod payables;
 pub mod payroll;
