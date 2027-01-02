@@ -45,3 +45,7 @@ Carry ActualCoverage, Scope, CurrencyBasis, QueryCut with schema version, scoped
 # Testing
 
 **Proposed; NotRun.** ACC102-13 (NotRun). Given: Revenue is USD 85 and confirmed other expenses USD 10, but cost of goods sold is unknown. Expected: Do not show USD 75 as verified profit. Retain verified component amounts, missing cost and incomplete reporting grade. Proposed acceptance IDs GCX05, GCX06, GCX11 in PROFILE-ACCEPTANCE.md. These cases are NotRun. Proposed acceptance IDs ML04, ML06, ML09, ML12 in PROFILE-ACCEPTANCE.md. These cases are NotRun. Proposed acceptance IDs PF05, PF07, PF11, PF12 in PROFILE-ACCEPTANCE.md. These cases are NotRun. ---. Separate synthetic fixture: Keep the numeric values equal but substitute the scoped accounting aggregates evidence from another Book or owner revision. The result remains unqualified; neither source record is rewritten.
+
+## As built, 2027-01-02
+
+Built in `queries/accounting_aggregates.rs`. Tested by `currencies_and_gaps_stop_the_total`.

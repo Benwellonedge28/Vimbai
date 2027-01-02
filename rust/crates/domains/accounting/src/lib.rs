@@ -67,6 +67,7 @@ pub mod payroll;
 pub mod periods;
 pub mod principles;
 pub mod progress;
+pub mod queries;
 pub mod reconciliation;
 pub mod repeating_entries;
 pub mod reporting;

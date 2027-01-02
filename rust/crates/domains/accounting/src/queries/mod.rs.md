@@ -55,3 +55,7 @@ Historical named case `ACC102-13` (NotRun), exact verified owner master line 214
 File-specific proposed acceptance (NotRun): Request C2 receives observed C1; query result reports C1 and mismatch C2, no fabricated complete current view.
 
 [ACC102-13 acceptance](../../ACCOUNTING-DESIGN.md) (NotRun). Cover this file’s exact invariant with qualifying and failing fixtures, checking typed result, scope/edition, and any actual owner outcome rather than a display status.
+
+## As built, 2027-01-02
+
+Built in `queries.rs`. Tested by `a_different_cut_is_reported_as_a_mismatch`.
