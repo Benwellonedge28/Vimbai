@@ -45,3 +45,7 @@ Carry PortVersion, Scope, OriginalOperation, ObservedOutcome with schema version
 # Testing
 
 **Proposed; NotRun.** ACC102-11 (NotRun). Given: An owner endpoint accepts the Accounting request but cannot yet supply scoped durable outcome evidence. Expected: Report pending/unknown; do not treat transport success as completed posting, and resolve with the original operation. Separate synthetic fixture: Deliver domain events input twice and vary transport timestamps without changing its owner event ID/revision. The second delivery is not a new business event; records and amounts are not duplicated.
+
+## As built, 2027-01-02
+
+Built in `ports/domain_events.rs`. Tested by `an_incomplete_batch_says_so`.

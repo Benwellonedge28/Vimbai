@@ -45,3 +45,7 @@ Carry PortVersion, Scope, OriginalOperation, ObservedOutcome with schema version
 # Testing
 
 **Proposed; NotRun.** ACC102-11 (NotRun). Given: An owner endpoint accepts the Accounting request but cannot yet supply scoped durable outcome evidence. Expected: Report pending/unknown; do not treat transport success as completed posting, and resolve with the original operation. Separate synthetic fixture: Keep the numeric values equal but substitute the scoped clock evidence from another Book or owner revision. The result remains unqualified; neither source record is rewritten.
+
+## As built, 2027-01-02
+
+Built in `ports/clock.rs`. Tested by `times_come_from_the_caller`.
