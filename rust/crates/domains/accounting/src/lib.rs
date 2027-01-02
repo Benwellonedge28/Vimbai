@@ -40,10 +40,12 @@ pub mod chart;
 pub mod company_accounting;
 pub mod departments;
 pub mod depreciation;
+pub mod distributed;
 pub mod document_currency;
 pub mod doubtful_debts;
 pub mod exchange;
 pub mod expenses;
+pub mod extensions;
 pub mod facts;
 pub mod find;
 pub mod foreign_currency;
@@ -70,6 +72,7 @@ pub mod tax;
 pub mod tax_ledger;
 pub mod taxes;
 pub mod trading_account;
+pub mod universal;
 pub mod year_end_close;
 pub use balance_sheet::{
     generate as generate_balance_sheet, history as balance_sheet_history, latest_sheet,

@@ -33,3 +33,7 @@ Each group cut must preserve source member sequence and coverage; stale replicat
 ## Proposed acceptance (NotRun)
 
 A returns snapshot S2 and B acknowledges delivery from S1 without accepted S2 coverage. Preserve both markers, group remains incomplete, and retry S2 does not consume B's old acknowledgment.
+
+## As built, 2027-01-02
+
+Built in `src/distributed/consolidation.rs`, with its tests.

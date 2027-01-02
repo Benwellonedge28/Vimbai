@@ -19,6 +19,18 @@ Notable changes, newest first. Format follows Keep a Changelog; versions follow 
 
 ### Added
 
+- One accounting engine for every kind of business. A producer the engine has never heard of states its facts through one
+  contract, and the treatment is chosen by what happened, the Book's scope, the policy in force and the evidence, never by
+  who sent it. Treatments are versioned packages that can be pinned for replay and retired without losing history. All
+  twenty business profiles in the design, from farms to telecoms, pass through it as test data, and a test checks that the
+  engine itself names no industry.
+- Accounting across devices, branches and organisations: a proposal made offline, a synchronised fact, a committed posting
+  and a certified statement are kept apart; readings pin their snapshot; a group result with an entity missing says it is
+  incomplete; a cut-off node cannot turn on a new policy; recovery after a crash finds the ledger's receipt and posts
+  nothing twice.
+- Business facts and provider ports: every fact kind and stage from the accounting design (recognition, measurement,
+  classification, corrections, duplicates, submission) and the approved ports for framework, rule, treatment and report
+  providers.
 - The Books design's own acceptance tests (`rust/crates/platform/books/tests`, 13 suites) and benchmarks
   (`rust/crates/platform/books/benches`, run with `cargo bench -p vimbai_books`). Each benchmark checks its answer before
   it times anything.

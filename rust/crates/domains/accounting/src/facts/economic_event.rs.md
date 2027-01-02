@@ -45,3 +45,7 @@ Carry FactEdition, Decision, ExactValue, ReceiptRef with schema version, scoped 
 # Testing
 
 **Proposed; NotRun.** ACC102-02 (NotRun). Given: An invoice shows USD 100 outstanding and a verified USD 30 incoming cash observation arrives before authorized allocation. Expected: Retain separate observations; outstanding stays USD 100 until the verified allocation. After authorized application it is USD 70. Never book sale revenue a second time. Separate synthetic fixture: Deliver economic event input twice and vary transport timestamps without changing its owner event ID/revision. The second delivery is not a new business event; records and amounts are not duplicated.
+
+## As built, 2027-01-02
+
+Built in `facts/economic_event.rs`. Tested by `only_an_owner_observation_is_an_event`.

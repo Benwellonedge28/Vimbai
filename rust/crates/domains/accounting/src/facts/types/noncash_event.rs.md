@@ -45,3 +45,7 @@ Carry Scope, SourceId, ExactAmount, Observations, EvidenceGrade with schema vers
 # Testing
 
 **Proposed; NotRun.** ACC102-03 (NotRun). Given: Nine of twelve ordered units were independently accepted; the supplier invoice states twelve and a payment provider reports received. Expected: Only accepted/supported facts qualify for the governed accounting decision; unresolved quantity stays explicit and provider status does not prove allocation or posting. Separate synthetic fixture: Deliver noncash event input twice and vary transport timestamps without changing its owner event ID/revision. The second delivery is not a new business event; records and amounts are not duplicated.
+
+## As built, 2027-01-02
+
+Built in `facts/types/noncash_event.rs`. Tested by `a_noncash_event_moves_no_cash`.

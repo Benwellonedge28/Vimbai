@@ -54,3 +54,7 @@ Version the applicable `ProviderId, ProviderRevision, Purpose, CapabilitySet, De
 File-specific acceptance (NotRun): Mock provider P1 carries report disclosure capability at R1; provider P2 decodes schema but lacks that capability. The view identifies P1 only as eligible and records P2 unsupported.
 
 Run [ACC105-03](../../ACCOUNTING-EVIDENCE-ACCEPTANCE-105.md#acc105-03) plus a module-specific test for the following rule: Expose approved provider ports without introducing arbitrary executable plugins or bypassing Accounting review. Assert the affected records and evidence links, not just totals. New behavior remains NotRun.
+
+## As built, 2027-01-02
+
+Built in `extensions.rs`.

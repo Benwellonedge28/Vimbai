@@ -20,6 +20,29 @@ use vimbai_store::amounts::wire;
 use vimbai_store::read::{refused, text};
 use vimbai_store::{BookScope, Graph, StoreError};
 
+pub mod account_resolution;
+pub mod accounting_decision;
+pub mod approvals;
+pub mod business_fact;
+pub mod classification;
+pub mod completion;
+pub mod corrections;
+pub mod duplicate_detection;
+pub mod economic_event;
+pub mod exceptions;
+pub mod intent_builder;
+pub mod lifecycle;
+pub mod measurement;
+pub mod pending;
+pub mod provenance;
+pub mod recognition;
+pub mod source;
+pub mod submission;
+pub mod transaction;
+pub mod types;
+pub mod validation;
+pub mod workflow;
+
 use crate::measures;
 use crate::subsidiary_journals::{must_be_open, positive, post};
 
