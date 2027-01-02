@@ -45,3 +45,7 @@ Carry OwnerScope, Declaration, EquityComponent, DurableEffect with schema versio
 # Testing
 
 **Proposed; NotRun.** ACC103-08 (NotRun). Given: A USD 100 dividend is declared and local history shows a posted liability, but there is no verified payment receipt. Expected: Retain declaration and qualified payable effect; payment remains unknown and must not modify legal share records. Separate synthetic fixture: USD20 owner withdrawal and USD20 business expense share a date and label. Retain independent causal classification; do not charge the withdrawal as an expense.
+
+## As built, 2027-01-02
+
+Built in `equity/drawings.rs`. Tested by `owner_withdrawals_are_not_expenses`.

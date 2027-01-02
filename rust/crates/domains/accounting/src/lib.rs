@@ -47,6 +47,7 @@ pub mod depreciation;
 pub mod distributed;
 pub mod document_currency;
 pub mod doubtful_debts;
+pub mod equity;
 pub mod exchange;
 pub mod expenses;
 pub mod extensions;

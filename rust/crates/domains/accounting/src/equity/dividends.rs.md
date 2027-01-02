@@ -45,3 +45,7 @@ Carry OwnerScope, Declaration, EquityComponent, DurableEffect with schema versio
 # Testing
 
 **Proposed; NotRun.** ACC103-08 (NotRun). Given: A USD 100 dividend is declared and local history shows a posted liability, but there is no verified payment receipt. Expected: Retain declaration and qualified payable effect; payment remains unknown and must not modify legal share records. Separate synthetic fixture: Journal-looking text says a USD30 declared dividend was paid, with no matching external observation or owner application. It must not be shown as paid.
+
+## As built, 2027-01-02
+
+Built in `equity/dividends.rs`. Tested by `journal_text_does_not_prove_payment`.

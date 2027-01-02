@@ -45,3 +45,7 @@ Carry OwnerScope, Declaration, EquityComponent, DurableEffect with schema versio
 # Testing
 
 **Proposed; NotRun.** ACC103-08 (NotRun). Given: A USD 100 dividend is declared and local history shows a posted liability, but there is no verified payment receipt. Expected: Retain declaration and qualified payable effect; payment remains unknown and must not modify legal share records. Separate synthetic fixture: A USD100 declared distribution with USD60 separately verified settlement retains USD40 outstanding only when receipt application is verified; otherwise settlement stays separate from payable balance.
+
+## As built, 2027-01-02
+
+Built in `equity/distributions.rs`. Tested by `a_liability_is_not_a_payment`.
