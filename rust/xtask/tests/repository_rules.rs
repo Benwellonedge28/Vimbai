@@ -281,7 +281,9 @@ fn maths_with_no_door_is_written_down_rather_than_forgotten() {
     // The ledger kernel's design (RECONCILED-REQUIREMENTS section 88.58) and the ledger services design over it are built
     // ahead of the application routes that will call them, by Samuel's decisions on 2027-01-01 ("finish the ledger design
     // first", then "the whole design" of the services), so their modules are left out of this sanity ratio until P19 gives
-    // them doors. Every other crate is held to it as before.
+    // them doors. On 2027-01-02 Samuel decided P19 routes its own reads and checks and hands the rest on, so each later step
+    // (P20 offline, sign-in and security; P21 accounting and Books) narrows these two prefixes as it routes its modules. Every
+    // other crate is held to the ratio as before.
     let outside_the_ledger_design = dead
         .iter()
         .filter(|module| {

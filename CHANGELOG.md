@@ -6,6 +6,8 @@ Notable changes, newest first. Format follows Keep a Changelog; versions follow 
 
 ### Added
 
+- P19 is built. By the owner's decision of 2027-01-02, the ledger modules no route calls yet are handed to the steps whose features call them (P20 and P21), which take them out of the dead-module exception as they route them. The dead-module scan now follows a module's calls into its own children.
+
 - The whole ledger services design is built (704 source pages, 14 benches, 11 examples): reconciliation that leaves ties for a person, fourteen integrity checks with a grade earned only from mandatory checks over the whole Book, queries and pages over the posted journal, the Book as known on a day, document lifecycles marked posted only with the ledger's receipt, traces, corrections judged by the kernel's mirror rule, restore checks, and the rest.
 - Seven routes open the ledger services to a Book: `GET /accounting/ledger/checks`, `GET /accounting/ledger/diagnostics`, `POST /accounting/ledger/query`, `GET /accounting/ledger/accounts/{account}/statement`, `GET /accounting/ledger/as-known`, `POST /accounting/ledger/reconcile` and `GET /accounting/ledger/entries/{entry}/trace`.
 
