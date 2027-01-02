@@ -53,3 +53,7 @@ Apply [B03](../../../BOOKS-ACCEPTANCE-167.md#b03) plus the named invariant. Chec
 **File-specific proposed acceptance (NotRun):** Fictional envelope E@1 and successor E@2 have a proposal only; preserve both statuses, E@2 not activated.
 
 Original acceptance trace: `rust/crates/platform/books/BOOKS-ACCEPTANCE-167.md#b03`. This is design qualification only; execution and owner acceptance remain NotRun.
+
+## As built, 2027-01-02
+
+Built in `rewrapping.rs`. Tested by `a_successor_without_the_owner_is_not_in_effect`.

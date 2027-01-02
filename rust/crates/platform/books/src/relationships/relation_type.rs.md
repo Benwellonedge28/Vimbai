@@ -45,3 +45,7 @@ Version typed profile transition relationship with Book ID, policy revision, evi
 # Testing
 
 **Proposed; NotRun.** Return distinct relation types for reviewed transitions without automatic migration.
+
+## As built, 2027-01-02
+
+Built in `relation_type.rs`. Tested by `a_type_change_is_not_a_new_related_book`.

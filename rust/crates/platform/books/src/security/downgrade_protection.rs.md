@@ -51,3 +51,7 @@ Version `container_edition`, `book_id`, `manifest_revision`, `scope_ref`, `compa
 File-specific proposed acceptance (NotRun): Mock P old format rev1, current declared rev2, no qualification result. Report legacy format and qualification unknown, no opened records or changed policy.
 
 Apply [B03](../../BOOKS-ACCEPTANCE-167.md#b03) plus the named invariant. Check exact amounts and scope, independent receipts and no unintended writes. Planned acceptance is **NotRun**.
+
+## As built, 2027-01-02
+
+Built in `downgrade_protection.rs`. Tested by `an_older_format_does_not_qualify_under_a_newer_requirement`.

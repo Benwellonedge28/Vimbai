@@ -53,3 +53,7 @@ Apply [B02](../../BOOKS-ACCEPTANCE-167.md#b02) plus the named invariant. Check e
 **File-specific proposed acceptance (NotRun):** Two synthetic collections share a display name but different editions; only one has qualified protection evidence. Preserve nonqualified status for the other with no content disclosure.
 
 Original acceptance trace: `rust/crates/platform/books/BOOKS-ACCEPTANCE-167.md#b02`. This is design qualification only; execution and owner acceptance remain NotRun.
+
+## As built, 2027-01-02
+
+Built in `encryption.rs`. Tested by `only_the_owners_answer_for_this_edition_counts`.

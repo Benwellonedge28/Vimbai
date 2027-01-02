@@ -45,3 +45,7 @@ Serialize scope, immutable revision, evidence cut and status separately from dis
 # Testing
 
 **Proposed; NotRun.** Synthetic: Legacy Business and Nonprofit remain distinct from six launch profiles. Verify no new execution or external publication.
+
+## As built, 2027-01-02
+
+Built in `legacy_tiers.rs`. Tested by `business_and_nonprofit_stay_tiers_and_odd_values_round_trip`.

@@ -45,3 +45,7 @@ Version `snapshot_revision`, `backup_ref`, `original_operation_id`, `writer_epoc
 # Testing
 
 **Proposed; NotRun.** Use positive and violating scoped fixtures for this rule: For recovery report, preserve original IDs, cutoff and metadata; verify scoped crosswalks and retain read-only staging until independently authorized. Lose the reply after the first recorded observation and retry only with its original ID; the result must not represent a new owner operation.
+
+## As built, 2027-01-02
+
+Built in `recovery_report.rs`. Tested by `damage_means_the_recovery_is_not_complete`.

@@ -45,3 +45,7 @@ Encode scope, version, typed status and cut independently from projected labels.
 # Testing
 
 **Proposed; NotRun.** Synthetic: New Company cannot automatically inherit a predecessor Book collection. No external or owner state changes.
+
+## As built, 2027-01-02
+
+Built in `collection.rs`. Tested by `a_new_company_does_not_inherit_a_collection`.

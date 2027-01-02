@@ -51,3 +51,7 @@ Version `container_edition`, `book_id`, `manifest_revision`, `scope_ref`, `compa
 File-specific proposed acceptance (NotRun): Mock package P reader status closed observed, earlier inspection descriptor retained. Display closed status and preserve prior history with no new content access.
 
 Apply [B03](../../../BOOKS-ACCEPTANCE-167.md#b03) plus the named invariant. Check exact amounts and scope, independent receipts and no unintended writes. Planned acceptance is **NotRun**.
+
+## As built, 2027-01-02
+
+Built in `closing.rs`. Tested by `a_partial_read_is_said_to_be_partial`.

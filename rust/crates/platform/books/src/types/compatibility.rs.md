@@ -45,3 +45,7 @@ Version legacy profile classification with Book ID, policy revision, evidence cu
 # Testing
 
 **Proposed; NotRun.** Unmapped Business remains unresolved while Nonprofit is retained.
+
+## As built, 2027-01-02
+
+Built in `compatibility.rs`. Tested by `business_is_never_one_profile_on_its_own_and_a_mapping_must_be_a_candidate`.

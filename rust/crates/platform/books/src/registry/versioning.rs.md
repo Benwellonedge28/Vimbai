@@ -45,3 +45,7 @@ Encode scope, version, typed status and cut independently from projected labels.
 # Testing
 
 **Proposed; NotRun.** Synthetic: Approved profile transition keeps prior descriptor editions reproducible. No external or owner state changes.
+
+## As built, 2027-01-02
+
+Built in `versioning.rs`. Tested by `a_new_edition_leaves_a_book_on_the_old_one_reproducible`.

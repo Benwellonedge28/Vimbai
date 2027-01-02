@@ -45,3 +45,7 @@ Version `container_edition`, `book_id`, `manifest_revision`, `scope_ref`, `compa
 # Testing
 
 **Proposed; NotRun.** An archive metadata match with incomplete package bytes is refused without partial import or granting access. Separately verify this result read model reports unavailable rather than making an unqualified owner result appear complete.
+
+## As built, 2027-01-02
+
+Built in `result.rs`. Tested by `a_partial_import_says_so`.

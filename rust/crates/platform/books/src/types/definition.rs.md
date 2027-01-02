@@ -45,3 +45,7 @@ Version profile family definitions with Book ID, policy revision, evidence cut a
 # Testing
 
 **Proposed; NotRun.** Hustle and Sole Trader stay distinct despite same owner.
+
+## As built, 2027-01-02
+
+Built in `definition.rs`. Tested by `all_six_are_declared_once_with_distinct_ids`.

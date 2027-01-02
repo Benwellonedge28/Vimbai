@@ -45,3 +45,7 @@ Version relationship identity checks with Book ID, policy revision, evidence cut
 # Testing
 
 **Proposed; NotRun.** Distinct Community and Household ID cannot share imported relationship solely by owner name.
+
+## As built, 2027-01-02
+
+Built in `validation.rs`. Tested by `a_relation_by_likeness_is_refused`.

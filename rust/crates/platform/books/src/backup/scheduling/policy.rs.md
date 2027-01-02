@@ -49,3 +49,7 @@ Version `snapshot_revision`, `backup_ref`, `original_operation_id`, `writer_epoc
 File-specific proposed acceptance (NotRun): Move a configured schedule from daily to weekly while one daily job is staged. That job retains its policy revision, and future requests use weekly eligibility.
 
 Original acceptance context: Apply [B04](../../../BOOKS-ACCEPTANCE-167.md#b04) plus the named invariant. Check exact amounts and scope, independent receipts and no unintended writes. Planned acceptance is **NotRun**.
+
+## As built, 2027-01-02
+
+Built in `policy.rs`. Tested by `a_policy_edit_does_not_rewrite_old_jobs`.

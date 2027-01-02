@@ -45,3 +45,7 @@ Version `container_edition`, `book_id`, `manifest_revision`, `scope_ref`, `compa
 # Testing
 
 **Proposed; NotRun.** At src/container/manifest/segment_manifest.rs, use an isolated fixture for this contract: For segment manifest, bind the container / manifest record to a stable scoped reference and effective edition; separate the planned, applied and independently verified states. Feed a contrasting observation with identical presentation but conflicting provenance; verify the original scope and no protected effect.
+
+## As built, 2027-01-02
+
+Built in `segment_manifest.rs`. Tested by `a_repeated_segment_is_refused`.

@@ -49,3 +49,7 @@ Version `snapshot_revision`, `backup_ref`, `original_operation_id`, `writer_epoc
 File-specific proposed acceptance (NotRun): Configure two provider destinations with identical titles and one valid scoped reference; only the referenced destination is eligible and the other is never probed.
 
 Original acceptance context: Apply [B04](../../../BOOKS-ACCEPTANCE-167.md#b04) plus the named invariant. Check exact amounts and scope, independent receipts and no unintended writes. Planned acceptance is **NotRun**.
+
+## As built, 2027-01-02
+
+Built in `provider.rs`. Tested by `an_unresolved_alias_is_refused`.

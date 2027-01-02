@@ -45,3 +45,7 @@ Encode scope, version, typed status and cut independently from projected labels.
 # Testing
 
 **Proposed; NotRun.** Synthetic: Dependent snapshot component must have sufficient evidence before verified display. No external or owner state changes.
+
+## As built, 2027-01-02
+
+Built in `dependencies.rs`. Tested by `a_component_is_verified_only_with_what_it_depends_on`.

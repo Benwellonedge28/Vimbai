@@ -45,3 +45,7 @@ Serialize scope, immutable revision, evidence cut and status separately from dis
 # Testing
 
 **Proposed; NotRun.** Synthetic: Restored historical sync status cannot enqueue new writes. Verify no new execution or external publication.
+
+## As built, 2027-01-02
+
+Built in `legacy_sync.rs`. Tested by `a_restored_position_queues_nothing_until_the_device_checks_in`.

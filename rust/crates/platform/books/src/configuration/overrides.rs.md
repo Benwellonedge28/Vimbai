@@ -45,3 +45,7 @@ Version scoped preference overrides with Book ID, policy revision, evidence cut 
 # Testing
 
 **Proposed; NotRun.** Community home choice leaves restricted access untouched.
+
+## As built, 2027-01-02
+
+Built in `overrides.rs`. Tested by `an_override_cannot_widen_visibility`.

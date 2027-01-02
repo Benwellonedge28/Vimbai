@@ -45,3 +45,7 @@ Encode scope, version, typed status and cut independently from projected labels.
 # Testing
 
 **Proposed; NotRun.** Synthetic: Interrupted prequalification remains pending and keeps prior books readable. No external or owner state changes.
+
+## As built, 2027-01-02
+
+Built in `checkpoints.rs`. Tested by `an_interrupted_run_stays_pending`.

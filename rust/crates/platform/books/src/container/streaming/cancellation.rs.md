@@ -49,3 +49,7 @@ Version `container_edition`, `book_id`, `manifest_revision`, `scope_ref`, `compa
 File-specific proposed acceptance (NotRun): Stop after two of three records, then read reported boundary and verify no final edition. Resume starts at third record rather than recopying validated prefix.
 
 Original acceptance context: Apply [B03](../../../BOOKS-ACCEPTANCE-167.md#b03) plus the named invariant. Check exact amounts and scope, independent receipts and no unintended writes. Planned acceptance is **NotRun**.
+
+## As built, 2027-01-02
+
+Built in `cancellation.rs`. Tested by `a_cancel_stops_at_the_next_check`.

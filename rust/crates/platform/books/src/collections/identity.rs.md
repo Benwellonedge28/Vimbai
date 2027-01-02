@@ -45,3 +45,7 @@ Encode scope, version, typed status and cut independently from projected labels.
 # Testing
 
 **Proposed; NotRun.** Synthetic: Two same-size collections with crossed owners fail reconciliation. No external or owner state changes.
+
+## As built, 2027-01-02
+
+Built in `identity.rs`. Tested by `crossed_owners_fail_even_with_equal_sizes`.

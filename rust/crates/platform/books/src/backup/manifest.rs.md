@@ -45,3 +45,7 @@ Version persisted or exchanged evidence. Bind scope, Book/organisation identity,
 # Testing
 
 **Proposed; NotRun.** At src/backup/manifest.rs, use an isolated fixture for this contract: Preserve original tier/profile descriptor and lineage with encrypted scope, independent of live entitlement and authority. Feed a contrasting observation with identical presentation but conflicting provenance; verify the original scope and no protected effect.
+
+## As built, 2027-01-02
+
+Built in `manifest.rs`. Tested by `a_backup_keeps_the_tier_and_enables_nothing`.

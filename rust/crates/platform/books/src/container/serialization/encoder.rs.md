@@ -51,3 +51,7 @@ Version `container_edition`, `book_id`, `manifest_revision`, `scope_ref`, `compa
 File-specific proposed acceptance (NotRun): Mock source rev4 and proposed output format rev2, owner result absent. Report proposed encoding descriptor and no qualified package artifact.
 
 Apply [B03](../../../BOOKS-ACCEPTANCE-167.md#b03) plus the named invariant. Check exact amounts and scope, independent receipts and no unintended writes. Planned acceptance is **NotRun**.
+
+## As built, 2027-01-02
+
+Built in `encoder.rs`. Tested by `an_amount_as_a_fraction_is_refused`.

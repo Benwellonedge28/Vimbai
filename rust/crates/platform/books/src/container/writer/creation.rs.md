@@ -51,3 +51,7 @@ Version `container_edition`, `book_id`, `manifest_revision`, `scope_ref`, `compa
 File-specific proposed acceptance (NotRun): Mock proposed P for Book B revision 2, archive result absent. Display P proposed and completed archive unknown, original B unchanged.
 
 Apply [B03](../../../BOOKS-ACCEPTANCE-167.md#b03) plus the named invariant. Check exact amounts and scope, independent receipts and no unintended writes. Planned acceptance is **NotRun**.
+
+## As built, 2027-01-02
+
+Built in `creation.rs`. Tested by `a_container_starts_with_magic_and_ends_with_its_digest`.

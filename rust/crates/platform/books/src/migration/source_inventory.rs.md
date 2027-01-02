@@ -45,3 +45,7 @@ Encode scope, version, typed status and cut independently from projected labels.
 # Testing
 
 **Proposed; NotRun.** Synthetic: Compare exact source ID/owner pairs across all six profiles. No external or owner state changes.
+
+## As built, 2027-01-02
+
+Built in `source_inventory.rs`. Tested by `every_profile_and_tier_keeps_its_own_pairs`.

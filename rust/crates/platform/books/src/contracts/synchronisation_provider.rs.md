@@ -45,3 +45,7 @@ Version persisted or exchanged evidence. Bind scope, Book/organisation identity,
 # Testing
 
 **Proposed; NotRun.** On isolated Book fixtures verify provide scoped Book descriptor/version and qualified cut to sync owner, without duplicating message or replication protocol. A violating edition or mismatched scoped identity cannot change an existing authoritative owner record. Verified historic evidence is not current access or authority; keep restored history read-only until separate authoritative checks.
+
+## As built, 2027-01-02
+
+Built in `synchronisation_provider.rs`. Tested by `restored_history_is_not_handed_to_sync`.

@@ -45,3 +45,7 @@ Version persisted or exchanged evidence. Bind scope, Book/organisation identity,
 # Testing
 
 **Proposed; NotRun.** Exercise a qualifying fixture and one counterexample at this boundary: Verify staged history and resolve current authority before live writer handoff; final receipt distinguishes isolated and active. The latter must retain prior qualified state and cannot grant authority.
+
+## As built, 2027-01-02
+
+Built in `finalisation.rs`. Tested by `a_restore_stays_isolated_until_both_are_settled`.

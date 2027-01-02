@@ -45,3 +45,7 @@ Version `container_edition`, `book_id`, `manifest_revision`, `scope_ref`, `compa
 # Testing
 
 **Proposed; NotRun.** Use positive and violating scoped fixtures for this rule: For schema versions, bind the components record to a stable scoped reference and effective edition; separate the planned, applied and independently verified states. Keep the count and labels equal but swap one owning identity or version; the candidate fails cutover and the original remains readable.
+
+## As built, 2027-01-02
+
+Built in `schema_versions.rs`. Tested by `an_unread_version_is_named`.

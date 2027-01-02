@@ -49,3 +49,7 @@ Version `container_edition`, `book_id`, `manifest_revision`, `scope_ref`, `compa
 File-specific proposed acceptance (NotRun): Read middle indexed record exactly from three-record fixture with last missing. Return requested record as observed, but full container remains incomplete.
 
 Original acceptance context: Apply [B03](../../../BOOKS-ACCEPTANCE-167.md#b03) plus the named invariant. Check exact amounts and scope, independent receipts and no unintended writes. Planned acceptance is **NotRun**.
+
+## As built, 2027-01-02
+
+Built in `random_access.rs`. Tested by `one_segment_is_read_on_its_own`.

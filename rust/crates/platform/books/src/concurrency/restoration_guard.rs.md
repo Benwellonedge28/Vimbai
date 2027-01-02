@@ -49,3 +49,7 @@ Version `snapshot_revision`, `backup_ref`, `original_operation_id`, `writer_epoc
 File-specific proposed acceptance (NotRun): An observation says restore of generation 2 is partial while current generation 4 remains visible; the status report must not relabel current data as restored.
 
 Apply [B04](../../BOOKS-ACCEPTANCE-167.md#b04) plus the named invariant. Check exact amounts and scope, independent receipts and no unintended writes. Planned acceptance is **NotRun**.
+
+## As built, 2027-01-02
+
+Built in `restoration_guard.rs`. Tested by `a_restore_report_does_not_move_the_generation`.

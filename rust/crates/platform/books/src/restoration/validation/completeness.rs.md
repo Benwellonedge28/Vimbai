@@ -45,3 +45,7 @@ Version `snapshot_revision`, `backup_ref`, `original_operation_id`, `writer_epoc
 # Testing
 
 **Proposed; NotRun.** Restore yesterday's Book to a new device after access was revoked. The restore grants no write authority and the archive does not reactivate sync or posting. Separately verify this completeness read model reports unavailable rather than making an unqualified owner result appear complete.
+
+## As built, 2027-01-02
+
+Built in `completeness.rs`. Tested by `a_missing_component_leaves_it_incomplete`.

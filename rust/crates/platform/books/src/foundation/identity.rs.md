@@ -45,3 +45,7 @@ Version persisted or exchanged evidence. Bind scope, Book/organisation identity,
 # Testing
 
 **Proposed; NotRun.** On isolated Book fixtures verify treat Book ID as stable through same-Book restore, rename and approved reclassification; independent copy receives explicit new identity. A violating edition or mismatched scoped identity cannot change an existing authoritative owner record. For shared profile rules test each selected descriptor: Personal, Household, Community, Hustle, Sole Trader and Company; unknown legacy descriptors remain unresolved.
+
+## As built, 2027-01-02
+
+Built in `identity.rs`. Tested by `the_id_survives_restore_rename_and_reclassification_and_a_copy_gets_its_own`.

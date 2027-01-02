@@ -45,3 +45,7 @@ Version `container_edition`, `book_id`, `manifest_revision`, `scope_ref`, `compa
 # Testing
 
 **Proposed; NotRun.** At src/container/format/compatibility.rs, use an isolated fixture for this contract: For compatibility, preserve original IDs, cutoff and metadata; verify scoped crosswalks and retain read-only staging until independently authorized. Remove one independently qualifying reference; report unavailable, incomplete, or unknown rather than promoting readiness.
+
+## As built, 2027-01-02
+
+Built in `compatibility.rs`. Tested by `the_first_failure_is_named`.

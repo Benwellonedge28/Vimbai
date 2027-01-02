@@ -45,3 +45,7 @@ Serialize scope, immutable revision, evidence cut and status separately from dis
 # Testing
 
 **Proposed; NotRun.** Synthetic: Restoring a snapshot does not revive revoked write authority. Verify no new execution or external publication.
+
+## As built, 2027-01-02
+
+Built in `snapshot_guard.rs`. Tested by `a_revoked_writer_stays_revoked`.

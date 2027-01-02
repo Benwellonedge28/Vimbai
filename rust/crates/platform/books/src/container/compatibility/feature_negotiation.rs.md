@@ -49,3 +49,7 @@ Version `container_edition`, `book_id`, `manifest_revision`, `scope_ref`, `compa
 File-specific proposed acceptance (NotRun): Choose mutually supported format but omit final record block; compatibility remains true while package cannot qualify for import.
 
 Original acceptance context: Apply [B03](../../../BOOKS-ACCEPTANCE-167.md#b03) plus the named invariant. Check exact amounts and scope, independent receipts and no unintended writes. Planned acceptance is **NotRun**.
+
+## As built, 2027-01-02
+
+Built in `feature_negotiation.rs`. Tested by `an_unknown_feature_is_left_out`.

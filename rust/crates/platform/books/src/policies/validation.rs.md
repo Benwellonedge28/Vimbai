@@ -45,3 +45,7 @@ Version `book_id`, `book_type_id`, `profile_edition`, `legacy_tier`, `owner_ref`
 # Testing
 
 **Proposed; NotRun.** Create fixtures for all six launch profiles. Keep Hustle separate from Sole Trader; legacy Business with ambiguous intent stays unresolved, and legacy Nonprofit is preserved instead of relabelled. Separately verify this validation read model reports unavailable rather than making an unqualified owner result appear complete.
+
+## As built, 2027-01-02
+
+Built in `validation.rs`. Tested by `a_record_names_its_policy_and_edition`.

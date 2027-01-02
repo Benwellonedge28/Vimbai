@@ -53,3 +53,7 @@ Apply [B02](../../BOOKS-ACCEPTANCE-167.md#b02) plus the named invariant. Check e
 **File-specific proposed acceptance (NotRun):** Toy collection C@2 has envelope descriptor issued for C@1; record mismatch and withhold readability claim, no protected material.
 
 Original acceptance trace: `rust/crates/platform/books/BOOKS-ACCEPTANCE-167.md#b02`. This is design qualification only; execution and owner acceptance remain NotRun.
+
+## As built, 2027-01-02
+
+Built in `key_envelopes.rs`. Tested by `an_envelope_is_matched_but_grants_nothing`.

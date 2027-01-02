@@ -45,3 +45,7 @@ Encode scope, version, typed status and cut independently from projected labels.
 # Testing
 
 **Proposed; NotRun.** Synthetic: Retired legacy label remains readable rather than rewritten as Company. No external or owner state changes.
+
+## As built, 2027-01-02
+
+Built in `deprecation.rs`. Tested by `a_retired_tier_is_read_as_itself`.

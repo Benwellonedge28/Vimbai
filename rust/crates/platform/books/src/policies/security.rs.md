@@ -45,3 +45,7 @@ Version `book_id`, `book_type_id`, `profile_edition`, `legacy_tier`, `owner_ref`
 # Testing
 
 **Proposed; NotRun.** On isolated Book fixtures verify personal, Household, Community, Hustle, Sole Trader and Company use one Book engine and stable type IDs. Preserve Group, Business and Nonprofit records and distinguish legacy wire tier from new profile; missing or unknown types are unresolved, never Personal by default. For security, pin current role, scope, decision edition and effective interval. Attachments, invitations and restored historical rows can never create new authority; deny outcomes disclose no private metadata. A violating edition or mismatched scoped identity cannot change an existing authoritative owner record. For shared profile rules test each selected descriptor: Personal, Household, Community, Hustle, Sole Trader and Company; unknown legacy descriptors remain unresolved.
+
+## As built, 2027-01-02
+
+Built in `security.rs`. Tested by `only_a_current_decision_gives_authority`.

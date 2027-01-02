@@ -47,3 +47,7 @@ Version `inspection_ref, book_scope_ref, component_ref, inspected_edition, repor
 **Proposed acceptance (NotRun):** Given a toy Book B with inspection I at revision R1, component descriptors C1 and C2, and a completed component report for C1 only, display C1 complete, C2 unresolved and overall report incomplete. A synthetic private note in test input is absent from output. No corrective action, content access, or Book state change.
 
 This specification does not claim executed tests, runtime verification, or protected authorization.
+
+## As built, 2027-01-02
+
+Built in `mod.rs`. Tested by `a_missing_report_is_not_a_good_one`.

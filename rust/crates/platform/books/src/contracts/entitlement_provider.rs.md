@@ -45,3 +45,7 @@ Version persisted or exchanged evidence. Bind scope, Book/organisation identity,
 # Testing
 
 **Proposed; NotRun.** On isolated Book fixtures verify ask commercial owner for applicable feature entitlement without blocking authorized local history when online plans unavailable. A violating edition or mismatched scoped identity cannot change an existing authoritative owner record. For shared profile rules test each selected descriptor: Personal, Household, Community, Hustle, Sole Trader and Company; unknown legacy descriptors remain unresolved.
+
+## As built, 2027-01-02
+
+Built in `entitlement_provider.rs`. Tested by `offline_plans_hold_back_new_features_but_not_history`.

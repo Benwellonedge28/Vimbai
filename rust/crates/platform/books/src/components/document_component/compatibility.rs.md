@@ -45,3 +45,7 @@ Serialize scope, immutable revision, evidence cut and status separately from dis
 # Testing
 
 **Proposed; NotRun.** Synthetic: A distinct Company cannot retrieve an old Hustle document by label alone. Verify no new execution or external publication.
+
+## As built, 2027-01-02
+
+Built in `compatibility.rs`. Tested by `a_label_in_another_book_finds_nothing`.

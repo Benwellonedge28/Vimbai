@@ -66,3 +66,7 @@ Acceptance: BK73-09 (NotRun): Open an archived Book with eligible read access bu
 **File-specific proposed acceptance (NotRun):** Hypothetical package references provider policy V1 while returned status is for V2; report edition mismatch and no granted access.
 
 Original acceptance trace: `BK73-09`. This is design qualification only; execution and owner acceptance remain NotRun.
+
+## As built, 2027-01-02
+
+Built in `key_provider.rs`. Tested by `holding_a_key_never_makes_a_writer`.

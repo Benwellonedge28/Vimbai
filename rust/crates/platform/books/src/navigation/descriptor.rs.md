@@ -45,3 +45,7 @@ Version book home screen descriptors with Book ID, policy revision, evidence cut
 # Testing
 
 **Proposed; NotRun.** Display both authorized Personal and Household context without combining their records.
+
+## As built, 2027-01-02
+
+Built in `descriptor.rs`. Tested by `only_an_authorised_person_gets_the_view`.

@@ -45,3 +45,7 @@ Version navigation projection validation with Book ID, policy revision, evidence
 # Testing
 
 **Proposed; NotRun.** Switch from Hustle to Company without carrying over disabled buttons.
+
+## As built, 2027-01-02
+
+Built in `validation.rs`. Tested by `a_foreign_or_obsolete_destination_is_refused`.

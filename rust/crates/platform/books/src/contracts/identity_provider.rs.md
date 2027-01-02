@@ -45,3 +45,7 @@ Version persisted or exchanged evidence. Bind scope, Book/organisation identity,
 # Testing
 
 **Proposed; NotRun.** On isolated Book fixtures verify resolve verified economic/operational subject independently from login and UI profile labels. A violating edition or mismatched scoped identity cannot change an existing authoritative owner record. Reconcile original stable Book, owner and source edition; equal counts or labels do not repair a broken relationship.
+
+## As built, 2027-01-02
+
+Built in `identity_provider.rs`. Tested by `a_label_does_not_stand_in_for_the_subject`.

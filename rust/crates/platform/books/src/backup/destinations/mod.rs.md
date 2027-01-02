@@ -49,3 +49,7 @@ Version `snapshot_revision`, `backup_ref`, `original_operation_id`, `writer_epoc
 File-specific proposed acceptance (NotRun): A local destination and external destination both exist as metadata; only the local destination has an observed report, and the external record remains unconfirmed.
 
 Apply [B04](../../../BOOKS-ACCEPTANCE-167.md#b04) plus the named invariant. Check exact amounts and scope, independent receipts and no unintended writes. Planned acceptance is **NotRun**.
+
+## As built, 2027-01-02
+
+Built in `mod.rs`.

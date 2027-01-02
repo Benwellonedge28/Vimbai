@@ -45,3 +45,7 @@ Record Book, expected revision and writer epoch.
 # Testing
 
 **Proposed; NotRun.** After revocation, restored old archive cannot accept a write.
+
+## As built, 2027-01-02
+
+Built in `revision_guard.rs`. Tested by `an_older_epoch_cannot_override`.

@@ -45,3 +45,7 @@ Version snapshot component coverage with Book ID, policy revision, evidence cut 
 # Testing
 
 **Proposed; NotRun.** Missing document or journal segment cannot be declared complete.
+
+## As built, 2027-01-02
+
+Built in `component_inventory.rs`. Tested by `an_absent_component_makes_it_incomplete`.

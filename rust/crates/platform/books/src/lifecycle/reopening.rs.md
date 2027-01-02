@@ -45,3 +45,7 @@ Version persisted or exchanged evidence. Bind scope, Book/organisation identity,
 # Testing
 
 **Proposed; NotRun.** On isolated Book fixtures verify reopen only on current authorized capability and version; an archive flag is not a permission. A violating edition or mismatched scoped identity cannot change an existing authoritative owner record. Retain history only for the same authoritative Book/owner; creating a separate legal entity never transfers existing history, rights or finances.
+
+## As built, 2027-01-02
+
+Built in `reopening.rs`. Tested by `an_archive_flag_is_not_permission`.

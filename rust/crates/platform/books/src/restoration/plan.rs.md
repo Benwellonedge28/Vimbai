@@ -45,3 +45,7 @@ Version persisted or exchanged evidence. Bind scope, Book/organisation identity,
 # Testing
 
 **Proposed; NotRun.** Exercise a qualifying fixture and one counterexample at this boundary: Freeze source Book/version, target scope, dependency order and qualified acceptance decisions for isolated restore. The latter must retain prior qualified state and cannot grant authority.
+
+## As built, 2027-01-02
+
+Built in `plan.rs`. Tested by `needs_come_first_and_cycles_are_refused`.

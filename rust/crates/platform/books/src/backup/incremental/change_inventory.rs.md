@@ -49,3 +49,7 @@ Version `snapshot_revision`, `backup_ref`, `original_operation_id`, `writer_epoc
 File-specific proposed acceptance (NotRun): Give one deleted note, one new item after cutoff, and an unreadable segment. Include the deletion, exclude the late item, and flag coverage incomplete.
 
 Original acceptance context: Apply [B04](../../../BOOKS-ACCEPTANCE-167.md#b04) plus the named invariant. Check exact amounts and scope, independent receipts and no unintended writes. Planned acceptance is **NotRun**.
+
+## As built, 2027-01-02
+
+Built in `change_inventory.rs`. Tested by `unknown_is_not_no_changes`.

@@ -45,3 +45,7 @@ Store Book, snapshot, predecessor and authority observation refs.
 # Testing
 
 **Proposed; NotRun.** Same-owner Hustle profile change retains history; separately created Company has none imported.
+
+## As built, 2027-01-02
+
+Built in `history.rs`. Tested by `a_separate_company_sees_none_of_another_books_snapshots`.

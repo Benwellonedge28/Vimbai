@@ -45,3 +45,7 @@ Version persisted or exchanged evidence. Bind scope, Book/organisation identity,
 # Testing
 
 **Proposed; NotRun.** On isolated Book fixtures verify recheck current qualified membership, compatible descriptor and current generation fence; no activation from possession of archive. A violating edition or mismatched scoped identity cannot change an existing authoritative owner record. Retain history only for the same authoritative Book/owner; creating a separate legal entity never transfers existing history, rights or finances.
+
+## As built, 2027-01-02
+
+Built in `activation.rs`. Tested by `an_archive_in_hand_is_not_membership`.

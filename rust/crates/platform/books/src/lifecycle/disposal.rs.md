@@ -49,3 +49,7 @@ Version `book_id`, `book_type_id`, `profile_edition`, `legacy_tier`, `owner_ref`
 File-specific proposed acceptance (NotRun): Book B has disposal request Q and no owner confirmation; history remains listed, lifecycle shows requested.
 
 Apply [B01](../../BOOKS-ACCEPTANCE-167.md#b01) plus the named invariant. Check exact amounts and scope, independent receipts and no unintended writes. Planned acceptance is **NotRun**.
+
+## As built, 2027-01-02
+
+Built in `disposal.rs`. Tested by `a_request_removes_nothing_until_confirmed`.

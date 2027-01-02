@@ -53,3 +53,7 @@ Apply [B05](../../BOOKS-ACCEPTANCE-167.md#b05) plus the named invariant. Check e
 **File-specific proposed acceptance (NotRun):** A fictional old envelope descriptor has an unknown version and a current profile label; retain original descriptor and report unsupported compatibility without conversion or access.
 
 Original acceptance trace: `rust/crates/platform/books/BOOKS-ACCEPTANCE-167.md#b05`. This is design qualification only; execution and owner acceptance remain NotRun.
+
+## As built, 2027-01-02
+
+Built in `legacy_key_envelopes.rs`. Tested by `an_old_envelope_is_read_as_history_and_grants_nothing_by_itself`.

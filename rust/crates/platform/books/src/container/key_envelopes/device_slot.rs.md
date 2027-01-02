@@ -53,3 +53,7 @@ Apply [B03](../../../BOOKS-ACCEPTANCE-167.md#b03) plus the named invariant. Chec
 **File-specific proposed acceptance (NotRun):** Fictional device slot D@1 is referenced by package P@2 but D@1 has only historical P@1 evidence. Report mismatch and no activation.
 
 Original acceptance trace: `rust/crates/platform/books/BOOKS-ACCEPTANCE-167.md#b03`. This is design qualification only; execution and owner acceptance remain NotRun.
+
+## As built, 2027-01-02
+
+Built in `device_slot.rs`. Tested by `a_relabelled_or_newer_device_does_not_match`.

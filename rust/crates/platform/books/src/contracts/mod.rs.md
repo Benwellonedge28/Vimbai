@@ -45,3 +45,7 @@ Version `container_edition`, `book_id`, `manifest_revision`, `scope_ref`, `compa
 # Testing
 
 **Proposed; NotRun.** NotRun. An archive metadata match with incomplete package bytes is refused without partial import or granting access. Exercise the composition with the verified neighboring interfaces `authorization_provider.rs`, `book_repository.rs`, `component_provider.rs`, `content_provider.rs`, `document_provider.rs`, `entitlement_provider.rs`, `event_provider.rs`, `identity_provider.rs`, `ledger_provider.rs`, `resource_provider.rs`, `snapshot_provider.rs`, `storage_provider.rs`, `synchronisation_provider.rs`, `tenancy_provider.rs`, `transaction.rs`, `verification_provider.rs`. Omit one required child from the synthetic manifest to verify explicit incomplete composition; the remaining children must preserve their own contracts and no external effect occurs.
+
+## As built, 2027-01-02
+
+Built in `mod.rs`. Tested by `an_answer_for_another_edition_does_not_qualify`.

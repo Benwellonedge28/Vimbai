@@ -45,3 +45,7 @@ Version persistent book preferences with Book ID, policy revision, evidence cut 
 # Testing
 
 **Proposed; NotRun.** Two Household Books retain independent home-page order.
+
+## As built, 2027-01-02
+
+Built in `preferences.rs`. Tested by `two_books_of_one_type_keep_their_own_preferences`.

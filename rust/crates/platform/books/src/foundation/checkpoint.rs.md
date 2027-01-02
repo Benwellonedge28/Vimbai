@@ -45,3 +45,7 @@ Version persisted or exchanged evidence. Bind scope, Book/organisation identity,
 # Testing
 
 **Proposed; NotRun.** On isolated Book fixtures verify reference same Book, cut, descriptor/revision and component set, preventing profile swaps under identical counts. A violating edition or mismatched scoped identity cannot change an existing authoritative owner record. Verified historic evidence is not current access or authority; keep restored history read-only until separate authoritative checks.
+
+## As built, 2027-01-02
+
+Built in `checkpoint.rs`. Tested by `equal_counts_do_not_make_a_swapped_profile_or_another_book_the_same_checkpoint`.

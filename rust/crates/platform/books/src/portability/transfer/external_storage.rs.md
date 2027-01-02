@@ -53,3 +53,7 @@ Apply [B03](../../../BOOKS-ACCEPTANCE-167.md#b03) plus the named invariant. Chec
 **File-specific proposed acceptance (NotRun):** Synthetic storage descriptor has matching title but missing coverage observation. Expected stored reference recorded, recovery unverified.
 
 Original acceptance trace: `rust/crates/platform/books/BOOKS-ACCEPTANCE-167.md#b03`. This is design qualification only; execution and owner acceptance remain NotRun.
+
+## As built, 2027-01-02
+
+Built in `external_storage.rs`. Tested by `a_stored_copy_is_not_known_recoverable_until_tested`.

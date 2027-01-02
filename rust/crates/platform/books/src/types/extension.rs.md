@@ -45,3 +45,7 @@ Version versioned profile extensions with Book ID, policy revision, evidence cut
 # Testing
 
 **Proposed; NotRun.** A custom extension cannot replace Community or Hustle ID.
+
+## As built, 2027-01-02
+
+Built in `extension.rs`. Tested by `an_unknown_type_is_kept_readable_and_launch_types_are_unaffected`.

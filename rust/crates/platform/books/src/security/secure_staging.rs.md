@@ -51,3 +51,7 @@ Version `container_edition`, `book_id`, `manifest_revision`, `scope_ref`, `compa
 File-specific proposed acceptance (NotRun): Mock staged P candidate rev3, verified result absent and visibility denied. Display permitted staged reference only, no record content or published package.
 
 Apply [B03](../../BOOKS-ACCEPTANCE-167.md#b03) plus the named invariant. Check exact amounts and scope, independent receipts and no unintended writes. Planned acceptance is **NotRun**.
+
+## As built, 2027-01-02
+
+Built in `secure_staging.rs`. Tested by `staging_moves_one_step_at_a_time`.

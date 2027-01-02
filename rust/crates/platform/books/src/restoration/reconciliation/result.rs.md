@@ -45,3 +45,7 @@ Version `snapshot_revision`, `backup_ref`, `original_operation_id`, `writer_epoc
 # Testing
 
 **Proposed; NotRun.** At src/restoration/reconciliation/result.rs, use an isolated fixture for this contract: For result, bind the restoration / reconciliation record to a stable scoped reference and effective edition; separate the planned, applied and independently verified states. Feed a contrasting observation with identical presentation but conflicting provenance; verify the original scope and no protected effect.
+
+## As built, 2027-01-02
+
+Built in `result.rs`. Tested by `the_result_says_whether_it_overwrote`.

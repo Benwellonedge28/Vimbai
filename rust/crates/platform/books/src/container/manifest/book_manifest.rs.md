@@ -45,3 +45,7 @@ Version `container_edition`, `book_id`, `manifest_revision`, `scope_ref`, `compa
 # Testing
 
 **Proposed; NotRun.** At src/container/manifest/book_manifest.rs, use an isolated fixture for this contract: For book manifest, bind the container / manifest record to a stable scoped reference and effective edition; separate the planned, applied and independently verified states. Feed a contrasting observation with identical presentation but conflicting provenance; verify the original scope and no protected effect.
+
+## As built, 2027-01-02
+
+Built in `book_manifest.rs`. Tested by `the_book_round_trips_and_a_missing_id_is_refused`.

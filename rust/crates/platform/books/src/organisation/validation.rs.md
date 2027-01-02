@@ -45,3 +45,7 @@ Version `book_id`, `organisation_ref`, `member_ref`, `relation_revision`, `autho
 # Testing
 
 **Proposed; NotRun.** A Hustle Book changes profile for the same owner and retains its history; a new Company gets a separate Book and no automatic transfer of assets, debts or membership. Separately verify this validation read model reports unavailable rather than making an unqualified owner result appear complete.
+
+## As built, 2027-01-02
+
+Built in `validation.rs`. Tested by `a_link_that_moves_an_owner_is_refused`.

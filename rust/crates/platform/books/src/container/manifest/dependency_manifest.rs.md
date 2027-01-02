@@ -45,3 +45,7 @@ Version `container_edition`, `book_id`, `manifest_revision`, `scope_ref`, `compa
 # Testing
 
 **Proposed; NotRun.** At src/container/manifest/dependency_manifest.rs, use an isolated fixture for this contract: For dependency manifest, bind the container / manifest record to a stable scoped reference and effective edition; separate the planned, applied and independently verified states. Remove one independently qualifying reference; report unavailable, incomplete, or unknown rather than promoting readiness.
+
+## As built, 2027-01-02
+
+Built in `dependency_manifest.rs`. Tested by `an_unmet_need_is_found`.

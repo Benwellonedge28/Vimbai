@@ -45,3 +45,7 @@ Version activation evidence presentation with Book ID, policy revision, evidence
 # Testing
 
 **Proposed; NotRun.** Pending capability decision produces pending not visible active.
+
+## As built, 2027-01-02
+
+Built in `activation.rs`. Tested by `only_the_owners_yes_shows_it_on`.

@@ -45,3 +45,7 @@ Version persisted or exchanged evidence. Bind scope, Book/organisation identity,
 # Testing
 
 **Proposed; NotRun.** Use positive and violating scoped fixtures for this rule: Atomically persist Book and required owner association where shared authority supports it; otherwise persist staged progress explicitly before active. Replay in the same scope using one incompatible source edition and verify the original qualified result is retained. For profile-sensitive branches test Personal, Household, Community, Hustle, Sole Trader and Company without silently relabeling ambiguous legacy profiles.
+
+## As built, 2027-01-02
+
+Built in `transaction.rs`. Tested by `a_book_without_its_owner_is_not_active`.

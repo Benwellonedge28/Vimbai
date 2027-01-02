@@ -17,3 +17,4 @@ vimbai_standards = { path = "../../common/standards" }
 vimbai_store = { path = "../../adapters/database" }
 vimbai_units = { path = "../../common/units" }
 serde_json = { workspace = true }
+sha2 = "0.10"

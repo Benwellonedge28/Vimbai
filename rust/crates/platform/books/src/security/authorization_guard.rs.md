@@ -52,3 +52,7 @@ Version `container_edition`, `book_id`, `manifest_revision`, `scope_ref`, `compa
 File-specific acceptance (NotRun): A fixture grants reading inventory summary R1 but denies record R2. Return R1 only and no R2 title, count, or existence indicator.
 
 Apply [B03](../../BOOKS-ACCEPTANCE-167.md#b03) plus the named invariant. Check exact amounts and scope, independent receipts and no unintended writes. Planned acceptance is **NotRun**.
+
+## As built, 2027-01-02
+
+Built in `authorization_guard.rs`. Tested by `a_stale_or_foreign_permission_is_refused_without_details`.

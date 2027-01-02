@@ -45,3 +45,7 @@ Record original tier and version-bound qualified projection separately.
 # Testing
 
 **Proposed; NotRun.** With same count but swapped owner IDs, refuse cutover and preserve original.
+
+## As built, 2027-01-02
+
+Built in `legacy_metadata.rs`. Tested by `two_rows_on_the_wrong_books_do_not_pass_as_the_same_two_rows`.

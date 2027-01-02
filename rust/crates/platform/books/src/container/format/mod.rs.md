@@ -45,3 +45,7 @@ Version `container_edition`, `book_id`, `manifest_revision`, `scope_ref`, `compa
 # Testing
 
 **Proposed; NotRun.** NotRun. An archive metadata match with incomplete package bytes is refused without partial import or granting access. In a synthetic composition fixture, import each previously qualified child (`compatibility.rs`, `encoding.rs`, `identifier.rs`, `profile.rs`, `version.rs`) from the owner module and compare its typed scope with the declared evidence. A child missing or from an incompatible scope must not silently reappear via a sibling export. Observe no service calls or owner writes when importing this module.
+
+## As built, 2027-01-02
+
+Built in `mod.rs`.

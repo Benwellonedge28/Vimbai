@@ -45,3 +45,7 @@ Encode scope, version, typed status and cut independently from projected labels.
 # Testing
 
 **Proposed; NotRun.** Synthetic: Comparing same counts without stable component mappings is unresolved. No external or owner state changes.
+
+## As built, 2027-01-02
+
+Built in `component_migration.rs`. Tested by `a_component_without_a_mapping_is_unresolved`.

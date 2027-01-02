@@ -45,3 +45,7 @@ Version persisted or exchanged evidence. Bind scope, Book/organisation identity,
 # Testing
 
 **Proposed; NotRun.** Exercise a qualifying fixture and one counterexample at this boundary: Recognize version, legacy tier and descriptor independently; unknown version remains visibly unclassified. The latter must retain prior qualified state and cannot grant authority.
+
+## As built, 2027-01-02
+
+Built in `inspection.rs`. Tested by `an_unknown_version_stays_unclassified`.

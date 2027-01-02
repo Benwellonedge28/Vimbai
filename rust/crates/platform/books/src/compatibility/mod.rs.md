@@ -45,3 +45,7 @@ Version `legacy_record_id`, `target_book_id`, `profile_mapping_revision`, `verif
 # Testing
 
 **Proposed; NotRun.** NotRun. Equal Book counts but crossed owner IDs fail cutover; test all six launch profiles and unmapped legacy tiers without deleting historical records. For this module, compare closure over `api_compatibility.rs`, `legacy_book.rs`, `legacy_membership.rs`, `legacy_metadata.rs`, `legacy_sync.rs`, `legacy_tiers.rs`, `migration.rs`, `record_mapping.rs`, `verification.rs` at one compatible edition versus an unavailable required child. The second case remains explicitly incomplete; a present sibling cannot fill the missing owner result and no external effect is observed.
+
+## As built, 2027-01-02
+
+Built in `mod.rs`.

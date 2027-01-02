@@ -45,3 +45,7 @@ Encode scope, version, typed status and cut independently from projected labels.
 # Testing
 
 **Proposed; NotRun.** Synthetic: Equal Book counts with wrong owners block status promotion. No external or owner state changes.
+
+## As built, 2027-01-02
+
+Built in `reconciliation.rs`. Tested by `equal_counts_with_wrong_owners_are_blocked`.

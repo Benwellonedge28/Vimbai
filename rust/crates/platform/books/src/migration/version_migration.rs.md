@@ -45,3 +45,7 @@ Encode scope, version, typed status and cut independently from projected labels.
 # Testing
 
 **Proposed; NotRun.** Synthetic: New Company cannot inherit old Book debts merely through successor linkage. No external or owner state changes.
+
+## As built, 2027-01-02
+
+Built in `version_migration.rs`. Tested by `a_successor_takes_no_debts`.

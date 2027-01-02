@@ -52,3 +52,7 @@ Version `container_edition`, `book_id`, `manifest_revision`, `scope_ref`, `compa
 File-specific acceptance (NotRun): Two synthetic tenants each call their Book Home. Permit T1/B1 read and deny T2/B2; response contains only T1/B1 records.
 
 Apply [B03](../../BOOKS-ACCEPTANCE-167.md#b03) plus the named invariant. Check exact amounts and scope, independent receipts and no unintended writes. Planned acceptance is **NotRun**.
+
+## As built, 2027-01-02
+
+Built in `tenant_boundary.rs`. Tested by `a_matching_name_does_not_cross_tenants`.

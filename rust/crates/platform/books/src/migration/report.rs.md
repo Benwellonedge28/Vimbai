@@ -45,3 +45,7 @@ Encode scope, version, typed status and cut independently from projected labels.
 # Testing
 
 **Proposed; NotRun.** Synthetic: Distinguish all six launch profiles and unmapped legacy without auto-classification. No external or owner state changes.
+
+## As built, 2027-01-02
+
+Built in `report.rs`. Tested by `unmapped_tiers_are_counted_apart`.

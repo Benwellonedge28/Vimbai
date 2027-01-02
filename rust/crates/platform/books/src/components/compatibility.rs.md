@@ -45,3 +45,7 @@ Serialize scope, immutable revision, evidence cut and status separately from dis
 # Testing
 
 **Proposed; NotRun.** Synthetic: Same-owner Hustle profile change keeps old versions and old history traceable. Verify no new execution or external publication.
+
+## As built, 2027-01-02
+
+Built in `compatibility.rs`. Tested by `a_hustle_that_becomes_a_sole_trader_keeps_its_old_versions`.

@@ -45,3 +45,7 @@ Serialize scope, immutable revision, evidence cut and status separately from dis
 # Testing
 
 **Proposed; NotRun.** Synthetic: A new Company context does not inherit Sole Trader collection contents. Verify no new execution or external publication.
+
+## As built, 2027-01-02
+
+Built in `compatibility.rs`. Tested by `a_new_company_starts_empty`.

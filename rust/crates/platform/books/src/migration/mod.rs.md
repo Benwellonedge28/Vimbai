@@ -45,3 +45,7 @@ Version `legacy_record_id`, `target_book_id`, `profile_mapping_revision`, `verif
 # Testing
 
 **Proposed; NotRun.** NotRun. Equal Book counts but crossed owner IDs fail cutover; test all six launch profiles and unmapped legacy tiers without deleting historical records. In a synthetic composition fixture, import each previously qualified child (`checkpoints.rs`, `component_migration.rs`, `mapping.rs`, `reconciliation.rs`, `report.rs`, `request.rs`, `rollback.rs`, `schema_migration.rs`, `source_inventory.rs`, `validation.rs`, `version_migration.rs`) from the owner module and compare its typed scope with the declared evidence. A child missing or from an incompatible scope must not silently reappear via a sibling export. Observe no service calls or owner writes when importing this module.
+
+## As built, 2027-01-02
+
+Built in `mod.rs`.

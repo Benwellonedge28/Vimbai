@@ -45,3 +45,7 @@ Serialize scope, immutable revision, evidence cut and status separately from dis
 # Testing
 
 **Proposed; NotRun.** Synthetic: Incomplete package does not replace or broaden access to prior edition. Verify no new execution or external publication.
+
+## As built, 2027-01-02
+
+Built in `snapshot_retention.rs`. Tested by `an_incomplete_snapshot_keeps_the_previous_one`.

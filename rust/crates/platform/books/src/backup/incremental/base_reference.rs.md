@@ -45,3 +45,7 @@ Version persisted or exchanged evidence. Bind scope, Book/organisation identity,
 # Testing
 
 **Proposed; NotRun.** At src/backup/incremental/base_reference.rs, use an isolated fixture for this contract: Verify chain roots and cuts without recreating prior rights behind same Book ID. Feed a contrasting observation with identical presentation but conflicting provenance; verify the original scope and no protected effect.
+
+## As built, 2027-01-02
+
+Built in `base_reference.rs`. Tested by `a_base_from_an_older_generation_does_not_qualify`.

@@ -45,3 +45,7 @@ Version `snapshot_revision`, `backup_ref`, `original_operation_id`, `writer_epoc
 # Testing
 
 **Proposed; NotRun.** NotRun. Restore yesterday's Book to a new device after access was revoked. The restore grants no write authority and the archive does not reactivate sync or posting. For this module, compare closure over `authorization.rs`, `compatibility.rs`, `inspection.rs`, `plan.rs`, `request.rs` at one compatible edition versus an unavailable required child. The second case remains explicitly incomplete; a present sibling cannot fill the missing owner result and no external effect is observed.
+
+## As built, 2027-01-02
+
+Built in `mod.rs`.

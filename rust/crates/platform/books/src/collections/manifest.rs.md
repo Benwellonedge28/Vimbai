@@ -45,3 +45,7 @@ Encode scope, version, typed status and cut independently from projected labels.
 # Testing
 
 **Proposed; NotRun.** Synthetic: Package metadata without all components stays incomplete. No external or owner state changes.
+
+## As built, 2027-01-02
+
+Built in `manifest.rs`. Tested by `a_missing_record_leaves_it_incomplete`.

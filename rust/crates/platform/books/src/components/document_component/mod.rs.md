@@ -45,3 +45,7 @@ Version `container_edition`, `book_id`, `manifest_revision`, `scope_ref`, `compa
 # Testing
 
 **Proposed; NotRun.** NotRun. An archive metadata match with incomplete package bytes is refused without partial import or granting access. Exercise the composition with the verified neighboring interfaces `compatibility.rs`, `descriptor.rs`, `import.rs`, `integrity.rs`, `inventory.rs`, `relationships.rs`, `snapshot.rs`. Omit one required child from the synthetic manifest to verify explicit incomplete composition; the remaining children must preserve their own contracts and no external effect occurs.
+
+## As built, 2027-01-02
+
+Built in `mod.rs`.

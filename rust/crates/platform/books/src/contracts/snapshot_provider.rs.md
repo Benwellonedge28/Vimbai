@@ -45,3 +45,7 @@ Serialize scope, immutable revision, evidence cut and status separately from dis
 # Testing
 
 **Proposed; NotRun.** Synthetic: Metadata without the entire required archive is incomplete. Verify no new execution or external publication.
+
+## As built, 2027-01-02
+
+Built in `snapshot_provider.rs`. Tested by `metadata_without_the_archive_is_incomplete`.

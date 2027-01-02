@@ -45,3 +45,7 @@ Version `snapshot_revision`, `backup_ref`, `original_operation_id`, `writer_epoc
 # Testing
 
 **Proposed; NotRun.** Exercise a qualifying fixture and one counterexample at this boundary: For interrupted backup, preserve original IDs, cutoff and metadata; verify scoped crosswalks and retain read-only staging until independently authorized. The latter must retain prior qualified state and cannot grant authority.
+
+## As built, 2027-01-02
+
+Built in `interrupted_backup.rs`. Tested by `an_interrupted_backup_resumes_under_its_own_id`.

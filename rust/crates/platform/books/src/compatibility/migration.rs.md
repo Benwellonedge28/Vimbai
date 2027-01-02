@@ -45,3 +45,7 @@ Serialize scope, immutable revision, evidence cut and status separately from dis
 # Testing
 
 **Proposed; NotRun.** Synthetic: Display unresolved mapped history without deleting old Books. Verify no new execution or external publication.
+
+## As built, 2027-01-02
+
+Built in `migration.rs`. Tested by `an_unresolved_book_is_listed_whole_and_never_removed`.

@@ -45,3 +45,7 @@ Version resolution for explicit managed profiles with Book ID, policy revision, 
 # Testing
 
 **Proposed; NotRun.** A paid profile label alone does not resolve as Company.
+
+## As built, 2027-01-02
+
+Built in `resolution.rs`. Tested by `an_exact_profile_resolves_at_its_edition_and_a_future_edition_is_refused`.

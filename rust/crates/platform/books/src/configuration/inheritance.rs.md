@@ -45,3 +45,7 @@ Version configuration inheritance with Book ID, policy revision, evidence cut an
 # Testing
 
 **Proposed; NotRun.** Owner of Company and Sole Trader retains distinct configuration ancestry.
+
+## As built, 2027-01-02
+
+Built in `inheritance.rs`. Tested by `a_shared_owner_passes_on_display_not_entitlement`.

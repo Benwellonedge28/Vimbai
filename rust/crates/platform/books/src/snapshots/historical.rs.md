@@ -45,3 +45,7 @@ Version historical editions lookup with Book ID, policy revision, evidence cut a
 # Testing
 
 **Proposed; NotRun.** Hustle history stays readable after authorized same-owner transition.
+
+## As built, 2027-01-02
+
+Built in `historical.rs`. Tested by `an_old_snapshot_keeps_its_own_type`.

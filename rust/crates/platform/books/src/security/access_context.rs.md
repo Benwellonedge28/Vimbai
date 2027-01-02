@@ -52,3 +52,7 @@ Version `container_edition`, `book_id`, `manifest_revision`, `scope_ref`, `compa
 File-specific acceptance (NotRun): Synthetic household record request for Book B1 carries a decision referencing B2; retain the mismatch and return no B1 record fields.
 
 Apply [B03](../../BOOKS-ACCEPTANCE-167.md#b03) plus the named invariant. Check exact amounts and scope, independent receipts and no unintended writes. Planned acceptance is **NotRun**.
+
+## As built, 2027-01-02
+
+Built in `access_context.rs`. Tested by `a_decision_covers_only_its_own_context`.

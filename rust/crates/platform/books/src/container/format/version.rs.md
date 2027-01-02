@@ -45,3 +45,7 @@ Version `container_edition`, `book_id`, `manifest_revision`, `scope_ref`, `compa
 # Testing
 
 **Proposed; NotRun.** At src/container/format/version.rs, use an isolated fixture for this contract: For version, bind the container / format record to a stable scoped reference and effective edition; separate the planned, applied and independently verified states. Keep count and display label equal, swap the single owner ID or edition governed here, and require an explicit incompatibility without coalescing old records.
+
+## As built, 2027-01-02
+
+Built in `version.rs`. Tested by `a_newer_major_is_refused_and_minors_are_read`.

@@ -45,3 +45,7 @@ Encode scope, version, typed status and cut independently from projected labels.
 # Testing
 
 **Proposed; NotRun.** Synthetic: Discover only explicitly visible profiles and preserve legacy ambiguous state. No external or owner state changes.
+
+## As built, 2027-01-02
+
+Built in `discovery.rs`. Tested by `only_switched_on_profiles_are_offered_and_an_ambiguous_tier_stays_ambiguous`.

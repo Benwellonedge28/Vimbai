@@ -53,3 +53,7 @@ Apply [B03](../../../BOOKS-ACCEPTANCE-167.md#b03) plus the named invariant. Chec
 **File-specific proposed acceptance (NotRun):** Fixture envelope contains known placeholder slot S1 and unknown S2; retain record IDs, report unsupported slot, no recipient or access decision.
 
 Original acceptance trace: `rust/crates/platform/books/BOOKS-ACCEPTANCE-167.md#b03`. This is design qualification only; execution and owner acceptance remain NotRun.
+
+## As built, 2027-01-02
+
+Built in `key_slots.rs`. Tested by `an_unknown_slot_type_is_not_a_recipient`.

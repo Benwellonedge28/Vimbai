@@ -45,3 +45,7 @@ Version persisted or exchanged evidence. Bind scope, Book/organisation identity,
 # Testing
 
 **Proposed; NotRun.** On isolated Book fixtures verify bind invitation to intended principal, Book and eligibility. A delivery receipt does not grant role. A violating edition or mismatched scoped identity cannot change an existing authoritative owner record. Verified historic evidence is not current access or authority; keep restored history read-only until separate authoritative checks.
+
+## As built, 2027-01-02
+
+Built in `invitation_request.rs`. Tested by `a_forwarded_invitation_cannot_be_accepted_by_another`.

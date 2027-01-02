@@ -45,3 +45,7 @@ Version persisted or exchanged evidence. Bind scope, Book/organisation identity,
 # Testing
 
 **Proposed; NotRun.** BK73-09 (NotRun): Open an archived Book with eligible read access but a revoked former member or writer is named in the package. Expected: History may stage read-only; current authoritative membership and writer fence are never inherited. Assert the recoverability evidence has the exact owner revision and cut; unrelated owner state remains unchanged.
+
+## As built, 2027-01-02
+
+Built in `recoverability.rs`. Tested by `checked_bytes_alone_are_not_recoverable`.

@@ -11,3 +11,11 @@ pub mod sale_terms;
 pub mod settings;
 pub mod time_zone;
 pub mod working_days;
+
+pub mod compatibility;
+pub mod defaults;
+pub mod inheritance;
+pub mod overrides;
+pub mod preferences;
+pub mod resolution;
+pub mod validation;

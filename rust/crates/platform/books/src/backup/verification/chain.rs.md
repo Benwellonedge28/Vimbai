@@ -49,3 +49,7 @@ Version `snapshot_revision`, `backup_ref`, `original_operation_id`, `writer_epoc
 File-specific proposed acceptance (NotRun): Provide a three-generation chain missing the middle segment and an equal-sized unrelated segment; mark the chain incomplete and leave the current Book untouched.
 
 Original acceptance context: Apply [B04](../../../BOOKS-ACCEPTANCE-167.md#b04) plus the named invariant. Check exact amounts and scope, independent receipts and no unintended writes. Planned acceptance is **NotRun**.
+
+## As built, 2027-01-02
+
+Built in `chain.rs`. Tested by `a_missing_or_reordered_link_breaks_the_chain`.

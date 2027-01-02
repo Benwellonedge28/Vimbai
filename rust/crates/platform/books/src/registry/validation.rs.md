@@ -45,3 +45,7 @@ Version persisted or exchanged evidence. Bind scope, Book/organisation identity,
 # Testing
 
 **Proposed; NotRun.** BK73-07 (NotRun): Run all five legacy tiers on old client and receive missing, null, unknown and conflicting classification on the new path. Expected: Legacy ABI preserves exact supported values. New reader rejects or presents unresolved rather than silently defaulting any ambiguity to Personal. Assert the validation evidence has the exact owner revision and cut; unrelated owner state remains unchanged.
+
+## As built, 2027-01-02
+
+Built in `validation.rs`. Tested by `a_create_needs_one_known_type_and_an_unsupported_record_is_still_readable`.

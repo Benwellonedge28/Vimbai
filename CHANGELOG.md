@@ -19,6 +19,14 @@ Notable changes, newest first. Format follows Keep a Changelog; versions follow 
 
 ### Added
 
+- The Books design, built page by page (`rust/crates/platform/books/src`): errors, foundation, Book types and the type
+  registry, compatibility with older Books, the contracts Books holds other owners to, capabilities, configuration,
+  lifecycle, membership, ownership, organisation, policies, components, provisioning, relationships, navigation,
+  snapshots, the Book container, collections, backup, restoration, concurrency, resources, migration, retention,
+  portability, security, synchronisation, recovery and verification. Each of the 490 pages has its code and tests (465
+  tests) and an "As built" note. Opening a Book takes one of the six Book types; an older app's tier still opens one,
+  which stays unresolved until someone approves its type, and a Business is never made a Company on its own.
+
 - P21's proof: a Book is opened, trades for a month, closes it and is reported on through the engine, and the trial balance,
   profit and loss, balance sheet, cash flow and general ledger each agree with the entries and with each other
   (`rust/apps/api-server/tests/a_book_trades_closes_and_reports.rs`).

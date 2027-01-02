@@ -45,3 +45,7 @@ Encode scope, version, typed status and cut independently from projected labels.
 # Testing
 
 **Proposed; NotRun.** Synthetic: Provider metadata alone cannot establish recoverable data. No external or owner state changes.
+
+## As built, 2027-01-02
+
+Built in `verification_provider.rs`. Tested by `metadata_alone_does_not_show_recovery`.

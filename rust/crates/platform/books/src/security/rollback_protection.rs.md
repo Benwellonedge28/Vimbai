@@ -51,3 +51,7 @@ Version `container_edition`, `book_id`, `manifest_revision`, `scope_ref`, `compa
 File-specific proposed acceptance (NotRun): Mock Book B current edition 5, restore candidate from edition 3 with no owner outcome. Show candidate historical/proposed and current 5 unchanged.
 
 Apply [B03](../../BOOKS-ACCEPTANCE-167.md#b03) plus the named invariant. Check exact amounts and scope, independent receipts and no unintended writes. Planned acceptance is **NotRun**.
+
+## As built, 2027-01-02
+
+Built in `rollback_protection.rs`. Tested by `an_older_package_does_not_roll_back_by_itself`.

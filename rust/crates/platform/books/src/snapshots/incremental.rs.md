@@ -45,3 +45,7 @@ Serialize scope, immutable revision, evidence cut and status separately from dis
 # Testing
 
 **Proposed; NotRun.** Synthetic: Later missing changes remain unknown without issuing sync. Verify no new execution or external publication.
+
+## As built, 2027-01-02
+
+Built in `incremental.rs`. Tested by `what_came_after_is_marked_unknown`.

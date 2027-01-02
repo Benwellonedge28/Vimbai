@@ -45,3 +45,7 @@ Version capability scope restrictions with Book ID, policy revision, evidence cu
 # Testing
 
 **Proposed; NotRun.** Community restricted-purpose indication does not permit unrelated payout.
+
+## As built, 2027-01-02
+
+Built in `constraints.rs`. Tested by `a_granted_capability_stays_in_its_scope`.

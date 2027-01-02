@@ -53,3 +53,7 @@ Apply [B03](../../../BOOKS-ACCEPTANCE-167.md#b03) plus the named invariant. Chec
 **File-specific proposed acceptance (NotRun):** Synthetic P@1 has all expected chunk labels but no durable publication receipt; result unpublished, prior published P@0 retained.
 
 Original acceptance trace: `rust/crates/platform/books/BOOKS-ACCEPTANCE-167.md#b03`. This is design qualification only; execution and owner acceptance remain NotRun.
+
+## As built, 2027-01-02
+
+Built in `atomic_publication.rs`. Tested by `only_a_matching_durable_receipt_publishes`.

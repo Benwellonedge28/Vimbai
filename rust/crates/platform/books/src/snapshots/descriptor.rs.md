@@ -45,3 +45,7 @@ Version scoped snapshot provenance projection with Book ID, policy revision, evi
 # Testing
 
 **Proposed; NotRun.** Incomplete archive bytes present metadata only and no eligible historical view.
+
+## As built, 2027-01-02
+
+Built in `descriptor.rs`. Tested by `a_descriptor_is_not_captured_evidence`.

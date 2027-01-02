@@ -45,3 +45,7 @@ Version runtime versus permission presentation with Book ID, policy revision, ev
 # Testing
 
 **Proposed; NotRun.** Offline enabled local Personal records do not imply cloud service.
+
+## As built, 2027-01-02
+
+Built in `availability.rs`. Tested by `an_outage_reads_differently_from_a_refusal`.

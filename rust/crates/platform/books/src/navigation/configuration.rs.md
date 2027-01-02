@@ -45,3 +45,7 @@ Version profile layout configuration with Book ID, policy revision, evidence cut
 # Testing
 
 **Proposed; NotRun.** Community layout change does not alter donor restrictions.
+
+## As built, 2027-01-02
+
+Built in `configuration.rs`. Tested by `pins_are_kept_per_book`.

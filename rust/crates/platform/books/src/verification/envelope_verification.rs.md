@@ -45,3 +45,7 @@ Version `legacy_record_id`, `target_book_id`, `profile_mapping_revision`, `verif
 # Testing
 
 **Proposed; NotRun.** At src/verification/envelope_verification.rs, use an isolated fixture for this contract: For envelope verification, bind the verification record to a stable scoped reference and effective edition; separate the planned, applied and independently verified states. Feed a contrasting observation with identical presentation but conflicting provenance; verify the original scope and no protected effect.
+
+## As built, 2027-01-02
+
+Built in `envelope_verification.rs`. Tested by `an_envelope_with_no_slots_fails`.

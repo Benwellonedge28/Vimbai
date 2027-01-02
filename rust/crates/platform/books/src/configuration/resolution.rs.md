@@ -45,3 +45,7 @@ Version deterministic profile settings projection with Book ID, policy revision,
 # Testing
 
 **Proposed; NotRun.** Restore older Hustle layout without changing current enrollment or profile.
+
+## As built, 2027-01-02
+
+Built in `resolution.rs`. Tested by `a_later_change_does_not_rewrite_an_earlier_view`.

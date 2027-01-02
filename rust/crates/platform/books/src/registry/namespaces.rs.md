@@ -45,3 +45,7 @@ Encode scope, version, typed status and cut independently from projected labels.
 # Testing
 
 **Proposed; NotRun.** Synthetic: Hustle and Sole Trader can share owner but not identifiers. No external or owner state changes.
+
+## As built, 2027-01-02
+
+Built in `namespaces.rs`. Tested by `a_hustle_and_a_sole_traders_book_may_share_an_owner_but_not_an_id`.

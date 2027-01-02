@@ -45,3 +45,7 @@ Version `book_id`, `book_type_id`, `profile_edition`, `legacy_tier`, `owner_ref`
 # Testing
 
 **Proposed; NotRun.** NotRun. Create fixtures for all six launch profiles. Keep Hustle separate from Sole Trader; legacy Business with ambiguous intent stays unresolved, and legacy Nonprofit is preserved instead of relabelled. Exercise the composition with the verified neighboring interfaces `book.rs`, `book_type.rs`, `capabilities.rs`, `checkpoint.rs`, `descriptor.rs`, `generation.rs`, `identity.rs`, `invariants.rs`, `ownership.rs`, `reference.rs`, `revision.rs`, `scope.rs`, `state.rs`. Omit one required child from the synthetic manifest to verify explicit incomplete composition; the remaining children must preserve their own contracts and no external effect occurs.
+
+## As built, 2027-01-02
+
+Built in `mod.rs`.

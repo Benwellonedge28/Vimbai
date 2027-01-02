@@ -45,3 +45,7 @@ Version `book_id`, `organisation_ref`, `member_ref`, `relation_revision`, `autho
 # Testing
 
 **Proposed; NotRun.** NotRun. A Hustle Book changes profile for the same owner and retains its history; a new Company gets a separate Book and no automatic transfer of assets, debts or membership. For this module, compare closure over `administration.rs`, `continuity.rs`, `evidence.rs`, `ownership_reference.rs`, `succession_request.rs` at one compatible edition versus an unavailable required child. The second case remains explicitly incomplete; a present sibling cannot fill the missing owner result and no external effect is observed.
+
+## As built, 2027-01-02
+
+Built in `mod.rs`.

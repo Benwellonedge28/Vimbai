@@ -45,3 +45,7 @@ Version persisted or exchanged evidence. Bind scope, Book/organisation identity,
 # Testing
 
 **Proposed; NotRun.** On isolated Book fixtures verify require qualified persistence receipt and idempotency for create where advertised; distinguish unavailable from committed. A violating edition or mismatched scoped identity cannot change an existing authoritative owner record. Reconcile original stable Book, owner and source edition; equal counts or labels do not repair a broken relationship.
+
+## As built, 2027-01-02
+
+Built in `storage_provider.rs`. Tested by `a_repeat_gets_the_first_receipt_and_an_outage_is_not_a_commit`.

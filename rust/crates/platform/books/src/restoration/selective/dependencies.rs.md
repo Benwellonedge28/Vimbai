@@ -45,3 +45,7 @@ Version persisted or exchanged evidence. Bind scope, Book/organisation identity,
 # Testing
 
 **Proposed; NotRun.** BK73-14 (NotRun): Two Book archives have equal record totals but swap profile revision, legal owner link or record IDs. Expected: Block qualified activation despite valid checksums. Preserve original Book and isolated evidence. Assert the dependencies evidence has the exact owner revision and cut; unrelated owner state remains unchanged.
+
+## As built, 2027-01-02
+
+Built in `dependencies.rs`. Tested by `a_needed_component_left_out_is_named`.

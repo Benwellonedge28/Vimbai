@@ -45,3 +45,7 @@ Encode scope, version, typed status and cut independently from projected labels.
 # Testing
 
 **Proposed; NotRun.** Synthetic: Personal Household Community Hustle Sole Trader Company retain distinct IDs. No external or owner state changes.
+
+## As built, 2027-01-02
+
+Built in `definitions.rs`. Tested by `six_definitions_keep_six_ids`.

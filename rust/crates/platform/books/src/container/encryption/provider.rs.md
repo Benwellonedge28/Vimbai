@@ -53,3 +53,7 @@ Apply [B03](../../../BOOKS-ACCEPTANCE-167.md#b03) plus the named invariant. Chec
 **File-specific proposed acceptance (NotRun):** Synthetic provider stub returns unavailable and no result reference for P. Container reports provider unavailable and retains draft package unchanged.
 
 Original acceptance trace: `rust/crates/platform/books/BOOKS-ACCEPTANCE-167.md#b03`. This is design qualification only; execution and owner acceptance remain NotRun.
+
+## As built, 2027-01-02
+
+Built in `provider.rs`. Tested by `the_stand_in_refuses_a_chunk_from_elsewhere`.

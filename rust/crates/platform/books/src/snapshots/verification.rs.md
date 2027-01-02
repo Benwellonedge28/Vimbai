@@ -45,3 +45,7 @@ Serialize scope, immutable revision, evidence cut and status separately from dis
 # Testing
 
 **Proposed; NotRun.** Synthetic: Compare all archive byte summaries before showing verified. Verify no new execution or external publication.
+
+## As built, 2027-01-02
+
+Built in `verification.rs`. Tested by `one_changed_part_fails_verification`.

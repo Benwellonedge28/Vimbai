@@ -45,3 +45,7 @@ Serialize scope, immutable revision, evidence cut and status separately from dis
 # Testing
 
 **Proposed; NotRun.** Synthetic: A new Company relation does not transfer predecessor liabilities or membership. Verify no new execution or external publication.
+
+## As built, 2027-01-02
+
+Built in `evidence.rs`. Tested by `a_successor_company_takes_nothing_by_relation`.

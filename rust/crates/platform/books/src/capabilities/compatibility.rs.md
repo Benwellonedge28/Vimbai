@@ -45,3 +45,7 @@ Version case-compatible versions with Book ID, policy revision, evidence cut and
 # Testing
 
 **Proposed; NotRun.** Old client can display supported Household capability without receiving an unsupported action.
+
+## As built, 2027-01-02
+
+Built in `compatibility.rs`. Tested by `an_unknown_newer_version_is_refused_not_downgraded`.
