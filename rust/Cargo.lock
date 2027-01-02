@@ -3603,8 +3603,11 @@ dependencies = [
  "axum",
  "chrono",
  "serde_json",
+ "tokio",
  "tower",
+ "vimbai_api",
  "vimbai_sso",
+ "vimbai_store",
 ]
 
 [[package]]

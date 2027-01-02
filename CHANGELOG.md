@@ -4,7 +4,15 @@ Notable changes, newest first. Format follows Keep a Changelog; versions follow 
 
 ## [Unreleased]
 
+### Security
+
+- The on-device runtime and the sync server let a token through for as long as its signature held, even after its session
+  was ended, its password changed or its account switched off. Their gateway now asks the identity door whether the
+  session is still open before it names the caller, and refuses when it is not or cannot be checked.
+
 ### Added
+
+- Every address that holds a Book's records was checked against a signed-up person who is not a member of the Book: none answers them (`rust/apps/api-server/tests/every_address_refuses_a_stranger.rs`).
 
 - P19 is built. By the owner's decision of 2027-01-02, the ledger modules no route calls yet are handed to the steps whose features call them (P20 and P21), which take them out of the dead-module exception as they route them. The dead-module scan now follows a module's calls into its own children.
 

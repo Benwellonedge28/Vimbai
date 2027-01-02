@@ -212,3 +212,7 @@ D4 requires fixed identity verifier interface, route metadata and membership cut
 ### 14.18 Outstanding decisions
 
 API route/identity integration and current ADR-010 discrepancies block freeze. No runtime tests executed.
+
+## As built, 2027-01-02
+
+`check` now asks the engine's `/identity/users/me` whether the token's durable session and account still admit it, before membership is asked and before `X-User-Id` is written. An ended session, a token from before a password change and a switched-off account are refused with the engine's own status and words; an answer it cannot read closes the gate with 503. `rust/crates/adapters/gateway/tests/sessions.rs` holds the four cases. Before this, three of them passed the gate.

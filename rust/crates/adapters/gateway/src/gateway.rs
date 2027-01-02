@@ -52,6 +52,12 @@ pub async fn check(State(gateway): State<Gateway>, mut request: Request, next: N
     let Some(claims) = sso::accounts::verify_token(&token, &gateway.secret, Utc::now()) else {
         return refusal(401, "Invalid or expired token");
     };
+    // A signature proves the token was minted here, not that its session is still open. A signed-out, revoked or
+    // superseded session, or an account that was switched off, still carries a token that verifies until it expires, so
+    // the engine that holds the session record is asked whether it still admits this token.
+    if let Some(refused) = no_longer_admitted(&gateway.engine, &token).await {
+        return refused;
+    }
 
     let book = request
         .headers()
@@ -99,6 +105,41 @@ pub async fn check(State(gateway): State<Gateway>, mut request: Request, next: N
         }
     }
     next.run(request).await
+}
+
+/// Ask the engine's identity door who this token is, and answer the refusal when it no longer admits it, the way any signed-in client would. The engine answers from the
+/// durable session and the account, so a session that was ended or an account that was closed is refused here with the
+/// engine's own words. Anything else it says (it could not be reached, it has no identity door) closes the gate too:
+/// a gate that opens when it cannot check is no gate.
+async fn no_longer_admitted(engine: &Router, token: &str) -> Option<Response> {
+    let request = Request::builder()
+        .uri("/identity/users/me")
+        .header(axum::http::header::AUTHORIZATION, format!("Bearer {token}"))
+        .body(Body::empty());
+    let Ok(request) = request else {
+        return Some(refusal(401, "Invalid or expired token"));
+    };
+    let response = engine
+        .clone()
+        .oneshot(request)
+        .await
+        .unwrap_or_else(|never| match never {});
+    let status = response.status();
+    if status.is_success() {
+        return None;
+    }
+    if status == axum::http::StatusCode::UNAUTHORIZED || status == axum::http::StatusCode::FORBIDDEN
+    {
+        let bytes = axum::body::to_bytes(response.into_body(), 64_000)
+            .await
+            .unwrap_or_default();
+        let detail = serde_json::from_slice::<serde_json::Value>(&bytes)
+            .ok()
+            .and_then(|body| body["detail"].as_str().map(str::to_string))
+            .unwrap_or_else(|| "Session is no longer active".to_string());
+        return Some(refusal(status.as_u16(), &detail));
+    }
+    Some(refusal(503, "Session authority unavailable"))
 }
 
 /// True when the engine says this person is an active member of this Book. The engine answers 404 for no membership and
