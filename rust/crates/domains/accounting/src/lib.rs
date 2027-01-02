@@ -144,8 +144,9 @@ pub use fund_accounting::{
 };
 pub use ifrs_reports::{
     add_note as add_ifrs_note, approve_report as approve_ifrs_report,
-    create_report as create_ifrs_report, get_report as get_ifrs_report,
-    list_notes as list_ifrs_notes, list_reports as list_ifrs_reports,
+    create_report as create_ifrs_report, drill_back as ifrs_report_line,
+    get_report as get_ifrs_report, list_notes as list_ifrs_notes,
+    list_reports as list_ifrs_reports, prepare_report as prepare_ifrs_report,
 };
 pub use intercompany::{
     create_entity as create_intercompany_entity,
@@ -168,6 +169,6 @@ pub use standards::{
     account_mappings, activate_standard, add_account_mapping, compare_standards,
     compliance_history, configure_organization, create_policy, deactivate_standard,
     disclosure_requirements, get_configuration, get_standard, list_policies, list_standards,
-    measurement_guide, policy_for_area, run_compliance_check, standard_categories,
+    measurement_guide, policy_editions, policy_for_area, run_compliance_check, standard_categories,
     standard_requirements, update_configuration,
 };

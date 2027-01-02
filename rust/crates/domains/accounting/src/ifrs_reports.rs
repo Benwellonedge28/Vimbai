@@ -16,9 +16,13 @@
 //! Not the IFRS calculators: revenue recognition, share-based payment and financial instruments are
 //! arithmetic and live in their own crates. This is the paperwork around them.
 
+use std::collections::{BTreeMap, BTreeSet};
+
 use serde_json::{json, Value};
 
-use vimbai_store::read::{optional, text};
+use vimbai_common::Money;
+use vimbai_store::amounts::wire;
+use vimbai_store::read::{field, optional, text};
 use vimbai_store::{
     created_record, BookScope, Graph, Records, StoreError, DISCLOSURE_NOTE, IFRS_REPORT,
 };
@@ -58,6 +62,171 @@ pub fn create_report<G: Graph + ?Sized>(
             "approved_by": "",
         }),
     )
+}
+
+/// What a report line says when its account has no mapping under the selected policy.
+pub const NEEDS_MAPPING: &str = "This line needs a mapping under the selected policy";
+
+/// A report prepared from the ledger rather than from figures someone typed.
+///
+/// Each line adds up the posted lines of the accounts the Book maps to it, as at the reporting date, in the Book's own
+/// money, and keeps the ids of the entries behind it. An account with postings and no mapping is listed as unmapped, and
+/// such a report cannot be approved. The report pins the edition of every policy in force on the reporting date and a
+/// digest of the mappings it used, so a later policy or mapping leaves it as it was and makes the next report a new
+/// revision. When a presentation currency and rate are given, each line is also shown translated; the translation is only
+/// a reading, and the line still names the same functional entries.
+pub fn prepare_report<G: Graph + ?Sized>(
+    graph: &G,
+    scope: &BookScope,
+    payload: &Value,
+) -> Result<Value, StoreError> {
+    let kind = text(payload, "report_type");
+    if !TYPES.contains(&kind.as_str()) {
+        return Err(StoreError::Invalid(format!(
+            "Invalid report type. Must be one of {:?}",
+            TYPES
+        )));
+    }
+    let reporting_date = text(payload, "reporting_date");
+    if reporting_date.is_empty() {
+        return Err(StoreError::Invalid(
+            "A report needs its reporting date.".into(),
+        ));
+    }
+    let standard_type = optional(payload, "standard_type").unwrap_or_else(|| "ifrs".into());
+    let organization_id = text(payload, "organization_id");
+    let rate = match optional(payload, "presentation_currency") {
+        None => None,
+        Some(currency) => {
+            let rate = Money::parse(&text(payload, "translation_rate")).map_err(|_| {
+                StoreError::Invalid("A translated report needs its translation rate.".into())
+            })?;
+            Some((currency.to_uppercase(), rate))
+        }
+    };
+
+    let mappings: BTreeMap<String, String> =
+        crate::standards::account_mappings(graph, scope, &standard_type)?
+            .as_array()
+            .cloned()
+            .unwrap_or_default()
+            .iter()
+            .filter(|row| !field(row, "mapped_to").is_empty())
+            .map(|row| {
+                (
+                    field(row, "account_code").to_owned(),
+                    field(row, "mapped_to").to_owned(),
+                )
+            })
+            .collect();
+    let mut grouped: BTreeMap<String, (Money, BTreeSet<String>, BTreeSet<String>)> =
+        BTreeMap::new();
+    let mut unmapped: BTreeSet<String> = BTreeSet::new();
+    for (account, entry, debit, credit) in
+        crate::ledger_book::posted_lines_through(graph, scope, &reporting_date)?
+    {
+        match mappings.get(&account) {
+            Some(line) => {
+                let slot = grouped
+                    .entry(line.clone())
+                    .or_insert_with(|| (Money::zero(), BTreeSet::new(), BTreeSet::new()));
+                slot.0 = slot.0.plus(&debit).minus(&credit);
+                slot.1.insert(account);
+                slot.2.insert(entry);
+            }
+            None => {
+                unmapped.insert(account);
+            }
+        }
+    }
+    let lines: Vec<Value> = grouped
+        .into_iter()
+        .map(|(line, (amount, accounts, entries))| {
+            let mut row = json!({"line": line, "functional_amount": wire(&amount), "accounts": accounts, "entries": entries});
+            if let Some((_, rate)) = &rate {
+                row["presented_amount"] = wire(&amount.times(rate).round_half_up(2));
+            }
+            row
+        })
+        .collect();
+    let unmapped: Vec<Value> = unmapped
+        .into_iter()
+        .map(|account| json!({"account": account, "message": NEEDS_MAPPING}))
+        .collect();
+    let mapping_digest: Vec<String> = mappings
+        .iter()
+        .map(|(account, line)| format!("{account}={line}"))
+        .collect();
+    let policies: Vec<Value> = crate::standards::policies_in_force(graph, scope, &organization_id, &standard_type, &reporting_date)?
+        .iter()
+        .map(|row| json!({"policy_area": field(row, "policy_area"), "policy_id": field(row, "id"), "version": row.get("version").cloned().unwrap_or(json!(1))}))
+        .collect();
+
+    let reports = Records::new(graph, IFRS_REPORT);
+    let earlier: Vec<Value> = reports
+        .all_or_page(scope, 1000)?
+        .into_iter()
+        .filter(|row| {
+            row.get("prepared").and_then(Value::as_bool) == Some(true)
+                && field(row, "report_type") == kind
+                && field(row, "standard_type") == standard_type
+                && field(row, "reporting_date") == reporting_date
+        })
+        .collect();
+    let latest = earlier
+        .iter()
+        .max_by_key(|row| row.get("revision").and_then(Value::as_u64).unwrap_or(0));
+    let revision = latest
+        .and_then(|row| row.get("revision").and_then(Value::as_u64))
+        .unwrap_or(0)
+        + 1;
+    let body = json!({
+        "report_type": kind,
+        "ifrs_standard": text(payload, "ifrs_standard"),
+        "standard_type": standard_type,
+        "organization_id": organization_id,
+        "period": text(payload, "period"),
+        "reporting_date": reporting_date,
+        "data": {"lines": lines},
+        "unmapped_accounts": unmapped,
+        "policies": policies,
+        "mapping_digest": mapping_digest.join(";"),
+        "functional_currency": crate::standards::reporting_currency(graph, scope)?,
+        "presentation_currency": rate.as_ref().map(|(currency, _)| currency.clone()),
+        "translation_rate": rate.as_ref().map(|(_, rate)| wire(rate)),
+        "revision": revision,
+        "supersedes": latest.map(|row| field(row, "id").to_owned()),
+        "prepared": true,
+        "disclosures": [],
+        "status": "draft",
+        "approved_by": "",
+    });
+    reports.create(scope, &body)
+}
+
+/// The entries behind one line of a prepared report, with its functional and presented amounts.
+pub fn drill_back<G: Graph + ?Sized>(
+    graph: &G,
+    scope: &BookScope,
+    report_id: &str,
+    line: &str,
+) -> Result<Value, StoreError> {
+    let report = Records::new(graph, IFRS_REPORT).get(scope, report_id)?;
+    report["data"]["lines"]
+        .as_array()
+        .and_then(|lines| lines.iter().find(|row| field(row, "line") == line))
+        .map(|row| {
+            json!({
+                "report_id": report_id,
+                "line": line,
+                "functional_amount": row["functional_amount"],
+                "functional_currency": report["functional_currency"],
+                "presented_amount": row.get("presented_amount").cloned().unwrap_or(Value::Null),
+                "presentation_currency": report["presentation_currency"],
+                "entries": row["entries"],
+            })
+        })
+        .ok_or(StoreError::NotFound)
 }
 
 /// `/reports` listing, filtered as asked.
@@ -176,10 +345,35 @@ pub fn approve_report<G: Graph + ?Sized>(
         )));
     }
     let approved_by = text(payload, "approved_by");
+    let unmapped = report
+        .get("unmapped_accounts")
+        .and_then(Value::as_array)
+        .map_or(0, Vec::len);
+    if unmapped > 0 {
+        return Err(StoreError::Invalid(format!(
+            "{unmapped} accounts need a mapping under the selected policy before this report can be approved"
+        )));
+    }
+    let revision = report.get("revision").and_then(Value::as_u64);
+    if revision.is_some() {
+        if approved_by.is_empty() {
+            return Err(StoreError::Invalid(
+                "An approval names its reviewer.".into(),
+            ));
+        }
+        if let Some(asked) = payload.get("revision").and_then(Value::as_u64) {
+            if Some(asked) != revision {
+                return Err(StoreError::Invalid(format!(
+                    "Revision {asked} was reviewed, but this report is revision {}",
+                    revision.unwrap_or_default()
+                )));
+            }
+        }
+    }
     reports.update(
         scope,
         report_id,
-        &json!({"status": "approved", "approved_by": approved_by}),
+        &json!({"status": "approved", "approved_by": approved_by, "approved_revision": revision}),
     )?;
     Ok(json!({
         "report_id": report_id,
@@ -315,6 +509,203 @@ mod tests {
                 approve_report(&graph, &scope(), "r-1", &json!({"approved_by": "auditor"})),
                 Err(StoreError::Invalid(_))
             ));
+        }
+    }
+
+    mod prepared {
+        use super::super::*;
+        use crate::standards::{add_account_mapping, create_policy};
+        use vimbai_store::fake::MemoryGraph;
+
+        fn book() -> (MemoryGraph, BookScope) {
+            let graph = MemoryGraph::new();
+            let scope = BookScope::new("user-1", "book-1");
+            crate::chart::seed_opening_chart(&graph, &scope, "business").expect("a chart");
+            (graph, scope)
+        }
+
+        fn post(
+            graph: &MemoryGraph,
+            scope: &BookScope,
+            date: &str,
+            reference: &str,
+            debit: &str,
+            credit: &str,
+            amount: &str,
+        ) -> String {
+            let entry = crate::ledger_book::create_entry(
+                graph,
+                scope,
+                &json!({"entry_date": date, "description": reference, "reference_number": reference,
+                        "source_module": "Manual", "status": "posted", "created_at": format!("{date}T09:00:00"),
+                        "lines": [{"account_number": debit, "debit": amount, "credit": "0.00"},
+                                  {"account_number": credit, "debit": "0.00", "credit": amount}]}),
+            )
+            .expect("posted");
+            field(&entry, "id").to_owned()
+        }
+
+        fn map(graph: &MemoryGraph, scope: &BookScope, account: &str, line: &str) {
+            add_account_mapping(
+                graph,
+                scope,
+                "ifrs",
+                &json!({"account_code": account, "mapped_to": line}),
+            )
+            .expect("mapped");
+        }
+
+        fn policy(graph: &MemoryGraph, scope: &BookScope, title: &str, from: &str) {
+            create_policy(graph, scope, "org-1", &json!({"standard_type": "ifrs", "policy_area": "revenue", "policy_title": title, "effective_date": from}))
+                .expect("policy");
+        }
+
+        fn prepare(graph: &MemoryGraph, scope: &BookScope, extra: Value) -> Value {
+            let mut payload = json!({"report_type": "balance_sheet", "ifrs_standard": "IAS1", "organization_id": "org-1",
+                                     "period": "2026", "reporting_date": "2026-12-31"});
+            if let (Some(into), Some(more)) = (payload.as_object_mut(), extra.as_object()) {
+                into.extend(more.clone());
+            }
+            prepare_report(graph, scope, &payload).expect("prepared")
+        }
+
+        fn line<'a>(report: &'a Value, name: &str) -> &'a Value {
+            report["data"]["lines"]
+                .as_array()
+                .and_then(|lines| lines.iter().find(|row| row["line"] == name))
+                .expect("the line")
+        }
+
+        #[test]
+        fn unmapped_accounts_are_visible_and_block_approval() {
+            let (graph, scope) = book();
+            post(
+                &graph,
+                &scope,
+                "2026-03-01",
+                "S-1",
+                "1000",
+                "4000",
+                "150.00",
+            );
+            post(&graph, &scope, "2026-03-02", "C-1", "5000", "1000", "40.00");
+            map(&graph, &scope, "1000", "Cash and cash equivalents");
+            map(&graph, &scope, "4000", "Revenue");
+            let report = prepare(&graph, &scope, json!({}));
+            assert_eq!(
+                report["unmapped_accounts"],
+                json!([{"account": "5000", "message": NEEDS_MAPPING}])
+            );
+            let refused = approve_report(
+                &graph,
+                &scope,
+                field(&report, "id"),
+                &json!({"approved_by": "reviewer-1"}),
+            );
+            assert!(matches!(refused, Err(StoreError::Invalid(_))));
+
+            map(&graph, &scope, "5000", "Cost of sales");
+            let complete = prepare(&graph, &scope, json!({}));
+            assert_eq!(complete["revision"], json!(2));
+            assert!(approve_report(
+                &graph,
+                &scope,
+                field(&complete, "id"),
+                &json!({"approved_by": "reviewer-1", "revision": 1})
+            )
+            .is_err());
+            let approved = approve_report(
+                &graph,
+                &scope,
+                field(&complete, "id"),
+                &json!({"approved_by": "reviewer-1", "revision": 2}),
+            )
+            .expect("approved");
+            assert_eq!(approved["status"], json!("approved"));
+        }
+
+        #[test]
+        fn replacing_a_policy_keeps_the_previous_approved_report_reproducible() {
+            let (graph, scope) = book();
+            post(
+                &graph,
+                &scope,
+                "2026-03-01",
+                "S-1",
+                "1000",
+                "4000",
+                "150.00",
+            );
+            map(&graph, &scope, "1000", "Cash");
+            map(&graph, &scope, "4000", "Revenue");
+            policy(&graph, &scope, "Five step model", "2026-01-01");
+            let first = prepare(&graph, &scope, json!({}));
+            approve_report(
+                &graph,
+                &scope,
+                field(&first, "id"),
+                &json!({"approved_by": "reviewer-1"}),
+            )
+            .expect("approved");
+            let before = get_report(&graph, &scope, field(&first, "id")).expect("read");
+
+            policy(&graph, &scope, "Five step model, revised", "2027-01-01");
+            post(&graph, &scope, "2027-02-01", "S-2", "1000", "4000", "60.00");
+            let after = get_report(&graph, &scope, field(&first, "id")).expect("read again");
+            assert_eq!(before["data"], after["data"]);
+            assert_eq!(after["policies"][0]["version"], json!(1));
+            assert_eq!(
+                line(&after, "Revenue")["functional_amount"],
+                line(&before, "Revenue")["functional_amount"]
+            );
+
+            let next_year = prepare(
+                &graph,
+                &scope,
+                json!({"period": "2027", "reporting_date": "2027-12-31"}),
+            );
+            assert_eq!(next_year["policies"][0]["version"], json!(2));
+            let same_date_again = prepare(&graph, &scope, json!({}));
+            assert_eq!(same_date_again["policies"][0]["version"], json!(1));
+            assert_eq!(
+                line(&same_date_again, "Revenue")["functional_amount"],
+                line(&before, "Revenue")["functional_amount"]
+            );
+        }
+
+        #[test]
+        fn translated_report_drills_back_to_the_same_functional_postings() {
+            let (graph, scope) = book();
+            let sale = post(
+                &graph,
+                &scope,
+                "2026-03-01",
+                "S-1",
+                "1000",
+                "4000",
+                "150.00",
+            );
+            map(&graph, &scope, "1000", "Cash");
+            map(&graph, &scope, "4000", "Revenue");
+            let functional = prepare(&graph, &scope, json!({}));
+            let translated = prepare(
+                &graph,
+                &scope,
+                json!({"presentation_currency": "zar", "translation_rate": "18.5"}),
+            );
+            let plain =
+                drill_back(&graph, &scope, field(&functional, "id"), "Cash").expect("drill back");
+            let shown =
+                drill_back(&graph, &scope, field(&translated, "id"), "Cash").expect("drill back");
+            assert_eq!(plain["entries"], json!([sale]));
+            assert_eq!(shown["entries"], plain["entries"]);
+            assert_eq!(shown["functional_amount"], plain["functional_amount"]);
+            assert_eq!(shown["presentation_currency"], json!("ZAR"));
+            assert_eq!(
+                Money::parse(shown["presented_amount"].as_str().unwrap_or_default()).ok(),
+                Money::parse("2775").ok()
+            );
+            assert!(drill_back(&graph, &scope, field(&functional, "id"), "Goodwill").is_err());
         }
     }
 }

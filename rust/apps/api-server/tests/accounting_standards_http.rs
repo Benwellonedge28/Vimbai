@@ -318,3 +318,111 @@ async fn missing_evidence_is_not_assessed() {
     .await;
     assert_eq!(status, StatusCode::UNPROCESSABLE_ENTITY, "{odd}");
 }
+
+/// A Book with a sale of 150.00 and a cost of 40.00 posted, the cost account left unmapped.
+fn a_trading_book() -> Arc<MemoryGraph> {
+    let graph = Arc::new(MemoryGraph::new());
+    let scope = store::BookScope::new("user-1", "book-1");
+    accounting::chart::seed_opening_chart(graph.as_ref(), &scope, "business").expect("a chart");
+    for (reference, debit, credit, amount) in [
+        ("S-1", "1000", "4000", "150.00"),
+        ("C-1", "5000", "1000", "40.00"),
+    ] {
+        accounting::ledger_book::create_entry(
+            graph.as_ref(),
+            &scope,
+            &json!({"entry_date": "2026-03-01", "description": reference, "reference_number": reference,
+                    "source_module": "Manual", "status": "posted", "created_at": "2026-03-01T09:00:00",
+                    "lines": [{"account_number": debit, "debit": amount, "credit": "0.00"},
+                              {"account_number": credit, "debit": "0.00", "credit": amount}]}),
+        )
+        .expect("posted");
+    }
+    graph
+}
+
+async fn map(graph: &Arc<MemoryGraph>, account: &str, line: &str) {
+    let (status, body) = call(
+        Arc::clone(graph),
+        Method::POST,
+        "/accounting-standards/standards/ifrs/account-mapping",
+        Some(json!({"account_code": account, "mapped_to": line})),
+    )
+    .await;
+    assert_eq!(status, StatusCode::OK, "{body}");
+}
+
+async fn prepare(graph: &Arc<MemoryGraph>, extra: Value) -> Value {
+    let mut payload = json!({"report_type": "balance_sheet", "ifrs_standard": "IAS1", "organization_id": "org-1",
+                             "period": "2026", "reporting_date": "2026-12-31"});
+    if let (Some(into), Some(more)) = (payload.as_object_mut(), extra.as_object()) {
+        into.extend(more.clone());
+    }
+    let (status, body) = call(
+        Arc::clone(graph),
+        Method::POST,
+        "/ifrs-reporting/reports/prepare",
+        Some(payload),
+    )
+    .await;
+    assert_eq!(status, StatusCode::OK, "{body}");
+    body
+}
+
+#[tokio::test]
+async fn unmapped_accounts_are_visible_and_block_approval() {
+    let graph = a_trading_book();
+    map(&graph, "1000", "Cash").await;
+    map(&graph, "4000", "Revenue").await;
+    let report = prepare(&graph, json!({})).await;
+    assert_eq!(
+        report["unmapped_accounts"][0]["account"],
+        json!("5000"),
+        "{report}"
+    );
+    let id = report["id"].as_str().expect("an id").to_string();
+    let (status, body) = call(
+        Arc::clone(&graph),
+        Method::PUT,
+        &format!("/ifrs-reporting/reports/{id}/approve"),
+        Some(json!({"approved_by": "reviewer-1"})),
+    )
+    .await;
+    assert!(
+        status.is_client_error(),
+        "a report with an unmapped account is not approved: {status} {body}"
+    );
+}
+
+#[tokio::test]
+async fn translated_report_drills_back_to_the_same_functional_postings() {
+    let graph = a_trading_book();
+    for (account, line) in [
+        ("1000", "Cash"),
+        ("4000", "Revenue"),
+        ("5000", "Cost of sales"),
+    ] {
+        map(&graph, account, line).await;
+    }
+    let plain = prepare(&graph, json!({})).await;
+    let shown = prepare(
+        &graph,
+        json!({"presentation_currency": "ZAR", "translation_rate": "18.5"}),
+    )
+    .await;
+    let mut entries = Vec::new();
+    for report in [&plain, &shown] {
+        let id = report["id"].as_str().expect("an id");
+        let (status, body) = call(
+            Arc::clone(&graph),
+            Method::GET,
+            &format!("/ifrs-reporting/reports/{id}/lines/Cash"),
+            None,
+        )
+        .await;
+        assert_eq!(status, StatusCode::OK, "{body}");
+        entries.push(body["entries"].clone());
+    }
+    assert_eq!(entries[0], entries[1]);
+    assert_eq!(entries[0].as_array().map(Vec::len), Some(2));
+}

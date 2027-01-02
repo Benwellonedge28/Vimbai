@@ -838,6 +838,34 @@ fn newest_first(mut rows: Vec<Value>) -> Vec<Value> {
     rows
 }
 
+/// Every posted journal line dated on or before `until`, as (account, entry id, debit, credit), in the money the Book keeps
+/// now. A report built from these can name the exact entries behind each of its figures.
+pub(crate) fn posted_lines_through<G: Graph + ?Sized>(
+    graph: &G,
+    scope: &BookScope,
+    until: &str,
+) -> Result<Vec<(String, String, Money, Money)>, StoreError> {
+    let mut lines = Vec::new();
+    for entry in entries(graph, scope)?
+        .iter()
+        .filter(|entry| posted(entry) && dated_on_or_before(entry, until))
+    {
+        for line in entry_lines(entry) {
+            let account_number = field(&line, "account_number");
+            if account_number.is_empty() {
+                continue;
+            }
+            lines.push((
+                account_number.to_string(),
+                field(entry, "id").to_string(),
+                money_or_nothing(&line, "debit")?,
+                money_or_nothing(&line, "credit")?,
+            ));
+        }
+    }
+    Ok(lines)
+}
+
 /// `POST /journal-entries/`: validated, stamped, and stored as one entry.
 pub fn create_entry<G: Graph + ?Sized>(
     graph: &G,

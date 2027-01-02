@@ -216,6 +216,7 @@
         "GET /accounting-standards/organizations/{}/configuration",
         "GET /accounting-standards/organizations/{}/policies",
         "GET /accounting-standards/organizations/{}/policies/{}",
+        "GET /accounting-standards/organizations/{}/policies/{}/editions",
         "GET /accounting-standards/standards",
         "GET /accounting-standards/standards/categories",
         "GET /accounting-standards/standards/comparison",
@@ -1183,8 +1184,10 @@
       "endpoints": [
         "GET /ifrs-reporting/reports",
         "GET /ifrs-reporting/reports/{}",
+        "GET /ifrs-reporting/reports/{}/lines/{}",
         "GET /ifrs-reporting/reports/{}/notes",
         "POST /ifrs-reporting/reports",
+        "POST /ifrs-reporting/reports/prepare",
         "POST /ifrs-reporting/reports/{}/notes",
         "PUT /ifrs-reporting/reports/{}/approve"
       ]

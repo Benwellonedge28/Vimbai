@@ -5572,6 +5572,42 @@ async fn list_ifrs_notes(
     ))
 }
 
+async fn prepare_ifrs_report(
+    State(graph): GraphState,
+    headers: HeaderMap,
+    payload: Option<Json<Value>>,
+) -> Response {
+    let scope = match scope_of(&headers) {
+        Ok(scope) => scope,
+        Err(response) => return *response,
+    };
+    let body = payload
+        .map(|Json(value)| value)
+        .unwrap_or_else(|| json!({}));
+    answer(accounting::prepare_ifrs_report(
+        graph.as_ref(),
+        &scope,
+        &body,
+    ))
+}
+
+async fn ifrs_report_line(
+    State(graph): GraphState,
+    headers: HeaderMap,
+    Path((report_id, line)): Path<(String, String)>,
+) -> Response {
+    let scope = match scope_of(&headers) {
+        Ok(scope) => scope,
+        Err(response) => return *response,
+    };
+    answer(accounting::ifrs_report_line(
+        graph.as_ref(),
+        &scope,
+        &report_id,
+        &line,
+    ))
+}
+
 async fn approve_ifrs_report(
     State(graph): GraphState,
     headers: HeaderMap,
@@ -19023,6 +19059,8 @@ fn service_root_without_book_security(graph: GraphHandle) -> Router {
         .route("/ifrs-reporting/reports/:report_id", get(get_ifrs_report))
         .route("/ifrs-reporting/reports/:report_id/notes", get(list_ifrs_notes).post(add_ifrs_note))
         .route("/ifrs-reporting/reports/:report_id/approve", put(approve_ifrs_report))
+        .route("/ifrs-reporting/reports/prepare", post(prepare_ifrs_report))
+        .route("/ifrs-reporting/reports/:report_id/lines/:line", get(ifrs_report_line))
         .route(
             "/intercompany/entities",
             get(list_intercompany_entities).post(create_intercompany_entity),
@@ -19211,6 +19249,8 @@ fn service_root_without_book_security(graph: GraphHandle) -> Router {
             get(list_ifrs_notes).post(add_ifrs_note),
         )
         .route("/records/ifrs-reporting/reports/:report_id/approve", put(approve_ifrs_report))
+        .route("/records/ifrs-reporting/reports/prepare", post(prepare_ifrs_report))
+        .route("/records/ifrs-reporting/reports/:report_id/lines/:line", get(ifrs_report_line))
         .route(
             "/records/intercompany/entities",
             get(list_intercompany_entities).post(create_intercompany_entity),

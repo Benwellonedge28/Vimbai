@@ -38,6 +38,7 @@ pub mod transitions;
 pub mod validation;
 pub mod versioning;
 
+use std::collections::BTreeMap;
 use std::sync::OnceLock;
 
 use serde_json::{json, Value};
@@ -498,7 +499,20 @@ pub fn add_account_mapping<G: Graph + ?Sized>(
 
 // --- policies ---
 
-/// `POST /organizations/{id}/policies`: replaced per organization, standard and area.
+/// The edition number of a stored policy; rows kept from before editions were numbered are the first edition.
+fn edition_of(row: &Value) -> u64 {
+    row.get("version").and_then(Value::as_u64).unwrap_or(1)
+}
+
+fn same_policy(row: &Value, organization_id: &str, standard_type: &str, policy_area: &str) -> bool {
+    field(row, "organization_id") == organization_id
+        && field(row, "standard_type") == standard_type
+        && field(row, "policy_area") == policy_area
+}
+
+/// `POST /organizations/{id}/policies`: a new edition of the policy for one organization, standard and area.
+///
+/// Earlier editions are kept as they were, so a report approved under one can still be read the way it was approved.
 pub fn create_policy<G: Graph + ?Sized>(
     graph: &G,
     scope: &BookScope,
@@ -507,7 +521,14 @@ pub fn create_policy<G: Graph + ?Sized>(
 ) -> Result<Value, StoreError> {
     let standard_type = or_default(payload, "standard_type", "ifrs");
     let policy_area = text(payload, "policy_area");
-    let body = json!({
+    let records = Records::new(graph, ACCOUNTING_POLICY);
+    let previous = records
+        .all_or_page(scope, 1000)?
+        .iter()
+        .filter(|row| same_policy(row, organization_id, &standard_type, &policy_area))
+        .map(edition_of)
+        .max();
+    let mut body = json!({
         "organization_id": organization_id,
         "standard_type": standard_type,
         "policy_area": policy_area,
@@ -519,21 +540,33 @@ pub fn create_policy<G: Graph + ?Sized>(
         "approved_by": text(payload, "approved_by"),
         "effective_date": text(payload, "effective_date"),
         "created_at": text(payload, "created_at"),
+        "version": previous.map_or(1, |edition| edition + 1),
     });
-
-    let records = Records::new(graph, ACCOUNTING_POLICY);
-    for row in records.all_or_page(scope, 1000)? {
-        let same = field(&row, "organization_id") == organization_id
-            && field(&row, "standard_type") == standard_type
-            && field(&row, "policy_area") == policy_area;
-        if same {
-            records.delete(scope, field(&row, "id"))?;
-        }
+    if let Some(edition) = previous {
+        body["supersedes_version"] = json!(edition);
     }
     Ok(written(body.clone(), &records.create(scope, &body)?))
 }
 
-/// `/organizations/{id}/policies` listing.
+/// The newest edition of each policy, one per standard and area.
+fn newest(rows: Vec<Value>) -> Vec<Value> {
+    let mut kept: BTreeMap<(String, String), Value> = BTreeMap::new();
+    for row in rows {
+        let key = (
+            field(&row, "standard_type").to_owned(),
+            field(&row, "policy_area").to_owned(),
+        );
+        let newer = kept
+            .get(&key)
+            .is_none_or(|held| edition_of(&row) > edition_of(held));
+        if newer {
+            kept.insert(key, row);
+        }
+    }
+    kept.into_values().collect()
+}
+
+/// `/organizations/{id}/policies` listing: the newest edition of each policy, as before editions were kept.
 pub fn list_policies<G: Graph + ?Sized>(
     graph: &G,
     scope: &BookScope,
@@ -552,10 +585,16 @@ pub fn list_policies<G: Graph + ?Sized>(
                     .unwrap_or(true)
         })
         .collect();
-    Ok(Value::Array(rows))
+    Ok(Value::Array(newest(rows)))
 }
 
-/// `/organizations/{id}/policies/{area}`: one area for one standard.
+/// Whether an edition was in force on a date: one with no effective date applies from the start.
+fn in_force_on(row: &Value, as_of: &str) -> bool {
+    let from = field(row, "effective_date");
+    from.is_empty() || from <= as_of
+}
+
+/// `/organizations/{id}/policies/{area}`: one area for one standard, the newest edition, or the one in force on `as_of`.
 pub fn policy_for_area<G: Graph + ?Sized>(
     graph: &G,
     scope: &BookScope,
@@ -564,15 +603,51 @@ pub fn policy_for_area<G: Graph + ?Sized>(
     query: &Value,
 ) -> Result<Value, StoreError> {
     let standard = text(query, "standard_type");
+    let as_of = optional(query, "as_of");
     Records::new(graph, ACCOUNTING_POLICY)
         .all_or_page(scope, 1000)?
         .into_iter()
-        .find(|row| {
-            field(row, "organization_id") == organization_id
-                && field(row, "policy_area") == policy_area
-                && field(row, "standard_type") == standard
-        })
+        .filter(|row| same_policy(row, organization_id, &standard, policy_area))
+        .filter(|row| as_of.as_deref().is_none_or(|date| in_force_on(row, date)))
+        .max_by_key(edition_of)
         .ok_or_else(missing)
+}
+
+/// Every edition of one policy, oldest first.
+pub fn policy_editions<G: Graph + ?Sized>(
+    graph: &G,
+    scope: &BookScope,
+    organization_id: &str,
+    policy_area: &str,
+    standard_type: &str,
+) -> Result<Value, StoreError> {
+    let mut rows: Vec<Value> = Records::new(graph, ACCOUNTING_POLICY)
+        .all_or_page(scope, 1000)?
+        .into_iter()
+        .filter(|row| same_policy(row, organization_id, standard_type, policy_area))
+        .collect();
+    rows.sort_by_key(edition_of);
+    Ok(Value::Array(rows))
+}
+
+/// The edition of every policy area in force on a date, for a report to pin.
+pub(crate) fn policies_in_force<G: Graph + ?Sized>(
+    graph: &G,
+    scope: &BookScope,
+    organization_id: &str,
+    standard_type: &str,
+    as_of: &str,
+) -> Result<Vec<Value>, StoreError> {
+    let rows: Vec<Value> = Records::new(graph, ACCOUNTING_POLICY)
+        .all_or_page(scope, 1000)?
+        .into_iter()
+        .filter(|row| {
+            field(row, "organization_id") == organization_id
+                && field(row, "standard_type") == standard_type
+        })
+        .filter(|row| in_force_on(row, as_of))
+        .collect();
+    Ok(newest(rows))
 }
 
 // --- compliance ---
@@ -897,31 +972,40 @@ mod tests {
     }
 
     #[test]
-    fn a_policy_is_replaced_per_area_and_standard() {
-        let graph = FakeGraph::queue(vec![
-            vec![
-                json!({"id": "p-9", "organization_id": "org-1", "standard_type": "ifrs",
-                       "policy_area": "revenue"}),
-                json!({"id": "p-8", "organization_id": "org-1", "standard_type": "ifrs",
-                       "policy_area": "leases"}),
-            ],
-            vec![json!({"id": "p-9"})],
-            vec![json!({"id": "p-1"})],
-        ]);
-        let answer = create_policy(
+    fn a_new_policy_is_a_new_edition_and_the_old_one_stays() {
+        let graph = vimbai_store::fake::MemoryGraph::new();
+        let write = |title: &str, from: &str| {
+            create_policy(
+                &graph,
+                &scope(),
+                "org-1",
+                &json!({"standard_type": "ifrs", "policy_area": "revenue", "policy_title": title, "effective_date": from}),
+            )
+            .expect("policy")
+        };
+        assert_eq!(write("Five step model", "2026-01-01")["version"], json!(1));
+        let second = write("Five step model, revised", "2027-01-01");
+        assert_eq!(
+            (
+                second["version"].clone(),
+                second["supersedes_version"].clone()
+            ),
+            (json!(2), json!(1))
+        );
+        let editions =
+            policy_editions(&graph, &scope(), "org-1", "revenue", "ifrs").expect("editions");
+        assert_eq!(editions.as_array().map(Vec::len), Some(2));
+        let listed = list_policies(&graph, &scope(), "org-1", &json!({})).expect("listed");
+        assert_eq!(listed[0]["version"], json!(2));
+        let then = policy_for_area(
             &graph,
             &scope(),
             "org-1",
-            &json!({"standard_type": "ifrs", "policy_area": "revenue",
-                    "policy_title": "Five step model"}),
+            "revenue",
+            &json!({"standard_type": "ifrs", "as_of": "2026-06-30"}),
         )
-        .expect("policy");
-        assert_eq!(answer["policy_area"], json!("revenue"));
-        // only the revenue policy was removed; the leases one stands
-        let (cypher, body) = graph.statement(1);
-        assert!(cypher.contains("DETACH DELETE"), "{cypher}");
-        let id = body.get("id").and_then(Value::as_str).unwrap_or_default();
-        assert_eq!(id, "p-9");
+        .expect("in force then");
+        assert_eq!(then["version"], json!(1));
     }
 
     #[test]

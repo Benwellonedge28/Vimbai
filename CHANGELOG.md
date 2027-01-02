@@ -19,6 +19,12 @@ Notable changes, newest first. Format follows Keep a Changelog; versions follow 
 
 ### Added
 
+- Reports prepared from the ledger (`POST /ifrs-reporting/reports/prepare`): each line adds up the posted lines of the
+  accounts mapped to it and keeps the entries behind it, the report pins the policy editions and mappings it used, an
+  unmapped account is listed and blocks approval, approval names the exact revision reviewed, and a translated report
+  drills back to the same functional entries (`GET /ifrs-reporting/reports/{id}/lines/{line}`).
+- Accounting policies are kept as numbered editions: a new policy no longer deletes the old one, and the edition in force
+  on a date can be read (`GET /accounting-standards/organizations/{id}/policies/{area}/editions`).
 - The rest of the accounting design, built page by page (`rust/crates/domains/accounting/src`): principles, reporting,
   standards, continuous accounting, assets, consolidation, the chart, foreign currency, reconciliation, the cashbook,
   revenue recognition, periods and year end, the ledger book, accruals, tax, cost, queries, opening balances, inventory,

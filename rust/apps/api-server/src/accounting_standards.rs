@@ -295,6 +295,26 @@ async fn policy_for_area(
     ))
 }
 
+async fn policy_editions(
+    State(graph): GraphState,
+    headers: HeaderMap,
+    Path((organization_id, policy_area)): Path<(String, String)>,
+    RawQuery(query): RawQuery,
+) -> Response {
+    let scope = match scope_of(&headers) {
+        Ok(scope) => scope,
+        Err(response) => return *response,
+    };
+    let filters = query_object(query.as_deref());
+    answer(service::policy_editions(
+        graph.as_ref(),
+        &scope,
+        &organization_id,
+        &policy_area,
+        &text(&filters, "standard_type"),
+    ))
+}
+
 async fn run_compliance_check(
     State(graph): GraphState,
     headers: HeaderMap,
@@ -393,6 +413,10 @@ pub fn router(graph: GraphHandle) -> Router {
             .route(
                 &format!("{prefix}/organizations/:organization_id/policies/:policy_area"),
                 get(policy_for_area),
+            )
+            .route(
+                &format!("{prefix}/organizations/:organization_id/policies/:policy_area/editions"),
+                get(policy_editions),
             )
             .route(
                 &format!("{prefix}/organizations/:organization_id/compliance/check"),
