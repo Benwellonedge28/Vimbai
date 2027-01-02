@@ -17,11 +17,12 @@
 //!   not have changes nothing either; both answer as if they had;
 //! * a standard's requirements are answered as an empty list for a standard the catalogue does not
 //!   describe, while asking for the standard itself refuses;
-//! * a compliance check writes one check per requirement of the standard, passing unless the caller's
-//!   validation results say otherwise for that requirement code, and replaces the organization's
-//!   earlier history rather than appending to it;
-//! * the counts in a compliance answer are taken from the checks just written, so a status of anything
-//!   other than pass, fail or warning is counted in none of them.
+//! * a compliance check writes one check per requirement of the standard. A requirement the caller gave
+//!   no evidence for is not assessed; one it did is the person's attestation, with the status they
+//!   stated. Every run is kept under its own id beside the earlier ones (changed 2027-01-02: the check
+//!   used to pass whatever was not stated and delete the history);
+//! * the counts in a compliance answer are taken from the checks just written: pass, fail, warning, not
+//!   applicable and not assessed, each counted apart.
 
 use std::sync::OnceLock;
 
