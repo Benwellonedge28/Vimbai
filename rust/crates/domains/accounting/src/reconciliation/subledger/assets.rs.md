@@ -54,3 +54,7 @@ Version the applicable `SessionId, SourceCut, LedgerCut, MatchId, Money` envelop
 File-specific acceptance (NotRun): Two same-valued assets A and B have distinct movement references; a swapped asset reference yields discrepancy even if total equal.
 
 Run [ACC105-09](../../../ACCOUNTING-EVIDENCE-ACCEPTANCE-105.md#acc105-09) plus a module-specific test for the following rule: Tie carrying-value movement and disposals to original qualified asset IDs, component IDs and journal lines. Assert the affected records and evidence links, not just totals. New behavior remains NotRun.
+
+## As built, 2027-01-02
+
+Built in `reconciliation/subledger/assets.rs`. Tested by `a_movement_without_a_journal_line_is_untied`.

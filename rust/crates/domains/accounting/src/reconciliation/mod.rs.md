@@ -53,3 +53,7 @@ Version the applicable `SessionId, SourceCut, LedgerCut, MatchId, Money` envelop
 File-specific proposed acceptance (NotRun): Two populations have equal totals but mismatched member identity; return both amount agreement and mismatch.
 
 Run [ACC105-09](../../ACCOUNTING-EVIDENCE-ACCEPTANCE-105.md#acc105-09) plus a module-specific test for the following rule: Compose scoped matching, review and close without owning bank feeds, authoritative posting or external approvals. Assert the affected records and evidence links, not just totals. New behavior remains NotRun.
+
+## As built, 2027-01-02
+
+Built in `reconciliation.rs`.

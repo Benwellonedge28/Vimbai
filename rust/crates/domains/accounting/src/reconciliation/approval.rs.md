@@ -54,3 +54,7 @@ Version the applicable `SessionId, SourceCut, LedgerCut, MatchId, Money` envelop
 File-specific acceptance (NotRun): Approval R1 refers to match set M1; later M2 changes a constituent ID, so R1 remains historical and M2 awaits its own review.
 
 Run [ACC105-09](../../ACCOUNTING-EVIDENCE-ACCEPTANCE-105.md#acc105-09) plus a module-specific test for the following rule: Require approval tied to matching set, cut and remaining exceptions, with stale outcomes invalidated after revision. Assert the affected records and evidence links, not just totals. New behavior remains NotRun.
+
+## As built, 2027-01-02
+
+Built in `reconciliation/approval.rs`. Tested by `a_revision_makes_the_approval_stale`.

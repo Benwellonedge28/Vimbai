@@ -105,3 +105,7 @@ Version `StatementLineId`, `SourceEntryId`, `Currency`, `Scope`, `SnapshotId`, `
 ## Testing
 
 **Proposed; NotRun.** Two USD 30 statement rows share a reference. Do not match the first automatically, and do not treat an unqualified USD 30 observation as applied or posted. Separate synthetic fixture: For statement items, compare a qualified closed snapshot to the same amounts from a later edition containing pending evidence. The earlier edition cannot acquire later evidence or label it an actual.
+
+## As built, 2027-01-02
+
+Built in `reconciliation/bank/statement_items.rs`. Tested by `a_feed_status_is_not_acceptance`.

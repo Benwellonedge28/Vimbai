@@ -53,3 +53,7 @@ Version the applicable `SessionId, SourceCut, LedgerCut, MatchId, Money` envelop
 File-specific proposed acceptance (NotRun): Two statement rows share amount and label but distinct IDs; outcome remains ambiguous, with both IDs.
 
 Run [ACC105-09](../../../ACCOUNTING-EVIDENCE-ACCEPTANCE-105.md#acc105-09) plus a module-specific test for the following rule: Compare verified statement observations and independently posted cash-account effects at a pinned cut. Assert the affected records and evidence links, not just totals. New behavior remains NotRun.
+
+## As built, 2027-01-02
+
+Built in `reconciliation/bank.rs`.

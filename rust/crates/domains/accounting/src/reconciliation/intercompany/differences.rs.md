@@ -54,3 +54,7 @@ Version the applicable `SessionId, SourceCut, LedgerCut, MatchId, Money` envelop
 File-specific acceptance (NotRun): Two member records have matching nominal amount but distinct cutoff; report cutoff difference instead of zero reconciliation.
 
 Run [ACC105-09](../../../ACCOUNTING-EVIDENCE-ACCEPTANCE-105.md#acc105-09) plus a module-specific test for the following rule: Classify FX, cutoff, scope and quantity differences separately; no automatic correction to either member ledger. Assert the affected records and evidence links, not just totals. New behavior remains NotRun.
+
+## As built, 2027-01-02
+
+Built in `reconciliation/intercompany/differences.rs`. Tested by `differences_are_classed`.

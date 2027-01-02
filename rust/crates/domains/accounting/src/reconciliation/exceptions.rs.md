@@ -54,3 +54,7 @@ Version the applicable `SessionId, SourceCut, LedgerCut, MatchId, Money` envelop
 File-specific acceptance (NotRun): A missing row and an ambiguous two-row match both have zero measured difference; retain distinct exception kinds.
 
 Run [ACC105-09](../../ACCOUNTING-EVIDENCE-ACCEPTANCE-105.md#acc105-09) plus a module-specific test for the following rule: Record unpaired, ambiguous, coverage-gap and amount mismatch as different states. Assert the affected records and evidence links, not just totals. New behavior remains NotRun.
+
+## As built, 2027-01-02
+
+Built in `reconciliation/exceptions.rs`. Tested by `zero_difference_does_not_merge_kinds`.

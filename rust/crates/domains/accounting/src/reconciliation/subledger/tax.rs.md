@@ -54,3 +54,7 @@ Version the applicable `SessionId, SourceCut, LedgerCut, MatchId, Money` envelop
 File-specific acceptance (NotRun): A synthetic filing F has acknowledged status but no ledger reference; report no verified applied tax effect.
 
 Run [ACC105-09](../../../ACCOUNTING-EVIDENCE-ACCEPTANCE-105.md#acc105-09) plus a module-specific test for the following rule: Compare assessed and applied tax effects by obligation and authority revision; filing status is not a tax-ledger journal. Assert the affected records and evidence links, not just totals. New behavior remains NotRun.
+
+## As built, 2027-01-02
+
+Built in `reconciliation/subledger/tax.rs`. Tested by `an_acknowledged_filing_is_not_an_applied_effect`.

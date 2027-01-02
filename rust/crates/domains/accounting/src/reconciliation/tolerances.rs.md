@@ -54,3 +54,7 @@ Version the applicable `SessionId, SourceCut, LedgerCut, MatchId, Money` envelop
 File-specific acceptance (NotRun): An input exact difference USD 0.05 under explicit fixture threshold USD 0.10 is classified within tolerance while output amount remains 0.05.
 
 Run [ACC105-09](../../ACCOUNTING-EVIDENCE-ACCEPTANCE-105.md#acc105-09) plus a module-specific test for the following rule: Apply approved explicit unit thresholds to candidate classification only; never modify amounts or quietly erase an exception. Assert the affected records and evidence links, not just totals. New behavior remains NotRun.
+
+## As built, 2027-01-02
+
+Built in `reconciliation/tolerances.rs`. Tested by `five_cents_under_ten_is_within_but_still_five_cents`.
