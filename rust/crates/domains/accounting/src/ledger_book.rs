@@ -2291,7 +2291,8 @@ fn balance_sheet_from(
 /// balances, so the cash it moved is exactly the negative of everything else it moved; grouping those other lines by
 /// their account's type gives each class its share to the last digit, with nothing left over:
 ///
-/// * revenue and expense accounts are operating - trading;
+/// * revenue and expense accounts are operating - trading - and so are the working-capital accounts, found by their
+///   purpose: money from customers, for stock, to suppliers, staff and the tax office (`WORKING_CAPITAL_ROLES`);
 /// * other asset accounts are investing - buying or selling what the business uses;
 /// * liability and equity accounts are financing - borrowing, repaying, and what the owners put in or took out.
 ///
@@ -2302,6 +2303,22 @@ fn balance_sheet_from(
 /// by construction and a statement can never disagree with itself. The cash book's own total is reported beside it,
 /// because the two are kept by different rules (a cash book account can be opened with a balance that was never an
 /// entry) and a person should be told when they differ rather than shown one and left to assume.
+/// The purposes whose balances are the business's working capital: what customers owe, the stock, what was paid ahead,
+/// what is owed to suppliers, staff and the tax office. Money moving through them is operating, not investing or
+/// financing, though they sit among the assets and liabilities.
+const WORKING_CAPITAL_ROLES: [&str; 10] = [
+    "receivable",
+    "doubtful_allowance",
+    "inventory",
+    "prepaid",
+    "payable",
+    "accrued",
+    "tax_payable",
+    "net_pay_payable",
+    "statutory_payable",
+    "suspense",
+];
+
 /// One class of a cash flow statement: its heading, the counterpart accounts that actually moved money through cash,
 /// and how many accounts in that class moved nothing (a count, never a row of zeros).
 struct FlowClass<'a> {
@@ -2334,12 +2351,49 @@ pub fn cash_flow<G: Graph + ?Sized>(
         cash_accounts,
         &[("current_balance", "balance_currency")],
     )?;
-    if !cash_accounts.iter().any(|row| flag(row, "is_active")) {
+    let mut cash_accounts = cash_accounts;
+    let cash_book_kept = cash_accounts.iter().any(|row| flag(row, "is_active"));
+    if !cash_book_kept {
+        // no cash book yet: the chart's own money accounts, found by purpose, are where the money moved
+        cash_accounts = money_accounts_of_chart(graph, scope)?
+            .into_iter()
+            .map(|(number, name)| json!({"account_code": number, "account_name": name, "is_active": true}))
+            .collect();
+    }
+    if cash_accounts.is_empty() {
         return Err(no_cash_account());
     }
     let all = entries(graph, scope)?;
     let chart = accounts(graph, scope)?;
-    cash_flow_from(&chart, &all, &cash_accounts, query)
+    let mut statement = cash_flow_from(&chart, &all, &cash_accounts, query)?;
+    if !cash_book_kept {
+        // there is no second record of the money to compare with, so nothing disagrees
+        statement["cash_book_kept"] = json!(false);
+        statement["cash_book_total"] = statement["closing_cash"].clone();
+        statement["agrees_with_cash_book"] = json!(true);
+    } else {
+        statement["cash_book_kept"] = json!(true);
+    }
+    Ok(statement)
+}
+
+/// The accounts a Book's chart keeps for money, by their purpose (`cash` and `bank`), with their names.
+pub fn money_accounts_of_chart<G: Graph + ?Sized>(
+    graph: &G,
+    scope: &BookScope,
+) -> Result<Vec<(String, String)>, StoreError> {
+    Ok(accounts(graph, scope)?
+        .iter()
+        .filter(|account| matches!(field(account, "role"), "cash" | "bank"))
+        .filter(|account| !flag(account, "is_header"))
+        .map(|account| {
+            (
+                field(account, "account_number").to_string(),
+                field(account, "name").to_string(),
+            )
+        })
+        .filter(|(number, _)| !number.is_empty())
+        .collect())
 }
 
 fn no_cash_account() -> StoreError {
@@ -2378,6 +2432,13 @@ fn cash_flow_from(
             .map(|account| field(account, "account_type").to_string())
             .unwrap_or_default()
     };
+    let role_of = |number: &str| -> String {
+        chart
+            .iter()
+            .find(|account| field(account, "account_number") == number)
+            .map(|account| field(account, "role").to_string())
+            .unwrap_or_default()
+    };
     let name_of = |number: &str| -> String {
         chart
             .iter()
@@ -2412,11 +2473,17 @@ fn cash_flow_from(
             if is_zero(&signed) {
                 continue;
             }
-            let slot = match kind_of(&number).as_str() {
-                "revenue" | "expense" => Some(0usize),
-                "asset" => Some(1),
-                "liability" | "equity" => Some(2),
-                _ => None,
+            let slot = if WORKING_CAPITAL_ROLES.contains(&role_of(&number).as_str()) {
+                // money from customers and to suppliers, staff and the tax office is trading, whichever side of the
+                // balance sheet the debt sat on (IAS 7.14)
+                Some(0usize)
+            } else {
+                match kind_of(&number).as_str() {
+                    "revenue" | "expense" => Some(0usize),
+                    "asset" => Some(1),
+                    "liability" | "equity" => Some(2),
+                    _ => None,
+                }
             };
             match slot {
                 Some(index) => by_class[index].push((name_of(&number), signed.negate())),

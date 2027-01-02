@@ -19,6 +19,10 @@ Notable changes, newest first. Format follows Keep a Changelog; versions follow 
 
 ### Added
 
+- P21's proof: a Book is opened, trades for a month, closes it and is reported on through the engine, and the trial balance,
+  profit and loss, balance sheet, cash flow and general ledger each agree with the entries and with each other
+  (`rust/apps/api-server/tests/a_book_trades_closes_and_reports.rs`).
+
 - Every address that holds a Book's records was checked against a signed-up person who is not a member of the Book: none answers them (`rust/apps/api-server/tests/every_address_refuses_a_stranger.rs`).
 
 - P19 is built. By the owner's decision of 2027-01-02, the ledger modules no route calls yet are handed to the steps whose features call them (P20 and P21), which take them out of the dead-module exception as they route them. The dead-module scan now follows a module's calls into its own children.
@@ -122,6 +126,10 @@ Notable changes, newest first. Format follows Keep a Changelog; versions follow 
 
 ### Fixed
 
+- The cash flow statement refused a Book that had not registered a cash book, though its chart keeps cash and bank accounts.
+  It now reads those accounts, found by their purpose, and says no cash book was compared.
+- The cash flow statement put money from customers under investing and money to suppliers under financing. Money through
+  receivables, stock, prepayments, payables, accruals, wages and tax owed is now operating, as IAS 7 has it.
 - A receipt or a fact recorded twice with the same number was accepted; it is now refused.
 - The profit and loss left out an account whose period ran against its usual side, such as a month whose refunds were more than its sales,
   so its profit could disagree with the entries. It now shows that account with a negative figure.
