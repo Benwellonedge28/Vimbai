@@ -19,6 +19,13 @@ Notable changes, newest first. Format follows Keep a Changelog; versions follow 
 
 ### Added
 
+- The rest of the accounting design, built page by page (`rust/crates/domains/accounting/src`): principles, reporting,
+  standards, continuous accounting, assets, consolidation, the chart, foreign currency, reconciliation, the cashbook,
+  revenue recognition, periods and year end, the ledger book, accruals, tax, cost, queries, opening balances, inventory,
+  policies, receivables, bookkeeping, equity, fund accounting, time, payroll, expenses, corrections, subsidiary journals,
+  governance, the shared vocabulary, reliability, the public sector, ports, payables, migration, dimensions, contracts,
+  suspense, measures, progress, ageing and the Accounting error type. Each page has a module with its own test, and its
+  design page says where it was built.
 - One accounting engine for every kind of business. A producer the engine has never heard of states its facts through one
   contract, and the treatment is chosen by what happened, the Book's scope, the policy in force and the evidence, never by
   who sent it. Treatments are versioned packages that can be pinned for replay and retired without losing history. All
