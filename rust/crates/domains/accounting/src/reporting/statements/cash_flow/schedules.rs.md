@@ -45,3 +45,7 @@ Carry PeriodCut, CashScope, Category, ExactComponent with schema version, scoped
 # Testing
 
 **Proposed; NotRun.** A two-row schedule loses its second source on replay; label coverage incomplete rather than reconciled.
+
+## As built, 2027-01-02
+
+Built in `reporting/statements/cash_flow/schedules.rs`. Tested by `a_schedule_holds_exactly_the_reported_movements`.

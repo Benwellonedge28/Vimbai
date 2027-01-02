@@ -45,3 +45,7 @@ Carry PeriodCut, CashScope, Category, ExactComponent with schema version, scoped
 # Testing
 
 **Proposed; NotRun.** Like-labelled financing and operating records remain distinct. Unqualified proposed issuance does not enter financing subtotal.
+
+## As built, 2027-01-02
+
+Built in `reporting/statements/cash_flow/financing.rs`. Tested by `a_declared_dividend_is_not_a_cash_flow_until_paid`.

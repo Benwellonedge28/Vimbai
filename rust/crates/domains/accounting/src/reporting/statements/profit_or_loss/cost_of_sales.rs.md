@@ -45,3 +45,7 @@ Carry RecognitionCut, ExactRevenue, ExactCost, Coverage with schema version, sco
 # Testing
 
 **Proposed; NotRun.** ACC103-10: Given: Qualified scope shows USD 85 revenue and USD 10 expenses; stock issue cost is unavailable and a render was generated. Expected: Show verified components, but not USD 75 qualified profit; publication and delivery remain separately unproved. Confirm the cost of sales outcome keeps the same scoped evidence reference at the declared cut; unrelated effects remain unchanged.
+
+## As built, 2027-01-02
+
+Built in `reporting/statements/profit_or_loss/cost_of_sales.rs`. Tested by `an_unavailable_cost_stays_unknown`.

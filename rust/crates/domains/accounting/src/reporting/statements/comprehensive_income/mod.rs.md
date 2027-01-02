@@ -45,3 +45,7 @@ Version the applicable `StatementKind, CoverageState, LedgerCut, PolicyRevision,
 # Testing
 
 **Proposed; NotRun.** **Reporting / NotRun.** Two trial balances sum to USD 100 debit and USD 100 credit. One omits a balanced USD 20 entry required by the coverage manifest; only the complete view may be marked complete. Separate synthetic fixture: Net income USD70 and separate qualifying other comprehensive income USD10 yields USD80; a USD10 reclassification already included in a source amount is not added again.
+
+## As built, 2027-01-02
+
+Built in `reporting/statements/comprehensive_income.rs`.

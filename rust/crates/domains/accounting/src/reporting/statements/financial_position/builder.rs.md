@@ -45,3 +45,7 @@ Carry GroupOrBook, Cut, Basis, ExactAmount with schema version, scoped stable re
 # Testing
 
 **Proposed; NotRun.** Assets 100 and liabilities 40 with equity absent cannot be described as balanced.
+
+## As built, 2027-01-02
+
+Built in `reporting/statements/financial_position/builder.rs`. Tested by `a_qualified_position_balances_on_one_cut`.

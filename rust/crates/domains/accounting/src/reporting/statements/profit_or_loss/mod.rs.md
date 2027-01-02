@@ -55,3 +55,7 @@ Historical named case `ACC103-10` (NotRun), exact verified owner master line 211
 File-specific proposed acceptance (NotRun): Revenue 85 and expenses 10 observed but required stock cost unavailable; preserve components and qualified profit unavailable.
 
 [ACC103-10 acceptance](../../../../ACCOUNTING-DESIGN.md) (NotRun). Cover this file’s exact invariant with qualifying and failing fixtures, checking typed result, scope/edition, and any actual owner outcome rather than a display status.
+
+## As built, 2027-01-02
+
+Built in `reporting/statements/profit_or_loss.rs`.

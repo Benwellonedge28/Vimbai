@@ -45,3 +45,7 @@ Version the applicable `StatementKind, CoverageState, LedgerCut, PolicyRevision,
 # Testing
 
 **Proposed; NotRun.** **Reporting / NotRun.** Two trial balances sum to USD 100 debit and USD 100 credit. One omits a balanced USD 20 entry required by the coverage manifest; only the complete view may be marked complete. Separate synthetic fixture: Opening USD100 and movements USD20 imply candidate USD120; closing evidence from another cut also says USD120, but reconciliation stays incomplete until same-cut evidence.
+
+## As built, 2027-01-02
+
+Built in `reporting/statements/changes_in_equity.rs`.

@@ -45,3 +45,7 @@ Carry PeriodCut, CashScope, Category, ExactComponent with schema version, scoped
 # Testing
 
 **Proposed; NotRun.** Operating result 80 and observed adjustment -5 do not qualify definitive cash flow with another required basis absent.
+
+## As built, 2027-01-02
+
+Built in `reporting/statements/cash_flow/indirect.rs`. Tested by `result_plus_depreciation_less_working_capital`.

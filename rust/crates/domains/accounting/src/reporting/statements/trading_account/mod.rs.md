@@ -45,3 +45,7 @@ Version the applicable `StatementKind, CoverageState, LedgerCut, PolicyRevision,
 # Testing
 
 **Proposed; NotRun.** **Reporting / NotRun.** Two trial balances sum to USD 100 debit and USD 100 credit. One omits a balanced USD 20 entry required by the coverage manifest; only the complete view may be marked complete. Separate synthetic fixture: Sales USD85 and other expenses USD10 are verified but inventory issue cost is unavailable; no USD75 gross or net trading result can qualify.
+
+## As built, 2027-01-02
+
+Built in `reporting/statements/trading_account.rs`.

@@ -45,3 +45,7 @@ Carry GroupOrBook, Cut, Basis, ExactAmount with schema version, scoped stable re
 # Testing
 
 **Proposed; NotRun.** An observed capital line and its draft classification keep separate states; include only the pinned original.
+
+## As built, 2027-01-02
+
+Built in `reporting/statements/financial_position/equity.rs`. Tested by `reserves_and_retained_earnings_stay_apart`.

@@ -45,3 +45,7 @@ Carry PeriodCut, CashScope, Category, ExactComponent with schema version, scoped
 # Testing
 
 **Proposed; NotRun.** Receipt 100 and observed payment 40 qualify as components; unclassified 20 stays outside subtotal and coverage is partial.
+
+## As built, 2027-01-02
+
+Built in `reporting/statements/cash_flow/direct.rs`. Tested by `depreciation_is_not_a_cash_flow`.

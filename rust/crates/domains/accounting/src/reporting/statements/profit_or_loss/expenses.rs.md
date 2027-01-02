@@ -45,3 +45,7 @@ Carry RecognitionCut, ExactRevenue, ExactCost, Coverage with schema version, sco
 # Testing
 
 **Proposed; NotRun.** Observed 6 and 4 qualify at same cut; unqualified independent 4 stays excluded with partial coverage.
+
+## As built, 2027-01-02
+
+Built in `reporting/statements/profit_or_loss/expenses.rs`. Tested by `drawings_and_transfers_are_not_expenses`.

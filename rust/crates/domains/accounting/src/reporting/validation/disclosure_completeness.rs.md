@@ -45,3 +45,7 @@ Carry RuleEdition, ReferenceCut, ActualCoverage, Result with schema version, sco
 # Testing
 
 **Proposed; NotRun.** A rendered report has evidence for one disclosure and a placeholder for another; disclosure remains incomplete.
+
+## As built, 2027-01-02
+
+Built in `reporting/validation/disclosure_completeness.rs`. Tested by `a_weakly_evidenced_field_counts_as_missing`.

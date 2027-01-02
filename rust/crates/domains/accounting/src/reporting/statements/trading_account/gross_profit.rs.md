@@ -45,3 +45,7 @@ Version the applicable `StatementKind, CoverageState, LedgerCut, PolicyRevision,
 # Testing
 
 **Proposed; NotRun.** **Reporting / NotRun.** Two trial balances sum to USD 100 debit and USD 100 credit. One omits a balanced USD 20 entry required by the coverage manifest; only the complete view may be marked complete. Separate negative fixture: keep the other pinned inputs and the numeric value equal, but substitute the evidence record for gross profit from another Book or owner revision. The current gross profit evidence must not qualify, even with equal values; neither record is rewritten.
+
+## As built, 2027-01-02
+
+Built in `reporting/statements/trading_account/gross_profit.rs`. Tested by `an_unknown_cost_is_not_zero`.
