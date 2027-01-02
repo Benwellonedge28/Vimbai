@@ -163,6 +163,30 @@ fn stated_limit(payload: &Value, fallback: i64) -> i64 {
 }
 
 /// The sequence the Book has reached, which is what a device quotes back when it pulls.
+/// The record id an entry is stored under: the same entry in the same Book always has the same one.
+fn entry_record_id(book_id: &str, entry_id: &str) -> String {
+    let digest = vimbai_common::hash::sha256_hex(format!("{book_id}\n{entry_id}").as_bytes());
+    format!("sync-entry-{}", &digest[..32])
+}
+
+/// Hold this Book's push turn until the guard is dropped. The map keeps one small lock per Book pushed to in this
+/// process; a Book is never so busy that the wait is long, and a lock poisoned by a panic still serialises.
+fn pushing(book_id: &str) -> std::sync::MutexGuard<'static, ()> {
+    use std::collections::HashMap;
+    use std::sync::{Mutex, OnceLock};
+    static TURNS: OnceLock<Mutex<HashMap<String, &'static Mutex<()>>>> = OnceLock::new();
+    let turn: &'static Mutex<()> = {
+        let mut turns = TURNS
+            .get_or_init(Default::default)
+            .lock()
+            .unwrap_or_else(|poisoned| poisoned.into_inner());
+        turns
+            .entry(book_id.to_owned())
+            .or_insert_with(|| Box::leak(Box::new(Mutex::new(()))))
+    };
+    turn.lock().unwrap_or_else(|poisoned| poisoned.into_inner())
+}
+
 fn book_seq(graph: &(impl Graph + ?Sized), book_id: &str) -> i64 {
     book_of(graph, book_id)
         .map(|record| count(&record, "seq"))
@@ -707,6 +731,9 @@ pub fn push_entries(
         }));
     }
     member_of(graph, book_id, &scope.user_id, Some(&WRITER_ROLES))?;
+    // One push per Book at a time. Without it two sync cycles that start together both find an entry unseen and both
+    // store it, and two batches of different entries both number theirs from the same sequence.
+    let _turn = pushing(book_id);
     let device_id = text(payload, "device_id");
     let owned = held(graph, DEVICE)
         .where_eq(book_id, "device_id", &json!(device_id))?
@@ -753,7 +780,12 @@ pub fn push_entries(
         // resend after reopening the record.
         return Err(refusal);
     }
-    let mut seq = book_seq(graph, book_id);
+    // the highest number already given out, whether or not the Book's own counter caught up with it: a push that stored
+    // entries and then failed before moving the counter must not make the next push reuse those numbers
+    let mut seq = seen
+        .iter()
+        .map(|held| count(held, "seq"))
+        .fold(book_seq(graph, book_id), i64::max);
     let mut accepted = 0;
     let mut records = Vec::new();
     let mut won = Vec::new();
@@ -763,7 +795,9 @@ pub fn push_entries(
         let made = held(graph, ENTRY).create(
             book_id,
             &json!({
-                "id": service_id(),
+                // one record per entry in a Book, by name: a store that holds ids unique refuses a second copy even from
+                // another process, and the device's next push finds the first one and counts it as already stored
+                "id": entry_record_id(book_id, &entry_id),
                 "seq": seq,
                 "entry_id": entry_id,
                 "device_id": device_id,

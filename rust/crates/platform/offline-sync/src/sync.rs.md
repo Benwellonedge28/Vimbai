@@ -370,3 +370,9 @@ D4 requires checkpoint and actual provider/ingress integration contracts. Produc
 #### 14.18 Outstanding decisions
 
 Live capability, storage and rollout remain D2.
+
+## As built, 2027-01-02
+
+`push_entries` takes a per-Book turn in the process before it reads what the Book holds, stores each entry under a record id made from the Book and the entry id (`entry_record_id`), and numbers new entries from the highest sequence already given out rather than only the Book's counter. Before this, eight sync cycles sending one entry at the same moment stored it up to five times. `rust/apps/api-server/tests/offline_work_is_sent_once.rs` covers a lost answer, a resend with new work on top, eight racing cycles and a second device reusing an id.
+
+Still open: two API processes on one Postgres store can number two different entries alike, because the turn is per process. The record id stops the same entry being stored twice across processes; a Book-wide lock in the store would close the numbering too.

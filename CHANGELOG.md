@@ -11,6 +11,8 @@ Notable changes, newest first. Format follows Keep a Changelog; versions follow 
   session is still open before it names the caller, and refuses when it is not or cannot be checked.
 - A viewer or auditor of a Book could change it: the gate asked only whether the caller was a member. It now refuses every
   change from a role that only reads, while searches, comparisons and sums asked by POST still answer.
+- Two sync cycles from one phone starting together could store the same entry several times. A Book now takes one push at a
+  time, each entry is stored once by its id, and a device's work reaches the Book once however often it is sent.
 
 ### Added
 
