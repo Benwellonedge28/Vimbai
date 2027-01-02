@@ -105,3 +105,7 @@ Carry FundId, RestrictionEdition, ExactPosition, DurableEffect with schema versi
 ## Testing
 
 **Proposed; NotRun.** Observed reserve 40 and qualified release 15 leave 25; a requested release of 5 cannot lower the observed result.
+
+## As built, 2027-01-02
+
+Built in `public_sector/encumbrances.rs`. Tested by `release_never_exceeds_the_reservation`.

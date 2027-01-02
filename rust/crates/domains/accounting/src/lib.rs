@@ -74,6 +74,7 @@ pub mod periods;
 pub mod policies;
 pub mod principles;
 pub mod progress;
+pub mod public_sector;
 pub mod queries;
 pub mod receivables;
 pub mod reconciliation;

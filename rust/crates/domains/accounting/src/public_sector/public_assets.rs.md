@@ -105,3 +105,7 @@ Carry FundId, RestrictionEdition, ExactPosition, DurableEffect with schema versi
 ## Testing
 
 **Proposed; NotRun.** A1 and similarly labelled A2 keep distinct original identities; no physical readiness follows from either record.
+
+## As built, 2027-01-02
+
+Built in `public_sector/public_assets.rs`. Tested by `a_valuation_is_not_title`.

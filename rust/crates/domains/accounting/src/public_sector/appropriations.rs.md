@@ -105,3 +105,7 @@ Carry FundId, RestrictionEdition, ExactPosition, DurableEffect with schema versi
 ## Testing
 
 **Proposed; NotRun.** Plan 120 and approved ceiling 100 at A are distinct; proposed change 20 under B cannot alter the qualified A ceiling.
+
+## As built, 2027-01-02
+
+Built in `public_sector/appropriations.rs`. Tested by `the_latest_revision_sets_the_ceiling`.
