@@ -66,6 +66,7 @@ pub mod progress;
 pub mod repeating_entries;
 pub mod reporting;
 pub mod revenue_recognition;
+pub mod specialised;
 pub mod standards;
 pub mod stock_adjustments;
 pub mod subsidiary_journals;

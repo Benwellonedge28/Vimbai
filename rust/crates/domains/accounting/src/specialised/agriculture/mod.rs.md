@@ -54,3 +54,7 @@ Version the applicable `FrameworkEdition, ApplicabilityDecision, SourceId, Measu
 File-specific acceptance (NotRun): Mock harvest observation H1 with measurement M1 but applicability decision absent; specialised view keeps H1 unresolved and displays no recognized measurement.
 
 Run [ACC105-11](../../../ACCOUNTING-EVIDENCE-ACCEPTANCE-105.md#acc105-11) plus a module-specific test for the following rule: Route agriculture policy only under an approved framework edition and accepted operational evidence. Assert the affected records and evidence links, not just totals. New behavior remains NotRun.
+
+## As built, 2027-01-02
+
+Built in `specialised/agriculture.rs`. Tested by `a_harvest_without_a_decision_stays_unresolved`.

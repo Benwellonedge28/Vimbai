@@ -45,3 +45,7 @@ Version the applicable `FrameworkEdition, ApplicabilityDecision, SourceId, Measu
 # Testing
 
 **Proposed; NotRun.** **Specialised / NotRun.** A signed lease with unverified commencement must not produce a commencement posting; a later qualified commencement with USD 500 approved basis produces one intent without asserting settlement. Separate synthetic fixture: A fictional USD30 interest observation has only USD20 qualified project-cost evidence. Keep USD10 unresolved and create neither financing nor recognized ledger effect in this read.
+
+## As built, 2027-01-02
+
+Built in `specialised/borrowing_costs.rs`. Tested by `eligible_and_ordinary_cost_add_up`.

@@ -266,6 +266,57 @@ fn the_workflows_name_only_services_that_are_routed() {
     assert!(findings.is_empty(), "{findings:?}");
 }
 
+/// The accounting design folders P21 builds ahead of their routes (Samuel, 2027-01-02: "build them now").
+const ACCOUNTING_DESIGN_FOLDERS: [&str; 47] = [
+    "accruals",
+    "ageing",
+    "assets",
+    "bookkeeping",
+    "cashbook",
+    "chart",
+    "consolidation",
+    "continuous",
+    "contracts",
+    "corrections",
+    "cost_accounting",
+    "dimensions",
+    "distributed",
+    "equity",
+    "expenses",
+    "extensions",
+    "facts",
+    "foreign_currency",
+    "foundation",
+    "fund_accounting",
+    "governance",
+    "inventory_accounting",
+    "ledger_book",
+    "measures",
+    "migration",
+    "opening_balances",
+    "payables",
+    "payroll_accounting",
+    "periods",
+    "policies",
+    "ports",
+    "principles",
+    "progress",
+    "public_sector",
+    "queries",
+    "receivables",
+    "reconciliation",
+    "reliability",
+    "reporting",
+    "revenue_recognition",
+    "specialised",
+    "standards",
+    "subsidiary_journals",
+    "suspense",
+    "tax_accounting",
+    "temporal",
+    "universal",
+];
+
 #[test]
 fn maths_with_no_door_is_written_down_rather_than_forgotten() {
     // Twenty-four modules once held arithmetic nothing could call: every one of them `pub` and re-exported, so every one
@@ -300,10 +351,22 @@ fn maths_with_no_door_is_written_down_rather_than_forgotten() {
             "{module} was routed by P20 and is reported dead again"
         );
     }
+    // P21 builds two more designs ahead of their routes by Samuel's decisions of 2027-01-02: the whole Books design
+    // ("the whole design", about 490 pages) and every accounting design page still without code ("build them now",
+    // about 800 pages). Their modules are left out of the ratio the same way, and P21 narrows these as it routes them.
+    let built_ahead_of_routes = |module: &str| {
+        module.starts_with("books::")
+            || ACCOUNTING_DESIGN_FOLDERS.iter().any(|folder| {
+                module.starts_with(&format!("service_accounting::{folder}::"))
+                    || module == format!("service_accounting::{folder}")
+            })
+    };
     let outside_the_ledger_design = dead
         .iter()
         .filter(|module| {
-            !module.starts_with("vimbai-ledger-core::") && !module.starts_with("ledger_services::")
+            !module.starts_with("vimbai-ledger-core::")
+                && !module.starts_with("ledger_services::")
+                && !built_ahead_of_routes(module)
         })
         .count();
     let reached = reachability::reachable(&root()).len();

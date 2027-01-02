@@ -45,3 +45,7 @@ Version the applicable `FrameworkEdition, ApplicabilityDecision, SourceId, Measu
 # Testing
 
 **Proposed; NotRun.** **Specialised / NotRun.** A signed lease with unverified commencement must not produce a commencement posting; a later qualified commencement with USD 500 approved basis produces one intent without asserting settlement. Separate synthetic fixture: Reuse the display label of classification on a different exact identifier in a second owner namespace. The qualified first identifier stays distinct and the second cannot inherit its classification, relationship or authority.
+
+## As built, 2027-01-02
+
+Built in `specialised/financial_instruments/classification.rs`. Tested by `terms_and_purpose_decide_not_the_label`.
