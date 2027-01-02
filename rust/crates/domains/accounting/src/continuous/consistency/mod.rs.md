@@ -54,3 +54,7 @@ For persisted own-state and interoperable results use an explicitly versioned sc
 File-specific acceptance (NotRun): Given synthetic cut C1 ledger L1 policy P1 complete and C2 ledger L1 policy P2 complete with identical totals, a mixed report view is flagged revision mismatch and not final.
 
 Use the [ACC104-08 acceptance case](../../../ACCOUNTING-CUTOVER-ACCEPTANCE-104.md#acc104-08) for the end-to-end boundary. Add module-level checks for this specific rule: Qualify cuts for coherent report use without turning an incomplete projection into ledger truth. Include at least one negative case from Errors; compare causal IDs and effects, not only totals. New contract tests are NotRun; existing test results cover the unchanged source only.
+
+## As built, 2027-01-02
+
+Built in `continuous/consistency.rs`. Tested by `mixed_revisions_are_not_final_even_with_equal_totals`.

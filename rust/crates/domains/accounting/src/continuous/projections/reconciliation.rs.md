@@ -45,3 +45,7 @@ For persisted own-state and interoperable results use an explicitly versioned sc
 # Testing
 
 **Proposed; NotRun.** **Continuous / NotRun.** Two cuts differ in ledger or policy revision. Reject final publication on mixed evidence even when net income coincides. Replay the same qualified event twice and expose one projected financial effect. Separate synthetic fixture: Replay the same authorised reconciliation input after an interrupted response and retain the original result if complete. A reused operation ID tied to a changed scope/revision must not overwrite the preceding result.
+
+## As built, 2027-01-02
+
+Built in `continuous/projections/reconciliation.rs`. Tested by `the_same_total_from_the_wrong_source_is_flagged`.

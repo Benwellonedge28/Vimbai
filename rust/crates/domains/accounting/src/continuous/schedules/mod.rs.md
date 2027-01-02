@@ -54,3 +54,7 @@ For persisted own-state and interoperable results use an explicitly versioned sc
 File-specific acceptance (NotRun): For 3 synthetic monthly occurrences, two carry qualified journal receipts and third has only scheduler success. Report shows 2 confirmed and 1 pending coverage.
 
 Use the [ACC104-08 acceptance case](../../../ACCOUNTING-CUTOVER-ACCEPTANCE-104.md#acc104-08) for the end-to-end boundary. Add module-level checks for this specific rule: Expose ordered work candidates and overdue coverage without assuming scheduler execution produced financial effect. Include at least one negative case from Errors; compare causal IDs and effects, not only totals. New contract tests are NotRun; existing test results cover the unchanged source only.
+
+## As built, 2027-01-02
+
+Built in `continuous/schedules.rs`. Tested by `scheduler_success_is_not_a_posting`.

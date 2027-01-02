@@ -54,3 +54,7 @@ For persisted own-state and interoperable results use an explicitly versioned sc
 File-specific acceptance (NotRun): A projection rebuild returns USD20 totals from source J2 instead of expected J1 USD20. Reconciliation flags mismatched source IDs and does not qualify projection as complete.
 
 Use the [ACC104-08 acceptance case](../../../ACCOUNTING-CUTOVER-ACCEPTANCE-104.md#acc104-08) for the end-to-end boundary. Add module-level checks for this specific rule: Expose projections as disposable read models, not replacement sources for financial journals. Include at least one negative case from Errors; compare causal IDs and effects, not only totals. New contract tests are NotRun; existing test results cover the unchanged source only.
+
+## As built, 2027-01-02
+
+Built in `continuous/projections.rs`. Tested by `a_projection_is_not_a_source`.
